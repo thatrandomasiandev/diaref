@@ -87,6 +87,13 @@ replay lost. No option kept the *default* output and also made subset replay exa
   touch the query's first 16 or last 32 residues, and there were both losses and gains. Restoring
   the neighbors restores exact output. The alternating halo equals the full query file, so this
   shows dependence and restoration, **not** radius sufficiency. That needs a separate registration.
+- **Pilot 4e PASS** (`pilots/pilot4e_query_halo_sufficiency/RESULT.md`; same query file): blocks of
+  four with a 16/32 query halo that left ~25% of Q out (ρ≈1.5). No halo: 4 queries affected across
+  9 lines, all at block edges on the predicted side. With the halo: byte-identical for both halves.
+  This supports sufficiency of this construction for these subsets, not a universal radius or
+  minimality.
+- **Still open:** Δ⁺ necessity (pilot 4d, deferred); diff/parse cost (full update only 1.41×);
+  an independent query draw for 4c/4e-style interventions; UniRef scale.
 
 ## Claim boundaries (decide wording now, keep it all paper)
 - **Not claimed:** first exact incremental BLAST. iBLAST reports 100% hit and E-value match for
