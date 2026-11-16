@@ -56,7 +56,7 @@ cp pilots/pilot4b_two_axis/work/{q1000.faa,S_old.m8,S_new.m8} "$C/pilots/pilot4b
 cp pilots/pilot4b_two_axis/results/query_indices.json "$C/pilots/pilot4b_two_axis/results/" 2>/dev/null || true
 (cd "$C" && python3 -I engineering/equivalence.py)      # or: python3 -I benchmark/run_benchmark.py
 ```
-(`regen/` is not git-ignored; add it to `.gitignore` or delete it afterwards.)
+(`regen/` is git-ignored. These commands are documented from the runners' code and were **not executed** as part of this write-up.)
 
 ## Where checksum equality is established, and where it isn't
 "Established" means the same checksum was produced by independent builds or runs, recorded in
