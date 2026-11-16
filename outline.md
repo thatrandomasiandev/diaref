@@ -65,6 +65,19 @@ replay lost. No option kept the *default* output and also made subset replay exa
   posted). If DIAMOND fixes the window upstream, halo still matters for pinned versions
   (2.2.5 and earlier), but the paper must say so.
 
+## ⚠ Pilot results so far (2026-11-16)
+- **Pilot 1 PASS:** reference halo makes single-release subset replay byte-identical
+  (`pilots/pilot1_halo/RESULT.md`).
+- **Pilot 4 KILL, cause found:** cross-release replay lost 2 of 105,900 rows. The cause is **query-side**
+  neighbor coupling: DIAMOND's output for a query depends on its file-order neighbors *in the
+  query file*. Dropping queries without candidates removed those neighbors. A post-hoc query halo
+  made it byte-identical (`pilots/pilot4_cross_release/RESULT.md`).
+- **Model change:** the halo is **two-axis**, H_ref and H_query, from one mechanism (the
+  fingerprint window reads across entry boundaries in both packed streams). Assumption (I),
+  record-subset invariance, **fails for DIAMOND**. It is restored only under a query halo. TARE
+  v1's sample-only audit oracle is affected for DIAMOND.
+- Δ⁺ (neighbor-changed reference entries) was **not exercised** in pilot 4. Its necessity is open.
+
 ## Claim boundaries (decide wording now, keep it all paper)
 - **Not claimed:** first exact incremental BLAST. iBLAST reports 100% hit and E-value match for
   growth-only databases. Not claimed: discovering DIAMOND's order or block sensitivity (it's in
