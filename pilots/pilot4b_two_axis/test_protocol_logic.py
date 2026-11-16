@@ -52,9 +52,15 @@ class ProtocolChecks(unittest.TestCase):
             self.assertFalse(negative['bodies_equal'])
             self.assertEqual(negative['missing_pairs'], 1)
 
+    def _result(self):
+        return {'P': {'bodies_equal': True, 'tripwire_noncandidate_rows': 0},
+                'stock': {'new_rows': 10000},
+                'P_noquery': {'bodies_equal': False},   # reference-only halo
+                'P_nohalo': {'bodies_equal': False},    # query-only halo
+                'P_neither': {'bodies_equal': False}}
+
     def test_outcome_precedence(self):
-        r = {'P': {'bodies_equal': True, 'tripwire_noncandidate_rows': 0},
-             'stock': {'new_rows': 10000}, 'P_noquery': {'bodies_equal': False}}
+        r = self._result()
         self.assertEqual(p.classify(r)[0], 'PASS')
         r['P_noquery']['bodies_equal'] = True
         self.assertEqual(p.classify(r)[0], 'INCONCLUSIVE')
@@ -63,6 +69,31 @@ class ProtocolChecks(unittest.TestCase):
         r['P']['bodies_equal'] = True
         r['P']['tripwire_noncandidate_rows'] = 1
         self.assertEqual(p.classify(r)[0], 'KILL')
+
+    def test_each_axis_must_be_exposed(self):
+        r = self._result()
+        r['P_nohalo']['bodies_equal'] = True          # reference coupling never exercised
+        outcome, why = p.classify(r)
+        self.assertEqual(outcome, 'INCONCLUSIVE')
+        self.assertIn('reference axis', why)
+        r = self._result()
+        r['P_neither']['bodies_equal'] = True
+        self.assertEqual(p.classify(r)[0], 'INCONCLUSIVE')
+        r = self._result()
+        r['stock']['new_rows'] = 9999
+        self.assertEqual(p.classify(r)[0], 'INCONCLUSIVE')
+
+    def test_neither_halo_arm_loses_query_coupled_row(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            query = p.write_fasta([record('pre'), record('q')], work / 'query.faa')
+            args = dict(dmd=FakeDiamond(), new=[record('h'), record('s')],
+                        cache_rows=['q\ts\t0'], query=query, qnames=['pre', 'q'],
+                        d={'delta': {0}, 'nchanged': set()}, work=work, stock=['q\ts\t42'])
+            neither = p.replay_arm(name='NN', use_halo=False, use_query_halo=False, **args)
+            self.assertFalse(neither['bodies_equal'])
+            self.assertEqual(neither['query_halo_entries'], 0)
+            self.assertIn('arm_wall_s', neither['timing'])
 
     def test_transitive_short_query_halo(self):
         recs = [record(str(i), 'A') for i in range(8)]

@@ -81,6 +81,7 @@ def diff(old, new, before: int, after: int) -> dict:
 # ------------------------------------------------------------- one replay arm
 def replay_arm(dmd, new, cache_rows, query, qnames, d, work, name, stock, *,
                use_dplus=True, use_halo=True, use_query_halo=True, before=16, after=32, naive=False):
+    arm_t0 = time.monotonic()  # end-to-end update wall for this arm (prep + builds + searches + filter)
     pin = EXPECT["new"]["letters"]
     sel = (d["delta"] | d["nchanged"]) if use_dplus else set(d["delta"])
     pos = {e[0]: i for i, e in enumerate(new)}
@@ -135,6 +136,7 @@ def replay_arm(dmd, new, cache_rows, query, qnames, d, work, name, stock, *,
     raw = body(out) if U and keep_q else []
     rows = [r for r in raw if r.split("\t")[0] in candidate_queries
             and r.split("\t")[1] in U_names]
+    t["arm_wall_s"] = time.monotonic() - arm_t0  # stops before any comparison against stock
     (work / f"{name}_filtered.m8").write_text("".join(r + "\n" for r in rows))
     from collections import Counter
     missing, extra = Counter(stock) - Counter(rows), Counter(rows) - Counter(stock)
@@ -184,12 +186,14 @@ def main() -> int:
     if R["diamond_md5"] != DIAMOND_MD5:
         return finish("CONTROLS_FAILED", "DIAMOND binary md5")
 
-    rel = {}
+    rel, t_parse = {}, {}
     for tag, fname in (("old", "uniprot_sprot_2026_01.fasta.gz"), ("new", "uniprot_sprot_2026_03.fasta.gz")):
         p = inp / fname
         if md5(p) != EXPECT[tag]["md5"]:
             return finish("CONTROLS_FAILED", f"{tag} md5")
+        t0 = time.monotonic()
         rel[tag] = read_fasta(p)
+        t_parse[tag] = time.monotonic() - t0
         n, l = len(rel[tag]), sum(len(e[2]) for e in rel[tag])
         if (n, l) != (EXPECT[tag]["entries"], EXPECT[tag]["letters"]):
             return finish("CONTROLS_FAILED", f"{tag} entries/letters {n}/{l}")
@@ -218,12 +222,14 @@ def main() -> int:
             return finish("CONTROLS_FAILED", f"duplicate identifiers: {tag}")
 
     # Stock searches
-    dbs = {}
+    dbs, t_stock_build = {}, {}
     for tag, rec in (("old", old), ("new", new)):
         fa = work / f"full_{tag}.faa"
+        t0 = time.monotonic()
         if not fa.is_file():
             write_fasta(rec, fa)
         dbs[tag] = dmd.makedb(fa)
+        t_stock_build[tag] = time.monotonic() - t0  # FASTA write + makedb of the full release
     t_old = dmd.search(dbs["old"], query, work / "S_old.m8", None)
     t_new = dmd.search(dbs["new"], query, work / "S_new.m8", None)
     dmd.search(dbs["new"], query, work / "S_new2.m8", None)
@@ -233,8 +239,10 @@ def main() -> int:
     if stock != body(work / "S_new2.m8"):
         return finish("CONTROLS_FAILED", "S_new != S_new2")
 
-    # Diff
+    # Diff (timed: part of the update path)
+    t0 = time.monotonic()
     d = diff(old, new, 16, 32)
+    t_diff = time.monotonic() - t0
     d48 = diff(old, new, 48, 48)
     N = len(new)
     R["diff"] = {"delta": len(d["delta"]), "removed": len(d["removed"]),
@@ -243,17 +251,41 @@ def main() -> int:
                  "nchanged_cause": d["cause"]}
 
     args = dict(dmd=dmd, new=new, cache_rows=cache, query=query, qnames=qnames, work=work, stock=stock)
-    R["P"] = replay_arm(d=d, name="P", **args)
-    R["P_noquery"] = replay_arm(d=d, name="Pnq", use_query_halo=False, **args)
+    # Four halo combinations (reference x query), all with D+ selection at 16/32.
+    R["P"] = replay_arm(d=d, name="P", **args)                                          # both
+    R["P_noquery"] = replay_arm(d=d, name="Pnq", use_query_halo=False, **args)          # reference only
+    R["P_nohalo"] = replay_arm(d=d, name="Pn", use_halo=False, **args)                  # query only
+    R["P_neither"] = replay_arm(d=d, name="Pnn", use_halo=False, use_query_halo=False, **args)  # neither
+    # Descriptive only
     R["P_delta"] = replay_arm(d=d, name="Pd", use_dplus=False, **args)
-    R["P_nohalo"] = replay_arm(d=d, name="Pn", use_halo=False, **args)
     R["P_48"] = replay_arm(d=d48, name="P48", before=48, after=48, **args)
     R["Naive"] = replay_arm(d=d, name="Nv", naive=True, **args)
+    R["halo_matrix"] = {k: {"ref_halo": R[k]["halo"], "query_halo": R[k]["query_halo"],
+                            "bodies_equal": R[k]["bodies_equal"],
+                            "missing_pairs": R[k]["missing_pairs"], "extra_pairs": R[k]["extra_pairs"],
+                            "tripwire": R[k]["tripwire_noncandidate_rows"]}
+                        for k in ("P", "P_noquery", "P_nohalo", "P_neither")}
 
+    # Timing: search-only, search+subset builds, and the full update path.
     tp = R["P"]["timing"]
     srch = tp["search_disc_s"] + tp["search_rep_s"]
-    R["speedup_indicative"] = {"searches_only": t_new / srch,
-                               "with_makedb": t_new / (srch + tp["makedb_disc_s"] + tp["makedb_rep_s"])}
+    builds = tp["makedb_disc_s"] + tp["makedb_rep_s"]
+    full_update = t_parse["new"] + t_diff + tp["arm_wall_s"]
+    full_update_with_old_parse = full_update + t_parse["old"]
+    stock_total = t_stock_build["new"] + t_new
+    R["timing"] = {
+        "stock_new": {"search_s": t_new, "fasta_write_and_makedb_s": t_stock_build["new"], "total_s": stock_total},
+        "update_P": {"searches_s": srch, "subset_builds_s": builds, "arm_wall_s": tp["arm_wall_s"],
+                     "parse_new_s": t_parse["new"], "parse_old_s": t_parse["old"], "diff_s": t_diff,
+                     "full_update_s": full_update, "full_update_with_old_parse_s": full_update_with_old_parse},
+        "excluded": "cache fill (S_old), stock comparison, arms other than P, d48 diff",
+    }
+    R["speedup_indicative"] = {
+        "searches_only": t_new / srch,
+        "with_subset_builds": t_new / (srch + builds),
+        "full_update_vs_stock_total": stock_total / full_update,
+        "full_update_with_old_parse_vs_stock_total": stock_total / full_update_with_old_parse,
+    }
 
     outcome, reason = classify(R)
     return finish(outcome, reason)
@@ -265,9 +297,17 @@ def classify(result):
         return "KILL", "two-axis replay differs from stock or tripwire fired"
     if result["stock"]["new_rows"] < 10_000:
         return "INCONCLUSIVE", "S_new < 10,000 rows"
+    # Each axis counts as exposed only if dropping that axis's halo (keeping the other) breaks exactness.
+    unexposed = []
     if result["P_noquery"]["bodies_equal"]:
-        return "INCONCLUSIVE", "no-query-halo arm exact: query coupling not exercised"
-    return "PASS", "two-axis replay exact; no-query-halo arm differs; tripwire 0"
+        unexposed.append("query axis (reference-only arm exact)")
+    if result["P_nohalo"]["bodies_equal"]:
+        unexposed.append("reference axis (query-only arm exact)")
+    if result["P_neither"]["bodies_equal"]:
+        unexposed.append("any axis (neither-halo arm exact)")
+    if unexposed:
+        return "INCONCLUSIVE", "neighbor coupling not exposed on: " + "; ".join(unexposed)
+    return "PASS", "two-axis replay exact; tripwire 0; each single-axis and neither-halo arm differs"
 
 
 

@@ -4,6 +4,14 @@ Prepared 2026-11-16. Registration is the git commit containing this protocol, ru
 synthetic checks; record that commit before the first DIAMOND search. No pilot 4b searches
 were used to choose this protocol. All outputs are PILOT / `not_a_result: true`.
 
+## Revision history (before any search)
+- `63dac2c`: initial registration (Codex).
+- Extension (this commit), reviewed before any pilot 4b search: adds the P_neither arm
+  (completing the 2×2 halo matrix); requires the controls to expose coupling on both axes, else
+  INCONCLUSIVE; adds full-update timing next to search-only timing; states that Δ⁺ tests are
+  separate. The draw, inputs, radii and main arm are unchanged. The registration of record is
+  the extension commit.
+
 ## Question and prior evidence
 Does cross-release replay preserve the complete new-release DIAMOND output when both the
 reference subset and the query subset carry their original file-order neighbors?
@@ -52,30 +60,40 @@ Each candidate's own neighborhood must be covered even when it is another candid
    output; order-only mismatches also fail equality.
 
 ## Arms
+**Halo matrix (all four combinations; Δ⁺ selection, 16/32):**
+| Arm | Reference halo | Query halo | Role |
+|---|---|---|---|
+| **P** | yes | yes | main |
+| **P_noquery** | yes | no | control: exposes the **query** axis |
+| **P_nohalo** | no (discovery and replay) | yes | control: exposes the **reference** axis |
+| **P_neither** | no | no | control: exposes any neighbor coupling |
+
+**Other arms (descriptive; they don't affect the outcome):**
 | Arm | Definition |
 |---|---|
 | S_old | Complete-query old stock/cache fill |
 | S_new, S_new2 | Complete-query new stock, two searches for determinism |
-| P | Main Δ⁺ discovery, reference halo and query halo, 16/32 |
-| P_noquery | Identical to P but replay only Q, without its query halo |
-| P_nohalo | Reference halos disabled in discovery and replay; query halo retained |
 | P_delta | Δ-only selection; both halos retained |
 | P_48 | 48/48 contexts and halos on both inputs |
 | Naive | Cached stable rows plus discovery rows, without replay |
 
-P_noquery is the required negative control. Other ablations are descriptive. In particular,
-P_nohalo isolates the reference halo; it differs from pilot 4's no-halo arm because the
-query halo is retained. If P_delta is exact, report “Δ⁺ was not exercised by this draw.”
-P_48 is a sensitivity check, not an opportunity to replace a failing main radius.
+The three non-P matrix arms are the controls. If P_delta is exact, report "Δ⁺ was not exercised by this
+draw." **Targeted tests of Δ⁺ necessity are a separate, separately registered pilot**; nothing
+here is evidence for or against Δ⁺. P_48 is a sensitivity check, not an opportunity to replace a
+failing main radius.
 
 ## Outcomes, in precedence order
 1. **CONTROLS_FAILED:** any input identity/count/uniqueness check fails, or S_new differs from
    S_new2. Missing inputs or a failed external command abort the run and cannot yield PASS.
 2. **KILL:** P differs from S_new (including ordering), or its noncandidate-pair tripwire is nonzero.
    This takes precedence over an unexercised negative control or insufficient row count.
-3. **INCONCLUSIVE:** fewer than 10,000 S_new rows, or P_noquery is byte-identical to S_new.
-   No-query-halo failure is an expectation, not a guarantee for a random draw.
-4. **PASS:** otherwise: P is byte-identical, tripwire zero, row floor met, and P_noquery differs.
+3. **INCONCLUSIVE:** fewer than 10,000 S_new rows, or the controls don't expose neighbor coupling
+   on **both** axes. That means any of: P_noquery byte-identical (query axis unexposed),
+   P_nohalo byte-identical (reference axis unexposed), or P_neither byte-identical. The reason
+   names the unexposed axis. Failure of the controls is an expectation, not a guarantee for a
+   random draw. An INCONCLUSIVE draw is not redrawn.
+4. **PASS:** otherwise: P is byte-identical to S_new as an ordered list of lines, tripwire zero,
+   row floor met, and all three control arms differ from S_new.
 
 A KILL is preserved. Diagnose missing/extra rows using saved outputs, candidate/selection
 membership, query neighborhoods and reference contexts. Any revised method or query draw
@@ -83,10 +101,20 @@ requires a separately registered follow-up; it cannot change this outcome.
 
 ## Recorded quantities and limits
 Record diff counts and cause breakdown, candidate and halo query counts, reference subset
-entries/letters, row/pair discrepancies, build/search times and indicative speedups (searches
-only; searches plus subset database builds). Cache fill and stock database builds are outside
-update timing. These estimates exclude Python preparation/filtering and are not end-to-end
-speed claims. Single laptop timings are descriptive.
+entries/letters, row/pair discrepancies, and the halo matrix.
+
+**Timing (arm P), reported side by side:**
+| Quantity | Update (P) | Stock (new release) |
+|---|---|---|
+| Search only | discovery + replay searches | full search |
+| + database builds | + subset FASTA writes and `makedb` | + full FASTA write and `makedb` |
+| **Full update** | parse new release + Δ/Δ⁺ diff + entire arm wall (candidate building, halos, query file, builds, searches, filtering) | full FASTA write + `makedb` + search |
+| Full update incl. old parse | the above + parse old release (an implementation that stores old hashes and contexts in the cache wouldn't pay this) | — |
+
+The reported speedups are search-only, with subset builds, full update vs. stock total, and full
+update including old parse vs. stock total. Excluded: cache fill (S_old), comparison against
+stock, arms other than P, and the 48/48 diff. Single laptop timings are descriptive, not
+speed claims.
 
 Raw-residue contexts may miss masking-induced changes near edited neighbors. Whole-record
 halos do not establish a universal bound on masking, blocking, ordering, or other tool behavior.
