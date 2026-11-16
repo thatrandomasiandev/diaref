@@ -92,7 +92,11 @@ replay lost. No option kept the *default* output and also made subset replay exa
   9 lines, all at block edges on the predicted side. With the halo: byte-identical for both halves.
   This supports sufficiency of this construction for these subsets, not a universal radius or
   minimality.
-- **Still open:** Δ⁺ necessity (pilot 4d, deferred); diff/parse cost (full update only 1.41×);
+- **Pilot 4d PASS** (`pilots/pilot4d_delta_plus/RESULT.md`; controlled deletion-only update, every 8th
+  entry, Δ = ∅): neighbor change created 2 new required pairs, both at the subject boundary on
+  the predicted side. Δ-only missed both; Δ⁺ candidate set = T exactly. Δ⁺ is *necessary in
+  principle*; it was never exercised in the real releases tested (pilots 4 and 4b).
+- **Still open:** diff/parse cost (full update only 1.41×);
   an independent query draw for 4c/4e-style interventions; UniRef scale.
 
 ## Claim boundaries (decide wording now, keep it all paper)

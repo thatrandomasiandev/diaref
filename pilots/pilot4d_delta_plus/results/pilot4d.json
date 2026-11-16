@@ -1,0 +1,161 @@
+{
+  "label": "PILOT",
+  "not_a_result": true,
+  "protocol": "PROTOCOL.md",
+  "reuses_pilot4b_queries": true,
+  "independent_draw": false,
+  "started_utc": "2026-11-16T22:14:07.117077+00:00",
+  "host": "Joshuas-MacBook-Pro-3.local",
+  "platform": "macOS-27.0-arm64-arm-64bit",
+  "source_sha256": {
+    "pilot4d_delta_plus/delta_plus_pilot4d.py": "30cf45a6e7d870594e48d0e43130606b2bbb20f0f81fe1700cb7daa00ce99e54",
+    "pilot4d_delta_plus/PROTOCOL.md": "8677471f8147da27314e255b850b9946fbec4c134db2c44754188bffbca5b2d7",
+    "pilot1_halo/halo_pilot1.py": "01d048ce789ac1f740b24f4d87935d21b0f9a20a6270954bc00b8e41558b5c57",
+    "pilot4c_query_axis/query_axis_pilot4c.py": "c8500e73cb5a09b3d988eae6bfae58e518440fd23f8542d42647015328985a69",
+    "pilot4_cross_release/cross_release_pilot4.py": "a3993f36909084b5c85744377aa6297170398b9012d53dd39fcb276966466bda"
+  },
+  "input_md5": {
+    "diamond": "f2671a9f9a3ab3e42c8e65bea223212b",
+    "new": "bc9d398533e6df582b563c6c03093bd0",
+    "q": "73885735a402007a416ddcc7ef8b694a"
+  },
+  "construction": {
+    "E0_entries": 575748,
+    "E1_entries": 503780,
+    "deleted": 71968,
+    "E1_letters": 182845096,
+    "delta": 0,
+    "N": 113628,
+    "N_frac": 0.22555083568224224,
+    "retained_ids_sha256": "a5fb5ad966b6536363463fb29bae58f69e4f19f9c515a36ca76ce17be083b914",
+    "nchanged_cause": {
+      "neighbor_removed_or_moved": 112725,
+      "short_entry_transitive": 903
+    }
+  },
+  "E0_dmnd_md5": "efb59b8bd46494c4c1edf504b6a3bfc5",
+  "E1_fasta_md5": "d483be0968e811facf8bd27031fe95a2",
+  "E1_dmnd_md5": "924bea9e23bbe2e44c5e8bdeddab1f2d",
+  "oracle": {
+    "S0_rows": 107092,
+    "S1_rows": 93618,
+    "S0_md5": "f113f1e4a6582c978df5d1a15e536fd3",
+    "S1_md5": "7388bda58bdb828133377c2fb5611e75",
+    "K": 107092,
+    "T": 93618,
+    "G": 2,
+    "lost_pairs_K_not_T": 13476,
+    "S0_wall_s": 17.636445583979366,
+    "S1_wall_s": 14.861999666987685
+  },
+  "selection": {
+    "C_delta": 93618,
+    "C_plus": 93618,
+    "F": 19555,
+    "F_not_in_T": 0,
+    "M_delta": 2,
+    "M_plus": 0,
+    "D_entries": 242386,
+    "D_letters": 89165579,
+    "discovery_makedb_s": 0.8324890420190059,
+    "discovery_search_s": 7.308828416018514,
+    "delta_only_discovery": "skipped (\u0394 = \u2205)"
+  },
+  "G_pairs": [
+    {
+      "qseqid": "WP_000587749.1",
+      "sseqid": "sp|Q45291|GALE_CORGL",
+      "subject_in_N": true,
+      "E0_index": 149640,
+      "E1_index": 130935,
+      "slen": 329,
+      "old_context": [
+        "FTSQLGDKAHSASRG\u0000",
+        "\u0000MEPIDDRIMVTGGAGYIGSHTVIELIEAGYT"
+      ],
+      "new_context": [
+        "DLWNWQTKNPQGFSA\u0000",
+        "\u0000MEPIDDRIMVTGGAGYIGSHTVIELIEAGYT"
+      ],
+      "qstart": 2,
+      "qend": 248,
+      "sstart": 3,
+      "send": 259,
+      "touches_subject_first_16": true,
+      "touches_subject_last_32": false
+    },
+    {
+      "qseqid": "WP_001146509.1",
+      "sseqid": "sp|Q2P3E1|LOLD_XANOM",
+      "subject_in_N": true,
+      "E0_index": 229774,
+      "E1_index": 201053,
+      "slen": 244,
+      "old_context": [
+        "ELNQGKLRELAPSAV\u0000",
+        "\u0000MNEIREAVVQTPEQATAVIRAEALAKTYAEG"
+      ],
+      "new_context": [
+        "ELNQGKLRELAPSAV\u0000",
+        "\u0000MNERSTPQALTGPVIRAERLGKTYSEGKLLT"
+      ],
+      "qstart": 280,
+      "qend": 484,
+      "sstart": 41,
+      "send": 237,
+      "touches_subject_first_16": false,
+      "touches_subject_last_32": true
+    }
+  ],
+  "M_delta_pairs": [
+    {
+      "qseqid": "WP_000587749.1",
+      "sseqid": "sp|Q45291|GALE_CORGL",
+      "subject_in_N": true,
+      "E0_index": 149640,
+      "E1_index": 130935,
+      "slen": 329,
+      "old_context": [
+        "FTSQLGDKAHSASRG\u0000",
+        "\u0000MEPIDDRIMVTGGAGYIGSHTVIELIEAGYT"
+      ],
+      "new_context": [
+        "DLWNWQTKNPQGFSA\u0000",
+        "\u0000MEPIDDRIMVTGGAGYIGSHTVIELIEAGYT"
+      ],
+      "qstart": 2,
+      "qend": 248,
+      "sstart": 3,
+      "send": 259,
+      "touches_subject_first_16": true,
+      "touches_subject_last_32": false
+    },
+    {
+      "qseqid": "WP_001146509.1",
+      "sseqid": "sp|Q2P3E1|LOLD_XANOM",
+      "subject_in_N": true,
+      "E0_index": 229774,
+      "E1_index": 201053,
+      "slen": 244,
+      "old_context": [
+        "ELNQGKLRELAPSAV\u0000",
+        "\u0000MNEIREAVVQTPEQATAVIRAEALAKTYAEG"
+      ],
+      "new_context": [
+        "ELNQGKLRELAPSAV\u0000",
+        "\u0000MNERSTPQALTGPVIRAERLGKTYSEGKLLT"
+      ],
+      "qstart": 280,
+      "qend": 484,
+      "sstart": 41,
+      "send": 237,
+      "touches_subject_first_16": false,
+      "touches_subject_last_32": true
+    }
+  ],
+  "M_plus_pairs": [],
+  "G_subject_in_N": 2,
+  "outcome": "PASS",
+  "reason": "\u0394-only omits 2 required pairs; \u0394\u207a omits none",
+  "finished_utc": "2026-11-16T22:15:31.273183+00:00"
+}
