@@ -83,3 +83,9 @@ raw context different.
 
 All cases run; there is no early stop on a counterexample. No changes to the case matrix, seeds or mutations after
 observing outputs. A general implication is claimed only if a source argument establishes it.
+
+## Amendment 1 (reporting bug; no change to cases, comparisons, controls or outcome rules)
+The first run of `run_registered.py` (registration `98752e8`) crashed while serializing its summary: a dictionary had
+tuple keys. It crashed at the first result write, so no outcome was produced or inspected. The crashed run's directory is
+kept as `work_registered_crashed_attempt1/` (not git-tracked) and was not examined. The fix only renames those keys to strings
+(`"LC_before"`, …). The rerun uses a fresh work directory with identical inputs, cases and rules.

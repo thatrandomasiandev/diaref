@@ -123,8 +123,8 @@ def run_axis(axis: str, sp, w: Path, R: dict) -> dict:
         "cases_internal_diff": len(cex),
         "cases_internal_diff_excluding_explored": sum(not p["explored_geometry"] for p in cex),
         "cases_self_diff": sum(p["internal_diff_self"] > 0 for p in test),
-        "by_category": {k: {"n": sum(p["cat"] == k[0] and p["side"] == k[1] for p in test),
-                            "internal_diff": sum(p["cat"] == k[0] and p["side"] == k[1] for p in cex)}
+        "by_category": {f"{k[0]}_{k[1]}": {"n": sum(p["cat"] == k[0] and p["side"] == k[1] for p in test),
+                                            "internal_diff": sum(p["cat"] == k[0] and p["side"] == k[1] for p in cex)}
                         for k in [("LC", "before"), ("LC", "after"), ("MX", "before"), ("MX", "after"), ("SH", "before"), ("SH", "after")]},
         "cases_focal_output_differs": sum(not p["focal_rows_equal"] for p in test),
         "cases_internal_diff_and_output_differs": sum(not p["focal_rows_equal"] for p in cex),
