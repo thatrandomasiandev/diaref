@@ -1,0 +1,7 @@
+pair 0 ['F', 'U']: T_F=19.27 T_U=9.98 T_M=2.45 s_warm=1.932 s_cold=1.551
+pair 1 ['F', 'U']: T_F=18.98 T_U=10.22 T_M=2.32 s_warm=1.857 s_cold=1.514
+pair 2 ['F', 'U']: T_F=19.15 T_U=10.22 T_M=2.33 s_warm=1.873 s_cold=1.526
+pair 3 ['U', 'F']: T_F=19.10 T_U=10.36 T_M=2.30 s_warm=1.843 s_cold=1.509
+pair 4 ['U', 'F']: T_F=19.30 T_U=9.95 T_M=2.34 s_warm=1.939 s_cold=1.570
+VALIDATED all 5 update and 5 full-rerun outputs equal stock; tripwire 0 throughout
+exit 0
