@@ -77,6 +77,11 @@ replay lost. No option kept the *default* output and also made subset replay exa
   record-subset invariance, **fails for DIAMOND**. It is restored only under a query halo. TARE
   v1's sample-only audit oracle is affected for DIAMOND.
 - Δ⁺ (neighbor-changed reference entries) was **not exercised** in pilot 4. Its necessity is open.
+- **Pilot 4b INCONCLUSIVE** (`pilots/pilot4b_two_axis/RESULT.md`): two-axis replay byte-identical on a
+  fresh draw (107,092 lines, tripwire 0). The reference halo was necessary (5 rows), but the query
+  axis was not exposed in this draw, and Δ⁺ was again not exercised. The full update was only 1.41× faster
+  than stock (search-only 2.71×) because the pure-Python diff takes 4.4 s. Query-side coupling still
+  rests on pilot 4's post-hoc diagnosis. It needs a targeted, registered test.
 
 ## Claim boundaries (decide wording now, keep it all paper)
 - **Not claimed:** first exact incremental BLAST. iBLAST reports 100% hit and E-value match for
