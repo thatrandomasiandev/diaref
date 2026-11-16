@@ -82,6 +82,11 @@ replay lost. No option kept the *default* output and also made subset replay exa
   axis was not exposed in this draw, and Δ⁺ was again not exercised. The full update was only 1.41× faster
   than stock (search-only 2.71×) because the pure-Python diff takes 4.4 s. Query-side coupling still
   rests on pilot 4's post-hoc diagnosis. It needs a targeted, registered test.
+- **Pilot 4c PASS** (`pilots/pilot4c_query_axis/RESULT.md`; reuses 4b's queries, full reference in
+  every arm): dropping every other query changed 32 lines across 11 queries in both halves. All 32
+  touch the query's first 16 or last 32 residues, and there were both losses and gains. Restoring
+  the neighbors restores exact output. The alternating halo equals the full query file, so this
+  shows dependence and restoration, **not** radius sufficiency. That needs a separate registration.
 
 ## Claim boundaries (decide wording now, keep it all paper)
 - **Not claimed:** first exact incremental BLAST. iBLAST reports 100% hit and E-value match for
