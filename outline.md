@@ -96,7 +96,13 @@ replay lost. No option kept the *default* output and also made subset replay exa
   entry, Δ = ∅): neighbor change created 2 new required pairs, both at the subject boundary on
   the predicted side. Δ-only missed both; Δ⁺ candidate set = T exactly. Δ⁺ is *necessary in
   principle*; it was never exercised in the real releases tested (pilots 4 and 4b).
-- **Still open:** diff/parse cost (full update only 1.41×);
+- **Performance engineering + frozen benchmark** (`benchmark/RESULT.md`): profiling found 4.0 s of a
+  4.27 s diff in one loop-invariant set rebuild. The optimized path is 27/27 equivalent to the frozen
+  path (Δ, N, all C_q, byte-identical subset files and output). Five paired runs, all exact with
+  tripwire 0: **median s_warm 1.88×, s_cold 1.53×** (manifest T_M ≈ 2.3 s, 48 MB). DIAMOND search
+  is now 6.2 of ≈10.1 s; batching the replay is the next lever. This is the development workload,
+  not held out.
+- **Still open:** replay batching / search reduction;
   an independent query draw for 4c/4e-style interventions; UniRef scale.
 
 ## Claim boundaries (decide wording now, keep it all paper)
