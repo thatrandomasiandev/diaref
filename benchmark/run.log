@@ -1,0 +1,7 @@
+pair 0 ['U', 'F']: T_F=19.01 T_U=10.09 T_M=2.30 s_warm=1.884 s_cold=1.535
+pair 1 ['F', 'U']: T_F=18.95 T_U=10.07 T_M=2.28 s_warm=1.882 s_cold=1.534
+pair 2 ['U', 'F']: T_F=19.28 T_U=10.01 T_M=2.28 s_warm=1.926 s_cold=1.568
+pair 3 ['U', 'F']: T_F=18.72 T_U=11.31 T_M=2.35 s_warm=1.654 s_cold=1.369
+pair 4 ['U', 'F']: T_F=19.22 T_U=10.42 T_M=2.45 s_warm=1.845 s_cold=1.494
+median s_warm 1.882  median s_cold 1.534
+exit 0
