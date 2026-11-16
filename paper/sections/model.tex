@@ -1,28 +1,217 @@
-\section{Bounded Neighbor Coupling}
+\section{Model}
 \label{sec:model}
-% ~1.5 pages. Notation follows the predecessor's problem model where possible (cite, restate briefly).
 
-\paragraph{Refining C2.}
-\todo{C2-b: row for $(r,e)$ depends on $E'$ only through $e$, pinned $g$, and bytes within $w$ of
-$e$'s boundaries in file order. C2-u: depends on rank/position among all entries $\Rightarrow$ refuse.}
+% Local notation for this section.
+\newcommand{\Pout}[2]{P(#1,#2;\theta)}
+\newcommand{\Cw}[3]{C_{#1}(#2;#3)}
+\newcommand{\pairs}{\operatorname{pairs}}
+\newcommand{\rowsof}[2]{\rho_{#1}(#2)}
 
-\paragraph{Halo.}
-\todo{Define $\halo{e}$: minimal run of file-order neighbors covering $w$ bytes per side, separators
-included; transitive for short entries.}
+\subsection{The reference computation}
+\label{sec:model:ref}
+A search tool maps an ordered query file $Q=(q_1,\dots,q_m)$ and an ordered reference file
+$E=(e_1,\dots,e_n)$ to an output body. Let $\theta$ fix everything else that can influence it: the
+binary's identity (its checksum) and every option, including the values we \emph{pin} below.
+We write
+\[
+  S=\Pout{Q}{E}
+\]
+for the complete ordered output body. Two bodies are \emph{equal} only if they are identical byte
+sequences: the same rows, in the same order, with the same multiplicity, numeric formatting and
+line endings. Every claim of exactness in this paper uses this equality. Comparisons never
+sort, parse or normalize output.
 
-\begin{proposition}[Exact halo merge]
-\label{prop:halo}
-\todo{Under C2-b with radius $\le w$, the predecessor's assumptions (D),(P),(K),(O),(C),(I), and
-(H) halo fidelity, replaying each $r$ over the order-preserving subset $C_r \cup \halo{C_r}$ and
-keeping only rows of $C_r$ yields $\mathrm{body}(P(R,E',o))$.}
+For a body $B$, $\pairs(B)$ is the set of (query identifier, subject identifier) pairs that occur in
+its rows. $\rowsof{q,e}{B}$ is the subsequence of rows of $B$ for that pair, in order. We assume
+identifiers are unique within $Q$ and within $E$ (checked by every runner).
+
+\subsection{Contexts and representations}
+\label{sec:model:ctx}
+The tool consumes each input as a serialized stream: records in file order, separated by one
+delimiter byte. For a record $x$ of an ordered input $X$ and a radius $w=(b,a)$, the \emph{boundary
+context} $\Cw{w}{x}{X}$ is the pair (the last $b$ bytes before $x$, the first $a$ bytes after $x$) of
+that stream, including delimiter bytes and truncated at the stream ends. We use separate radii for the
+two inputs, $w_Q=(b_Q,a_Q)$ for queries and $w_E=(b_E,a_E)$ for references.
+
+Two representations must be kept apart. The \emph{raw} context $\Cw{w}{x}{X}^{\mathrm{raw}}$ is
+computed from residue letters. It is what our implementation compares and constructs. The
+\emph{internal} context $\Cw{w}{x}{X}^{\mathrm{int}}$ is computed from the tool's internal encoding of each
+record (alphabet reduction, masking, block layout and padding). It is the context on which any
+locality property of the tool actually has to hold. We do \emph{not} assume the two coincide.
+Assumption~(R) below states exactly what we need.
+
+\subsection{Assumptions}
+\label{sec:model:assumptions}
+\begin{description}
+\item[(D) Determinism.] For fixed $(Q,E,\theta)$, $\Pout{Q}{E}$ is a fixed byte sequence.
+\item[(G) Global pinning.] Every reference-wide quantity that can affect any row's existence or bytes is
+  either fixed by $\theta$ to its full-release value or absent. For DIAMOND in our configuration,
+  the database size is pinned with \texttt{--dbsize}, and reporting is thresholded per pair by bit score
+  (\texttt{--min-score}), so whether a row exists does not depend on the size of the database.
+\item[(L) Bounded locality.] There are radii $w_Q,w_E$ such that for any ordered inputs $X\subseteq Q$
+  and $Y\subseteq E$ that contain $q$ and $e$ in their original relative order, if
+  \[
+    \Cw{w_Q}{q}{X}^{\mathrm{int}}=\Cw{w_Q}{q}{Q}^{\mathrm{int}},\quad
+    \Cw{w_E}{e}{Y}^{\mathrm{int}}=\Cw{w_E}{e}{E}^{\mathrm{int}},
+  \]
+  then the rows for that pair have the same content (possibly both empty):
+  \[
+    \rowsof{q,e}{\Pout{X}{Y}}=\rowsof{q,e}{\Pout{Q}{E}}.
+  \]
+\item[(O) Order preservation.] The position of rows in the body is a function of row content, the
+  relative order of queries in the query input, and the relative order of subjects in the reference
+  input. Hence, if row contents are preserved for a set of pairs and both inputs keep their original
+  relative order, those rows appear in the same relative order.
+\item[(R) Representation.] (i) The internal representation of a record depends only on that record and
+  $\theta$; in particular, it doesn't depend on its neighbors. (ii) Block layout and perimeter padding are the same
+  in the full and the subset runs (one reference block and one query block in our configuration).
+  Under (R), equal raw contexts made of \emph{whole} neighboring records imply equal internal contexts.
+\end{description}
+(L) replaces the predecessor's record-subset invariance~\cite{tare}, which is false for DIAMOND: removing
+neighboring queries changes other queries' output even against the full reference
+(Section~\ref{sec:model:evidence}). (L) is a hypothesis about the tool. No finite set of runs proves it
+(Section~\ref{sec:model:probes}).
+
+\subsection{Cross-release selection}
+\label{sec:model:select}
+Let $E_0\rightarrow E_1$ be a release update. An entry's identity is
+$h(e)=\mathrm{SHA256}(\mathrm{header}(e)\,\|\,\texttt{\textbackslash n}\,\|\,\mathrm{sequence}(e))$, exactly the
+implemented rule. Any header or sequence edit changes it. Define
+\begin{align*}
+  \Delta &=\{e\in E_1: h(e)\notin h(E_0)\},\\
+  N &=\{e\in E_1\setminus\Delta:\ \Cw{w_E}{e}{E_0}^{\mathrm{raw}}\neq\Cw{w_E}{e}{E_1}^{\mathrm{raw}}\},\\
+  \dplus &=\Delta\cup N .
+\end{align*}
+For $e\in N$, the context on the left is taken at $e$'s position in $E_0$.
+
+\paragraph{Deleted entries.} An entry removed from $E_0$ has no rows in the new output, so cached pairs on it
+are dropped: $C_q$ below requires $e\in E_1$. A deletion can still affect \emph{surviving} entries in two
+ways. It can change reference-wide quantities, which (G) neutralizes. It can also change the bytes
+next to its former neighbors, which then differ in context and fall into $N$. Under (L), there is no third
+path.
+
+\paragraph{Cache and discovery.} Let $K=\pairs(\Pout{Q}{E_0})$ be the cached pairs, computed with the
+\emph{complete} ordered $Q$. Discovery searches all of $Q$ against $D=\dplus\cup H_{E}(\dplus)$ (the halo
+$H$ is defined below), with globals pinned to $E_1$. $F_{\dplus}$ is the set of discovered pairs whose subject is
+in $\dplus$. The candidate set of a query is
+\begin{align*}
+  C_q=\;&\{e:(q,e)\in K,\ e\in E_1\setminus\dplus\}\\
+  \cup\;&\{e:(q,e)\in F_{\dplus}\}.
+\end{align*}
+
+\paragraph{Candidate completeness.} With $S=\Pout{Q}{E_1}$, completeness is the property
+\begin{equation}
+  (q,e)\in\pairs(S)\ \Rightarrow\ e\in C_q. \tag{CC}
+\end{equation}
+\begin{lemma}[Completeness]
+\label{lem:cc}
+Under (D), (G), (L), (R), and raw-context sufficiency for $N$ (obligation O3, Section~\ref{sec:discussion}), (CC) holds.
+\end{lemma}
+\begin{proof}
+Take $(q,e)\in\pairs(S)$. If $e\in\dplus$: $D$ contains $e$ together with whole-record neighbors covering
+$w_E$ in $E_1$'s order, so $e$'s internal context in $D$ equals its context in $E_1$ (by (R)). $q$'s context is
+unchanged because $Q$ is complete. By (G) and (L), the rows for $(q,e)$ are the same in discovery as in $S$, so
+$(q,e)\in F_{\dplus}$. If $e\notin\dplus$: then $e\in E_1\setminus\Delta$ is byte-identical to an entry of $E_0$.
+Its raw context is unchanged, and by O3 its internal context is unchanged too. The query file and
+the pinned quantities are the same, so by (L), with (G) making row existence independent of the
+release size, $(q,e)$ has the same rows against $E_0$ as against $E_1$. Hence $(q,e)\in K$ and $e\in C_q$.
+\end{proof}
+Pair identity suffices for selection. Row \emph{bytes} (for example E-values) may differ between
+$E_0$ and $E_1$, which is why cached rows are never reused; they are recomputed by replay.
+
+\subsection{Replay and the main proposition}
+\label{sec:model:replay}
+\paragraph{Halos.} For an ordered input $X$ and an index set $I$, $H_w(I)$ adds, for each $x\in I$, the
+consecutive predecessors of $x$ in $X$ until their lengths plus one delimiter each reach $b$ (or the start of
+$X$), and likewise successors until $a$ (or the end). Records already in $I$ count toward the
+walk. The subset $I\cup H_w(I)$ is emitted in $X$'s original order. Because the added records are contiguous
+with $x$ and whole, $\Cw{w}{x}{I\cup H_w(I)}^{\mathrm{raw}}=\Cw{w}{x}{X}^{\mathrm{raw}}$ for every $x\in I$. Our runners
+check this construction directly.
+
+\paragraph{Replay.} Let $A=\{q: C_q\neq\varnothing\}$ and $U=\bigcup_q C_q$. Define
+\[
+  Q'=A\cup H_{Q}(A),\qquad E'=U\cup H_{E}(U),
+\]
+both in original order, and run $R=\Pout{Q'}{E'}$ with globals pinned to $E_1$. The implemented filter
+keeps a row $r$ of $R$ if and only if
+\[
+  \mathrm{query}(r)\in A\quad\text{and}\quad\mathrm{subject}(r)\in U,
+\]
+preserving order and bytes. Write $\pi_{A\times U}(R)$ for the result. The filter does \emph{not} enforce
+$\mathrm{subject}(r)\in C_{\mathrm{query}(r)}$. Instead, the \emph{tripwire}
+\[
+  \tau=\bigl|\{r\in\pi_{A\times U}(R):\ \mathrm{subject}(r)\notin C_{\mathrm{query}(r)}\}\bigr|
+\]
+counts such rows. They stay in the output (and so in the comparison), and any $\tau>0$ is reported as a failure.
+
+\begin{proposition}[Exact replay]
+\label{prop:replay}
+Assume (D), (G), (L), (O), (R), and (CC). Then $\pi_{A\times U}(\Pout{Q'}{E'})=\Pout{Q}{E_1}$ (byte equality), and
+$\tau=0$.
 \end{proposition}
 \begin{proof}
-\todo{}
+Let $S=\Pout{Q}{E_1}$ and $R=\Pout{Q'}{E'}$.
+
+\emph{(1) Completeness: every row of $S$ lies in $A\times U$.} Let $r\in S$ with pair $(q,e)$. By (CC),
+$e\in C_q$. So $C_q\neq\varnothing$, which gives $q\in A$, and $e\in U$.
+
+\emph{(2) Output-content fidelity on $A\times U$.} For $q\in A$ and $e\in U$, the halo construction
+gives equal raw contexts in $Q'$ and $Q$, and in $E'$ and $E_1$, built from whole records. By (R)
+the internal contexts are equal too. By (G) and (L), $\rowsof{q,e}{R}=\rowsof{q,e}{S}$. This holds for every pair in $A\times U$,
+including pairs whose row sequence is empty in both.
+
+\emph{(3) Exclusion of unwanted rows.} Rows of $R$ whose query is a halo-only query ($\notin A$), or whose
+subject is a halo-only entry ($\notin U$), are removed by the filter. Their contexts may be truncated, so
+nothing is claimed about their content. They correspond to no row of $S$ that must be kept, by (1). Every
+retained row has its pair in $A\times U$, and by (2) its content equals that pair's rows in $S$. So the
+retained rows, as a multiset, are exactly the rows of $S$ on $A\times U$, which by (1) are all rows of $S$.
+
+\emph{(4) Serialization.} $Q'$ and $E'$ keep the original relative order of $A$ and $U$. By (O),
+rows with preserved content appear in the same relative order in $R$ as in $S$, and the filter keeps the order.
+So $\pi_{A\times U}(R)=S$ byte for byte. Finally, any row counted by $\tau$ would, by (2), be a row of $S$ for a pair
+$(q,e)$ with $e\notin C_q$, which contradicts (CC). So $\tau=0$.
 \end{proof}
 
-\paragraph{Selection under neighbor change.}
-\todo{$\dplus = \Delta \cup \{e \in S : \halo{e} \cap (\Delta \cup \text{removed}) \neq \emptyset\}$;
-candidate completeness requires selecting over \dplus, not $\Delta$.}
+\paragraph{What the tripwire does and doesn't certify.} $\tau>0$ \emph{falsifies} (CC) (or (L)) for a
+pair inside $A\times U$: the run is reported as a failure, never silently filtered. $\tau=0$ is \emph{not} evidence of
+completeness. A missed pair whose subject lies outside $U$, or whose query lies outside $A$, produces no row in
+$R$ and so cannot trip $\tau$. Completeness rests on Lemma~\ref{lem:cc}'s assumptions and on the direct tests in
+Section~\ref{sec:model:evidence}.
 
-\paragraph{Refusal.}
-\todo{R1--R6 as in the predecessor; new R7: radius not established, or escalation pad at $2w$ changes a line.}
+\subsection{What finite probes can and cannot show}
+\label{sec:model:probes}
+A proposed bound $w$ is \emph{declared}: here, from the DIAMOND~2.2.5 source, where the stage-1
+fingerprint reads 16 bytes before and 32 after each seed. It is never \emph{inferred} as sufficient
+from runs. A finite probe can \emph{falsify} a bound: if enlarging a halo beyond $w$, or restoring
+removed neighbors, changes a retained row, then (L) fails at $w$ for that input. Agreement on finitely many
+inputs cannot establish (L) for all inputs, because a coupling can be rare (pilot~4 saw it in 2 of 1{,}000 queries;
+pilot~4b in none). A claim of universal sufficiency would need an argument about the tool itself,
+for example a source-level proof that no code path reads beyond $w$ across a record boundary, together with (R).
+We do not make that claim.
+
+\subsection{Assumptions and evidence}
+\label{sec:model:evidence}
+Table~\ref{tab:evidence} maps each assumption to the pre-registered evidence. None of it establishes a
+universal radius.
+
+\begin{table*}[t]
+\caption{Evidence for the model's assumptions. ``Reused'' marks inputs already evaluated in an earlier
+step; ``constructed'' marks a synthetic release update. All runs: DIAMOND~2.2.5, fixed options, Swiss-Prot,
+one laptop.}
+\label{tab:evidence}
+\small
+\begin{tabular}{p{0.21\textwidth}p{0.20\textwidth}p{0.49\textwidth}}
+\toprule
+Assumption / claim & Evidence & Scope and caveats \\
+\midrule
+(L) reference side; halo $H_E$ restores output & Pilots~1 and 4b & Pilot~1: one release, 300 queries (TARE v1's failing case); random padding of equal size did not fix it. Pilot~4b: fresh draw, real 2026\_01$\rightarrow$2026\_03 update, reference-only halo removal lost 5 rows. Exact with both halos. \\
+(L) query side: dependence & Pilot~4c & Reused 4b queries; full reference in every arm; 11/1{,}000 queries changed (32 lines). The halo there equalled the whole file, so it shows dependence and restoration only. \\
+$H_Q$ sufficiency on tested subsets & Pilot~4e & Reused 4b queries; a strict-subset halo ($\approx$75\% of $Q$) restored exact output for two block partitions. Says nothing about minimality or other inputs. \\
+(CC) needs \dplus, not $\Delta$ & Pilot~4d & Constructed deletion-only update ($\Delta=\varnothing$); reused 4b queries; $\Delta$-only selection missed 2 required pairs, \dplus missed none. Real releases tested so far never exercised \dplus. \\
+Proposition~\ref{prop:replay} end to end & Pilot~4b & Fresh draw; byte-identical; $\tau=0$. \\
+Implementation equivalence & Engineering checks & Optimized path equals frozen path on $\Delta$, $N$, every $C_q$, ordered subset files, and output (27/27 checks; development workload). \\
+Exactness of the optimized update on unseen queries & Independent validation & Disjoint 1{,}000-query draw; 5/5 runs byte-identical to stock, $\tau=0$. Same release pair, machine and binary as development. \\
+(R), O3, block layout & --- & Not tested. Open obligations (Section~\ref{sec:discussion}). \\
+\bottomrule
+\end{tabular}
+\end{table*}

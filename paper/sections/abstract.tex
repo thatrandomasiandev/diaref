@@ -1,12 +1,14 @@
-% ~150-200 words. Fill numbers only after the locked campaign.
+% ~150-200 words. Headline numbers only after the paper's locked campaign; no provisional speed claims.
 Biologists re-annotate genomes after every reference-database release, although most entries
 do not change. A prior wrapper, \tare~\cite{tare}, reruns unmodified search programs only on
-entries that can matter, pinning the program's database-size setting so the binary itself
+entries that can matter, pinning the program's database-size setting so that the binary itself
 prints full-run output, and refuses when that contract is falsified. It refused DIAMOND, the
-default aligner of many metagenomic pipelines, because DIAMOND's first filter reads bytes of the
-neighboring database entry.
-We observe that this coupling is \emph{bounded}: it reaches a fixed number of bytes.
-\sys replays each candidate inside a \emph{halo} of its original file-order neighbors,
-infers the halo radius by probing, extends selection to stable entries whose neighborhood
-changed, and refuses options whose coupling is unbounded, such as top-$N$ hit limits.
-\todo{headline: lines compared / 0 differ; median speedup [CI] on Swiss-Prot \tbd; refusal controls.}
+default aligner of many metagenomic pipelines, because DIAMOND's first filter reads bytes across
+record boundaries. We show that this read reaches both inputs: a query's output depends on the
+neighboring \emph{queries} as well as the neighboring reference entries. We model the dependence
+as bounded locality under declared radii, a hypothesis about the tool rather than a property inferred
+from runs. Under that hypothesis, and stated assumptions on determinism, global pinning,
+representation and output order, \sys's two-axis halo replay provably reproduces the stock output
+byte for byte. Its neighbor-aware selection \dplus{} is required for completeness even when no
+entry is edited. Finite probes can falsify a declared radius but cannot establish it.
+\todo{Evaluation summary: lines compared / differing; refusal controls; timing from the locked campaign.}

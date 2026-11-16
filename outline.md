@@ -112,7 +112,7 @@ replay lost. No option kept the *default* output and also made subset replay exa
   published it).
 - **Claimed:** (1) a coupling class, *bounded neighbor coupling*, with an exactness condition;
   (2) halo replay, which makes an unmodified order-coupled binary byte-identical across releases
-  that edit, delete, and re-threshold; (3) runtime inference and falsification of the halo radius;
+  that edit, delete, and re-threshold; (3) declared radii with falsification probes (probes cannot establish sufficiency; see paper/CLAIM_CHANGES.md);
   (4) a mapped refusal boundary for BLAST+/DIAMOND options with unbounded coupling
   (`max_target_seqs`, possibly CBS); (5) a pre-registered evaluation.
 - Keep TARE's split: conditional exactness under a contract ≠ probabilistic audit.
@@ -166,7 +166,7 @@ replay lost. No option kept the *default* output and also made subset replay exa
 ## 4. Design (~2 pages)
 - 4.1 Diff and **neighbor-change set**: stable entries whose file-order neighborhood changed are
   treated as changed for selection (Δ⁺).
-- 4.2 **Radius inference:** probe with halos of radius w ∈ {0, 8, 16, 32, 64, …} bytes (or entries).
+- 4.2 **[Superseded 2026-11-16: radii are declared, probes only falsify; see paper/sections/model.tex] Radius inference:** probe with halos of radius w ∈ {0, 8, 16, 32, 64, …} bytes (or entries).
   The smallest w where replay equals stock on the probe sample is ŵ. Ship with a safety margin
   (e.g. 2ŵ) and record ŵ in the contract. Static hint: the binary's documented or known window
   (16/32) can seed the search, but the probe must confirm it.
@@ -192,7 +192,7 @@ a must-fail case, and a line floor.
 - **Q1 Exactness (DIAMOND).** Swiss-Prot 2026_01→2026_03 (TARE v1's pair), plus a release chain,
   plus a UniRef50 or larger pair if compute allows. Fresh genomes drawn by seed. Report lines
   compared and lines differing. Ablation: halo off reproduces v1's 6/31,377 and 22/227,223 losses.
-- **Q2 Radius inference.** Does ŵ match the source-code window? Sweep w and plot differing lines
+- **Q2 [Superseded: now "Do probes falsify undersized bounds?"] Radius inference.** Does ŵ match the source-code window? Sweep w and plot differing lines
   versus w (expect a step at the true window). Synthetic tools with known radii (extend v1's
   synthetic scorer with a configurable window) for ground truth.
 - **Q3 Speed and cost model.** Extend Eq. (2) with Δ⁺ inflation and a halo/prep term:

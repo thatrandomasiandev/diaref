@@ -1,19 +1,35 @@
 \section{Design}
 \label{sec:design}
-% ~2 pages.
+% ~2 pages. Implements Section~\ref{sec:model}; every step is checked or refused, never assumed.
 
-\subsection{Diff and neighbor-change set}
-\todo{Compute $\Delta$ by strict entry hash, then \dplus from file-order adjacency in $E'$.}
+\subsection{Declared bounds}
+The radii $w_Q$ and $w_E$ are declared data in the command contract, never program names in the core. For
+DIAMOND~2.2.5 we declare $w_Q=w_E=(16,32)$ from source inspection (Section~\ref{sec:model:probes}). \sys does
+\emph{not} infer a sufficient radius from runs. Probes are used only to \emph{falsify} a declared bound
+(Section~\ref{sec:design:check}).
 
-\subsection{Radius inference}
-\todo{Probe halos $w \in \{0,8,16,32,64,\dots\}$; smallest exact $\hat w$; ship $2\hat w$; record in contract.}
+\subsection{Release diff and neighbor-change set}
+\todo{Strict identity hash $h$ (Section~\ref{sec:model:select}); $\Delta$; removed entries; raw contexts
+$C_{w_E}$ from one delimiter-joined stream; $N$ and $\dplus=\Delta\cup N$. Old-release hashes and contexts may
+come from a manifest bound to the old source checksum, schema, identity rule, context
+representation and radii. An incompatible or corrupted manifest is rejected.}
 
-\subsection{Halo construction}
-\todo{Order-preserving subset FASTA; rebuild \texttt{.dmnd}; pin \texttt{--dbsize}; block-size policy.}
+\subsection{Discovery and candidates}
+\todo{Search the complete ordered $Q$ against $\dplus\cup H_E(\dplus)$ with globals pinned; keep pairs on
+$\dplus$; build $C_q$ exactly as defined in Section~\ref{sec:model:select}. Cached rows are never reused.}
+
+\subsection{Two-axis replay}
+\todo{$A$, $U$; $Q'=A\cup H_Q(A)$ and $E'=U\cup H_E(U)$ in original order; one replay search; keep rows with
+query in $A$ and subject in $U$; report the tripwire $\tau$ and fail on $\tau>0$
+(Proposition~\ref{prop:replay}).}
 
 \subsection{Check or refuse}
-\todo{Halo-escalation pad (replaces neighbor pad), random pads, $s{=}299$ audit unchanged; tripwire on surviving halo-only rows.}
+\label{sec:design:check}
+\todo{Falsification probes: escalation pads beyond the declared radius on both axes, plus the
+predecessor's random pads and sampled audit. The audit oracle must itself carry a query halo, because
+sample-only stock is a query subset, and (L) replaces record-subset invariance. Any change refuses.
+Passing these finite checks does not establish (L).}
 
 \subsection{Option gate}
-\todo{Declared-as-data unbounded options: DIAMOND \texttt{--max-target-seqs N>0}, \texttt{--top};
-BLAST+ \texttt{-max\_target\_seqs}; CBS pending pilot.}
+\todo{Declared-as-data options with unbounded coupling (DIAMOND \texttt{--max-target-seqs N>0}, \texttt{--top};
+BLAST+ \texttt{-max\_target\_seqs}; CBS pending) refuse at contract time.}
