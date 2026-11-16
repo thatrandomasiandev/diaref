@@ -15,3 +15,5 @@ engineering/work*/
 benchmark/work*/
 regen/
 validation/work*/
+diagnostics/*/work*/
+diagnostics/*/diamond-diag

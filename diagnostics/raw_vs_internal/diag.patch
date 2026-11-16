@@ -1,0 +1,55 @@
+--- a/src/search/stage0.cpp	2026-11-16 15:14:44
++++ b/src/search/stage0.cpp	2026-11-16 15:14:44
+@@ -20,6 +20,9 @@
+ #include <thread>
+ #include <utility>
+ #include <atomic>
++#include <cstdlib>
++#include <fstream>
++#include <vector>
+ #include "search.h"
+ #include "search/seed_array/seed_array.h"
+ #include "data/frequent_seeds.h"
+@@ -97,6 +100,34 @@
+ 	statistics += work_set->stats;
+ }
+ 
++// DIAGNOSTIC (not upstream): dump, for every record of a block's packed sequence buffer, the bytes
++// [ptr-16, ptr+len+32) after applying letter_mask(), i.e. the byte values FingerPrint::load() compares.
++// Active only when DIAMOND_DIAG_DIR is set; DIAMOND_DIAG_QUERY / DIAMOND_DIAG_TARGET select the axis.
++// Format: uint32 n; then per record: uint32 len, (len + 48) bytes.
++static void diag_dump(const SequenceSet& seqs, const std::string& path) {
++	std::vector<char> buf;
++	const uint32_t n = (uint32_t)seqs.size();
++	buf.insert(buf.end(), (const char*)&n, (const char*)&n + 4);
++	for (size_t i = 0; i < seqs.size(); ++i) {
++		const Letter* p = seqs.ptr(i);
++		const uint32_t len = (uint32_t)seqs.length(i);
++		buf.insert(buf.end(), (const char*)&len, (const char*)&len + 4);
++		for (long k = -16; k < (long)len + 32; ++k)
++			buf.push_back((char)letter_mask(p[k]));
++	}
++	std::ofstream f(path, std::ios::binary);
++	f.write(buf.data(), (std::streamsize)buf.size());
++}
++
++static bool diag_done = false;
++static void diag_maybe_dump(Search::Config& cfg) {
++	const char* d = std::getenv("DIAMOND_DIAG_DIR");
++	if (!d || diag_done) return;
++	diag_done = true;
++	if (std::getenv("DIAMOND_DIAG_QUERY")) diag_dump(cfg.query->seqs(), std::string(d) + "/query.bin");
++	if (std::getenv("DIAMOND_DIAG_TARGET")) diag_dump(cfg.target->seqs(), std::string(d) + "/target.bin");
++}
++
+ template<typename SeedLoc>
+ void search_shape(int sid, int query_block, unsigned query_iteration, char *query_buffer, char *ref_buffer, Search::Config& cfg, const HashedSeedSet* target_seeds)
+ {
+@@ -189,6 +220,7 @@
+ 			seedp_mask(cfg.seedp_bits)
+ 		};
+ 
++		diag_maybe_dump(cfg);
+ 		timer.go("Searching alignments");
+ 		seedp = 0;
+ 		threads.clear();
