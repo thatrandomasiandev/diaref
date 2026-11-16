@@ -11,3 +11,5 @@ paper/*.out
 paper/main.pdf
 .DS_Store
 __pycache__/
+engineering/work*/
+benchmark/work*/

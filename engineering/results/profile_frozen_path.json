@@ -1,0 +1,27 @@
+{
+  "label": "ENGINEERING_PROFILE",
+  "not_a_benchmark": true,
+  "stages_s": {
+    "parse_new": 1.8483700419892557,
+    "parse_old": 1.8709036669752095,
+    "diff": 4.2744905420113355,
+    "select": 0.24354312499053776,
+    "halo": 0.05881687602959573,
+    "write": 0.11079387500649318,
+    "build": 0.3428958329895977,
+    "search": 6.1967214989999775,
+    "filter": 0.11645312601467595
+  },
+  "summed_s": 15.062988585006678,
+  "total_elapsed_s": 15.063409791997401,
+  "unaccounted_s": 0.00042120699072256684,
+  "output_equals_stock": true,
+  "tripwire": 0,
+  "sizes": {
+    "delta": 10239,
+    "nchanged": 6046,
+    "disc_entries": 32382,
+    "rep_entries": 92582,
+    "replay_queries": 992
+  }
+}

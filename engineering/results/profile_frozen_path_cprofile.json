@@ -1,0 +1,28 @@
+{
+  "label": "ENGINEERING_PROFILE",
+  "not_a_benchmark": true,
+  "stages_s": {
+    "parse_new": 1.8981627500033937,
+    "parse_old": 1.879551124991849,
+    "diff": 8.15797666698927,
+    "select": 0.24548016698099673,
+    "halo": 0.05589891699492,
+    "write": 0.10501325101358816,
+    "build": 0.34048125002300367,
+    "search": 6.239831125014462,
+    "filter": 0.11916945801931433
+  },
+  "summed_s": 19.041564710030798,
+  "total_elapsed_s": 19.042000666988315,
+  "unaccounted_s": 0.00043595695751719177,
+  "output_equals_stock": true,
+  "tripwire": 0,
+  "sizes": {
+    "delta": 10239,
+    "nchanged": 6046,
+    "disc_entries": 32382,
+    "rep_entries": 92582,
+    "replay_queries": 992
+  },
+  "diff_cprofile_top": "         10422154 function calls in 8.114 seconds\n\n   Ordered by: cumulative time\n   List reduced from 18 to 12 due to restriction <12>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        1    0.746    0.746    8.114    8.114 /Users/joshuaterranova/Desktop/Continuation to TARE/pilots/pilot4b_two_axis/two_axis_pilot4b.py:55(diff)\n     6046    4.011    0.001    4.011    0.001 /Users/joshuaterranova/Desktop/Continuation to TARE/pilots/pilot4b_two_axis/two_axis_pilot4b.py:72(<setcomp>)\n  1150375    0.764    0.000    1.520    0.000 /Users/joshuaterranova/Desktop/Continuation to TARE/pilots/pilot4b_two_axis/two_axis_pilot4b.py:35(ehash)\n        2    1.232    0.616    1.410    0.705 /Users/joshuaterranova/Desktop/Continuation to TARE/pilots/pilot4b_two_axis/two_axis_pilot4b.py:39(contexts)\n        1    0.090    0.090    0.881    0.881 /Users/joshuaterranova/Desktop/Continuation to TARE/pilots/pilot4b_two_axis/two_axis_pilot4b.py:57(<listcomp>)\n        1    0.084    0.084    0.813    0.813 /Users/joshuaterranova/Desktop/Continuation to TARE/pilots/pilot4b_two_axis/two_axis_pilot4b.py:56(<listcomp>)\n  1150375    0.384    0.000    0.384    0.000 {built-in method _hashlib.openssl_sha256}\n  1150375    0.286    0.000    0.286    0.000 {method 'hexdigest' of '_hashlib.HASH' objects}\n  4646086    0.145    0.000    0.145    0.000 {built-in method builtins.len}\n        1    0.101    0.101    0.101    0.101 /Users/joshuaterranova/Desktop/Continuation to TARE/pilots/pilot4b_two_axis/two_axis_pilot4b.py:58(<dictcomp>)\n  1150375    0.086    0.000    0.086    0.000 {method 'encode' of 'str' objects}\n        1    0.084    0.084    0.084    0.084 /Users/joshuaterranova/Desktop/Continuation to TARE/pilots/pilot4b_two_axis/two_axis_pilot4b.py:60(<setcomp>)\n\n\n"
+}
