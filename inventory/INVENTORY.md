@@ -53,3 +53,25 @@ Generated at commit `349c584`. Full per-file list with SHA-256: `working_files.j
 | search_output_evidence | 127 | 0.62 | rerun registered runner; searches were shown deterministic (S = S') |
 
 **Total ignored working data: 11.36 GB.**
+
+## Cleanup (2026-11-16; appended, original inventory unchanged)
+
+Script: `cleanup.py`. Full record: `cleanup_record.json` (every deleted path, bytes, inventory SHA-256),
+dry run: `cleanup_dry_run.json`.
+
+- **Deletion set:** inventory classes `derived_database` and `derived_fasta_or_manifest`, minus protected files.
+  Each file was checked before deletion: not a symlink, resolved path inside an allowed working directory
+  (`pilots/*/work`, `engineering/work*`, `benchmark/work`), and current SHA-256 equal to the inventory.
+  Files were deleted one by one; no directory was removed.
+- **Deleted:** 183 files, **10,488,750,169 bytes** (10.49 GB). **Skipped:** none (no mismatches, no symlinks, none missing).
+- **Protected beyond the class rule:** `pilots/pilot4b_two_axis/work/q1000.faa` (md5 `73885735…`). Registered
+  runners for pilots 4c/4d/4e and the benchmark read it directly. Downloaded inputs, the DIAMOND binary and build
+  tree, search outputs (`.m8`), logs, diagnostics, results, protocols, runners, tests and this inventory were not
+  candidates.
+- **Free space:** 17.96 GB before → 21.54 GB after (+3.58 GB). This is less than the bytes removed because macOS
+  Time Machine local snapshots of `/` (present at cleanup time) still reference the deleted blocks. They are released
+  when the system expires those snapshots. The snapshots were not touched.
+- **Remaining ignored working data:** ≈ 0.6 GB of search outputs and metadata in work dirs, plus the inputs
+  (≈ 0.2 GB) and the DIAMOND build tree.
+- **To regenerate a deleted file:** rerun its folder's registered runner. Database and output md5s recorded in
+  each `results/*.json` verify the rebuild.
