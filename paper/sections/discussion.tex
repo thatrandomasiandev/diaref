@@ -9,17 +9,20 @@ probes can only falsify them. The following obligations remain open:
 \begin{enumerate}
   \item[O1] \emph{Bounded locality (L) for all inputs.} No pilot establishes a universal radius. A source-level argument
   that no code path reads across a record boundary beyond $(16,32)$ on either input is not given.
-  \item[O2] \emph{Representation (R).} We assume each record's internal representation (alphabet reduction, masking)
-  depends only on that record. This was not verified in DIAMOND's source.
-  \item[O3] \emph{Raw-context sufficiency for $N$.} $N$ compares raw contexts. If a neighbor is edited outside the window
-  but its internal (masked) bytes inside the window change, $N$ misses the entry. A conservative alternative is to
-  mark an entry when any whole record overlapping its window changed.
+  \item[O2] \emph{Representation (R)(i).} \emph{Discharged for our configuration by the source:} encoding is per residue and tantan
+  masking is per record. Other masking modes and algorithms were not traced.
+  \item[O3] \emph{Raw-context sufficiency for $N$.} \emph{Falsified for our configuration} by a registered diagnostic on both axes
+  (Section~\ref{sec:model:select}). Completeness of the implemented selection therefore rests on an unproven assumption. The
+  record-level rule $N_{\mathrm{rec}}$ removes the dependence on O3 under (R)(i), but its inflation and end-to-end
+  exactness have not yet been evaluated.
   \item[O4] \emph{Block layout.} Our runs used one reference block and one query block. With several blocks,
   perimeter padding and block boundaries add context that the halos do not control.
   \item[O5] \emph{Output order (O).} Order preservation is assumed from observed byte equality, not derived from DIAMOND's
   sort and tie-break code.
-  \item[O6] \emph{Global pinning (G).} We pin the database size and rely on bit-score thresholds. Other reference-wide quantities
-  were not enumerated from source.
+  \item[O6] \emph{Global pinning (G).} We pin the database size and rely on bit-score thresholds. The source shows one more global:
+  DIAMOND's automatic algorithm choice depends on the database's actual size (double-indexed below 256\,M letters), not on
+  \texttt{--dbsize}. Swiss-Prot and its subsets stay double-indexed, but larger databases need \texttt{--algo} pinned. Other
+  reference-wide quantities were not enumerated.
   \item[O7] \emph{Identity edge cases.} Duplicate identical entries (equal hashes) and non-unique identifiers are rejected by
   the runners rather than handled in the model.
 \end{enumerate}

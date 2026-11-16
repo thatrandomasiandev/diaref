@@ -9,6 +9,9 @@ neighboring \emph{queries} as well as the neighboring reference entries. We mode
 as bounded locality under declared radii, a hypothesis about the tool rather than a property inferred
 from runs. Under that hypothesis, and stated assumptions on determinism, global pinning,
 representation and output order, \sys's two-axis halo replay provably reproduces the stock output
-byte for byte. Its neighbor-aware selection \dplus{} is required for completeness even when no
-entry is edited. Finite probes can falsify a declared radius but cannot establish it.
+byte for byte, given complete candidates. Neighbor-aware selection is required for completeness even
+when no entry is edited. Detecting neighbor change from raw residues is not enough: DIAMOND's
+default masking runs over whole records, so a neighbor edited outside the window can still change
+the bytes the filter reads. A record-level rule follows from the source. Finite probes can
+falsify a declared radius but cannot establish it.
 \todo{Evaluation summary: lines compared / differing; refusal controls; timing from the locked campaign.}

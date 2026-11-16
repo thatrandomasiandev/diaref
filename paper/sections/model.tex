@@ -66,6 +66,9 @@ Assumption~(R) below states exactly what we need.
   $\theta$; in particular, it doesn't depend on its neighbors. (ii) Block layout and perimeter padding are the same
   in the full and the subset runs (one reference block and one query block in our configuration).
   Under (R), equal raw contexts made of \emph{whole} neighboring records imply equal internal contexts.
+  For DIAMOND~2.2.5 in our configuration, (R)(i) is established from the source: tantan masking, enabled by
+  \texttt{--comp-based-stats 1}, is applied to each record separately and reads only that record. Encoding is
+  per residue. (R)(ii) is assumed.
 \end{description}
 (L) replaces the predecessor's record-subset invariance~\cite{tare}, which is false for DIAMOND: removing
 neighboring queries changes other queries' output even against the full reference
@@ -87,8 +90,8 @@ For $e\in N$, the context on the left is taken at $e$'s position in $E_0$.
 \paragraph{Deleted entries.} An entry removed from $E_0$ has no rows in the new output, so cached pairs on it
 are dropped: $C_q$ below requires $e\in E_1$. A deletion can still affect \emph{surviving} entries in two
 ways. It can change reference-wide quantities, which (G) neutralizes. It can also change the bytes
-next to its former neighbors, which then differ in context and fall into $N$. Under (L), there is no third
-path.
+next to its former neighbors, whose context then changes. Whether $N$ detects that change depends on how
+context is compared (see ``Raw contexts are not sufficient'' below). Under (L), there is no third path.
 
 \paragraph{Cache and discovery.} Let $K=\pairs(\Pout{Q}{E_0})$ be the cached pairs, computed with the
 \emph{complete} ordered $Q$. Discovery searches all of $Q$ against $D=\dplus\cup H_{E}(\dplus)$ (the halo
@@ -118,6 +121,24 @@ release size, $(q,e)$ has the same rows against $E_0$ as against $E_1$. Hence $(
 \end{proof}
 Pair identity suffices for selection. Row \emph{bytes} (for example E-values) may differ between
 $E_0$ and $E_1$, which is why cached rows are never reused; they are recomputed by replay.
+
+\paragraph{Raw contexts are not sufficient.} Lemma~\ref{lem:cc} needs O3: equal raw contexts imply equal internal
+contexts. For DIAMOND~2.2.5 in our configuration, O3 is \emph{false}. Tantan's forward--backward pass runs over a
+neighbor's whole sequence, so the masked letters of a neighbor near its boundary with $e$, which the fingerprint
+reads, can change when the neighbor is edited outside $e$'s raw window. A registered diagnostic with constructed
+length-preserving edits found changed fingerprint-visible bytes under equal raw contexts in 20 of 214 cases on the
+reference axis and 22 of 214 on the query axis. All controls passed. No focal record's own bytes changed, and no
+focal record's output changed in those cases (Table~\ref{tab:evidence}). Hence the implemented $N$ does not
+satisfy Lemma~\ref{lem:cc}'s hypothesis. A stable entry next to an \emph{edited} neighbor can have a changed
+internal context without entering $N$, so the lemma does not guarantee (CC) for the implemented selection.
+Replay (Proposition~\ref{prop:replay}, part~2) is unaffected, because halos carry whole, unchanged records.
+The query axis does not affect the method, because $Q$ is never changed between cache and update.
+
+A source-justified alternative, \emph{proposed but not yet evaluated}, compares whole records instead of residues.
+Let $R_{w}(e;X)$ be the ordered identities of all records overlapping $e$'s byte reach (16 before its start, 31 after its
+end), together with the delimiter and edge layout. Define
+$N_{\mathrm{rec}}=\{e\in E_1\setminus\Delta: R_w(e;E_0)\neq R_w(e;E_1)\}$. Under (R)(i), equal overlapping whole records
+imply equal internal context. So Lemma~\ref{lem:cc} holds with $N_{\mathrm{rec}}$ in place of $N$, without O3.
 
 \subsection{Replay and the main proposition}
 \label{sec:model:replay}
@@ -211,7 +232,9 @@ $H_Q$ sufficiency on tested subsets & Pilot~4e & Reused 4b queries; a strict-sub
 Proposition~\ref{prop:replay} end to end & Pilot~4b & Fresh draw; byte-identical; $\tau=0$. \\
 Implementation equivalence & Engineering checks & Optimized path equals frozen path on $\Delta$, $N$, every $C_q$, ordered subset files, and output (27/27 checks; development workload). \\
 Exactness of the optimized update on unseen queries & Independent validation & Disjoint 1{,}000-query draw; 5/5 runs byte-identical to stock, $\tau=0$. Same release pair, machine and binary as development. \\
-(R), O3, block layout & --- & Not tested. Open obligations (Section~\ref{sec:discussion}). \\
+(R)(i) per-record internal representation & Source (pinned commit) & Established for this configuration: tantan masks each record separately and reads only that record. Other $\theta$ not traced. \\
+O3: raw context $\Rightarrow$ internal context & Registered diagnostic & \textbf{False} on both axes: 20/214 (reference) and 22/214 (query) constructed cases with equal raw contexts but changed fingerprint-visible bytes; controls passed; no focal output change observed. Reused Swiss-Prot and validation queries; constructed neighbors and edits. \\
+(R)(ii) block layout & --- & Not tested. Open obligation (Section~\ref{sec:discussion}). \\
 \bottomrule
 \end{tabular}
 \end{table*}
