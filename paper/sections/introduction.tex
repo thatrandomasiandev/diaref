@@ -1,0 +1,26 @@
+\section{Introduction}
+\label{sec:intro}
+% ~1.25 pages. See outline.md §1.
+
+\todo{Problem: re-annotation after every release; RefSeq rolling re-annotation~\cite{refseq2021}.
+Keep short; cite \tare for full motivation.}
+
+\todo{What \tare did (two sentences, third person) and what it could not: DIAMOND and BLAST+ refused.}
+
+\todo{Why it matters: DIAMOND~\cite{diamond2021} is the default aligner in widely used pipelines.}
+
+\paragraph{The key idea.}
+\todo{The window is finite. Carry the neighbors (halo); keep only candidates' rows.}
+
+\paragraph{What is and is not new.}
+\todo{Not new: exact E-values for growth-only BLAST~\cite{iblast}; DIAMOND's block-size and order
+sensitivity~\cite{pastis}; the byte-window root cause~\cite{tare}. New: bounded-neighbor coupling class,
+halo replay, radius inference, \dplus selection, unbounded-option refusal map.}
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item \todo{C2-b coupling class and exact halo merge (Proposition~\ref{prop:halo}).}
+  \item \todo{\sys: halo construction, radius probe, \dplus selection, R7.}
+  \item \todo{Refusal map for options with unbounded coupling (DIAMOND \texttt{-k}, BLAST+ \texttt{-max\_target\_seqs}, CBS?).}
+  \item \todo{Pre-registered evaluation: exactness, speed, safety controls, comparison with iSeqSearch~\cite{iseqsearch}.}
+\end{itemize}

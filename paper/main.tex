@@ -1,0 +1,52 @@
+% EuroSys-style submission: SIGPLAN template, 10pt, two columns, anonymous review.
+% 12 pages of technical content + unlimited references.
+% For camera-ready: drop `review,anonymous`.
+\documentclass[sigplan,10pt,review,anonymous]{acmart}
+
+\settopmatter{printfolios=true,printccs=false,printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[]{}{}{}
+\acmYear{}
+\setcopyright{none}
+
+\usepackage{booktabs}
+\usepackage{xspace}
+\usepackage{amsmath}
+\usepackage{xcolor}
+
+% ---- Macros -------------------------------------------------------------
+\newcommand{\sys}{Halo\xspace}          % working name; must differ from TARE (EuroSys arXiv rule)
+\newcommand{\tare}{TARE\xspace}         % cite in third person only
+\newcommand{\dplus}{\ensuremath{\Delta^{+}}\xspace}
+\newcommand{\halo}[1]{\ensuremath{H_{w}(#1)}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\tbd}{\textcolor{red}{\textbf{TBD}}\xspace}
+
+\begin{document}
+
+\title{Halo Replay: Exact Cross-Release Re-annotation for Search Tools That Read Their Neighbors}
+% Alternatives: "Beyond the Pin: ..."; title must differ substantially from any arXiv version.
+
+\author{Anonymous Author(s)}
+\affiliation{\institution{Submission \#\tbd}\country{}}
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/model}
+\input{sections/design}
+\input{sections/implementation}
+\input{sections/evaluation}
+\input{sections/discussion}
+\input{sections/related}
+\input{sections/conclusion}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}

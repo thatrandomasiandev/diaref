@@ -1,0 +1,17 @@
+\section{Background}
+\label{sec:background}
+% ~1 page. Summarize TARE; do NOT reuse its text or figures.
+
+\subsection{Pinned replay and its contract}
+\todo{\tare~\cite{tare} in one paragraph, third person: entry diff, pin, candidate replay, pads,
+audit, refuse; coupling classes C0--C4.}
+
+\subsection{How DIAMOND reads its database}
+\todo{Double indexing, seed filters, fingerprint window (16\,B before / 32\,B after, v2.2.5,
+\texttt{src/search/hamming/finger\_print.h}), single-byte separators, block size, default
+\texttt{--max-target-seqs 25}~\cite{diamond2021}.}
+
+\subsection{Order dependence is a known hazard}
+\todo{\texttt{max\_target\_seqs} order dependence~\cite{shah2019}; order as tie-breaker and CBS on a
+limited subject set~\cite{madden2019}; DIAMOND block-size sensitivity~\cite{pastis}; MegaBLAST
+guards seed boundaries~\cite{megablast2008}---the contrast.}

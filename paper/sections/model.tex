@@ -1,0 +1,28 @@
+\section{Bounded Neighbor Coupling}
+\label{sec:model}
+% ~1.5 pages. Notation follows the predecessor's problem model where possible (cite, restate briefly).
+
+\paragraph{Refining C2.}
+\todo{C2-b: row for $(r,e)$ depends on $E'$ only through $e$, pinned $g$, and bytes within $w$ of
+$e$'s boundaries in file order. C2-u: depends on rank/position among all entries $\Rightarrow$ refuse.}
+
+\paragraph{Halo.}
+\todo{Define $\halo{e}$: minimal run of file-order neighbors covering $w$ bytes per side, separators
+included; transitive for short entries.}
+
+\begin{proposition}[Exact halo merge]
+\label{prop:halo}
+\todo{Under C2-b with radius $\le w$, the predecessor's assumptions (D),(P),(K),(O),(C),(I), and
+(H) halo fidelity, replaying each $r$ over the order-preserving subset $C_r \cup \halo{C_r}$ and
+keeping only rows of $C_r$ yields $\mathrm{body}(P(R,E',o))$.}
+\end{proposition}
+\begin{proof}
+\todo{}
+\end{proof}
+
+\paragraph{Selection under neighbor change.}
+\todo{$\dplus = \Delta \cup \{e \in S : \halo{e} \cap (\Delta \cup \text{removed}) \neq \emptyset\}$;
+candidate completeness requires selecting over \dplus, not $\Delta$.}
+
+\paragraph{Refusal.}
+\todo{R1--R6 as in the predecessor; new R7: radius not established, or escalation pad at $2w$ changes a line.}
