@@ -1,0 +1,2 @@
+PASS halo replay body == stock
+exit 0
