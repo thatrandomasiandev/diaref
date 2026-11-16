@@ -68,10 +68,14 @@ dry run: `cleanup_dry_run.json`.
   runners for pilots 4c/4d/4e and the benchmark read it directly. Downloaded inputs, the DIAMOND binary and build
   tree, search outputs (`.m8`), logs, diagnostics, results, protocols, runners, tests and this inventory were not
   candidates.
-- **Free space:** 17.96 GB before → 21.54 GB after (+3.58 GB). This is less than the bytes removed because macOS
-  Time Machine local snapshots of `/` (present at cleanup time) still reference the deleted blocks. They are released
-  when the system expires those snapshots. The snapshots were not touched.
+- **Free space:** 17.96 GB before → 21.54 GB after (+3.58 GB), less than the 10.49 GB of file data removed.
+  *(Corrected 2026-11-16.)* Time Machine local snapshots of `/` were present at cleanup time and are a
+  **possible** explanation, because snapshots can keep deleted blocks allocated. The checks performed (one
+  `tmutil listlocalsnapshots` listing and two free-space readings) **do not establish the cause.** Other APFS
+  accounting effects weren't ruled out. The snapshots were not touched.
 - **Remaining ignored working data:** ≈ 0.6 GB of search outputs and metadata in work dirs, plus the inputs
   (≈ 0.2 GB) and the DIAMOND build tree.
-- **To regenerate a deleted file:** rerun its folder's registered runner. Database and output md5s recorded in
-  each `results/*.json` verify the rebuild.
+- **To regenerate a deleted file:** *(corrected 2026-11-16)* "rerun the registered runner" was too loose.
+  Several runners require an empty work directory, some would overwrite preserved outputs in place, and some have
+  hard-coded paths. Exact commands, dependencies, hazards, and **where checksum equality is and isn't
+  established** are in `REGENERATION.md`.

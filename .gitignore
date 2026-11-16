@@ -13,3 +13,5 @@ paper/main.pdf
 __pycache__/
 engineering/work*/
 benchmark/work*/
+regen/
+validation/work*/
