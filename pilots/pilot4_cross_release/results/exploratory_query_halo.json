@@ -1,0 +1,34 @@
+{
+  "label": "EXPLORATORY_POST_HOC",
+  "not_a_result": true,
+  "16_32": {
+    "bodies_equal": true,
+    "stock_rows": 105900,
+    "other_rows": 105900,
+    "missing_pairs": 0,
+    "extra_pairs": 0,
+    "lines_only_in_stock": 0,
+    "lines_only_in_other": 0,
+    "missing_examples": [],
+    "extra_examples": [],
+    "query_halo": 121,
+    "queries_replayed": 871,
+    "search_rep_s": 5.206251583003905,
+    "tripwire": 0
+  },
+  "48_48": {
+    "bodies_equal": true,
+    "stock_rows": 105900,
+    "other_rows": 105900,
+    "missing_pairs": 0,
+    "extra_pairs": 0,
+    "lines_only_in_stock": 0,
+    "lines_only_in_other": 0,
+    "missing_examples": [],
+    "extra_examples": [],
+    "query_halo": 122,
+    "queries_replayed": 871,
+    "search_rep_s": 5.189921332988888,
+    "tripwire": 0
+  }
+}
