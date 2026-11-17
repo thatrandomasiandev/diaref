@@ -1,0 +1,641 @@
+{
+ "label": "EXPLORATORY_PROFILE",
+ "correction_of": "14320249",
+ "job": "14320888",
+ "node": "a04-05.hpc.usc.edu",
+ "slurm": {
+  "SLURM_JOB_ID": "14320888",
+  "SLURM_CPUS_PER_TASK": "8",
+  "SLURM_MEM_PER_NODE": "16384",
+  "SLURM_JOB_CONSTRAINTS": null,
+  "SLURM_JOB_PARTITION": "main",
+  "SLURM_JOB_ACCOUNT": "biyik_1165",
+  "SLURM_JOB_NODELIST": "a04-05"
+ },
+ "hashes_pre": {
+  "halo/contract.py": {
+   "sha256": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
+   "protocol": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
+   "equal": true
+  },
+  "halo/update.py": {
+   "sha256": "b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d",
+   "protocol": "b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d",
+   "equal": true
+  },
+  "nrec/nrec.py": {
+   "sha256": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2",
+   "protocol": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2",
+   "equal": true
+  },
+  "engineering/fast_update.py": {
+   "sha256": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627",
+   "protocol": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627",
+   "equal": true
+  }
+ },
+ "hashes_post": {
+  "halo/contract.py": {
+   "sha256": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
+   "protocol": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
+   "equal": true
+  },
+  "halo/update.py": {
+   "sha256": "b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d",
+   "protocol": "b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d",
+   "equal": true
+  },
+  "nrec/nrec.py": {
+   "sha256": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2",
+   "protocol": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2",
+   "equal": true
+  },
+  "engineering/fast_update.py": {
+   "sha256": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627",
+   "protocol": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627",
+   "equal": true
+  }
+ },
+ "passT_source": "job 14320249 results/p0.json, not rerun",
+ "passD_source": "job 14320249 residuals.passD, not rerun",
+ "passC": {
+  "timings": "discarded",
+  "T_U_s_discarded": 19.606982317985967,
+  "counts": {
+   "read_fasta_fast": 3,
+   "read_paths": [
+    "/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_01.fasta.gz",
+    "/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_03.fasta.gz",
+    "/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa"
+   ],
+   "read_lengths": [
+    574627,
+    575748,
+    1000
+   ],
+   "entry_hash_calls": 1150375,
+   "inferred_hash_slots": 1150375,
+   "check_records_calls": 3,
+   "hashes_entries": 1150375,
+   "hashes_calls": 2,
+   "sigma": 1131018,
+   "contexts_fast": 2,
+   "diff_fast": 1,
+   "halo": 3,
+   "selection": 1,
+   "run_diamond": 4,
+   "selection_removed": 9118
+  },
+  "output_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+  "status": "PUBLISHED",
+  "tripwire": 0,
+  "delta": 10239,
+  "n_raw": 6046,
+  "n_rec": 16855,
+  "removed": 9118,
+  "inferred_versus_observed": {
+   "entry_hash_calls": 1150375,
+   "inferred_hash_slots": 1150375
+  }
+ },
+ "memory": {
+  "control_short": {
+   "wall_s": 0.012503387988545,
+   "identity_confirmed": true,
+   "exe": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+   "ended_before_identity": false,
+   "post_identity_samples": 3,
+   "VmHWM_kB": 10448,
+   "VmRSS_max_kB": 5596,
+   "ru_maxrss_kb": 1741456,
+   "parent_vmrss_at_spawn_kB": 888152,
+   "status_immediately_after_popen": null
+  },
+  "control_long": {
+   "wall_s": 0.8490676979999989,
+   "identity_confirmed": true,
+   "exe": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+   "ended_before_identity": false,
+   "post_identity_samples": 85,
+   "VmHWM_kB": 38592,
+   "VmRSS_max_kB": 38592,
+   "ru_maxrss_kb": 1741456,
+   "parent_vmrss_at_spawn_kB": 888232,
+   "status_immediately_after_popen": {
+    "VmHWM_kB": 12,
+    "VmRSS_kB": 12
+   }
+  },
+  "validated": true,
+  "validation": {
+   "validated": true,
+   "reasons": [],
+   "rule": "identity matched, at least 10 post-identity samples, child VmRSS max < half parent VmRSS at spawn; no 50 MB cutoff; ru_maxrss not required to be inflated"
+  },
+  "method": "sample /proc/<pid>/status only after realpath(/proc/<pid>/exe) equals the production binary; immediate sample then every 10 ms; last VmHWM; max sampled VmRSS; peaks between samples can be missed",
+  "sampler_runs_timings_discarded": [
+   {
+    "T_U_s_discarded": 18.4743813771056,
+    "output_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+    "status": "PUBLISHED",
+    "tripwire": 0,
+    "delta": 10239,
+    "n_raw": 6046,
+    "n_rec": 16855,
+    "sizes": {
+     "disc_entries": 42417,
+     "rep_entries": 92582,
+     "U": 75284,
+     "queries_with_candidates": 869,
+     "query_halo": 123
+    },
+    "calls": [
+     {
+      "argv0": "makedb",
+      "role": "build_d",
+      "wall_s": 0.22099794703535736,
+      "ru_maxrss_kb": 2175420,
+      "parent_vmrss_at_spawn_kB": 1721464,
+      "identity_confirmed": true,
+      "exe": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+      "ended_before_identity": false,
+      "post_identity_samples": 23,
+      "VmHWM_kB": 70060,
+      "VmRSS_max_kB": 70060,
+      "joint_parent_plus_child_rss_max_kB": 1791524
+     },
+     {
+      "argv0": "blastp",
+      "role": "search_d",
+      "wall_s": 1.687514579971321,
+      "ru_maxrss_kb": 2175420,
+      "parent_vmrss_at_spawn_kB": 1721464,
+      "identity_confirmed": true,
+      "exe": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+      "ended_before_identity": false,
+      "post_identity_samples": 167,
+      "VmHWM_kB": 67012,
+      "VmRSS_max_kB": 67004,
+      "joint_parent_plus_child_rss_max_kB": 1788468
+     },
+     {
+      "argv0": "makedb",
+      "role": "build_r",
+      "wall_s": 0.3997968500480056,
+      "ru_maxrss_kb": 2175420,
+      "parent_vmrss_at_spawn_kB": 1732900,
+      "identity_confirmed": true,
+      "exe": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+      "ended_before_identity": false,
+      "post_identity_samples": 41,
+      "VmHWM_kB": 98752,
+      "VmRSS_max_kB": 98752,
+      "joint_parent_plus_child_rss_max_kB": 1831652
+     },
+     {
+      "argv0": "blastp",
+      "role": "search_r",
+      "wall_s": 4.772601681062952,
+      "ru_maxrss_kb": 2175420,
+      "parent_vmrss_at_spawn_kB": 1732900,
+      "identity_confirmed": true,
+      "exe": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+      "ended_before_identity": false,
+      "post_identity_samples": 471,
+      "VmHWM_kB": 137856,
+      "VmRSS_max_kB": 137760,
+      "joint_parent_plus_child_rss_max_kB": 1870660
+     }
+    ],
+    "stages_s": {
+     "parse": 3.530004211002961,
+     "identity_checks": 2.4522763029672205,
+     "diff": 4.207279755035415,
+     "select": 0.36457570106722414,
+     "halo": 0.05629328417126089,
+     "write": 0.13076416100375354,
+     "build": 0.6213286420097575,
+     "search": 6.462588289985433,
+     "filter": 0.10722470399923623
+    }
+   },
+   {
+    "T_U_s_discarded": 18.225887220003642,
+    "output_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+    "status": "PUBLISHED",
+    "tripwire": 0,
+    "delta": 10239,
+    "n_raw": 6046,
+    "n_rec": 16855,
+    "sizes": {
+     "disc_entries": 42417,
+     "rep_entries": 92582,
+     "U": 75284,
+     "queries_with_candidates": 869,
+     "query_halo": 123
+    },
+    "calls": [
+     {
+      "argv0": "makedb",
+      "role": "build_d",
+      "wall_s": 0.18592044909019023,
+      "ru_maxrss_kb": 2175552,
+      "parent_vmrss_at_spawn_kB": 1721496,
+      "identity_confirmed": true,
+      "exe": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+      "ended_before_identity": false,
+      "post_identity_samples": 20,
+      "VmHWM_kB": 70016,
+      "VmRSS_max_kB": 70016,
+      "joint_parent_plus_child_rss_max_kB": 1791512
+     },
+     {
+      "argv0": "blastp",
+      "role": "search_d",
+      "wall_s": 1.6774431460071355,
+      "ru_maxrss_kb": 2175552,
+      "parent_vmrss_at_spawn_kB": 1721496,
+      "identity_confirmed": true,
+      "exe": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+      "ended_before_identity": false,
+      "post_identity_samples": 167,
+      "VmHWM_kB": 67012,
+      "VmRSS_max_kB": 67012,
+      "joint_parent_plus_child_rss_max_kB": 1788508
+     },
+     {
+      "argv0": "makedb",
+      "role": "build_r",
+      "wall_s": 0.3909369349712506,
+      "ru_maxrss_kb": 2175552,
+      "parent_vmrss_at_spawn_kB": 1733972,
+      "identity_confirmed": true,
+      "exe": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+      "ended_before_identity": false,
+      "post_identity_samples": 40,
+      "VmHWM_kB": 98724,
+      "VmRSS_max_kB": 98724,
+      "joint_parent_plus_child_rss_max_kB": 1832696
+     },
+     {
+      "argv0": "blastp",
+      "role": "search_r",
+      "wall_s": 4.75072298804298,
+      "ru_maxrss_kb": 2175552,
+      "parent_vmrss_at_spawn_kB": 1733972,
+      "identity_confirmed": true,
+      "exe": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+      "ended_before_identity": false,
+      "post_identity_samples": 469,
+      "VmHWM_kB": 137852,
+      "VmRSS_max_kB": 137724,
+      "joint_parent_plus_child_rss_max_kB": 1871696
+     }
+    ],
+    "stages_s": {
+     "parse": 3.3630614990834147,
+     "identity_checks": 2.4675322179682553,
+     "diff": 4.281355267972685,
+     "select": 0.3586832369910553,
+     "halo": 0.05642309901304543,
+     "write": 0.12927196500822902,
+     "build": 0.5773279690183699,
+     "search": 6.430915775941685,
+     "filter": 0.10750759695656598
+    }
+   },
+   {
+    "T_U_s_discarded": 18.347411556052975,
+    "output_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+    "status": "PUBLISHED",
+    "tripwire": 0,
+    "delta": 10239,
+    "n_raw": 6046,
+    "n_rec": 16855,
+    "sizes": {
+     "disc_entries": 42417,
+     "rep_entries": 92582,
+     "U": 75284,
+     "queries_with_candidates": 869,
+     "query_halo": 123
+    },
+    "calls": [
+     {
+      "argv0": "makedb",
+      "role": "build_d",
+      "wall_s": 0.19620618096087128,
+      "ru_maxrss_kb": 2175592,
+      "parent_vmrss_at_spawn_kB": 1721520,
+      "identity_confirmed": true,
+      "exe": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+      "ended_before_identity": false,
+      "post_identity_samples": 21,
+      "VmHWM_kB": 70244,
+      "VmRSS_max_kB": 70244,
+      "joint_parent_plus_child_rss_max_kB": 1791764
+     },
+     {
+      "argv0": "blastp",
+      "role": "search_d",
+      "wall_s": 1.715281720040366,
+      "ru_maxrss_kb": 2175592,
+      "parent_vmrss_at_spawn_kB": 1721520,
+      "identity_confirmed": true,
+      "exe": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+      "ended_before_identity": false,
+      "post_identity_samples": 169,
+      "VmHWM_kB": 67012,
+      "VmRSS_max_kB": 66572,
+      "joint_parent_plus_child_rss_max_kB": 1788092
+     },
+     {
+      "argv0": "makedb",
+      "role": "build_r",
+      "wall_s": 0.37694973102770746,
+      "ru_maxrss_kb": 2175592,
+      "parent_vmrss_at_spawn_kB": 1732956,
+      "identity_confirmed": true,
+      "exe": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+      "ended_before_identity": false,
+      "post_identity_samples": 38,
+      "VmHWM_kB": 98440,
+      "VmRSS_max_kB": 98440,
+      "joint_parent_plus_child_rss_max_kB": 1831396
+     },
+     {
+      "argv0": "blastp",
+      "role": "search_r",
+      "wall_s": 4.753177501028404,
+      "ru_maxrss_kb": 2175592,
+      "parent_vmrss_at_spawn_kB": 1732956,
+      "identity_confirmed": true,
+      "exe": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+      "ended_before_identity": false,
+      "post_identity_samples": 467,
+      "VmHWM_kB": 137668,
+      "VmRSS_max_kB": 137540,
+      "joint_parent_plus_child_rss_max_kB": 1870496
+     }
+    ],
+    "stages_s": {
+     "parse": 3.416035500005819,
+     "identity_checks": 2.4353326719719917,
+     "diff": 4.272137806983665,
+     "select": 0.3580631900113076,
+     "halo": 0.05641686404123902,
+     "write": 0.13058215903583914,
+     "build": 0.5736246429150924,
+     "search": 6.470763735007495,
+     "filter": 0.10730330890510231
+    }
+   }
+  ],
+  "reported": "median VmHWM over three sampler runs after exe-path confirmation",
+  "roles": {
+   "build_d": {
+    "median_VmHWM_kB": 70060,
+    "VmHWM_kB": [
+     70060,
+     70016,
+     70244
+    ],
+    "median_VmRSS_max_kB": 70060,
+    "median_joint_parent_plus_child_rss_kB": 1791524
+   },
+   "search_d": {
+    "median_VmHWM_kB": 67012,
+    "VmHWM_kB": [
+     67012,
+     67012,
+     67012
+    ],
+    "median_VmRSS_max_kB": 67004,
+    "median_joint_parent_plus_child_rss_kB": 1788468
+   },
+   "build_r": {
+    "median_VmHWM_kB": 98724,
+    "VmHWM_kB": [
+     98752,
+     98724,
+     98440
+    ],
+    "median_VmRSS_max_kB": 98724,
+    "median_joint_parent_plus_child_rss_kB": 1831652
+   },
+   "search_r": {
+    "median_VmHWM_kB": 137852,
+    "VmHWM_kB": [
+     137856,
+     137852,
+     137668
+    ],
+    "median_VmRSS_max_kB": 137724,
+    "median_joint_parent_plus_child_rss_kB": 1870660
+   }
+  },
+  "python_ru_maxrss_kb": 2175592,
+  "note": "Role values are not summed into a job peak. Sampler-run walls are not pass T."
+ },
+ "frontier": {
+  "F": 16865,
+  "runs": 8657,
+  "n_retained": 565509,
+  "n_interior": 548644,
+  "F_over_retained": 0.029822690708724352,
+  "identity_F_plus_interior_equals_retained": true,
+  "delta": 10239,
+  "removed": 9118,
+  "delta_equals_selection": true,
+  "removed_equals_expected": true,
+  "inclusion_N_rec_subset_F": true,
+  "counterexample": null
+ },
+ "budget": {
+  "label": "arithmetic_not_a_prediction",
+  "source": "job 14320249 passT, per repetition, then median of those three values",
+  "T_F_median_s": 21.924,
+  "T_star_s": 7.308,
+  "M_prime_s": 1.5,
+  "per_repetition": [
+   {
+    "rep": 0,
+    "source_job": "14320249",
+    "T_U_s": 17.429207971319556,
+    "M_s": 9.871554386802018,
+    "b_d_s": 0.1819523721933365,
+    "b_r_s": 0.31846286822110415,
+    "s_d_s": 1.7111015785485506,
+    "s_r_s": 4.73946653213352,
+    "phi_s": 0.10700668953359127,
+    "epsilon_s": 0.49952292907983065,
+    "T_metadata_only_s": 9.057653584517539,
+    "T_floor_s": 4.318046437576413,
+    "s_r_star_s": 2.9899535624235867,
+    "s_r_over_s_r_star": 1.5851304821911074,
+    "replay_alone_cannot_reach_T_star": false,
+    "T_F_over_metadata_only": 2.420494424458362,
+    "T_F_over_floor": 5.077296021926357,
+    "equation_residual_s": 0.0001406148076057434
+   },
+   {
+    "rep": 1,
+    "source_job": "14320249",
+    "T_U_s": 17.27653454337269,
+    "M_s": 9.85956578887999,
+    "b_d_s": 0.15236466005444527,
+    "b_r_s": 0.3826794819906354,
+    "s_d_s": 1.651400257833302,
+    "s_r_s": 4.669463133439422,
+    "phi_s": 0.1054068012163043,
+    "epsilon_s": 0.45552206225693226,
+    "T_metadata_only_s": 8.9169687544927,
+    "T_floor_s": 4.247373263351619,
+    "s_r_star_s": 3.0606267366483806,
+    "s_r_over_s_r_star": 1.52565586568483,
+    "replay_alone_cannot_reach_T_star": false,
+    "T_F_over_metadata_only": 2.4586830573959197,
+    "T_F_over_floor": 5.161778501826252,
+    "equation_residual_s": 0.00013235770165920258
+   },
+   {
+    "rep": 2,
+    "source_job": "14320249",
+    "T_U_s": 17.213363558985293,
+    "M_s": 9.725471441634,
+    "b_d_s": 0.16053254716098309,
+    "b_r_s": 0.3354276129975915,
+    "s_d_s": 1.7150340089574456,
+    "s_r_s": 4.679847625084221,
+    "phi_s": 0.1047684047371149,
+    "epsilon_s": 0.4921597596257925,
+    "T_metadata_only_s": 8.987892117351294,
+    "T_floor_s": 4.307922333478928,
+    "s_r_star_s": 3.000077666521072,
+    "s_r_over_s_r_star": 1.5599088241308872,
+    "replay_alone_cannot_reach_T_star": false,
+    "T_F_over_metadata_only": 2.439281615060255,
+    "T_F_over_floor": 5.089228241098521,
+    "equation_residual_s": 0.00012215878814458847
+   }
+  ],
+  "median_of_per_repetition": {
+   "T_U_s": 17.27653454337269,
+   "T_metadata_only_s": 8.987892117351294,
+   "T_floor_s": 4.307922333478928,
+   "s_r_star_s": 3.000077666521072,
+   "s_r_over_s_r_star": 1.5599088241308872,
+   "T_F_over_metadata_only": 2.439281615060255,
+   "T_F_over_floor": 5.089228241098521
+  }
+ },
+ "identities": {
+  "md5": {
+   "E0": "5245b19456d9a063b13c46602269bc5f",
+   "E1": "bc9d398533e6df582b563c6c03093bd0",
+   "Q": "73885735a402007a416ddcc7ef8b694a"
+  },
+  "md5_equal": true,
+  "binary_sha256": "598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e",
+  "binary_equal": true,
+  "reference_output_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+  "archive_sha256": "c3b22da815f7c117fb0728e5a29bd40dde7e1405ae44d8e973036b88943f9f90"
+ },
+ "residuals": {
+  "C": [
+   {
+    "id": "C1",
+    "measured": 3,
+    "predicted": 3,
+    "residual": 0,
+    "observed_calls": true
+   },
+   {
+    "id": "C2",
+    "measured": 1150375,
+    "predicted": 1150375,
+    "residual": 0,
+    "observed_calls": true
+   },
+   {
+    "id": "C3",
+    "measured": 1150375,
+    "predicted": 1150375,
+    "residual": 0,
+    "observed_calls": true
+   },
+   {
+    "id": "C4",
+    "measured": 2300750,
+    "predicted": 2300750,
+    "residual": 0,
+    "observed_calls": false
+   },
+   {
+    "id": "C5",
+    "measured": 2,
+    "predicted": 2,
+    "residual": 0,
+    "observed_calls": true
+   },
+   {
+    "id": "C6",
+    "measured": 1,
+    "predicted": 1,
+    "residual": 0,
+    "observed_calls": true
+   },
+   {
+    "id": "C7",
+    "measured": 1131018,
+    "predicted": 1131018,
+    "residual": 0,
+    "observed_calls": true
+   },
+   {
+    "id": "C8",
+    "measured": 3,
+    "predicted": 3,
+    "residual": 0,
+    "observed_calls": true
+   }
+  ]
+ },
+ "outcome": "COMPLETE",
+ "passD_reused": [
+  {
+   "rep": 0,
+   "diff_fast_s": 0.3131540073081851,
+   "diff_fast_calls": 1,
+   "stages_diff_s": 3.8790056807920337,
+   "ratio": 0.08073048432459214,
+   "T_U_s_not_passT": 17.304455121047795,
+   "timings": "not pass T"
+  },
+  {
+   "rep": 1,
+   "diff_fast_s": 0.316619043238461,
+   "diff_fast_calls": 1,
+   "stages_diff_s": 3.891001903451979,
+   "ratio": 0.08137211214355002,
+   "T_U_s_not_passT": 16.974134178832173,
+   "timings": "not pass T"
+  },
+  {
+   "rep": 2,
+   "diff_fast_s": 0.31812535505741835,
+   "diff_fast_calls": 1,
+   "stages_diff_s": 3.8868854083120823,
+   "ratio": 0.08184582812169072,
+   "T_U_s_not_passT": 17.130671828985214,
+   "timings": "not pass T"
+  }
+ ],
+ "signature_work_reduction_factor": {
+  "definition": "C7 / (2 * |F|)",
+  "C7": 1131018,
+  "F": 16865,
+  "value": 33.531514971835165,
+  "runtime_prediction": false,
+  "optimization_conclusions": true
+ }
+}
