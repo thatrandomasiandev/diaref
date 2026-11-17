@@ -1,0 +1,46 @@
+--- a/src/align/extend.cpp	2026-11-16 19:16:39
++++ b/src/align/extend.cpp	2026-11-16 19:16:39
+@@ -23,6 +23,9 @@
+ #include <memory>
+ #include <numeric>
+ #include "extend.h"
++#include <cstdlib>
++#include <fstream>
++#include <mutex>
+ #include "data/block/block.h"
+ #include "data/sequence_set.h"
+ #include "data/string_set.h"
+@@ -289,6 +292,7 @@
+ 	FlatArray<SeedHit> seed_hits_chunk;
+ 	vector<uint32_t> target_block_ids_chunk;
+ 	vector<Match> matches;
++	int64_t diag_chunks = 0; // DIAGNOSTIC (not upstream)
+ 
+ 	do {
+ 
+@@ -297,6 +301,7 @@
+ 
+ 		do {
+ 			const int64_t current_chunk_size = i1 - i0;
++			++diag_chunks; // DIAGNOSTIC
+ 			const bool multi_chunk = current_chunk_size < (int64_t)l.target_scores.size();
+ 
+ 			if (multi_chunk) {
+@@ -344,6 +349,17 @@
+ 		vector<Match> round_matches = align(aligned_targets, matches.size(), query, flags, first_round_hspv, first_round_culling, stat, cfg);
+ 		matches.insert(matches.end(), make_move_iterator(round_matches.begin()), make_move_iterator(round_matches.end()));
+ 	} while (config.toppercent.blank() && (int64_t)matches.size() < config.max_target_seqs_.get(DEFAULT_MAX_TARGET_SEQS) && i0 < l.target_scores.cend() && new_hits_ev && (!config.mapany || (config.mapany && matches.empty())));
++
++	// DIAGNOSTIC (not upstream): one line per query when DIAMOND_DIAG_RANK names a file:
++	// query_block_id target_count chunk_size chunks targets_processed early_stop
++	if (const char* diag_path = std::getenv("DIAMOND_DIAG_RANK")) {
++		static std::mutex diag_mtx;
++		const int64_t processed = i0 - l.target_scores.cbegin();
++		std::lock_guard<std::mutex> lock(diag_mtx);
++		std::ofstream f(diag_path, std::ios::app);
++		f << query.block_id << '\t' << (int64_t)l.target_scores.size() << '\t' << chunk_size << '\t' << diag_chunks << '\t'
++		  << processed << '\t' << (processed < (int64_t)l.target_scores.size() ? 1 : 0) << '\n';
++	}
+ 
+ 	if (add_self_aln(cfg) && !any_of(matches.cbegin(), matches.cend(), [&query](const Match& m) { return m.target_block_id == query.block_id; }))
+ 		matches.push_back(Match::self_match(query.block_id, query.sequence[0]));
