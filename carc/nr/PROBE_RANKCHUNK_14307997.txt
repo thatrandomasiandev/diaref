@@ -1,0 +1,79 @@
+== binary 598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e
+== symbol
+00000000005c2c30 T Extension::ranking_chunk_size(long, long, long)
+== theta: first call arguments and returned value (rax at the return address)
+ARGS target_count=8 ref_letters=8333826 max_target_seqs=9223372036854775807
+RET 400
+== nr: first call arguments and returned value (rax at the return address)
+ARGS target_count=8 ref_letters=8333826 max_target_seqs=9223372036854775807
+RET 8
+== disassembly of Extension::ranking_chunk_size (production)
+Dump of assembler code for function _ZN9Extension18ranking_chunk_sizeElll:
+   0x00000000005c2c30 <+0>:	cmpb   $0x0,0xaff27a(%rip)        # 0x10c1eb1 <config+2033>
+   0x00000000005c2c37 <+7>:	mov    %rdi,%rax
+   0x00000000005c2c3a <+10>:	jne    0x5c2d28 <_ZN9Extension18ranking_chunk_sizeElll+248>
+   0x00000000005c2c40 <+16>:	cmpq   $0x0,0xaff260(%rip)        # 0x10c1ea8 <config+2024>
+   0x00000000005c2c48 <+24>:	jg     0x5c2d28 <_ZN9Extension18ranking_chunk_sizeElll+248>
+   0x00000000005c2c4e <+30>:	mov    0xaff1d3(%rip),%rax        # 0x10c1e28 <config+1896>
+   0x00000000005c2c55 <+37>:	test   %rax,%rax
+   0x00000000005c2c58 <+40>:	jne    0x5c2d28 <_ZN9Extension18ranking_chunk_sizeElll+248>
+   0x00000000005c2c5e <+46>:	cmpb   $0x0,0xaff51b(%rip)        # 0x10c2180 <config+2752>
+   0x00000000005c2c65 <+53>:	mov    $0x10,%eax
+   0x00000000005c2c6a <+58>:	jne    0x5c2d28 <_ZN9Extension18ranking_chunk_sizeElll+248>
+   0x00000000005c2c70 <+64>:	cmpl   $0x8,0xaff855(%rip)        # 0x10c24cc <config+3596>
+   0x00000000005c2c77 <+71>:	vmovsd 0x7e6dd1(%rip),%xmm1        # 0xda9a50
+   0x00000000005c2c7f <+79>:	push   %rbx
+   0x00000000005c2c80 <+80>:	mov    %rdx,%rbx
+   0x00000000005c2c83 <+83>:	jle    0x5c2c8d <_ZN9Extension18ranking_chunk_sizeElll+93>
+   0x00000000005c2c85 <+85>:	vmovsd 0x7e6dbb(%rip),%xmm1        # 0xda9a48
+   0x00000000005c2c8d <+93>:	vxorps %xmm0,%xmm0,%xmm0
+   0x00000000005c2c91 <+97>:	vcvtsi2sd %rsi,%xmm0,%xmm0
+   0x00000000005c2c96 <+102>:	vdivsd %xmm1,%xmm0,%xmm0
+   0x00000000005c2c9a <+106>:	callq  0x408be0 <round@plt>
+   0x00000000005c2c9f <+111>:	mov    $0x1,%edx
+   0x00000000005c2ca4 <+116>:	vcvttsd2si %xmm0,%rax
+   0x00000000005c2ca9 <+121>:	test   %rax,%rax
+   0x00000000005c2cac <+124>:	cmovle %rdx,%rax
+   0x00000000005c2cb0 <+128>:	cmpb   $0x0,0xafec19(%rip)        # 0x10c18d0 <config+528>
+   0x00000000005c2cb7 <+135>:	jne    0x5c2d30 <_ZN9Extension18ranking_chunk_sizeElll+256>
+   0x00000000005c2cb9 <+137>:	test   $0x1f,%bl
+   0x00000000005c2cbc <+140>:	je     0x5c2cf1 <_ZN9Extension18ranking_chunk_sizeElll+193>
+   0x00000000005c2cbe <+142>:	movabs $0x7fffffffffffffdf,%rsi
+   0x00000000005c2cc8 <+152>:	mov    %rbx,%rdx
+   0x00000000005c2ccb <+155>:	sar    $0x3f,%rdx
+   0x00000000005c2ccf <+159>:	shr    $0x3b,%rdx
+   0x00000000005c2cd3 <+163>:	lea    (%rbx,%rdx,1),%rcx
+   0x00000000005c2cd7 <+167>:	and    $0x1f,%ecx
+   0x00000000005c2cda <+170>:	sub    %rdx,%rcx
+   0x00000000005c2cdd <+173>:	mov    $0x190,%edx
+   0x00000000005c2ce2 <+178>:	add    %rcx,%rsi
+   0x00000000005c2ce5 <+181>:	cmp    %rsi,%rbx
+   0x00000000005c2ce8 <+184>:	jg     0x5c2d0d <_ZN9Extension18ranking_chunk_sizeElll+221>
+   0x00000000005c2cea <+186>:	sub    %rcx,%rbx
+   0x00000000005c2ced <+189>:	lea    0x20(%rbx),%rbx
+   0x00000000005c2cf1 <+193>:	mov    $0x80,%edx
+   0x00000000005c2cf6 <+198>:	mov    $0x190,%ecx
+   0x00000000005c2cfb <+203>:	cmp    %rdx,%rbx
+   0x00000000005c2cfe <+206>:	cmovge %rbx,%rdx
+   0x00000000005c2d02 <+210>:	cmp    $0x191,%rbx
+   0x00000000005c2d09 <+217>:	cmovge %rcx,%rdx
+   0x00000000005c2d0d <+221>:	imul   %rax,%rdx
+   0x00000000005c2d11 <+225>:	mov    0xaff460(%rip),%rax        # 0x10c2178 <config+2744>
+   0x00000000005c2d18 <+232>:	test   %rax,%rax
+   0x00000000005c2d1b <+235>:	je     0x5c2d40 <_ZN9Extension18ranking_chunk_sizeElll+272>
+   0x00000000005c2d1d <+237>:	cmp    %rax,%rdx
+   0x00000000005c2d20 <+240>:	jle    0x5c2d40 <_ZN9Extension18ranking_chunk_sizeElll+272>
+   0x00000000005c2d22 <+242>:	pop    %rbx
+   0x00000000005c2d23 <+243>:	retq   
+   0x00000000005c2d24 <+244>:	nopl   0x0(%rax)
+   0x00000000005c2d28 <+248>:	retq   
+   0x00000000005c2d29 <+249>:	nopl   0x0(%rax)
+   0x00000000005c2d30 <+256>:	shl    $0x7,%rax
+   0x00000000005c2d34 <+260>:	pop    %rbx
+   0x00000000005c2d35 <+261>:	retq   
+   0x00000000005c2d36 <+262>:	nopw   %cs:0x0(%rax,%rax,1)
+   0x00000000005c2d40 <+272>:	mov    %rdx,%rax
+   0x00000000005c2d43 <+275>:	pop    %rbx
+   0x00000000005c2d44 <+276>:	retq   
+End of assembler dump.
+PROBE_DONE
