@@ -91,8 +91,16 @@ def e2e(binary: Path, w: Path) -> dict:
     for j in rng.sample(range(len(new)), 20):
         i, h, s = new[j]; p = rng.randrange(len(s))
         new[j] = (i, h, s[:p] + ("W" if s[p] != "W" else "Y") + s[p + 1:])
+    qr = F.read_fasta_fast(XFER / "files/pilots/pilot4b_two_axis/work/q1000.faa")[:60]
+    # Attempt 1 (job 14307509) had a single stock row, too few to exercise the tripwire fault injection.
+    # Attempt 2 adds six query sequences to both releases (ids ref_copy_k) and duplicates three queries
+    # under new ids, so subjects are shared between queries. Disclosed in carc/QUALIFICATION.md.
+    for k, (i, h, s_) in enumerate(qr[:6]):
+        rc = (f"ref_copy_{k}", f"ref_copy_{k} copy of {i}", s_)
+        sp.insert(400 * k + 11, rc); new.insert(400 * k + 13, rc)
+    qr = qr + [(f"qcopy_{k}", f"qcopy_{k} copy of {i}", s_) for k, (i, h, s_) in enumerate(qr[:3])]
     old_fa, new_fa = F.write_fasta(sp, w / "E0.faa"), F.write_fasta(new, w / "E1.faa")
-    q = F.write_fasta(F.read_fasta_fast(XFER / "files/pilots/pilot4b_two_axis/work/q1000.faa")[:60], w / "Q.faa")
+    q = F.write_fasta(qr, w / "Q.faa")
     R = {"E0_sha256": sha(old_fa), "E1_sha256": sha(new_fa), "Q_sha256": sha(q)}
     s0 = U.stock(binary, old_fa, q, w / "S0.m8", w / "stock")
     s1 = U.stock(binary, new_fa, q, w / "S1.m8", w / "stock")

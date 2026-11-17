@@ -39,7 +39,7 @@ THETA=(--min-score 40 -k 0 --motif-masking 0 -b 2.0 --comp-based-stats 1 --threa
 "$BIN" makedb --in E.faa --db E > makedb.log 2>&1
 "$BIN" blastp --db E --query Q.faa --out o.m8 --tmpdir . "${THETA[@]}" --log > log_run.err 2>&1
 { echo "== diamond --log (cwd diamond.log present: $(test -f diamond.log && echo yes || echo no))"
-  grep -h "CPU features detected" diamond.log log_run.err 2>/dev/null | head -2
+  { grep -h "CPU features detected" log_run.err diamond.log 2>/dev/null || true; } | head -2
   echo "== complete arguments"; echo "$BIN blastp --db E --query Q.faa --out o.m8 --tmpdir . ${THETA[*]}"; } >> PROBE.txt
 cat > gdb.cmd <<EOF
 set pagination off
@@ -59,7 +59,7 @@ run blastp --db E --query Q.faa --out o_gdb.m8 --tmpdir . ${THETA[*]}
 info breakpoints
 EOF
 gdb -q -batch -x gdb.cmd "$BIN" > gdb.out 2>&1 || true
-{ echo "== gdb breakpoint hit counts"; grep -E "^[0-9]+ +breakpoint|already hit|run_stage1" gdb.out | head -30
+{ echo "== gdb breakpoint hit counts"; { grep -E "^[0-9]+ +breakpoint|already hit|run_stage1|search_shape" gdb.out || true; } | head -40
   echo "== output with and without gdb identical: $(cmp -s o.m8 o_gdb.m8 && echo yes || echo no)"; } >> PROBE.txt
 { echo "== disassembly summary per variant (vector registers used; and-with-0x1f constants)"
   nm -S -C "$BIN" | grep -E " [Tt] Search::ARCH_[A-Z0-9_]+::(run_stage1|search_shape)" | while read -r addr size t name; do
