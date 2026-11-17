@@ -1,0 +1,83 @@
+--- a/src/dp/dp.h	2026-11-16 19:56:54
++++ b/src/dp/dp.h	2026-11-16 19:56:54
+@@ -18,6 +18,25 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ 
+ #pragma once
++// DIAGNOSTIC (not upstream): batch logging, active only when DIAMOND_DIAG_BATCH names a file.
++#include <cstdlib>
++#include <fstream>
++#include <mutex>
++#include <atomic>
++#include <sstream>
++#include <string>
++namespace DiagBatch {
++inline std::mutex& mtx() { static std::mutex m; return m; }
++inline std::atomic<long long>& serial() { static std::atomic<long long> s(0); return s; }
++inline bool on() { return std::getenv("DIAMOND_DIAG_BATCH") != nullptr; }
++inline void write(const std::string& s) {
++	const char* path = std::getenv("DIAMOND_DIAG_BATCH");
++	if (!path) return;
++	std::lock_guard<std::mutex> lock(mtx());
++	std::ofstream f(path, std::ios::app);
++	f << s;
++}
++}
+ #include <list>
+ #include <vector>
+ #include "basic/sequence.h"
+--- a/src/dp/swipe/banded_swipe.h	2026-11-16 19:56:54
++++ b/src/dp/swipe/banded_swipe.h	2026-11-16 19:56:54
+@@ -347,6 +347,21 @@
+ 			overflow.push_back(subject_begin[i]);
+ 	}
+ 	p.stat.inc(Statistics::TIME_TRACEBACK, timer.microseconds());
++	if (DiagBatch::on()) {
++		// LANE query bin channels reverse batch_serial n_targets band channel target_idx d_begin d_end best overflow reported
++		const long long serial = DiagBatch::serial()++;
++		std::ostringstream os;
++		for (int i = 0; i < targets.n_targets; ++i) {
++			const bool of = !(best[i] < ScoreTraits<Sv>::max_score() && !overflow_stats<Sv>(stats[i]));
++			bool rep = false;
++			for (const Hsp& h : out) if (h.swipe_target == subject_begin[i].target_idx) rep = true;
++			os << "LANE\t" << p.query_id << '\t' << p.swipe_bin << '\t' << CHANNELS << '\t' << (p.reverse_targets ? 1 : 0) << '\t'
++			   << serial << '\t' << targets.n_targets << '\t' << band << '\t' << i << '\t' << subject_begin[i].target_idx << '\t'
++			   << subject_begin[i].d_begin << '\t' << subject_begin[i].d_end << '\t' << ScoreTraits<Sv>::int_score(best[i]) << '\t'
++			   << (of ? 1 : 0) << '\t' << (rep ? 1 : 0) << '\n';
++		}
++		DiagBatch::write(os.str());
++	}
+ 	return out;
+ }
+ 
+--- a/src/dp/swipe/swipe_wrapper.cpp	2026-11-16 19:56:54
++++ b/src/dp/swipe/swipe_wrapper.cpp	2026-11-16 19:56:54
+@@ -456,7 +456,13 @@
+ 			round_targets.push_back(result.second);
+ 			p.target_max_len = round_targets.max_len();
+ 			p.swipe_bin = bin;
++			const size_t diag_own = targets[bin].size(), diag_in = result.second.size(); // DIAGNOSTIC
+ 			result = swipe_bin(bin, round_targets.begin(), round_targets.end(), 0, p);
++			if (DiagBatch::on() && diag_own + diag_in > 0) { // DIAGNOSTIC: ROUND query bin own carried_in overflow_out
++				std::ostringstream os;
++				os << "ROUND\t" << p.query_id << '\t' << bin << '\t' << diag_own << '\t' << diag_in << '\t' << result.second.size() << '\n';
++				DiagBatch::write(os.str());
++			}
+ 			if(algo_bin == 0)
+ 				out.splice(out.end(), result.first);
+ 			else
+--- a/src/align/gapped_score.cpp	2026-11-16 19:56:54
++++ b/src/align/gapped_score.cpp	2026-11-16 19:56:54
+@@ -200,6 +200,12 @@
+ 			++cbs_targets;
+ 	}
+ 	stat.inc(Statistics::TARGET_HITS3_CBS, cbs_targets);
++	if (DiagBatch::on()) { // DIAGNOSTIC: MAP query target_idx block_id
++		std::ostringstream os;
++		for (size_t i = 0; i < targets.size(); ++i)
++			os << "MAP\t" << query.title << '\t' << i << '\t' << targets[i].block_id << '\n';
++		DiagBatch::write(os.str());
++	}
+ 
+ 	if (mode == Mode::FULL)
+ 		flags |= DP::Flags::FULL_MATRIX;
