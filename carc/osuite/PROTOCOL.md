@@ -8,14 +8,18 @@ No redraws, no case revisions after any result, no reruns of failed parts. Every
 - **Builds:** 14307409 (failed: sqlite3.h missing), 14307427 (failed: manifest `grep` under `pipefail`), and
   14307442 (both binaries built and linked; the job then exited 2 at the `--log` probe step). No searches
   except the build job's two-record probe.
-- **Runtime dispatch probe:** 14307508. A tiny θ search on 3,000 entries and 50 queries under gdb. Purpose:
+- **Runtime dispatch probes:** 14307508 (script error), 14307529 and 14307534 (`carc/QUALIFICATION.md`). A tiny θ search on 3,000 entries and 50 queries under gdb. Purpose:
   establish the executed fingerprint path.
-- **Qualification:** 14307509 (`carc/qualify.py`). Its parts:
+- **Qualification:** attempts 14307509, 14307530 and 14307535 were invalid controls. **14307538 QUALIFIED**
+  (`carc/QUALIFICATION.md`; `carc/qualify.py`). Its parts:
   - unit tests;
   - the x86 layout dump with the diagnostic build;
   - one synthetic end-to-end control (3,000 Swiss-Prot 2026_01 entries, 60 development queries);
   - two fault-injection rejection tests (a duplicate query id, and a removed cache row that forces the tripwire).
 - **Not run before registration:** none of the cases below.
+- **Draft commits:** draft versions of this protocol and runner were committed earlier (8bfc09f, 6a30284,
+  08d0e1c) together with qualification fixes. They were never executed. The registration is the commit that
+  `run_commit.txt` names.
 
 ## Production identity and configuration (frozen)
 - **Executable:** `build/diamond-14307442/diamond/build/diamond`, SHA-256
@@ -44,6 +48,22 @@ No redraws, no case revisions after any result, no reruns of failed parts. Every
 Otherwise the status is REFUSED: either CONTRACT_REFUSAL, or EXECUTION_FAILURE if a command failed. The
 output stays `update_output.provisional.m8`, if one was written. **These guards do not establish candidate
 completeness (Lemma 1) or bounded locality (O1); determinism (O8) remains an assumption.**
+
+## Implementation and test hashes at registration
+| File | SHA-256 |
+|---|---|
+| `halo/contract.py` | `63aa178d5d732ba14fd55c0048af169f782de0dd5067589e6e89777c20e68a74` |
+| `halo/update.py` | `8ac3c4dc3c3cd4d17583f1c00862aca7879092559885c2c978e12c98ddf21df7` |
+| `halo/test_halo.py` | `bceb53bc9b29bb8c03608ab9359871e3da96f729722180151cd56470a15dd6f2` |
+| `nrec/nrec.py` | `ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2` |
+| `nrec/test_nrec.py` | `6c90fb67bc807599a7233cbb988b65af9c79804cf0c9d8a7ba417a4ee8a411de` |
+| `engineering/fast_update.py` | `1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627` |
+| `carc/osuite/run_osuite.py` | `a2759a0738739225b19496ddc6ddcdfc49c25bd1dd1e0316a59489882647b6d1` |
+| `carc/jobs/osuite.sbatch` | `746b4101535b26133c425534f86d97677a344b3e53230f7456db01209bd61804` |
+| `carc/env.sh` | `c29b55412651e2e6f5bde63196410156d57ddb56ec28b23a91dc2eca194bc303` |
+
+The runner records the same hashes in `result.json`. Any difference from this table means the suite ran
+code other than the registered code.
 
 ## Parts (in this order) and expected controls
 **P1, O7 identities.**
@@ -98,7 +118,7 @@ The inputs are reused from earlier Mac work (disclosed); the Mac results are **n
 files (bytes and pair sets). This is not a prerequisite.
 
 ## Outcomes and stopping rules
-- **Start condition:** the suite starts only if qualification job 14307509's `qualify.json` says QUALIFIED
+- **Start condition:** the suite starts only if qualification job 14307538's `qualify.json` says QUALIFIED
   (checked by `osuite.sbatch`).
 - **No stopping between parts:** every part runs. A part that raises is recorded as INFRASTRUCTURE_FAILURE and
   not retried in this registration.
