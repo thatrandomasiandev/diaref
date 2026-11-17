@@ -138,3 +138,22 @@ See the table in `carc/osuite/RESULT.md`:
 - O5: DISCHARGED WITHIN THE STATED CONTRACT, given content fidelity;
 - O1: OPEN;
 - O8: SUPPORTED BY FINITE TESTS ONLY.
+
+## θ_nr = θ_CARC + `--no-ranking` (separately identified configuration; `carc/nr/`)
+**What `--no-ranking` disables.**
+- `config.no_ranking` is read only at `align/extend.cpp:117`, where `ranking_chunk_size` returns `target_count`.
+- So the targets are not score-sorted (`:383`), extension runs exactly one chunk with every seeded target
+  (`:274`, `:300`), and the early-stop test `ranking_terminate` (`:148–156`) is never reached.
+- The production probe (14307997) returned 400 under θ_CARC and the target count under θ_nr. The diagnostic
+  controls (14308291) showed one chunk per query under θ_nr on W1, W2 and W5.
+
+**What remains target-set-dependent or global under θ_nr.**
+- Culling and output range with `max_target_seqs = INT64_MAX`: per-match only.
+- Sorting: a total order (O5).
+- Database size: pinned. The algorithm switch: enforced. Blocks: enforced. Threads: fixed.
+- DP batching of targets in SIMD lanes (`dp/swipe`): **not traced**.
+- The enumeration is therefore not shown complete, and O6 is not marked discharged as a whole.
+
+**Under the original θ_CARC, the early stop executes.** On W1's stock search, query WP_097506036.1 stopped with
+288 seeded targets unextended. On that input this did not change the output: θ_CARC and θ_nr stock were
+byte-identical on W1–W5.

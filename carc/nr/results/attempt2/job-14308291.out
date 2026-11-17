@@ -1,0 +1,50 @@
+host=a03-17.hpc.usc.edu job=14308291 cpus_per_task=4 mem_per_node=24576 constraint=?
+Architecture:        x86_64
+CPU(s):              64
+Thread(s) per core:  1
+Core(s) per socket:  32
+Socket(s):           2
+NUMA node(s):        2
+Model name:          AMD EPYC 7513 32-Core Processor
+L3 cache:            32768K
+avx avx2 bmi2 fma popcnt sse4_1 sse4_2 ssse3 
+c8e9747060593e9f420c0f06aa668545a0646278
+M_W5_targeted {"name": "W5_targeted", "theta_carc": {"queries_logged": 60, "chunk_sizes": [400], "queries_target_count_gt_chunk": 38, "max_target_count": 3189, "queries_multi_chunk": 38, "queries_early_stop": 0, "targets_not_extended": 0, "early_stop_query_ids": [], "build_agreement": true}, "theta_nr": {"queries
+M_W1_dev {"name": "W1_dev", "theta_carc": {"queries_logged": 960, "chunk_sizes": [400], "queries_target_count_gt_chunk": 82, "max_target_count": 3189, "queries_multi_chunk": 82, "queries_early_stop": 1, "targets_not_extended": 288, "early_stop_query_ids": ["WP_097506036.1"], "build_agreement": true}, "theta_
+M_W2_heldout {"name": "W2_heldout", "theta_carc": {"queries_logged": 955, "chunk_sizes": [400], "queries_target_count_gt_chunk": 78, "max_target_count": 3418, "queries_multi_chunk": 78, "queries_early_stop": 0, "targets_not_extended": 0, "early_stop_query_ids": [], "build_agreement": true}, "theta_nr": {"queries
+C1_W1_dev {"name": "W1_dev", "config": "theta_nr", "stock_rows": 107092, "stock_deterministic": true, "stock_search_s": [20.65659336396493, 20.781343932962045, 20.712871799012646], "stock_E1_total_s": 27.201386706903577, "update_wall_s": 19.34453172190115, "update": {"status": "PUBLISHED", "reasons": [], "pre
+C2_W1_dev {"bytes_equal": true, "rows_theta": 107092, "rows_nr": 107092, "pairs_only_theta": 0, "pairs_only_nr": 0, "changed_lines_on_common_pairs": 0, "common_pair_order_equal": true, "queries_affected": [], "examples_only_nr": [], "examples_only_theta": [], "theta_search_s": 20.701166847953573, "nr_search_s
+C1_W2_heldout {"name": "W2_heldout", "config": "theta_nr", "stock_rows": 105798, "stock_deterministic": true, "stock_search_s": [20.44655170594342, 20.455499888164923, 20.445622514002025], "stock_E1_total_s": 26.812898736912757, "update_wall_s": 18.75301815290004, "update": {"status": "PUBLISHED", "reasons": [], 
+C2_W2_heldout {"bytes_equal": true, "rows_theta": 105798, "rows_nr": 105798, "pairs_only_theta": 0, "pairs_only_nr": 0, "changed_lines_on_common_pairs": 0, "common_pair_order_equal": true, "queries_affected": [], "examples_only_nr": [], "examples_only_theta": [], "theta_search_s": 20.635760372970253, "nr_search_s
+C1_W3_deletion {"name": "W3_deletion", "config": "theta_nr", "stock_rows": 93618, "stock_deterministic": true, "stock_search_s": [20.584021133137867, 17.92446171096526, 18.072307877009735], "stock_E1_total_s": 22.525922666070983, "update_wall_s": 26.17839696398005, "update": {"status": "PUBLISHED", "reasons": [], 
+C2_W3_deletion {"bytes_equal": true, "rows_theta": 93618, "rows_nr": 93618, "pairs_only_theta": 0, "pairs_only_nr": 0, "changed_lines_on_common_pairs": 0, "common_pair_order_equal": true, "queries_affected": [], "examples_only_nr": [], "examples_only_theta": [], "theta_search_s": 16.672147213947028, "nr_search_s":
+C1_W4_diag_ref {"name": "W4_diag_ref", "config": "theta_nr", "stock_rows": 317, "stock_deterministic": true, "stock_search_s": [0.20377085800282657, 0.22776378481648862, 0.17112491303123534], "stock_E1_total_s": 0.2755414380226284, "update_wall_s": 0.3468105481006205, "update": {"status": "PUBLISHED", "reasons": [
+C2_W4_diag_ref {"bytes_equal": true, "rows_theta": 317, "rows_nr": 317, "pairs_only_theta": 0, "pairs_only_nr": 0, "changed_lines_on_common_pairs": 0, "common_pair_order_equal": true, "queries_affected": [], "examples_only_nr": [], "examples_only_theta": [], "theta_search_s": 0.1666186018846929, "nr_search_s": 0.2
+C1_W5_targeted {"name": "W5_targeted", "config": "theta_nr", "stock_rows": 58168, "stock_deterministic": true, "stock_search_s": [17.897475040052086, 17.901999715017155, 17.93291698792018], "stock_E1_total_s": 23.7697154621128, "update_wall_s": 13.832920854911208, "update": {"status": "PUBLISHED", "reasons": [], "
+C2_W5_targeted {"bytes_equal": true, "rows_theta": 58168, "rows_nr": 58168, "pairs_only_theta": 0, "pairs_only_nr": 0, "changed_lines_on_common_pairs": 0, "common_pair_order_equal": true, "queries_affected": [], "examples_only_nr": [], "examples_only_theta": [], "theta_search_s": 18.06968927499838, "nr_search_s": 
+O_W5_theta_carc_update {"name": "W5_targeted", "config": "theta_carc", "stock_rows": 58168, "stock_deterministic": true, "stock_search_s": [17.920013087801635, 17.92920619994402, 18.049756712978706], "stock_E1_total_s": 23.772026204969734, "update_wall_s": 13.940505212172866, "update": {"status": "PUBLISHED", "reasons": [
+{
+ "theta_nr_qualification": "QUALIFIED",
+ "theta_nr_exact": {
+  "W1_dev": true,
+  "W2_heldout": true,
+  "W3_deletion": true,
+  "W4_diag_ref": true,
+  "W5_targeted": true
+ },
+ "early_stop_control_W5": "UNEXERCISED",
+ "early_stop_counts": {
+  "M_W5_targeted": 0,
+  "M_W1_dev": 1,
+  "M_W2_heldout": 0
+ },
+ "build_agreement": true,
+ "theta_vs_nr_stock_bytes_equal": {
+  "W1_dev": true,
+  "W2_heldout": true,
+  "W3_deletion": true,
+  "W4_diag_ref": true,
+  "W5_targeted": true
+ },
+ "original_config_W5_update_exact": true
+}
