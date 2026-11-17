@@ -1,0 +1,123 @@
+host=a01-02.hpc.usc.edu job=14308900 cpus_per_task=4 mem_per_node=16384 constraint=?
+Architecture:        x86_64
+CPU(s):              64
+Thread(s) per core:  1
+Core(s) per socket:  32
+Socket(s):           2
+NUMA node(s):        2
+Model name:          AMD EPYC 7513 32-Core Processor
+L3 cache:            32768K
+avx avx2 bmi2 fma popcnt sse4_1 sse4_2 ssse3 
+e975129efd4d44a27fab0dd7ac3e463700ea2f12
+HALO_BATCH_SMOKE=unset
+selected {'C8': ['b2_r5', 'b5_r5', 'b6_r1'], 'CO': ['b16_r3'], 'C16': ['b0_r0', 'b0_r1', 'b0_r4'], 'C32': ['C32_huge'], 'CB': ['CB_long']}
+C8:b2_r5 {"coverage": {"batched_with_companions": true, "round_task_counts_seen": {"24": 6, "25": 12, "30": 2, "31": 10, "32": 10, "33": 8}, "boundary_counts_seen": [31, 32, 33], "distinct_focal_channels": 8, "shared_band_gt_own": false, "overflow_merge": false, "int32_path": false, "reversed_path_with_companions": false}, "content_mismatches": [], "outcome": "NO_DIFFERENCE_OBSERVED"}
+C8:b5_r5 {"coverage": {"batched_with_companions": true, "round_task_counts_seen": {"29": 4, "30": 10, "31": 14, "32": 13, "33": 4}, "boundary_counts_seen": [31, 32, 33], "distinct_focal_channels": 5, "shared_band_gt_own": false, "overflow_merge": false, "int32_path": false, "reversed_path_with_companions": false}, "content_mismatches": [], "outcome": "NO_DIFFERENCE_OBSERVED"}
+C8:b6_r1 {"coverage": {"batched_with_companions": true, "round_task_counts_seen": {"20": 2, "21": 2, "22": 2, "27": 2, "28": 6, "29": 6, "30": 4, "31": 4, "32": 4, "33": 4}, "boundary_counts_seen": [31, 32, 33], "distinct_focal_channels": 8, "shared_band_gt_own": false, "overflow_merge": false, "int32_path": false, "reversed_path_with_companions": false}, "content_mismatches": [], "outcome": "NO_DIFFERENCE
+CO:b16_r3 {"coverage": {"batched_with_companions": true, "round_task_counts_seen": {"2": 18, "15": 18, "16": 18, "17": 18}, "boundary_counts_seen": [15, 16, 17], "distinct_focal_channels": 8, "shared_band_gt_own": false, "overflow_merge": true, "int32_path": false, "reversed_path_with_companions": false}, "content_mismatches": [], "outcome": "NO_DIFFERENCE_OBSERVED"}
+C16:b0_r0 {"coverage": {"batched_with_companions": true, "round_task_counts_seen": {"15": 16, "16": 16, "17": 16}, "boundary_counts_seen": [15, 16, 17], "distinct_focal_channels": 6, "shared_band_gt_own": true, "overflow_merge": false, "int32_path": false, "reversed_path_with_companions": false}, "content_mismatches": [], "outcome": "NO_DIFFERENCE_OBSERVED"}
+C16:b0_r1 {"coverage": {"batched_with_companions": true, "round_task_counts_seen": {"15": 16, "16": 16, "17": 16}, "boundary_counts_seen": [15, 16, 17], "distinct_focal_channels": 9, "shared_band_gt_own": true, "overflow_merge": false, "int32_path": false, "reversed_path_with_companions": false}, "content_mismatches": [], "outcome": "NO_DIFFERENCE_OBSERVED"}
+C16:b0_r4 {"coverage": {"batched_with_companions": true, "round_task_counts_seen": {"15": 16, "16": 16, "17": 16}, "boundary_counts_seen": [15, 16, 17], "distinct_focal_channels": 5, "shared_band_gt_own": false, "overflow_merge": false, "int32_path": false, "reversed_path_with_companions": false}, "content_mismatches": [], "outcome": "NO_DIFFERENCE_OBSERVED"}
+C32:C32_huge {"coverage": {"batched_with_companions": false, "round_task_counts_seen": {"1": 2, "2": 2, "3": 2}, "boundary_counts_seen": [1, 2], "distinct_focal_channels": 1, "shared_band_gt_own": false, "overflow_merge": false, "int32_path": true, "reversed_path_with_companions": false}, "content_mismatches": [], "outcome": "UNEXERCISED"}
+CB:CB_long {"coverage": {"batched_with_companions": true, "round_task_counts_seen": {"15": 2, "16": 2, "17": 2}, "boundary_counts_seen": [15, 16, 17], "distinct_focal_channels": 5, "shared_band_gt_own": false, "overflow_merge": false, "int32_path": false, "reversed_path_with_companions": true}, "content_mismatches": [], "outcome": "NO_DIFFERENCE_OBSERVED"}
+{
+ "overall": "NO_DIFFERENCE_OBSERVED",
+ "by_class": {
+  "C8": {
+   "focal_pairs": 3,
+   "outcomes": {
+    "NO_DIFFERENCE_OBSERVED": 3
+   },
+   "coverage_any": {
+    "batched_with_companions": true,
+    "shared_band_gt_own": false,
+    "overflow_merge": false,
+    "int32_path": false,
+    "reversed_path_with_companions": false
+   },
+   "boundary_counts_seen": [
+    31,
+    32,
+    33
+   ],
+   "max_distinct_channels": 8
+  },
+  "CO": {
+   "focal_pairs": 1,
+   "outcomes": {
+    "NO_DIFFERENCE_OBSERVED": 1
+   },
+   "coverage_any": {
+    "batched_with_companions": true,
+    "shared_band_gt_own": false,
+    "overflow_merge": true,
+    "int32_path": false,
+    "reversed_path_with_companions": false
+   },
+   "boundary_counts_seen": [
+    15,
+    16,
+    17
+   ],
+   "max_distinct_channels": 8
+  },
+  "C16": {
+   "focal_pairs": 3,
+   "outcomes": {
+    "NO_DIFFERENCE_OBSERVED": 3
+   },
+   "coverage_any": {
+    "batched_with_companions": true,
+    "shared_band_gt_own": true,
+    "overflow_merge": false,
+    "int32_path": false,
+    "reversed_path_with_companions": false
+   },
+   "boundary_counts_seen": [
+    15,
+    16,
+    17
+   ],
+   "max_distinct_channels": 9
+  },
+  "C32": {
+   "focal_pairs": 1,
+   "outcomes": {
+    "UNEXERCISED": 1
+   },
+   "coverage_any": {
+    "batched_with_companions": false,
+    "shared_band_gt_own": false,
+    "overflow_merge": false,
+    "int32_path": true,
+    "reversed_path_with_companions": false
+   },
+   "boundary_counts_seen": [
+    1,
+    2
+   ],
+   "max_distinct_channels": 1
+  },
+  "CB": {
+   "focal_pairs": 1,
+   "outcomes": {
+    "NO_DIFFERENCE_OBSERVED": 1
+   },
+   "coverage_any": {
+    "batched_with_companions": true,
+    "shared_band_gt_own": false,
+    "overflow_merge": false,
+    "int32_path": false,
+    "reversed_path_with_companions": true
+   },
+   "boundary_counts_seen": [
+    15,
+    16,
+    17
+   ],
+   "max_distinct_channels": 5
+  }
+ },
+ "ordering_violations": 0,
+ "task_split_mechanism": "UNEXERCISED (not instrumented; requires >= 1e8 DP cells per round)"
+}
