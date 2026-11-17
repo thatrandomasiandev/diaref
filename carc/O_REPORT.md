@@ -5,10 +5,17 @@
 **Results:** registered results are in `carc/osuite/RESULT.md` and qualification in `carc/QUALIFICATION.md`.
 
 ## Platform: what the CARC executable does (re-established, not assumed)
-- **Selected implementation.** On x86, `generic`, `sse4_1` and `avx2` objects are compiled (`CMakeLists.txt:206–247`;
-  AVX-512 is off by default, line 41). `SIMD::init_arch` chooses at runtime from CPUID (`util/simd.cpp:52–120`). The
-  EPYC 7513 nodes report avx2 but no avx512, so the **AVX2** path runs. The build manifest records the CPU flags
-  and DIAMOND's `--log` line.
+- **Selected implementation: established, not inferred.**
+  - *Compile time:* on x86, `generic`, `sse4_1` and `avx2` objects are compiled (`CMakeLists.txt:206–247`), with
+    AVX-512 off (`:41`; the cache shows `WITH_AVX512=OFF`). The `ARCH_AVX2` objects get `-mavx2`, so `__AVX2__` is
+    defined and `__AVX512BW__` is not. In that object, `FingerPrint` is therefore the `#elif defined(__AVX2__)` branch
+    (`finger_print.h:59–78`). The flags are in the build log (`carc/BUILD_MANIFEST.md`).
+  - *Run time:* `SIMD::init_arch` chooses from CPUID (`util/simd.cpp:52–120`). DIAMOND's own `--log` reports
+    `CPU features detected: ssse3 popcnt sse4.1 avx2`.
+  - *Observed:* with gdb breakpoints on the unmodified production binary, only `Search::ARCH_AVX2::run_stage1` (512
+    hits) and `ARCH_AVX2::search_shape` were entered (probe 14307529).
+  - *Disassembly:* the `ARCH_AVX2::stage1_*` kernels contain ymm `vpand` and `vmovdqu`, and the `ARCH_SSE4_1`
+    ones do not (probe 14307534).
 - **Fingerprint load, AVX2** (`search/hamming/finger_print.h:69–78`): one 32-byte load at `q−16` and one 16-byte
   load at `q+16`, both through `letter_mask` (`basic/value.h:90–96`, `x & 31` with `SEQ_MASK` on). The window is
   `q−16 … q+31`, the same 48 bytes as the NEON path (`:141–150`) and the SSE path (`:110–118`). The radius
@@ -44,7 +51,8 @@ It requires:
 Equal ids or hashes **across** releases stay allowed, because that is how entries match. A cache produced by a
 different binary or θ is refused.
 
-**Tests.** `halo/test_halo.py`: 11 tests, run on CARC in qualification. They include a test that the update
+**Tests.** `halo/test_halo.py`: 14 tests, run on CARC in qualification. Qualification also ran a rejection test
+with the real binary. The registered P1 then passed 7/7 (`carc/osuite/RESULT.md`). They include a test that the update
 refuses before any DIAMOND call and writes no subset file.
 
 ## O4: block layout
@@ -70,8 +78,9 @@ reasons.
 
 **Tests.**
 - Unit tests of the log parser on synthetic logs.
-- The registered detector control (osuite part C) forces several query and reference blocks with
-  `-b 0.0002` and requires the parser to refuse.
+- The qualification layout dump (diagnostic build) re-established the x86 buffer: 16 delimiter bytes before the
+  first record and 32 after the last, one delimiter between records, and masked letters equal to 23.
+- Registered P2: `-b 0.0002` produced query blocks {1, 2} and reference blocks 1/5–5/5, and the log check refused.
 
 ## O6: global (database-wide and query-wide) dependencies
 | Quantity | Source | Effect | Policy under θ_CARC |
@@ -80,7 +89,7 @@ reasons.
 | Actual reference letters → algorithm | `run/double_indexed.cpp:63–65, 283–291` (uses `options.db_letters`, the actual size, **not** `--dbsize`) | double-indexed below 256 MiB; above that, query-indexed may be chosen, which also changes masking from eager to lazy (`:316`) | **Enforce**: refuse any invocation whose database is ≥ 256 MiB; require `Algorithm: Double-indexed` in every log. An explicit `--algo` would be a separately identified configuration (not run) |
 | Actual reference letters → number of blocks | `data/sequence_file.cpp:561–565` | multi-block layout and join | **Enforce** (O4) |
 | Actual reference letters → ranking chunk multiplier | `align/extend.cpp:123–124` (`block_mult = max(round(letters/2e9), 1)`) | chunk size of adaptive ranking | **Preserved**: equal to 1 for every database under 256 MiB |
-| Per-query set of seeded targets → **adaptive ranking with early termination** | `align/extend.cpp:114–156, 273–336` | targets are extended in score-ranked chunks; extension stops after a chunk with no new hits when the tail score drops by ≥ 5 % (`ranking_score_drop_factor = 0.95`) or falls below 25 bits (`basic/config.cpp:594–596`). Which targets a query has depends on the whole database, so a subset can change the chunks | **Not preserved by θ: OPEN.** Only queries with more seeded targets than one chunk are affected. The chunk size is `max(128, min(make_multiple(max_target_seqs, 32), 400))`; with `-k 0`, `max_target_seqs = INT64_MAX` (`output/output_format.cpp:241–242`) and `make_multiple` overflows (`util/util.h:211–216`; signed-overflow UB). The effective size (128 or 400) is therefore compiler-dependent, though fixed for a given binary. `--no-ranking` makes the chunk the whole target list (`extend.cpp:117–118`) and removes the dependence by source. That is a **separately identified configuration** θ_CARC^nr, observed (not qualified) in osuite part E |
+| Per-query set of seeded targets → **adaptive ranking with early termination** | `align/extend.cpp:114–156, 273–336` | targets are extended in score-ranked chunks; extension stops after a chunk with no new hits when the tail score drops by ≥ 5 % (`ranking_score_drop_factor = 0.95`) or falls below 25 bits (`basic/config.cpp:594–596`). Which targets a query has depends on the whole database, so a subset can change the chunks | **Not preserved by θ: OPEN.** Only queries with more seeded targets than one chunk are affected. The chunk size is `max(128, min(make_multiple(max_target_seqs, 32), 400))`; with `-k 0`, `max_target_seqs = INT64_MAX` (`output/output_format.cpp:241–242`) and `make_multiple` overflows (`util/util.h:211–216`; signed-overflow UB). The effective size (128 or 400) is therefore compiler-dependent, though fixed for a given binary. `--no-ranking` makes the chunk the whole target list (`extend.cpp:117–118`) and removes the dependence by source. That is a **separately identified configuration** θ_CARC^nr, observed (not qualified) in osuite P3: byte-identical to θ on 2026_03 with the held-out queries. That is finite, single-input evidence |
 | Reference sequence count, letters → output info | `align/output.cpp:42` | used only by taxonomy and pairwise/XML formats; the 12 tabular fields read none of it (`output/blast_tab_format.cpp`) | **No effect** for θ's output fields |
 | Query letters → algorithm | `run/double_indexed.cpp:285`; `use_query_index` `:78–80` | only after the database-size condition, which already forces double-indexed | **No effect** under the O6 database restriction |
 | Query count, query block | `run/double_indexed.cpp:711–735` | blocks (O4); output order (O5) | **Enforce** (O4) |
@@ -119,7 +128,13 @@ reasons.
 Given content fidelity (Proposition 1, part 2) and K, which makes block ids file-ordered within one block, the
 order of retained rows equals the stock order. **Tests:** osuite part B (registered cases with constructed
 ties, identical sequences under distinct ids on both inputs, duplicated domains, shifted subset positions and
-interleaved halo-only records), with ordered bytes compared and no sorting.
+interleaved halo-only records), with ordered bytes compared and no sorting. Result: EXACT, with the ties exercised
+(18 tied groups; 4 groups at shifted subset positions).
 
 ## Classification
-The overall classifications are in `carc/osuite/RESULT.md` and `paper/PROOF_OBLIGATIONS.md`.
+See the table in `carc/osuite/RESULT.md`:
+- O7 and O4: ENFORCED AS A CONTRACT RESTRICTION;
+- O6: OPEN, because of the adaptive-ranking item (the other items are discharged or enforced);
+- O5: DISCHARGED WITHIN THE STATED CONTRACT, given content fidelity;
+- O1: OPEN;
+- O8: SUPPORTED BY FINITE TESTS ONLY.

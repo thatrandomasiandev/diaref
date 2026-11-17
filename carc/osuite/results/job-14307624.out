@@ -1,0 +1,37 @@
+host=a01-11.hpc.usc.edu job=14307624 cpus_per_task=4 mem_per_node=24576 constraint=?
+Architecture:        x86_64
+CPU(s):              64
+Thread(s) per core:  1
+Core(s) per socket:  32
+Socket(s):           2
+NUMA node(s):        2
+Model name:          AMD EPYC 7513 32-Core Processor
+L3 cache:            32768K
+avx avx2 bmi2 fma popcnt sse4_1 sse4_2 ssse3 
+qualification QUALIFIED
+38d7d661198781eb5230ce34deb4038f407ad32a
+P1_O7_identities {"dup_query_id": {"expect": "refuse", "status": "REFUSED", "reasons": ["ContractError: queries: duplicate identifier 'WP_000007283.1' at records 5 and 100"], "refusal_kind": "CONTRACT_REFUSAL", "diamond_invoked": false, "published": false, "passed": true}, "dup_id_old_release": {"expect": "refuse", "status": "REFUSED", "reasons": ["ContractError: old release: duplicate identifier 'sp|Q197F7|003L_I
+P2_O4_block_detector {"letters_ref": 846114, "letters_query": 308771, "multi_block_detected": true, "detector_message": "control: query blocks [1, 2]; reference blocks [(1, 5), (2, 5), (3, 5), (4, 5), (5, 5)]; block size ['200000']", "distinct_block_lines": ["Processing query block 1,  reference block 1/5", "Processing query block 1,  reference block 2/5", "Processing query block 1,  reference block 3/5", "Processing 
+P3_O6_algo_switch {"letters": 417500417, "refused": true, "message": "control: database letters 417500417 >= 256 MiB; automatic algorithm may switch (refused; an explicit --algo is a separately identified configuration)", "algorithm_selected": ["Query-indexed"], "algorithm_selected_with_dbsize_pin": ["Query-indexed"], "passed": true}
+P3_O6_no_ranking_observation {"config": "\u03b8_CARC + --no-ranking (separately identified; observation only)", "equals_theta_stock": true, "rows_theta": 105798, "rows_no_ranking": 105798, "pairs_only_theta": 0, "pairs_only_no_ranking": 0, "layout_theta": {"algorithm": ["Double-indexed"], "block_size": ["2000000000"], "targets": ["unlimited"], "query_blocks": [1], "ref_blocks": [[1, 1]], "progress_lines": 8}, "layout_nr": {"a
+P4_O5_order {"name": "P4_order", "old_sha256": "60bc61bbea7082ad2a111f7d893699770942f4ac892c431020d633db8a0cc062", "new_sha256": "313c82812066117abb278919de4e757b090a8c11dee9ff93c89b1a5fa21a3d0e", "query_sha256": "30ec61f097e300460950c1fd2bcf9211458a52a7f228abfebc3e3d5bce41f2fb", "stock": {"S0": {"search_s": 0.3218552703037858, "layout": {"algorithm": ["Double-indexed"], "block_size": ["2000000000"], "targets
+P5_W1_dev {"name": "W1_dev", "old_sha256": "5ba5cb332fc7794ab1c02075a79c8b3d95b573f9b244a38bb53558172e1f9b7b", "new_sha256": "a9c3496aa727e61d25d9e1291c9ba28d2c2ad19c0e26569dc083d53ec4169536", "query_sha256": "b8b053fac41849b65542804de4d1ae45396211498300c42e01d9140a11ef8643", "stock": {"S0": {"search_s": 20.850233384408057, "layout": {"algorithm": ["Double-indexed"], "block_size": ["2000000000"], "targets":
+P5_W2_heldout {"name": "W2_heldout", "old_sha256": "5ba5cb332fc7794ab1c02075a79c8b3d95b573f9b244a38bb53558172e1f9b7b", "new_sha256": "a9c3496aa727e61d25d9e1291c9ba28d2c2ad19c0e26569dc083d53ec4169536", "query_sha256": "83e2dc79857f1651e654c6364cc10cc6a13b38f960ec4d0c237ddd0dfadee88c", "stock": {"S0": {"search_s": 21.89290197379887, "layout": {"algorithm": ["Double-indexed"], "block_size": ["2000000000"], "target
+P5_W3_deletion {"name": "W3_deletion", "old_sha256": "a9c3496aa727e61d25d9e1291c9ba28d2c2ad19c0e26569dc083d53ec4169536", "new_sha256": "d84732c0c8d8042f447237eb3f55151a690cbd5e8400f03f6786955b0302a133", "query_sha256": "b8b053fac41849b65542804de4d1ae45396211498300c42e01d9140a11ef8643", "stock": {"S0": {"search_s": 20.342236816883087, "layout": {"algorithm": ["Double-indexed"], "block_size": ["2000000000"], "targ
+P5_W4_diag_ref {"name": "W4_diag_ref", "old_sha256": "841a0a2f3c8ecb24a421d9c81891cbdb1f862639b7289f047c5db809687289a3", "new_sha256": "109e0b6e6adebe9dbf77160b78a4e421dea2e318565c922df481f2254ceb4fa5", "query_sha256": "83e2dc79857f1651e654c6364cc10cc6a13b38f960ec4d0c237ddd0dfadee88c", "stock": {"S0": {"search_s": 0.21755324956029654, "layout": {"algorithm": ["Double-indexed"], "block_size": ["2000000000"], "tar
+P6_cross_platform {"W1_dev": {"new_release_stock_equal_mac": true, "old_release_stock_equal_mac": true, "pairs_equal_mac": true}, "W2_heldout": {"new_release_stock_equal_mac": true, "old_release_stock_equal_mac": true, "pairs_equal_mac": true}, "W3_deletion": {"new_release_stock_equal_mac": true, "old_release_stock_equal_mac": true, "pairs_equal_mac": true}}
+{
+ "P1_O7_passed": true,
+ "P2_O4_detector_passed": true,
+ "P3_O6_algo_refused": true,
+ "P3_O6_no_ranking_equal_on_W2_new": true,
+ "P4_O5_order_exact": true,
+ "P4_O5_ties_exercised": true,
+ "P5_exact": {
+  "W1_dev": true,
+  "W2_heldout": true,
+  "W3_deletion": true,
+  "W4_diag_ref": true
+ },
+ "correctness_failures": []
+}

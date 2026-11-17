@@ -1,0 +1,258 @@
+{
+ "job": "14307538",
+ "host": "a01-03.hpc.usc.edu",
+ "checkout_commit": "08d0e1c53f6bf27ae99948cc95a0144c98d3076b",
+ "sources_sha256": {
+  "halo/contract.py": "63aa178d5d732ba14fd55c0048af169f782de0dd5067589e6e89777c20e68a74",
+  "halo/update.py": "8ac3c4dc3c3cd4d17583f1c00862aca7879092559885c2c978e12c98ddf21df7",
+  "halo/test_halo.py": "bceb53bc9b29bb8c03608ab9359871e3da96f729722180151cd56470a15dd6f2",
+  "nrec/nrec.py": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2",
+  "engineering/fast_update.py": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627",
+  "carc/qualify.py": "eae2327a19686f7ded96cc21d56f82f747353b3bed3cb5e9b79d6a617845c212"
+ },
+ "binary_sha256": "598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e",
+ "diag_sha256": "986c7a58a21fc5d5df66216227d7997ddeb1cce79a77754f8172d9a47c8ec7c9",
+ "started": 1794882806.1054733,
+ "identities": {
+  "binary_in_manifest": true,
+  "diag_in_manifest": true,
+  "inputs_bad": {},
+  "transfer_bad": {}
+ },
+ "unit_tests": {
+  "nrec/test_nrec.py": {
+   "exit": 0,
+   "tail": "\nrandomized: trials used 2000, |N_rec \\ N_raw| summed 379, retained unselected checked 4137, raw-rule misses (negative control) 317\n...............\n----------------------------------------------------------------------\nRan 15 tests in 0.934s\n\nOK\n"
+  },
+  "halo/test_halo.py": {
+   "exit": 0,
+   "tail": "..............\n----------------------------------------------------------------------\nRan 14 tests in 0.003s\n\nOK\n"
+  }
+ },
+ "layout": {
+  "n_records": 4,
+  "lengths_match": true,
+  "first_before_all_delim": true,
+  "last_after_all_delim": true,
+  "single_delimiter_between": true,
+  "self_bytes_are_encoding_or_mask": true,
+  "low_complexity_record_masked_letters": 36,
+  "neighbor_bytes_match_neighbor_record": true,
+  "passed": true
+ },
+ "e2e": {
+  "E0_sha256": "ec04611a2c591072c5ad3e51feb163d006c490762ef882f88b2bf20d52245601",
+  "E1_sha256": "48b73612ee751c0e950cab33bc470defe7cde8509b992e86eb7fc672a3739f40",
+  "Q_sha256": "5186d14a381cc7df4a285ddcab30d851ffab47f7beb2208ba96eb53393756115",
+  "stock": {
+   "S0": {
+    "search_s": 0.20950592774897814,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 3025,
+    "n_query": 63
+   },
+   "S1": {
+    "search_s": 0.1823345748707652,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 2752,
+    "n_query": 63
+   },
+   "S1b": {
+    "search_s": 0.1491358047351241,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 2752,
+    "n_query": 63
+   },
+   "S1_rows": 19
+  },
+  "stock_deterministic": true,
+  "mapping": {
+   "qseqids_subset_of_queries": true,
+   "sseqids_subset_of_reference": true,
+   "rows": 19,
+   "dbinfo": [
+    "          Diamond build  185",
+    "              Sequences  2752",
+    "                Letters  771519"
+   ],
+   "dbinfo_sequences_match": true
+  },
+  "update": {
+   "status": "PUBLISHED",
+   "reasons": [],
+   "predicates": {
+    "I": true,
+    "A": true,
+    "K": true,
+    "tau0": true,
+    "completed": true
+   },
+   "output": "/scratch1/jjt_373/halo-carc/experiments/qualify-14307538/e2e/update/update_output.m8",
+   "output_sha256": "f9ef580ee1733462926a14aea65766adfbc2a3935af15c4f3a4fc7583401261b",
+   "tripwire": 0,
+   "dropped_halo_or_nonA_rows": 0,
+   "layouts": {
+    "discovery": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "replay": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    }
+   },
+   "delta": 20,
+   "n_rec": 579,
+   "n_raw": 486,
+   "candidate_pairs": 19,
+   "sizes": {
+    "disc_entries": 1153,
+    "rep_entries": 28,
+    "U": 13,
+    "queries_with_candidates": 10,
+    "query_halo": 4
+   },
+   "stages_s": {
+    "parse": 0.006706083193421364,
+    "identity_checks": 0.010514738969504833,
+    "diff": 0.016572103835642338,
+    "select": 0.0007880087941884995,
+    "halo": 0.00024366658180952072,
+    "write": 0.03298869635909796,
+    "build": 0.05923977214843035,
+    "search": 0.14141214359551668,
+    "filter": 0.0005045263096690178
+   },
+   "total_s": 0.2861439436674118
+  },
+  "M": 0,
+  "output_equals_stock": true,
+  "rejections": {
+   "dup_query": {
+    "status": "REFUSED",
+    "reasons": [
+     "ContractError: queries: duplicate identifier 'WP_000003377.1' at records 0 and 63"
+    ],
+    "diamond_invoked": false,
+    "published": false
+   },
+   "tripwire": {
+    "removed_row": [
+     "WP_000003377.1",
+     "ref_copy_0_a"
+    ],
+    "status": "REFUSED",
+    "reasons": [
+     "ContractError: tripwire 1"
+    ],
+    "predicates": {
+     "I": true,
+     "A": true,
+     "K": true,
+     "tau0": false,
+     "completed": false
+    },
+    "published": false,
+    "provisional_kept": true
+   },
+   "passed": true
+  },
+  "passed": true
+ },
+ "outcome": "QUALIFIED",
+ "finished": 1794882811.4676683
+}

@@ -1,0 +1,1212 @@
+{
+ "label": "REGISTERED_CARC_SUITE",
+ "protocol": "carc/osuite/PROTOCOL.md",
+ "job": "14307624",
+ "host": "a01-11.hpc.usc.edu",
+ "checkout_commit": "38d7d661198781eb5230ce34deb4038f407ad32a",
+ "sources_sha256": {
+  "carc/osuite/PROTOCOL.md": "586cc23767a84735ced6e89f15e61b3419bfbeeafeefa355110eaf37fbefa171",
+  "carc/osuite/run_osuite.py": "a2759a0738739225b19496ddc6ddcdfc49c25bd1dd1e0316a59489882647b6d1",
+  "halo/contract.py": "63aa178d5d732ba14fd55c0048af169f782de0dd5067589e6e89777c20e68a74",
+  "halo/update.py": "8ac3c4dc3c3cd4d17583f1c00862aca7879092559885c2c978e12c98ddf21df7",
+  "nrec/nrec.py": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2",
+  "engineering/fast_update.py": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627"
+ },
+ "binary_sha256": "598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e",
+ "theta": [
+  "--min-score",
+  "40",
+  "-k",
+  "0",
+  "--motif-masking",
+  "0",
+  "-b",
+  "2.0",
+  "--comp-based-stats",
+  "1",
+  "--threads",
+  "2",
+  "--outfmt",
+  "6",
+  "qseqid",
+  "sseqid",
+  "pident",
+  "length",
+  "mismatch",
+  "gapopen",
+  "qstart",
+  "qend",
+  "sstart",
+  "send",
+  "evalue",
+  "bitscore"
+ ],
+ "started": 1794882902.7284443,
+ "binary_in_manifest": true,
+ "P1_O7_identities": {
+  "dup_query_id": {
+   "expect": "refuse",
+   "status": "REFUSED",
+   "reasons": [
+    "ContractError: queries: duplicate identifier 'WP_000007283.1' at records 5 and 100"
+   ],
+   "refusal_kind": "CONTRACT_REFUSAL",
+   "diamond_invoked": false,
+   "published": false,
+   "passed": true
+  },
+  "dup_id_old_release": {
+   "expect": "refuse",
+   "status": "REFUSED",
+   "reasons": [
+    "ContractError: old release: duplicate identifier 'sp|Q197F7|003L_IIV3' at records 3 and 2000"
+   ],
+   "refusal_kind": "CONTRACT_REFUSAL",
+   "diamond_invoked": false,
+   "published": false,
+   "passed": true
+  },
+  "dup_id_new_release": {
+   "expect": "refuse",
+   "status": "REFUSED",
+   "reasons": [
+    "ContractError: new release: duplicate identifier 'sp|Q6GZX0|005R_FRG3G' at records 7 and 2000"
+   ],
+   "refusal_kind": "CONTRACT_REFUSAL",
+   "diamond_invoked": false,
+   "published": false,
+   "passed": true
+  },
+  "dup_entry_new_release": {
+   "expect": "refuse",
+   "status": "REFUSED",
+   "reasons": [
+    "ContractError: new release: duplicate identifier 'sp|Q6GZW9|006R_FRG3G' at records 9 and 2000"
+   ],
+   "refusal_kind": "CONTRACT_REFUSAL",
+   "diamond_invoked": false,
+   "published": false,
+   "passed": true
+  },
+  "ctrlA_header_new_release": {
+   "expect": "refuse",
+   "status": "REFUSED",
+   "reasons": [
+    "ContractError: new release: record 1999: parsed id 'zz\\x01b' differs from DIAMOND's printed id 'zz'"
+   ],
+   "refusal_kind": "CONTRACT_REFUSAL",
+   "diamond_invoked": false,
+   "published": false,
+   "passed": true
+  },
+  "cross_release_reordered": {
+   "expect": "publish",
+   "status": "PUBLISHED",
+   "reasons": [],
+   "refusal_kind": null,
+   "diamond_invoked": true,
+   "published": true,
+   "output_equals_stock": true,
+   "passed": true
+  },
+  "query_id_equals_reference_id": {
+   "expect": "publish",
+   "status": "PUBLISHED",
+   "reasons": [],
+   "refusal_kind": null,
+   "diamond_invoked": true,
+   "published": true,
+   "output_equals_stock": true,
+   "passed": true
+  },
+  "passed": true
+ },
+ "P2_O4_block_detector": {
+  "letters_ref": 846114,
+  "letters_query": 308771,
+  "multi_block_detected": true,
+  "detector_message": "control: query blocks [1, 2]; reference blocks [(1, 5), (2, 5), (3, 5), (4, 5), (5, 5)]; block size ['200000']",
+  "distinct_block_lines": [
+   "Processing query block 1,  reference block 1/5",
+   "Processing query block 1,  reference block 2/5",
+   "Processing query block 1,  reference block 3/5",
+   "Processing query block 1,  reference block 4/5",
+   "Processing query block 1,  reference block 5/5",
+   "Processing query block 2,  reference block 1/5",
+   "Processing query block 2,  reference block 2/5",
+   "Processing query block 2,  reference block 3/5",
+   "Processing query block 2,  reference block 4/5",
+   "Processing query block 2,  reference block 5/5"
+  ],
+  "query_blocks_seen": [
+   1,
+   2
+  ],
+  "ref_blocks_seen": [
+   "reference block 1/5",
+   "reference block 2/5",
+   "reference block 3/5",
+   "reference block 4/5",
+   "reference block 5/5"
+  ],
+  "passed": true
+ },
+ "P3_O6_algo_switch": {
+  "letters": 417500417,
+  "refused": true,
+  "message": "control: database letters 417500417 >= 256 MiB; automatic algorithm may switch (refused; an explicit --algo is a separately identified configuration)",
+  "algorithm_selected": [
+   "Query-indexed"
+  ],
+  "algorithm_selected_with_dbsize_pin": [
+   "Query-indexed"
+  ],
+  "passed": true
+ },
+ "P3_O6_no_ranking_observation": {
+  "config": "\u03b8_CARC + --no-ranking (separately identified; observation only)",
+  "equals_theta_stock": true,
+  "rows_theta": 105798,
+  "rows_no_ranking": 105798,
+  "pairs_only_theta": 0,
+  "pairs_only_no_ranking": 0,
+  "layout_theta": {
+   "algorithm": [
+    "Double-indexed"
+   ],
+   "block_size": [
+    "2000000000"
+   ],
+   "targets": [
+    "unlimited"
+   ],
+   "query_blocks": [
+    1
+   ],
+   "ref_blocks": [
+    [
+     1,
+     1
+    ]
+   ],
+   "progress_lines": 8
+  },
+  "layout_nr": {
+   "algorithm": [
+    "Double-indexed"
+   ],
+   "block_size": [
+    "2000000000"
+   ],
+   "targets": [
+    "unlimited"
+   ],
+   "query_blocks": [
+    1
+   ],
+   "ref_blocks": [
+    [
+     1,
+     1
+    ]
+   ],
+   "progress_lines": 8
+  }
+ },
+ "P4_O5_order": {
+  "name": "P4_order",
+  "old_sha256": "60bc61bbea7082ad2a111f7d893699770942f4ac892c431020d633db8a0cc062",
+  "new_sha256": "313c82812066117abb278919de4e757b090a8c11dee9ff93c89b1a5fa21a3d0e",
+  "query_sha256": "30ec61f097e300460950c1fd2bcf9211458a52a7f228abfebc3e3d5bce41f2fb",
+  "stock": {
+   "S0": {
+    "search_s": 0.3218552703037858,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 4021,
+    "n_query": 406
+   },
+   "S1": {
+    "search_s": 0.314552191644907,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 3570,
+    "n_query": 406
+   },
+   "S1b": {
+    "search_s": 0.25205925572663546,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 3570,
+    "n_query": 406
+   },
+   "S0_sha256": "e873f98726404ed21a771ea7e59e4ac454036302a65e14d8833d17ec3df23151",
+   "S1_sha256": "bfc8b843c5a62864459693d3ad455fc03942079b2b9f244daeee354553074693",
+   "S1_rows": 166,
+   "deterministic": true
+  },
+  "update_wall_s": 0.6076972046867013,
+  "update": {
+   "status": "PUBLISHED",
+   "reasons": [],
+   "predicates": {
+    "I": true,
+    "A": true,
+    "K": true,
+    "tau0": true,
+    "completed": true
+   },
+   "output": "/scratch1/jjt_373/halo-carc/experiments/osuite-14307624/P4/run/update/update_output.m8",
+   "output_sha256": "bfc8b843c5a62864459693d3ad455fc03942079b2b9f244daeee354553074693",
+   "tripwire": 0,
+   "dropped_halo_or_nonA_rows": 0,
+   "layouts": {
+    "discovery": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "replay": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    }
+   },
+   "delta": 149,
+   "n_rec": 1332,
+   "n_raw": 1113,
+   "candidate_pairs": 166,
+   "sizes": {
+    "disc_entries": 2614,
+    "rep_entries": 211,
+    "U": 140,
+    "queries_with_candidates": 21,
+    "query_halo": 39
+   },
+   "stages_s": {
+    "parse": 0.010129737667739391,
+    "identity_checks": 0.014862848445773125,
+    "diff": 0.02413799986243248,
+    "select": 0.0017661964520812035,
+    "halo": 0.0006696991622447968,
+    "write": 0.03295794688165188,
+    "build": 0.06851085089147091,
+    "search": 0.4346905294805765,
+    "filter": 0.0006515234708786011
+   },
+   "total_s": 0.6048766961321235
+  },
+  "M": 0,
+  "output_equals_stock": true,
+  "exact": true,
+  "construction": {
+   "tie_groups": [
+    {
+     "query": "WP_000004209.1",
+     "copies": [
+      "tie0_c0",
+      "tie0_c1",
+      "tie0_c2"
+     ]
+    },
+    {
+     "query": "WP_000115301.1",
+     "copies": [
+      "tie1_c0",
+      "tie1_c1",
+      "tie1_c2"
+     ]
+    },
+    {
+     "query": "WP_000258247.1",
+     "copies": [
+      "tie2_c0",
+      "tie2_c1",
+      "tie2_c2"
+     ]
+    },
+    {
+     "query": "WP_000492656.1",
+     "copies": [
+      "tie3_c0",
+      "tie3_c1",
+      "tie3_c2"
+     ]
+    },
+    {
+     "query": "WP_000732233.1",
+     "copies": [
+      "tie4_c0",
+      "tie4_c1",
+      "tie4_c2"
+     ]
+    },
+    {
+     "query": "WP_000934218.1",
+     "copies": [
+      "tie5_c0",
+      "tie5_c1",
+      "tie5_c2"
+     ]
+    }
+   ],
+   "domain_dup": [
+    {
+     "query": "WP_000004209.1",
+     "target": "dom0"
+    },
+    {
+     "query": "WP_000115301.1",
+     "target": "dom1"
+    },
+    {
+     "query": "WP_000258247.1",
+     "target": "dom2"
+    }
+   ],
+   "query_dups": [
+    "WP_000004209.1",
+    "WP_000115301.1",
+    "WP_000258247.1"
+   ]
+  },
+  "ties": {
+   "tied_row_groups": 18,
+   "tied_rows": 108,
+   "tie_groups_with_shifted_relative_positions_in_replay_db": 4,
+   "rows_tie_copies": 30,
+   "rows_domain_targets": 9,
+   "rows_query_dups": 24,
+   "max_rows_one_pair": 1,
+   "queries_with_rows": 21
+  },
+  "ties_exercised": true
+ },
+ "E1_deletion_md5_matches_pilot4d": true,
+ "P5_W1_dev": {
+  "name": "W1_dev",
+  "old_sha256": "5ba5cb332fc7794ab1c02075a79c8b3d95b573f9b244a38bb53558172e1f9b7b",
+  "new_sha256": "a9c3496aa727e61d25d9e1291c9ba28d2c2ad19c0e26569dc083d53ec4169536",
+  "query_sha256": "b8b053fac41849b65542804de4d1ae45396211498300c42e01d9140a11ef8643",
+  "stock": {
+   "S0": {
+    "search_s": 20.850233384408057,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 574627,
+    "n_query": 1000
+   },
+   "S1": {
+    "search_s": 20.469868760555983,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 575748,
+    "n_query": 1000
+   },
+   "S1b": {
+    "search_s": 20.867419655434787,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 575748,
+    "n_query": 1000
+   },
+   "S0_sha256": "eaa303ec2f30a898d16e79979768adc19766f4473cc25ea2092e161a8b548a93",
+   "S1_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+   "S1_rows": 107092,
+   "deterministic": true
+  },
+  "update_wall_s": 19.879881853237748,
+  "update": {
+   "status": "PUBLISHED",
+   "reasons": [],
+   "predicates": {
+    "I": true,
+    "A": true,
+    "K": true,
+    "tau0": true,
+    "completed": true
+   },
+   "output": "/scratch1/jjt_373/halo-carc/experiments/osuite-14307624/P5/W1_dev/update/update_output.m8",
+   "output_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+   "tripwire": 0,
+   "dropped_halo_or_nonA_rows": 2,
+   "layouts": {
+    "discovery": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "replay": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    }
+   },
+   "delta": 10239,
+   "n_rec": 16855,
+   "n_raw": 6046,
+   "candidate_pairs": 107092,
+   "sizes": {
+    "disc_entries": 42417,
+    "rep_entries": 92582,
+    "U": 75284,
+    "queries_with_candidates": 869,
+    "query_halo": 123
+   },
+   "stages_s": {
+    "parse": 3.0887214494869113,
+    "identity_checks": 2.7108726408332586,
+    "diff": 4.337911098264158,
+    "select": 0.400493074208498,
+    "halo": 0.06487325765192509,
+    "write": 0.14293393585830927,
+    "build": 1.0355858383700252,
+    "search": 7.433924444951117,
+    "filter": 0.11299781501293182
+   },
+   "total_s": 19.641803357750177
+  },
+  "M": 0,
+  "output_equals_stock": true,
+  "exact": true
+ },
+ "P5_W2_heldout": {
+  "name": "W2_heldout",
+  "old_sha256": "5ba5cb332fc7794ab1c02075a79c8b3d95b573f9b244a38bb53558172e1f9b7b",
+  "new_sha256": "a9c3496aa727e61d25d9e1291c9ba28d2c2ad19c0e26569dc083d53ec4169536",
+  "query_sha256": "83e2dc79857f1651e654c6364cc10cc6a13b38f960ec4d0c237ddd0dfadee88c",
+  "stock": {
+   "S0": {
+    "search_s": 21.89290197379887,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 574627,
+    "n_query": 1000
+   },
+   "S1": {
+    "search_s": 20.975375269539654,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 575748,
+    "n_query": 1000
+   },
+   "S1b": {
+    "search_s": 20.49311453383416,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 575748,
+    "n_query": 1000
+   },
+   "S0_sha256": "e36840aedba01aa6e7531533fc9dc813597ab5c734caaf24fc18167751c9ae7d",
+   "S1_sha256": "4ae7f67261f6a5eb03c706f8ccf6c8b9e3d7b7926bf32ceb816f5077a7d630d5",
+   "S1_rows": 105798,
+   "deterministic": true
+  },
+  "update_wall_s": 19.22328150179237,
+  "update": {
+   "status": "PUBLISHED",
+   "reasons": [],
+   "predicates": {
+    "I": true,
+    "A": true,
+    "K": true,
+    "tau0": true,
+    "completed": true
+   },
+   "output": "/scratch1/jjt_373/halo-carc/experiments/osuite-14307624/P5/W2_heldout/update/update_output.m8",
+   "output_sha256": "4ae7f67261f6a5eb03c706f8ccf6c8b9e3d7b7926bf32ceb816f5077a7d630d5",
+   "tripwire": 0,
+   "dropped_halo_or_nonA_rows": 1,
+   "layouts": {
+    "discovery": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "replay": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    }
+   },
+   "delta": 10239,
+   "n_rec": 16855,
+   "n_raw": 6046,
+   "candidate_pairs": 105798,
+   "sizes": {
+    "disc_entries": 42417,
+    "rep_entries": 86594,
+    "U": 70245,
+    "queries_with_candidates": 869,
+    "query_halo": 116
+   },
+   "stages_s": {
+    "parse": 3.128167575225234,
+    "identity_checks": 2.7139248149469495,
+    "diff": 4.479667942039669,
+    "select": 0.4048270648345351,
+    "halo": 0.05989486537873745,
+    "write": 0.13266720157116652,
+    "build": 0.9000436346977949,
+    "search": 6.779533190652728,
+    "filter": 0.11756778974086046
+   },
+   "total_s": 18.981197010725737
+  },
+  "M": 0,
+  "output_equals_stock": true,
+  "exact": true
+ },
+ "P5_W3_deletion": {
+  "name": "W3_deletion",
+  "old_sha256": "a9c3496aa727e61d25d9e1291c9ba28d2c2ad19c0e26569dc083d53ec4169536",
+  "new_sha256": "d84732c0c8d8042f447237eb3f55151a690cbd5e8400f03f6786955b0302a133",
+  "query_sha256": "b8b053fac41849b65542804de4d1ae45396211498300c42e01d9140a11ef8643",
+  "stock": {
+   "S0": {
+    "search_s": 20.342236816883087,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 575748,
+    "n_query": 1000
+   },
+   "S1": {
+    "search_s": 17.848854647949338,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 503780,
+    "n_query": 1000
+   },
+   "S1b": {
+    "search_s": 16.921444026753306,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 503780,
+    "n_query": 1000
+   },
+   "S0_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+   "S1_sha256": "3a76ef4f2233e49944eda49981bb4ea1b4d72c65a4b01c124b762d8d2a13e966",
+   "S1_rows": 93618,
+   "deterministic": true
+  },
+  "update_wall_s": 28.821231624111533,
+  "update": {
+   "status": "PUBLISHED",
+   "reasons": [],
+   "predicates": {
+    "I": true,
+    "A": true,
+    "K": true,
+    "tau0": true,
+    "completed": true
+   },
+   "output": "/scratch1/jjt_373/halo-carc/experiments/osuite-14307624/P5/W3_deletion/update/update_output.m8",
+   "output_sha256": "3a76ef4f2233e49944eda49981bb4ea1b4d72c65a4b01c124b762d8d2a13e966",
+   "tripwire": 0,
+   "dropped_halo_or_nonA_rows": 3,
+   "layouts": {
+    "discovery": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "replay": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    }
+   },
+   "delta": 0,
+   "n_rec": 145099,
+   "n_raw": 113628,
+   "candidate_pairs": 93618,
+   "sizes": {
+    "disc_entries": 289834,
+    "rep_entries": 81492,
+    "U": 65859,
+    "queries_with_candidates": 856,
+    "query_halo": 135
+   },
+   "stages_s": {
+    "parse": 2.249375669285655,
+    "identity_checks": 2.3954623583704233,
+    "diff": 4.46584584005177,
+    "select": 0.3923388244584203,
+    "halo": 0.11979750543832779,
+    "write": 0.38075483683496714,
+    "build": 2.444470152258873,
+    "search": 15.75704924762249,
+    "filter": 0.1309047294780612
+   },
+   "total_s": 28.594533937051892
+  },
+  "M": 0,
+  "output_equals_stock": true,
+  "exact": true
+ },
+ "P5_W4_diag_ref": {
+  "name": "W4_diag_ref",
+  "old_sha256": "841a0a2f3c8ecb24a421d9c81891cbdb1f862639b7289f047c5db809687289a3",
+  "new_sha256": "109e0b6e6adebe9dbf77160b78a4e421dea2e318565c922df481f2254ceb4fa5",
+  "query_sha256": "83e2dc79857f1651e654c6364cc10cc6a13b38f960ec4d0c237ddd0dfadee88c",
+  "stock": {
+   "S0": {
+    "search_s": 0.21755324956029654,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 909,
+    "n_query": 1000
+   },
+   "S1": {
+    "search_s": 0.2777591608464718,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 909,
+    "n_query": 1000
+   },
+   "S1b": {
+    "search_s": 0.230438694357872,
+    "layout": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "n_ref": 909,
+    "n_query": 1000
+   },
+   "S0_sha256": "d4cf6174f3d31ef9c390cc4aedfa7777cd7b3aa0742e390cac0da033d74b1305",
+   "S1_sha256": "d4cf6174f3d31ef9c390cc4aedfa7777cd7b3aa0742e390cac0da033d74b1305",
+   "S1_rows": 317,
+   "deterministic": true
+  },
+  "update_wall_s": 0.4826559266075492,
+  "update": {
+   "status": "PUBLISHED",
+   "reasons": [],
+   "predicates": {
+    "I": true,
+    "A": true,
+    "K": true,
+    "tau0": true,
+    "completed": true
+   },
+   "output": "/scratch1/jjt_373/halo-carc/experiments/osuite-14307624/P5/W4_diag_ref/update/update_output.m8",
+   "output_sha256": "d4cf6174f3d31ef9c390cc4aedfa7777cd7b3aa0742e390cac0da033d74b1305",
+   "tripwire": 0,
+   "dropped_halo_or_nonA_rows": 0,
+   "layouts": {
+    "discovery": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "replay": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    }
+   },
+   "delta": 220,
+   "n_rec": 459,
+   "n_raw": 34,
+   "candidate_pairs": 317,
+   "sizes": {
+    "disc_entries": 899,
+    "rep_entries": 692,
+    "U": 224,
+    "queries_with_candidates": 161,
+    "query_halo": 249
+   },
+   "stages_s": {
+    "parse": 0.0033935951068997383,
+    "identity_checks": 0.0037230635061860085,
+    "diff": 0.005478230305016041,
+    "select": 0.001287989318370819,
+    "halo": 0.0004982063546776772,
+    "write": 0.004157190211117268,
+    "build": 0.07900711614638567,
+    "search": 0.3534891400486231,
+    "filter": 0.0009004604071378708
+   },
+   "total_s": 0.4693880947306752
+  },
+  "M": 0,
+  "output_equals_stock": true,
+  "exact": true
+ },
+ "P6_cross_platform": {
+  "W1_dev": {
+   "new_release_stock_equal_mac": true,
+   "old_release_stock_equal_mac": true,
+   "pairs_equal_mac": true
+  },
+  "W2_heldout": {
+   "new_release_stock_equal_mac": true,
+   "old_release_stock_equal_mac": true,
+   "pairs_equal_mac": true
+  },
+  "W3_deletion": {
+   "new_release_stock_equal_mac": true,
+   "old_release_stock_equal_mac": true,
+   "pairs_equal_mac": true
+  }
+ },
+ "conclusions": {
+  "P1_O7_passed": true,
+  "P2_O4_detector_passed": true,
+  "P3_O6_algo_refused": true,
+  "P3_O6_no_ranking_equal_on_W2_new": true,
+  "P4_O5_order_exact": true,
+  "P4_O5_ties_exercised": true,
+  "P5_exact": {
+   "W1_dev": true,
+   "W2_heldout": true,
+   "W3_deletion": true,
+   "W4_diag_ref": true
+  },
+  "correctness_failures": []
+ },
+ "finished": 1794883296.3028488
+}
