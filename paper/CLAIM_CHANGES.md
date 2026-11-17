@@ -65,3 +65,9 @@ Unchanged: original-configuration results and their status as observations; no s
 |---|---|---|
 | "provably reproduces the stock output" | "conditional exactness under θ_nr, not an unconditional guarantee" | O1 and part of O6 remain open |
 | O6: "SIMD batching untraced" | Traced. Lane isolation argued from source; no difference observed in 177 registered variants; classified **supported by finite tests only** | `carc/batch/` |
+
+## Revision after the CARC benchmark (2026-11-17)
+| Before | After | Why |
+|---|---|---|
+| Q3 placeholder; only the historical Mac 1.88× (raw-context N, warm manifest, θ) | Observed and scoped: median 1.224× and 1.238× for N_rec + θ_nr vs θ_nr stock on Swiss-Prot 2026_01→03, exclusive EPYC node; 10/10 pairs exact; 1.88× kept separate | `carc/bench/RESULT.md` (job 14309142) |
+| — | Limiting factor: whole-release Python processing (about 9.8 s) versus 6.3 s of search; no memory claim for DIAMOND children (a measurement defect) | Same |

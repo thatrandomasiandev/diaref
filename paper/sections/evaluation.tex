@@ -14,7 +14,19 @@ EPYC 7542 exclusive nodes); metrics (body-line identity; $S_g$ median, bootstrap
 falsify an undersized declared bound; they are not used to infer a sufficient one (Section~\ref{sec:model:probes}).}
 
 \subsection{Q3: How much faster, and does the cost model hold?}
-\todo{Extended cost model with \dplus inflation and halo/prep term; speedup vs.\ $f_{\Delta^+}$.}
+\paragraph{Registered benchmark (observed).} We timed the maintained update ($N_{\mathrm{rec}}$, two-axis halos, contract guards)
+against matching stock under $\theta_{\mathrm{nr}}$, both on one exclusive AMD EPYC~7513 node. The workload was Swiss-Prot
+2026\_01$\rightarrow$2026\_03 with two 1{,}000-query sets, both of which had already been evaluated repeatedly. There were five paired
+runs per set, in a frozen order. $T_F$ runs from the compressed new release to completed stock output; $T_U$ runs from the
+persistent state (both release FASTAs, the queries, and a cache of stock output on the old release) to published, contract-checked output.
+All ten updates were byte-identical to stock, with $\tau=0$, complete candidates and every guard passing. Median speedups were
+$1.224\times$ and $1.238\times$ ($T_F\approx21.9$\,s, $T_U\approx17.6$--$18.0$\,s). The update's searches take 6.3\,s against 19.1\,s for
+stock. Most of the remaining time goes to whole-release parsing, identity checks and the signature diff (about 9.8\,s), which bounds
+the speedup at this database size. These figures hold only for this database, release pair and machine. They do not transfer to
+the earlier 1.88$\times$, which measured a different method and configuration on another machine. Per-process DIAMOND memory was not
+reliably measured: the reported maxima include memory inherited at fork.
+
+\todo{Extended cost model with \dplus inflation and halo/prep term; speedup vs.\ $f_{\Delta^+}$; larger databases are outside the current contract.}
 
 \subsection{Q4: Does it refuse when it should?}
 \todo{DIAMOND \texttt{-k 25} vs.\ \texttt{-k 0}; block sizes; BLAST+ CBS and \texttt{-max\_target\_seqs};
