@@ -1,0 +1,27 @@
+
+randomized: trials used 2000, |N_rec \ N_raw| summed 379, retained unselected checked 4137, raw-rule misses (negative control) 317
+construction True {'T_release_2026_01_to_03': (6046, 16855, 10809, 0), 'T_deletion': (113628, 145099, 31471, 0), 'T_diag_reference': (34, 459, 425, 0)}
+coverage True ref 26 / 26 explore 2 / 2 query 28 / 28
+W1_dev EXACT  M_rec 0 M_raw 0
+W2_heldout EXACT  M_rec 0 M_raw 0
+W3_deletion EXACT  M_rec 0 M_raw 0
+W4_diag_ref EXACT  M_rec 0 M_raw 0
+{
+ "construction": "PASSED",
+ "coverage_reference_and_exploratory": "COVERED",
+ "coverage_query_axis_outside_contract": "COVERED",
+ "candidate_completeness": {
+  "W1_dev": "HELD",
+  "W2_heldout": "HELD",
+  "W3_deletion": "HELD",
+  "W4_diag_ref": "HELD"
+ },
+ "end_to_end": {
+  "W1_dev": "MATCHED",
+  "W2_heldout": "MATCHED",
+  "W3_deletion": "MATCHED",
+  "W4_diag_ref": "MATCHED"
+ },
+ "correctness_failures": [],
+ "invalid_comparisons": []
+}
