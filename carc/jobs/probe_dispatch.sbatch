@@ -67,5 +67,13 @@ gdb -q -batch -x gdb.cmd "$BIN" > gdb.out 2>&1 || true
     d=$(objdump -d --no-show-raw-insn --start-address=$start --stop-address=$stop "$BIN")
     echo "$name size=$((16#$size)) ymm=$(grep -c ymm <<<"$d") xmm=$(grep -c xmm <<<"$d") vpand=$(grep -c vpand <<<"$d") pand=$(grep -cE '\spand\s' <<<"$d")"
   done; } >> PROBE.txt
+{ echo "== callees of the executed variant: AVX2-namespace functions on the stage-1 path (load_fps/FingerPrint)"
+  nm -S -C "$BIN" | grep -E " [Tt] Search::ARCH_AVX2::" | grep -Ei "stage1|tile|hamming|load_fps|FingerPrint|search_tile|all_vs_all" | head -20
+  echo "-- per function: ymm vpand count, and 0x1f masks (vpbroadcastb/vmovdqa of 31) as evidence of AVX2 letter_mask"
+  nm -S -C "$BIN" | grep -E " [Tt] Search::ARCH_(AVX2|SSE4_1)::" | grep -Ei "stage1|tile|load_fps|FingerPrint" | while read -r addr size t name; do
+    start=$((16#$addr)); stop=$((start + 16#$size))
+    d=$(objdump -d --no-show-raw-insn -C --start-address=$start --stop-address=$stop "$BIN")
+    echo "${name:0:150} size=$((16#$size)) ymm_vpand=$(grep -cE 'vpand +.*ymm' <<<"$d") xmm_pand=$(grep -cE '(v)?pand +.*xmm' <<<"$d") vmovdqu_ymm=$(grep -cE 'vmovdqu +.*ymm' <<<"$d")"
+  done; } >> PROBE.txt
 echo "PROBE_DONE" >> PROBE.txt
 cat PROBE.txt
