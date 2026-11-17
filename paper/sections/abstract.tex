@@ -9,10 +9,10 @@ neighboring \emph{queries} as well as the neighboring reference entries. We mode
 as bounded locality under declared radii, a hypothesis about the tool rather than a property inferred
 from runs. Under that hypothesis, and stated assumptions on determinism, global pinning,
 representation and output order, \sys's two-axis halo replay reproduces the stock output byte for byte,
-given complete candidates: a conditional exactness result, not an unconditional guarantee, since bounded locality
-and part of global pinning remain open obligations. It is stated for DIAMOND with adaptive target ranking disabled
-($\theta_{\mathrm{nr}}$), because ranking's early stop depends on the whole database; for the default command,
-equality is observed on our inputs only. Neighbor-aware selection is required for completeness even
+given complete candidates: conditional exactness, not an unconditional guarantee, since bounded locality and part of
+the global-dependency obligation remain open. The conditional result holds under DIAMOND with adaptive target
+ranking disabled, whose early stop depends on the whole database; for the default command, equality is observed on our
+inputs, not guaranteed. Neighbor-aware selection is required for completeness even
 when no entry is edited. Detecting neighbor change from raw residues is not enough: DIAMOND's
 default masking runs over whole records, so a neighbor edited outside the window can still change
 the bytes the filter reads. A record-level rule, justified from the source under a stated layout condition, selected

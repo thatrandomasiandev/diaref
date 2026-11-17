@@ -60,10 +60,8 @@ Not claimed: exactness beyond θ_CARC on the qualified binary and layout; any sp
 
 Unchanged: original-configuration results and their status as observations; no speed claims; no benchmark rerun.
 
-## Wording revision (2026-11-16)
+## Revision after the SIMD batching investigation (2026-11-16)
 | Before | After | Why |
 |---|---|---|
-| "provably reproduces … The guarantee requires disabling ranking" | "**conditional exactness** under θ_nr, not an unconditional guarantee"; O1 and part of O6 are named as open | the implementation has no unconditional guarantee while O1 and part of O6 remain open |
-
-The overflow correction stays recorded: the earlier claim that `make_multiple(INT64_MAX, 32)` overflows was **wrong** (guard at `util.h:216–217`;
-chunk = 400, production probe 14307997). The correction is in `carc/O_REPORT.md`, `carc/nr/PROTOCOL.md` and the θ_nr revision above.
+| "provably reproduces the stock output" | "conditional exactness under θ_nr, not an unconditional guarantee" | O1 and part of O6 remain open |
+| O6: "SIMD batching untraced" | Traced. Lane isolation argued from source; no difference observed in 177 registered variants; classified **supported by finite tests only** | `carc/batch/` |

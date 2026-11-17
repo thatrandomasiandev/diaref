@@ -3,7 +3,7 @@
 % ~0.75 page.
 
 \paragraph{What is proved, and what is assumed.}
-Proposition~\ref{prop:replay} is conditional. It turns exactness into a short list of hypotheses about the tool. We
+Proposition~\ref{prop:replay} gives conditional exactness under $\theta_{\mathrm{nr}}$, not an unconditional guarantee. It turns exactness into a short list of hypotheses about the tool. We
 classify each obligation for one platform contract $\theta_{\mathrm{CARC}}$: the pinned DIAMOND~2.2.5 source built
 unmodified with gcc~13.3, run on AMD EPYC~7513 nodes (the AVX2 code path, observed at run time), with our options,
 two threads, a single block, and databases below 256\,MiB. Source arguments, wrapper enforcement and experimental
@@ -27,12 +27,15 @@ evidence are kept apart; finite tests never stand in for a proof.
   with \texttt{--dbsize} pinned, so the wrapper refuses databases of 256\,MiB or more. Extension processes a query's seeded
   targets in score-ranked chunks of 400 and can stop early, so under the default command alignment can depend on which other
   targets the database holds; this early stop executed for 1 of 960 queries in one workload, without changing output there.
-  We therefore state conditional exactness for $\theta_{\mathrm{nr}}=\theta+$\texttt{--no-ranking}, under which, by source, every
+  We therefore state guarantees for $\theta_{\mathrm{nr}}=\theta+$\texttt{--no-ranking}, under which, by source, every
   seeded target is extended in one pass; $\theta_{\mathrm{nr}}$ qualified on five workloads, and its stock output equalled the
-  default command's on all of them (an observation, not a guarantee). Exactness under $\theta_{\mathrm{nr}}$ remains conditional on
-  O1 and on the open part of O6; empirically it held on five workloads. This item is \textbf{discharged within
-  $\theta_{\mathrm{nr}}$} and \textbf{open under the default command}. The enumeration of globals is not shown complete
-  (target batching in the SIMD alignment kernels is untraced), so O6 as a whole remains \textbf{open}.
+  default command's on all of them (an observation, not a guarantee). This item is \textbf{discharged within
+  $\theta_{\mathrm{nr}}$} and \textbf{open under the default command}. We also traced SIMD alignment batching: per-target
+  stages and the choice of precision bin depend only on the target; inside a batch of up to 32 (8-bit) or 16 (16-bit) lanes,
+  only the band geometry is shared, and each lane is masked back to its own band. That lane isolation is argued from source
+  but not proven; in a registered intervention study (177 variants around the lane counts, including overflow fallback and the
+  reversed big-DP path) the focal pair's output never changed. The batching item is therefore \textbf{supported by finite
+  tests only}, and O6 as a whole is \textbf{not discharged}.
   \item[O7] \emph{Identities.} \textbf{Enforced as a contract restriction.} Identifiers must be unique within each input and
   equal to the identifier DIAMOND prints, and entry hashes unique within each release, before any indexed structure,
   search or cache use; matches across releases stay allowed.

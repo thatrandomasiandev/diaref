@@ -48,3 +48,18 @@ candidate completeness or bounded locality.
 - **Correction:** the earlier statement that `make_multiple(INT64_MAX, 32)` overflows was wrong. `util.h:216–217` guards it,
   and the chunk is 400.
 - **Unchanged:** O1 OPEN; O8 SUPPORTED BY FINITE TESTS ONLY.
+
+## Update after the SIMD batching investigation (2026-11-16; `carc/batch/`)
+- **Batching under θ_nr:**
+  - *Source* (`carc/batch/SOURCE_TRACE.md`): per-target gapped filter, chaining and bin choice; per-lane saturation, overflow
+    and traceback. Shared within a batch: only the band geometry, masked per lane by `STRICT_BAND`.
+  - *Registered tests* (job 14308900): 177 variants, 0 focal content changes, 0 ordering violations. Mechanisms covered at
+    L−1/L/L+1: int8 (32), int16 (16), overflow merge, reversed big-DP path.
+  - *int32* has lane width 1 (source).
+  - *Not exercised:* task splitting; shared band > own band in the int8 and reversed classes.
+- **O6 under θ_nr:** ranking item discharged (source); size, algorithm and block items discharged or enforced; batching item
+  **SUPPORTED BY FINITE TESTS ONLY** (lane-isolation equivalence argued, not proven). O6 is **not discharged** as a whole, and
+  the completeness of the enumeration is not proven.
+- **O1:** **OPEN** (gapped-filter loads near target ends and seed-index composition are untraced).
+- **O8:** explicit assumption, supported by finite tests only.
+- **Wording:** the paper states *conditional exactness under θ_nr*.
