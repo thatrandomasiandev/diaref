@@ -1,0 +1,962 @@
+{
+ "label": "REGISTERED_THETA_NR_QUALIFICATION",
+ "protocol": "carc/nr/PROTOCOL.md",
+ "job": "14308010",
+ "host": "a01-16.hpc.usc.edu",
+ "checkout_commit": "e1356760ecb816fe9c1d9c0499177f37931a7431",
+ "sources_sha256": {
+  "carc/nr/PROTOCOL.md": "83366b876c75b3be1b894985add51d8ebe1bb5393ec914fbbcf04d53229227e7",
+  "carc/nr/run_nr.py": "2586db3dd51b411863448506904f59f182814d292b7c7a8f781011e9eb51aab0",
+  "carc/nr/diag_rank.patch": "ef115bf154a6f3650089ca8e70b9cf3d532d60f8e0a8f5b3071ef64c89f2162d",
+  "halo/contract.py": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
+  "halo/update.py": "b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d",
+  "halo/test_halo.py": "e88fc8fa6d84b0bb50778014036a023bb669b40a23485c3125ea6843a8a7892a",
+  "nrec/nrec.py": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2",
+  "engineering/fast_update.py": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627"
+ },
+ "prod_sha256": "598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e",
+ "diag_rank_sha256": "8a5f80dbf583d3989593fb86a492d36e37f74fde403edb896b1122c20bbecc79",
+ "theta_carc": [
+  "--min-score",
+  "40",
+  "-k",
+  "0",
+  "--motif-masking",
+  "0",
+  "-b",
+  "2.0",
+  "--comp-based-stats",
+  "1",
+  "--threads",
+  "2",
+  "--outfmt",
+  "6",
+  "qseqid",
+  "sseqid",
+  "pident",
+  "length",
+  "mismatch",
+  "gapopen",
+  "qstart",
+  "qend",
+  "sstart",
+  "send",
+  "evalue",
+  "bitscore"
+ ],
+ "theta_nr": [
+  "--min-score",
+  "40",
+  "-k",
+  "0",
+  "--motif-masking",
+  "0",
+  "-b",
+  "2.0",
+  "--comp-based-stats",
+  "1",
+  "--threads",
+  "2",
+  "--outfmt",
+  "6",
+  "qseqid",
+  "sseqid",
+  "pident",
+  "length",
+  "mismatch",
+  "gapopen",
+  "qstart",
+  "qend",
+  "sstart",
+  "send",
+  "evalue",
+  "bitscore",
+  "--no-ranking"
+ ],
+ "started": 1794885663.3049347,
+ "unit_tests": {
+  "exit": 0,
+  "tail": "................\n----------------------------------------------------------------------\nRan 16 tests in 0.004s\n\nOK\n"
+ },
+ "E1_deletion_md5_ok": true,
+ "W5_query_sha256": "2f5b39e843dca323113db0e61eb2b9f6c735b59402168f1e64bd52d6d9a55911",
+ "W5_query_count": 60,
+ "M_W5_targeted": {
+  "outcome": "INFRASTRUCTURE_FAILURE",
+  "error": "FileNotFoundError(2, 'No such file or directory')",
+  "traceback": "Traceback (most recent call last):\n  File \"/scratch1/jjt_373/halo-carc/checkout/carc/nr/run_nr.py\", line 170, in part\n    R[key] = fn()\n             ^^^^\n  File \"/scratch1/jjt_373/halo-carc/checkout/carc/nr/run_nr.py\", line 184, in <lambda>\n    part(\"M_W5_targeted\", lambda: mechanism(out / \"M\" / \"W5\", prod, diag, REL03, qT, \"W5_targeted\"))\n                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/scratch1/jjt_373/halo-carc/checkout/carc/nr/run_nr.py\", line 134, in mechanism\n    timed_search(diag, w / \"E\", q, w / f\"diag_{tag}.m8\", w, theta, env=dict(os.environ, DIAMOND_DIAG_RANK=str(logp)))\n  File \"/scratch1/jjt_373/halo-carc/checkout/carc/nr/run_nr.py\", line 49, in timed_search\n    p = subprocess.run([\"/usr/bin/time\", \"-f\", \"TIME %e %M\", str(binary), \"blastp\", \"--db\", str(db), \"--query\", str(q),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/apps/spack/2406/apps/linux-rocky8-x86_64_v3/gcc-13.3.0/python-3.11.9-x74mtjf/lib/python3.11/subprocess.py\", line 548, in run\n    with Popen(*popenargs, **kwargs) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/apps/spack/2406/apps/linux-rocky8-x86_64_v3/gcc-13.3.0/python-3.11.9-x74mtjf/lib/python3.11/subprocess.py\", line 1026, in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n  File \"/apps/spack/2406/apps/linux-rocky8-x86_64_v3/gcc-13.3.0/python-3.11.9-x74mtjf/lib/python3.11/subprocess.py\", line 1955, in _execute_child\n    raise child_exception_type(errno_num, err_msg, err_filename)\nFileNotFoundError: [Errno 2] No such file or directory: '/usr/bin/time'\n"
+ },
+ "M_W1_dev": {
+  "outcome": "INFRASTRUCTURE_FAILURE",
+  "error": "FileNotFoundError(2, 'No such file or directory')",
+  "traceback": "Traceback (most recent call last):\n  File \"/scratch1/jjt_373/halo-carc/checkout/carc/nr/run_nr.py\", line 170, in part\n    R[key] = fn()\n             ^^^^\n  File \"/scratch1/jjt_373/halo-carc/checkout/carc/nr/run_nr.py\", line 185, in <lambda>\n    part(\"M_W1_dev\", lambda: mechanism(out / \"M\" / \"W1\", prod, diag, REL03, QDEV, \"W1_dev\"))\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/scratch1/jjt_373/halo-carc/checkout/carc/nr/run_nr.py\", line 134, in mechanism\n    timed_search(diag, w / \"E\", q, w / f\"diag_{tag}.m8\", w, theta, env=dict(os.environ, DIAMOND_DIAG_RANK=str(logp)))\n  File \"/scratch1/jjt_373/halo-carc/checkout/carc/nr/run_nr.py\", line 49, in timed_search\n    p = subprocess.run([\"/usr/bin/time\", \"-f\", \"TIME %e %M\", str(binary), \"blastp\", \"--db\", str(db), \"--query\", str(q),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/apps/spack/2406/apps/linux-rocky8-x86_64_v3/gcc-13.3.0/python-3.11.9-x74mtjf/lib/python3.11/subprocess.py\", line 548, in run\n    with Popen(*popenargs, **kwargs) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/apps/spack/2406/apps/linux-rocky8-x86_64_v3/gcc-13.3.0/python-3.11.9-x74mtjf/lib/python3.11/subprocess.py\", line 1026, in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n  File \"/apps/spack/2406/apps/linux-rocky8-x86_64_v3/gcc-13.3.0/python-3.11.9-x74mtjf/lib/python3.11/subprocess.py\", line 1955, in _execute_child\n    raise child_exception_type(errno_num, err_msg, err_filename)\nFileNotFoundError: [Errno 2] No such file or directory: '/usr/bin/time'\n"
+ },
+ "M_W2_heldout": {
+  "outcome": "INFRASTRUCTURE_FAILURE",
+  "error": "FileNotFoundError(2, 'No such file or directory')",
+  "traceback": "Traceback (most recent call last):\n  File \"/scratch1/jjt_373/halo-carc/checkout/carc/nr/run_nr.py\", line 170, in part\n    R[key] = fn()\n             ^^^^\n  File \"/scratch1/jjt_373/halo-carc/checkout/carc/nr/run_nr.py\", line 186, in <lambda>\n    part(\"M_W2_heldout\", lambda: mechanism(out / \"M\" / \"W2\", prod, diag, REL03, QHELD, \"W2_heldout\"))\n                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/scratch1/jjt_373/halo-carc/checkout/carc/nr/run_nr.py\", line 134, in mechanism\n    timed_search(diag, w / \"E\", q, w / f\"diag_{tag}.m8\", w, theta, env=dict(os.environ, DIAMOND_DIAG_RANK=str(logp)))\n  File \"/scratch1/jjt_373/halo-carc/checkout/carc/nr/run_nr.py\", line 49, in timed_search\n    p = subprocess.run([\"/usr/bin/time\", \"-f\", \"TIME %e %M\", str(binary), \"blastp\", \"--db\", str(db), \"--query\", str(q),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/apps/spack/2406/apps/linux-rocky8-x86_64_v3/gcc-13.3.0/python-3.11.9-x74mtjf/lib/python3.11/subprocess.py\", line 548, in run\n    with Popen(*popenargs, **kwargs) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/apps/spack/2406/apps/linux-rocky8-x86_64_v3/gcc-13.3.0/python-3.11.9-x74mtjf/lib/python3.11/subprocess.py\", line 1026, in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n  File \"/apps/spack/2406/apps/linux-rocky8-x86_64_v3/gcc-13.3.0/python-3.11.9-x74mtjf/lib/python3.11/subprocess.py\", line 1955, in _execute_child\n    raise child_exception_type(errno_num, err_msg, err_filename)\nFileNotFoundError: [Errno 2] No such file or directory: '/usr/bin/time'\n"
+ },
+ "C1_W1_dev": {
+  "name": "W1_dev",
+  "config": "theta_nr",
+  "stock_rows": 107092,
+  "stock_deterministic": true,
+  "stock_search_s": [
+   23.277344116941094,
+   23.403853341005743,
+   23.667771744076163
+  ],
+  "stock_E1_total_s": 30.85387370805256,
+  "update_wall_s": 22.29204232711345,
+  "update": {
+   "status": "PUBLISHED",
+   "reasons": [],
+   "predicates": {
+    "I": true,
+    "A": true,
+    "K": true,
+    "tau0": true,
+    "completed": true
+   },
+   "theta": [
+    "--min-score",
+    "40",
+    "-k",
+    "0",
+    "--motif-masking",
+    "0",
+    "-b",
+    "2.0",
+    "--comp-based-stats",
+    "1",
+    "--threads",
+    "2",
+    "--outfmt",
+    "6",
+    "qseqid",
+    "sseqid",
+    "pident",
+    "length",
+    "mismatch",
+    "gapopen",
+    "qstart",
+    "qend",
+    "sstart",
+    "send",
+    "evalue",
+    "bitscore",
+    "--no-ranking"
+   ],
+   "output": "/scratch1/jjt_373/halo-carc/experiments/nr-qualify-14308010/C1/W1_dev/update/update_output.m8",
+   "output_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+   "tripwire": 0,
+   "dropped_halo_or_nonA_rows": 2,
+   "layouts": {
+    "discovery": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "replay": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    }
+   },
+   "delta": 10239,
+   "n_rec": 16855,
+   "n_raw": 6046,
+   "candidate_pairs": 107092,
+   "sizes": {
+    "disc_entries": 42417,
+    "rep_entries": 92582,
+    "U": 75284,
+    "queries_with_candidates": 869,
+    "query_halo": 123
+   },
+   "stages_s": {
+    "parse": 3.202493285993114,
+    "identity_checks": 2.675752083072439,
+    "diff": 4.543071593157947,
+    "select": 0.4172871448099613,
+    "halo": 0.06170544493943453,
+    "write": 0.16950608417391777,
+    "build": 1.3483176371082664,
+    "search": 9.219229416921735,
+    "filter": 0.11411103396676481
+   },
+   "total_s": 22.053719538031146
+  },
+  "M": 0,
+  "output_equals_stock": true,
+  "exact": true,
+  "unexpected_refusal": false
+ },
+ "C2_W1_dev": {
+  "bytes_equal": true,
+  "rows_theta": 107092,
+  "rows_nr": 107092,
+  "pairs_only_theta": 0,
+  "pairs_only_nr": 0,
+  "changed_lines_on_common_pairs": 0,
+  "common_pair_order_equal": true,
+  "queries_affected": [],
+  "examples_only_nr": [],
+  "examples_only_theta": [],
+  "theta_search_s": 23.055367450928316,
+  "nr_search_s": 23.403853341005743
+ },
+ "C1_W2_heldout": {
+  "name": "W2_heldout",
+  "config": "theta_nr",
+  "stock_rows": 105798,
+  "stock_deterministic": true,
+  "stock_search_s": [
+   24.74953934107907,
+   26.114912325050682,
+   24.717709647025913
+  ],
+  "stock_E1_total_s": 33.01592963282019,
+  "update_wall_s": 23.047878339886665,
+  "update": {
+   "status": "PUBLISHED",
+   "reasons": [],
+   "predicates": {
+    "I": true,
+    "A": true,
+    "K": true,
+    "tau0": true,
+    "completed": true
+   },
+   "theta": [
+    "--min-score",
+    "40",
+    "-k",
+    "0",
+    "--motif-masking",
+    "0",
+    "-b",
+    "2.0",
+    "--comp-based-stats",
+    "1",
+    "--threads",
+    "2",
+    "--outfmt",
+    "6",
+    "qseqid",
+    "sseqid",
+    "pident",
+    "length",
+    "mismatch",
+    "gapopen",
+    "qstart",
+    "qend",
+    "sstart",
+    "send",
+    "evalue",
+    "bitscore",
+    "--no-ranking"
+   ],
+   "output": "/scratch1/jjt_373/halo-carc/experiments/nr-qualify-14308010/C1/W2_heldout/update/update_output.m8",
+   "output_sha256": "4ae7f67261f6a5eb03c706f8ccf6c8b9e3d7b7926bf32ceb816f5077a7d630d5",
+   "tripwire": 0,
+   "dropped_halo_or_nonA_rows": 1,
+   "layouts": {
+    "discovery": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "replay": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    }
+   },
+   "delta": 10239,
+   "n_rec": 16855,
+   "n_raw": 6046,
+   "candidate_pairs": 105798,
+   "sizes": {
+    "disc_entries": 42417,
+    "rep_entries": 86594,
+    "U": 70245,
+    "queries_with_candidates": 869,
+    "query_halo": 116
+   },
+   "stages_s": {
+    "parse": 3.1670121068600565,
+    "identity_checks": 2.6964510690886527,
+    "diff": 4.437852687900886,
+    "select": 0.4340625060722232,
+    "halo": 0.06246413104236126,
+    "write": 0.1801247380208224,
+    "build": 1.1023180051706731,
+    "search": 10.376729201991111,
+    "filter": 0.10782038606703281
+   },
+   "total_s": 22.810912172077224
+  },
+  "M": 0,
+  "output_equals_stock": true,
+  "exact": true,
+  "unexpected_refusal": false
+ },
+ "C2_W2_heldout": {
+  "bytes_equal": true,
+  "rows_theta": 105798,
+  "rows_nr": 105798,
+  "pairs_only_theta": 0,
+  "pairs_only_nr": 0,
+  "changed_lines_on_common_pairs": 0,
+  "common_pair_order_equal": true,
+  "queries_affected": [],
+  "examples_only_nr": [],
+  "examples_only_theta": [],
+  "theta_search_s": 22.549428920960054,
+  "nr_search_s": 26.114912325050682
+ },
+ "C1_W3_deletion": {
+  "name": "W3_deletion",
+  "config": "theta_nr",
+  "stock_rows": 93618,
+  "stock_deterministic": true,
+  "stock_search_s": [
+   20.432110106106848,
+   20.660138458944857,
+   21.588625950040296
+  ],
+  "stock_E1_total_s": 26.008694522082806,
+  "update_wall_s": 34.74322443804704,
+  "update": {
+   "status": "PUBLISHED",
+   "reasons": [],
+   "predicates": {
+    "I": true,
+    "A": true,
+    "K": true,
+    "tau0": true,
+    "completed": true
+   },
+   "theta": [
+    "--min-score",
+    "40",
+    "-k",
+    "0",
+    "--motif-masking",
+    "0",
+    "-b",
+    "2.0",
+    "--comp-based-stats",
+    "1",
+    "--threads",
+    "2",
+    "--outfmt",
+    "6",
+    "qseqid",
+    "sseqid",
+    "pident",
+    "length",
+    "mismatch",
+    "gapopen",
+    "qstart",
+    "qend",
+    "sstart",
+    "send",
+    "evalue",
+    "bitscore",
+    "--no-ranking"
+   ],
+   "output": "/scratch1/jjt_373/halo-carc/experiments/nr-qualify-14308010/C1/W3_deletion/update/update_output.m8",
+   "output_sha256": "3a76ef4f2233e49944eda49981bb4ea1b4d72c65a4b01c124b762d8d2a13e966",
+   "tripwire": 0,
+   "dropped_halo_or_nonA_rows": 3,
+   "layouts": {
+    "discovery": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "replay": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    }
+   },
+   "delta": 0,
+   "n_rec": 145099,
+   "n_raw": 113628,
+   "candidate_pairs": 93618,
+   "sizes": {
+    "disc_entries": 289834,
+    "rep_entries": 81492,
+    "U": 65859,
+    "queries_with_candidates": 856,
+    "query_halo": 135
+   },
+   "stages_s": {
+    "parse": 3.179630961967632,
+    "identity_checks": 2.7127669451292604,
+    "diff": 4.533492353046313,
+    "select": 0.37197351991198957,
+    "halo": 0.10980210290290415,
+    "write": 0.47588768182322383,
+    "build": 2.239436100004241,
+    "search": 20.535028245998546,
+    "filter": 0.12287399894557893
+   },
+   "total_s": 34.52073301398195
+  },
+  "M": 0,
+  "output_equals_stock": true,
+  "exact": true,
+  "unexpected_refusal": false
+ },
+ "C2_W3_deletion": {
+  "bytes_equal": true,
+  "rows_theta": 93618,
+  "rows_nr": 93618,
+  "pairs_only_theta": 0,
+  "pairs_only_nr": 0,
+  "changed_lines_on_common_pairs": 0,
+  "common_pair_order_equal": true,
+  "queries_affected": [],
+  "examples_only_nr": [],
+  "examples_only_theta": [],
+  "theta_search_s": 17.376394470920786,
+  "nr_search_s": 20.660138458944857
+ },
+ "C1_W4_diag_ref": {
+  "name": "W4_diag_ref",
+  "config": "theta_nr",
+  "stock_rows": 317,
+  "stock_deterministic": true,
+  "stock_search_s": [
+   0.1718201949261129,
+   0.2469330681487918,
+   0.1649215139914304
+  ],
+  "stock_E1_total_s": 0.31968414899893105,
+  "update_wall_s": 0.45380236906930804,
+  "update": {
+   "status": "PUBLISHED",
+   "reasons": [],
+   "predicates": {
+    "I": true,
+    "A": true,
+    "K": true,
+    "tau0": true,
+    "completed": true
+   },
+   "theta": [
+    "--min-score",
+    "40",
+    "-k",
+    "0",
+    "--motif-masking",
+    "0",
+    "-b",
+    "2.0",
+    "--comp-based-stats",
+    "1",
+    "--threads",
+    "2",
+    "--outfmt",
+    "6",
+    "qseqid",
+    "sseqid",
+    "pident",
+    "length",
+    "mismatch",
+    "gapopen",
+    "qstart",
+    "qend",
+    "sstart",
+    "send",
+    "evalue",
+    "bitscore",
+    "--no-ranking"
+   ],
+   "output": "/scratch1/jjt_373/halo-carc/experiments/nr-qualify-14308010/C1/W4_diag_ref/update/update_output.m8",
+   "output_sha256": "d4cf6174f3d31ef9c390cc4aedfa7777cd7b3aa0742e390cac0da033d74b1305",
+   "tripwire": 0,
+   "dropped_halo_or_nonA_rows": 0,
+   "layouts": {
+    "discovery": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "replay": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    }
+   },
+   "delta": 220,
+   "n_rec": 459,
+   "n_raw": 34,
+   "candidate_pairs": 317,
+   "sizes": {
+    "disc_entries": 899,
+    "rep_entries": 692,
+    "U": 224,
+    "queries_with_candidates": 161,
+    "query_halo": 249
+   },
+   "stages_s": {
+    "parse": 0.0028108248952776194,
+    "identity_checks": 0.0031438609585165977,
+    "diff": 0.004403900122269988,
+    "select": 0.0009142989292740822,
+    "halo": 0.00044146995060145855,
+    "write": 0.003980203997343779,
+    "build": 0.05506179295480251,
+    "search": 0.3468542320188135,
+    "filter": 0.0008159030694514513
+   },
+   "total_s": 0.4518813472241163
+  },
+  "M": 0,
+  "output_equals_stock": true,
+  "exact": true,
+  "unexpected_refusal": false
+ },
+ "C2_W4_diag_ref": {
+  "bytes_equal": true,
+  "rows_theta": 317,
+  "rows_nr": 317,
+  "pairs_only_theta": 0,
+  "pairs_only_nr": 0,
+  "changed_lines_on_common_pairs": 0,
+  "common_pair_order_equal": true,
+  "queries_affected": [],
+  "examples_only_nr": [],
+  "examples_only_theta": [],
+  "theta_search_s": 0.15873128594830632,
+  "nr_search_s": 0.2469330681487918
+ },
+ "C1_W5_targeted": {
+  "name": "W5_targeted",
+  "config": "theta_nr",
+  "stock_rows": 58168,
+  "stock_deterministic": true,
+  "stock_search_s": [
+   19.50006503611803,
+   19.65207825205289,
+   19.37110581691377
+  ],
+  "stock_E1_total_s": 26.107439736137167,
+  "update_wall_s": 16.197287073824555,
+  "update": {
+   "status": "PUBLISHED",
+   "reasons": [],
+   "predicates": {
+    "I": true,
+    "A": true,
+    "K": true,
+    "tau0": true,
+    "completed": true
+   },
+   "theta": [
+    "--min-score",
+    "40",
+    "-k",
+    "0",
+    "--motif-masking",
+    "0",
+    "-b",
+    "2.0",
+    "--comp-based-stats",
+    "1",
+    "--threads",
+    "2",
+    "--outfmt",
+    "6",
+    "qseqid",
+    "sseqid",
+    "pident",
+    "length",
+    "mismatch",
+    "gapopen",
+    "qstart",
+    "qend",
+    "sstart",
+    "send",
+    "evalue",
+    "bitscore",
+    "--no-ranking"
+   ],
+   "output": "/scratch1/jjt_373/halo-carc/experiments/nr-qualify-14308010/C1/W5_targeted/update/update_output.m8",
+   "output_sha256": "2cfc29152d0caaf1813979f713f0cd70828c2f253f9464fc3c861f297d174dd5",
+   "tripwire": 0,
+   "dropped_halo_or_nonA_rows": 0,
+   "layouts": {
+    "discovery": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "replay": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    }
+   },
+   "delta": 10239,
+   "n_rec": 16855,
+   "n_raw": 6046,
+   "candidate_pairs": 58168,
+   "sizes": {
+    "disc_entries": 42417,
+    "rep_entries": 12328,
+    "U": 8423,
+    "queries_with_candidates": 60,
+    "query_halo": 0
+   },
+   "stages_s": {
+    "parse": 3.4135897879023105,
+    "identity_checks": 2.6615731748752296,
+    "diff": 4.447292366065085,
+    "select": 0.29635593900457025,
+    "halo": 0.024219785816967487,
+    "write": 0.09372760099358857,
+    "build": 0.6843701868783683,
+    "search": 4.070193311199546,
+    "filter": 0.06943506794050336
+   },
+   "total_s": 15.961862643947825
+  },
+  "M": 0,
+  "output_equals_stock": true,
+  "exact": true,
+  "unexpected_refusal": false
+ },
+ "C2_W5_targeted": {
+  "bytes_equal": true,
+  "rows_theta": 58168,
+  "rows_nr": 58168,
+  "pairs_only_theta": 0,
+  "pairs_only_nr": 0,
+  "changed_lines_on_common_pairs": 0,
+  "common_pair_order_equal": true,
+  "queries_affected": [],
+  "examples_only_nr": [],
+  "examples_only_theta": [],
+  "theta_search_s": 19.349093019030988,
+  "nr_search_s": 19.65207825205289
+ },
+ "O_W5_theta_carc_update": {
+  "name": "W5_targeted",
+  "config": "theta_carc",
+  "stock_rows": 58168,
+  "stock_deterministic": true,
+  "stock_search_s": [
+   19.607046194840223,
+   20.138039643876255,
+   19.895807545166463
+  ],
+  "stock_E1_total_s": 26.64786587888375,
+  "update_wall_s": 17.480568532133475,
+  "update": {
+   "status": "PUBLISHED",
+   "reasons": [],
+   "predicates": {
+    "I": true,
+    "A": true,
+    "K": true,
+    "tau0": true,
+    "completed": true
+   },
+   "theta": [
+    "--min-score",
+    "40",
+    "-k",
+    "0",
+    "--motif-masking",
+    "0",
+    "-b",
+    "2.0",
+    "--comp-based-stats",
+    "1",
+    "--threads",
+    "2",
+    "--outfmt",
+    "6",
+    "qseqid",
+    "sseqid",
+    "pident",
+    "length",
+    "mismatch",
+    "gapopen",
+    "qstart",
+    "qend",
+    "sstart",
+    "send",
+    "evalue",
+    "bitscore"
+   ],
+   "output": "/scratch1/jjt_373/halo-carc/experiments/nr-qualify-14308010/O/W5/update/update_output.m8",
+   "output_sha256": "2cfc29152d0caaf1813979f713f0cd70828c2f253f9464fc3c861f297d174dd5",
+   "tripwire": 0,
+   "dropped_halo_or_nonA_rows": 0,
+   "layouts": {
+    "discovery": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    },
+    "replay": {
+     "algorithm": [
+      "Double-indexed"
+     ],
+     "block_size": [
+      "2000000000"
+     ],
+     "targets": [
+      "unlimited"
+     ],
+     "query_blocks": [
+      1
+     ],
+     "ref_blocks": [
+      [
+       1,
+       1
+      ]
+     ],
+     "progress_lines": 8
+    }
+   },
+   "delta": 10239,
+   "n_rec": 16855,
+   "n_raw": 6046,
+   "candidate_pairs": 58168,
+   "sizes": {
+    "disc_entries": 42417,
+    "rep_entries": 12328,
+    "U": 8423,
+    "queries_with_candidates": 60,
+    "query_halo": 0
+   },
+   "stages_s": {
+    "parse": 3.6041146288625896,
+    "identity_checks": 2.8690279368311167,
+    "diff": 5.048493304057047,
+    "select": 0.4044311752077192,
+    "halo": 0.03459764807485044,
+    "write": 0.09884304669685662,
+    "build": 0.44277648883871734,
+    "search": 4.313726653112099,
+    "filter": 0.06299480819143355
+   },
+   "total_s": 17.158642587950453
+  },
+  "M": 0,
+  "output_equals_stock": true,
+  "exact": true,
+  "unexpected_refusal": false
+ },
+ "conclusions": {
+  "theta_nr_qualification": "INVALID",
+  "theta_nr_exact": {
+   "W1_dev": true,
+   "W2_heldout": true,
+   "W3_deletion": true,
+   "W4_diag_ref": true,
+   "W5_targeted": true
+  },
+  "early_stop_control_W5": "UNEXERCISED",
+  "early_stop_counts": {
+   "M_W5_targeted": null,
+   "M_W1_dev": null,
+   "M_W2_heldout": null
+  },
+  "build_agreement": false,
+  "theta_vs_nr_stock_bytes_equal": {
+   "W1_dev": true,
+   "W2_heldout": true,
+   "W3_deletion": true,
+   "W4_diag_ref": true,
+   "W5_targeted": true
+  },
+  "original_config_W5_update_exact": true
+ },
+ "finished": 1794886332.8593826
+}

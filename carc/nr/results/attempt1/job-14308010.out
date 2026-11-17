@@ -1,0 +1,50 @@
+host=a01-16.hpc.usc.edu job=14308010 cpus_per_task=4 mem_per_node=24576 constraint=?
+Architecture:        x86_64
+CPU(s):              64
+Thread(s) per core:  1
+Core(s) per socket:  32
+Socket(s):           2
+NUMA node(s):        2
+Model name:          AMD EPYC 7513 32-Core Processor
+L3 cache:            32768K
+avx avx2 bmi2 fma popcnt sse4_1 sse4_2 ssse3 
+e1356760ecb816fe9c1d9c0499177f37931a7431
+M_W5_targeted {"outcome": "INFRASTRUCTURE_FAILURE", "error": "FileNotFoundError(2, 'No such file or directory')", "traceback": "Traceback (most recent call last):\n  File \"/scratch1/jjt_373/halo-carc/checkout/carc/nr/run_nr.py\", line 170, in part\n    R[key] = fn()\n             ^^^^\n  File \"/scratch1/jjt_373
+M_W1_dev {"outcome": "INFRASTRUCTURE_FAILURE", "error": "FileNotFoundError(2, 'No such file or directory')", "traceback": "Traceback (most recent call last):\n  File \"/scratch1/jjt_373/halo-carc/checkout/carc/nr/run_nr.py\", line 170, in part\n    R[key] = fn()\n             ^^^^\n  File \"/scratch1/jjt_373
+M_W2_heldout {"outcome": "INFRASTRUCTURE_FAILURE", "error": "FileNotFoundError(2, 'No such file or directory')", "traceback": "Traceback (most recent call last):\n  File \"/scratch1/jjt_373/halo-carc/checkout/carc/nr/run_nr.py\", line 170, in part\n    R[key] = fn()\n             ^^^^\n  File \"/scratch1/jjt_373
+C1_W1_dev {"name": "W1_dev", "config": "theta_nr", "stock_rows": 107092, "stock_deterministic": true, "stock_search_s": [23.277344116941094, 23.403853341005743, 23.667771744076163], "stock_E1_total_s": 30.85387370805256, "update_wall_s": 22.29204232711345, "update": {"status": "PUBLISHED", "reasons": [], "pre
+C2_W1_dev {"bytes_equal": true, "rows_theta": 107092, "rows_nr": 107092, "pairs_only_theta": 0, "pairs_only_nr": 0, "changed_lines_on_common_pairs": 0, "common_pair_order_equal": true, "queries_affected": [], "examples_only_nr": [], "examples_only_theta": [], "theta_search_s": 23.055367450928316, "nr_search_s
+C1_W2_heldout {"name": "W2_heldout", "config": "theta_nr", "stock_rows": 105798, "stock_deterministic": true, "stock_search_s": [24.74953934107907, 26.114912325050682, 24.717709647025913], "stock_E1_total_s": 33.01592963282019, "update_wall_s": 23.047878339886665, "update": {"status": "PUBLISHED", "reasons": [], 
+C2_W2_heldout {"bytes_equal": true, "rows_theta": 105798, "rows_nr": 105798, "pairs_only_theta": 0, "pairs_only_nr": 0, "changed_lines_on_common_pairs": 0, "common_pair_order_equal": true, "queries_affected": [], "examples_only_nr": [], "examples_only_theta": [], "theta_search_s": 22.549428920960054, "nr_search_s
+C1_W3_deletion {"name": "W3_deletion", "config": "theta_nr", "stock_rows": 93618, "stock_deterministic": true, "stock_search_s": [20.432110106106848, 20.660138458944857, 21.588625950040296], "stock_E1_total_s": 26.008694522082806, "update_wall_s": 34.74322443804704, "update": {"status": "PUBLISHED", "reasons": [],
+C2_W3_deletion {"bytes_equal": true, "rows_theta": 93618, "rows_nr": 93618, "pairs_only_theta": 0, "pairs_only_nr": 0, "changed_lines_on_common_pairs": 0, "common_pair_order_equal": true, "queries_affected": [], "examples_only_nr": [], "examples_only_theta": [], "theta_search_s": 17.376394470920786, "nr_search_s":
+C1_W4_diag_ref {"name": "W4_diag_ref", "config": "theta_nr", "stock_rows": 317, "stock_deterministic": true, "stock_search_s": [0.1718201949261129, 0.2469330681487918, 0.1649215139914304], "stock_E1_total_s": 0.31968414899893105, "update_wall_s": 0.45380236906930804, "update": {"status": "PUBLISHED", "reasons": []
+C2_W4_diag_ref {"bytes_equal": true, "rows_theta": 317, "rows_nr": 317, "pairs_only_theta": 0, "pairs_only_nr": 0, "changed_lines_on_common_pairs": 0, "common_pair_order_equal": true, "queries_affected": [], "examples_only_nr": [], "examples_only_theta": [], "theta_search_s": 0.15873128594830632, "nr_search_s": 0.
+C1_W5_targeted {"name": "W5_targeted", "config": "theta_nr", "stock_rows": 58168, "stock_deterministic": true, "stock_search_s": [19.50006503611803, 19.65207825205289, 19.37110581691377], "stock_E1_total_s": 26.107439736137167, "update_wall_s": 16.197287073824555, "update": {"status": "PUBLISHED", "reasons": [], "
+C2_W5_targeted {"bytes_equal": true, "rows_theta": 58168, "rows_nr": 58168, "pairs_only_theta": 0, "pairs_only_nr": 0, "changed_lines_on_common_pairs": 0, "common_pair_order_equal": true, "queries_affected": [], "examples_only_nr": [], "examples_only_theta": [], "theta_search_s": 19.349093019030988, "nr_search_s":
+O_W5_theta_carc_update {"name": "W5_targeted", "config": "theta_carc", "stock_rows": 58168, "stock_deterministic": true, "stock_search_s": [19.607046194840223, 20.138039643876255, 19.895807545166463], "stock_E1_total_s": 26.64786587888375, "update_wall_s": 17.480568532133475, "update": {"status": "PUBLISHED", "reasons": [
+{
+ "theta_nr_qualification": "INVALID",
+ "theta_nr_exact": {
+  "W1_dev": true,
+  "W2_heldout": true,
+  "W3_deletion": true,
+  "W4_diag_ref": true,
+  "W5_targeted": true
+ },
+ "early_stop_control_W5": "UNEXERCISED",
+ "early_stop_counts": {
+  "M_W5_targeted": null,
+  "M_W1_dev": null,
+  "M_W2_heldout": null
+ },
+ "build_agreement": false,
+ "theta_vs_nr_stock_bytes_equal": {
+  "W1_dev": true,
+  "W2_heldout": true,
+  "W3_deletion": true,
+  "W4_diag_ref": true,
+  "W5_targeted": true
+ },
+ "original_config_W5_update_exact": true
+}
