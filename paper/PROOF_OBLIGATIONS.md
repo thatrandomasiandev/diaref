@@ -36,3 +36,15 @@ time), θ options, 2 threads, a single block, databases under 256 MiB. Nothing b
 
 **Publication rule (maintained code):** publish ⇒ I ∧ A ∧ K ∧ (τ = 0) ∧ completed. These guards do not establish
 candidate completeness or bounded locality.
+
+## Update after the θ_nr qualification (2026-11-16; `carc/nr/RESULT.md`)
+- **Configuration:** θ_nr = θ_CARC + `--no-ranking`, QUALIFIED on W1–W5 (attempt 2, job 14308291). Update = θ_nr stock in exact
+  ordered bytes, τ = 0, M = ∅.
+- **O6 under θ_nr:** the adaptive-ranking item is **DISCHARGED WITHIN THE STATED CONTRACT** (source `extend.cpp:117–118`; production
+  probe; diagnostic controls). Enumerated globals: discharged or enforced. Completeness of the enumeration: **OPEN** (DP batching
+  untraced). O6 is therefore not discharged as a whole.
+- **O6 under θ_CARC:** the ranking item stays **OPEN**. The early stop executes (1 of 960 W1 queries; 288 targets unextended) with no
+  output effect on the tested inputs.
+- **Correction:** the earlier statement that `make_multiple(INT64_MAX, 32)` overflows was wrong. `util.h:216–217` guards it,
+  and the chunk is 400.
+- **Unchanged:** O1 OPEN; O8 SUPPORTED BY FINITE TESTS ONLY.

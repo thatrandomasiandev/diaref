@@ -49,3 +49,13 @@ Explicitly not claimed: that the raw rule ever lost a pair in practice (its defe
 | Evidence from one machine | Adds a second platform (x86 AVX2, CARC), with stock and update compared under the same configuration; Mac equality reported only as an observation | CARC suite |
 
 Not claimed: exactness beyond θ_CARC on the qualified binary and layout; any speed result on CARC (no benchmark rerun).
+
+## Revision after the θ_nr qualification (2026-11-16)
+| Before | After | Why |
+|---|---|---|
+| Replay "provably reproduces the stock output" of the original command, given complete candidates | The conditional guarantee targets **θ_nr = θ + `--no-ranking`** stock. For the original command, byte equality is an **observation** on the tested inputs (W1–W5), not a guarantee | θ's adaptive ranking stops extension early depending on the database's target set; it executed in W1 |
+| O6 ranking item OPEN, with a claimed signed overflow | Overflow claim **retracted** (guarded; chunk = 400). Ranking item discharged within θ_nr; still OPEN under θ | source; production probe 14307997 |
+| — | θ and θ_nr stock outputs byte-identical on all five tested workloads (observation) | comparison 2 |
+| — | Targeted W5 control UNEXERCISED (no early stop); the mechanism was exercised only in W1 | mechanism controls |
+
+Unchanged: original-configuration results and their status as observations; no speed claims; no benchmark rerun.
