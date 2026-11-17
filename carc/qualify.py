@@ -97,10 +97,17 @@ def e2e(binary: Path, w: Path) -> dict:
     # under new ids, so subjects are shared between queries. Disclosed in carc/QUALIFICATION.md.
     # Attempt 3 (after 14307530: still no query with two rows): each query sequence is placed twice
     # (ref_copy_k_a / _b, far apart), so its query has two candidates and the injection has eligible rows.
+    # Attempt 4 (after 14307535: copies sat in different neighbourhoods in the two releases, so every copy
+    # entered N_rec — correct selection, but no stable subject): append to BOTH releases the same tail
+    # [spacer, copy, spacer, copy, ...] so every copy has identical whole-record neighbours across releases.
+    tail = []
     for k, (i, h, s_) in enumerate(qr[:6]):
-        for tag, off in (("a", 11), ("b", 207)):
-            rc = (f"ref_copy_{k}_{tag}", f"ref_copy_{k}_{tag} copy of {i}", s_)
-            sp.insert(400 * k + off, rc); new.insert(400 * k + off + 2, rc)
+        for tag in ("a", "b"):
+            sid = f"spacer_{k}_{tag}"
+            tail.append((sid, sid, "".join(rng.choice("ACDEFGHIKLMNPQRSTVWY") for _ in range(60))))
+            tail.append((f"ref_copy_{k}_{tag}", f"ref_copy_{k}_{tag} copy of {i}", s_))
+    tail.append(("spacer_end", "spacer_end", "".join(rng.choice("ACDEFGHIKLMNPQRSTVWY") for _ in range(60))))
+    sp = sp + tail; new = new + tail
     qr = qr + [(f"qcopy_{k}", f"qcopy_{k} copy of {i}", s_) for k, (i, h, s_) in enumerate(qr[:3])]
     old_fa, new_fa = F.write_fasta(sp, w / "E0.faa"), F.write_fasta(new, w / "E1.faa")
     q = F.write_fasta(qr, w / "Q.faa")
