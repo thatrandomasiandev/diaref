@@ -39,7 +39,8 @@ build() {  # $1 = name, $2 = optional patch
     echo "== $1 ${2:+(patch $(sha256sum "$2" | cut -d' ' -f1))}"
     grep -E "^(CMAKE_BUILD_TYPE|CMAKE_CXX_FLAGS|CMAKE_CXX_FLAGS_RELEASE|CMAKE_EXE_LINKER_FLAGS|X86|AARCH64|WITH_AVX512|WITH_ZSTD|SEQ_MASK|STRICT_BAND|LEFTMOST_SEED_FILTER|BUILD_STATIC|ZLIB_LIBRARY)" "$W/build/CMakeCache.txt"
     echo "-- distinct compile flag sets (dispatch objects):"
-    grep -oE "DDISPATCH_ARCH=ARCH_[A-Z0-9_]+[^/]*-o" "$W/build.log" | sed 's/ -o$//' | sort -u | head -8
+    { grep -oE "DDISPATCH_ARCH=ARCH_[A-Z0-9_]+ -DARCH_ID=[0-9]+[^/]* -MD" "$W/build.log" || true; } | sort -u
+    echo "-- one full compile line (non-dispatch object):"; { grep -m1 -E "g\+\+ .* -c .*/src/run/double_indexed.cpp" "$W/build.log" || true; } | sed "s#$W#<W>#g"
     echo "-- ldd"; ldd "$W/build/diamond"
     echo "-- sha256"; sha256sum "$W/build/diamond"
     echo "-- version"; "$W/build/diamond" version 2>&1 | head -2
