@@ -23,7 +23,7 @@ import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "halo"))
+sys.path.insert(0, str(ROOT / "halo")); sys.path.insert(0, str(ROOT / "nrec"))
 import contract as C  # noqa: E402
 import update as U  # noqa: E402
 F = U.F
@@ -107,15 +107,61 @@ def e2e(binary: Path, w: Path) -> dict:
     info = subprocess.run([str(binary), "dbinfo", "--db", str(w / "stock" / "S1_db")], capture_output=True, text=True).stdout
     R["mapping"]["dbinfo"] = info.strip().splitlines()[-3:]
     R["mapping"]["dbinfo_sequences_match"] = any(l.split()[-1] == str(len(new)) for l in info.splitlines() if "sequences" in l.lower())
-    meta = {"binary_sha256": sha(binary), "theta": C.THETA, "cache_sha256": sha(w / "S0.m8"), "query_sha256": sha(q)}
+    meta = {"binary_sha256": sha(binary), "theta": C.THETA, "cache_sha256": sha(w / "S0.m8"), "query_sha256": sha(q),
+            "stock_layout": s0["layout"]}
     st = U.update(diamond=binary, old_fasta=old_fa, new_fasta=new_fa, query=q, cache=w / "S0.m8", cache_meta=meta, work=w / "update")
     R["update"] = {k: v for k, v in st.items() if k != "candidates"}
+    if st["status"] != "PUBLISHED":
+        R["passed"] = False
+        return R
     T = {tuple(r[:2]) for r in rows}
     Cset = {tuple(x) for x in st.get("candidates", [])}
     R["M"] = len(T - Cset)
     R["output_equals_stock"] = st["status"] == "PUBLISHED" and Path(st["output"]).read_bytes() == (w / "S1.m8").read_bytes()
-    R["passed"] = (R["stock_deterministic"] and all(v for k, v in R["mapping"].items() if isinstance(v, bool))
+    R["rejections"] = rejections(binary, w, old_fa, new_fa, q, meta, sp, new)
+    R["passed"] = (R["rejections"]["passed"] and R["stock_deterministic"] and all(v for k, v in R["mapping"].items() if isinstance(v, bool))
                    and st["status"] == "PUBLISHED" and st.get("tripwire") == 0 and R["M"] == 0 and R["output_equals_stock"])
+    return R
+
+
+def rejections(binary: Path, w: Path, old_fa: Path, new_fa: Path, q: Path, meta: dict, old, new) -> dict:
+    """Rejection paths with the real binary (fault injection; not θ workloads):
+    (a) duplicate query identifier -> REFUSED before any DIAMOND call, nothing published;
+    (b) a cache row deliberately removed for a stable pair whose subject stays in U -> the replay produces a
+        non-candidate row, tripwire > 0 -> REFUSED; the provisional output is kept as a diagnostic."""
+    R = {}
+    qr = F.read_fasta_fast(q)
+    dq = F.write_fasta(qr + [qr[0]], w / "Q_dupid.faa")
+    m = dict(meta, query_sha256=sha(dq))
+    st = U.update(diamond=binary, old_fasta=old_fa, new_fasta=new_fa, query=dq, cache=w / "S0.m8", cache_meta=m, work=w / "reject_dupq")
+    R["dup_query"] = {"status": st["status"], "reasons": st["reasons"],
+                      "diamond_invoked": any((w / "reject_dupq").glob("*.log")) or (w / "reject_dupq" / "P_disc.faa").exists(),
+                      "published": (w / "reject_dupq" / "update_output.m8").exists()}
+    import nrec as Rn  # noqa: E402  (registered selection, unchanged)
+    s = Rn.selection(old, new, 16, 32)
+    dplus = {new[i][0] for i in s["delta"] | s["n_rec"]}
+    rows = [l for l in (w / "S0.m8").read_text().splitlines() if l.strip()]
+    subj_q, q_rows = {}, {}
+    for l in rows:
+        a, b = l.split("\t")[:2]
+        subj_q.setdefault(b, set()).add(a); q_rows[a] = q_rows.get(a, 0) + 1
+    newids = {e[0] for e in new}
+    pick = next((l for l in rows if l.split("\t")[1] in newids and l.split("\t")[1] not in dplus
+                 and len(subj_q[l.split("\t")[1]]) >= 2 and q_rows[l.split("\t")[0]] >= 2), None)
+    if pick is None:
+        R["tripwire"] = {"status": "NO_ELIGIBLE_ROW"}
+    else:
+        c2 = w / "S0_minus_one.m8"; c2.write_text("".join(l + "\n" for l in rows if l != pick))
+        m2 = dict(meta, cache_sha256=sha(c2))
+        st2 = U.update(diamond=binary, old_fasta=old_fa, new_fasta=new_fa, query=q, cache=c2, cache_meta=m2, work=w / "reject_tau")
+        R["tripwire"] = {"removed_row": pick.split("\t")[:2], "status": st2["status"], "reasons": st2["reasons"],
+                         "predicates": st2.get("predicates"),
+                         "published": (w / "reject_tau" / "update_output.m8").exists(),
+                         "provisional_kept": (w / "reject_tau" / "update_output.provisional.m8").exists()}
+    R["passed"] = (R["dup_query"]["status"] == "REFUSED" and not R["dup_query"]["diamond_invoked"] and not R["dup_query"]["published"]
+                   and "duplicate identifier" in " ".join(R["dup_query"]["reasons"])
+                   and R["tripwire"].get("status") == "REFUSED" and "tripwire" in " ".join(R["tripwire"].get("reasons", []))
+                   and not R["tripwire"]["published"] and R["tripwire"]["provisional_kept"])
     return R
 
 

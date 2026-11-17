@@ -90,6 +90,15 @@ class Logs(unittest.TestCase):
                 C.check_log(bad, "t")
 
 
+class Facts(unittest.TestCase):
+    def test_verify_facts(self):
+        C.verify_facts(C.check_log(GOOD_LOG, "t"), "t")
+        for bad in (None, {}, dict(C.check_log(GOOD_LOG, "t"), algorithm=["Query-indexed"]),
+                    dict(C.check_log(GOOD_LOG, "t"), ref_blocks=[(1, 2)])):
+            with self.assertRaises(C.ContractError):
+                C.verify_facts(bad, "t")
+
+
 class UpdateOrdering(unittest.TestCase):
     """Identity checks must run before any search or indexed structure: with duplicate query ids the update
     refuses and never invokes DIAMOND (the 'binary' here is a non-executable placeholder)."""
@@ -103,12 +112,30 @@ class UpdateOrdering(unittest.TestCase):
             q = d / "q.faa"; q.write_text(">q1\nMKVL\n>q1 dup\nAAGG\n")
             cache = d / "S.m8"; cache.write_text("")
             meta = {"binary_sha256": U.sha256(fake), "theta": C.THETA, "cache_sha256": U.sha256(cache),
-                    "query_sha256": U.sha256(q)}
+                    "query_sha256": U.sha256(q), "stock_layout": C.check_log(GOOD_LOG, "t")}
             st = U.update(diamond=fake, old_fasta=old, new_fasta=new, query=q, cache=cache, cache_meta=meta, work=d / "w")
             self.assertEqual(st["status"], "REFUSED")
             self.assertIn("duplicate identifier 'q1'", st["reasons"][0])
             self.assertFalse((d / "w" / "P_disc.faa").exists())
-            self.assertEqual(json.loads((d / "w" / "status.json").read_text())["status"], "REFUSED")
+            js = json.loads((d / "w" / "status.json").read_text())
+            self.assertEqual(js["status"], "REFUSED")
+            self.assertEqual(js["refusal_kind"], "CONTRACT_REFUSAL")
+            self.assertFalse(any(js["predicates"].values()))
+            self.assertFalse((d / "w" / "update_output.m8").exists())
+
+    def test_cache_without_verified_stock_layout_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            fake = d / "diamond"; fake.write_text("x")
+            f = d / "a.faa"; f.write_text(">e1\nMK\n")
+            cache = d / "S.m8"; cache.write_text("")
+            meta = {"binary_sha256": U.sha256(fake), "theta": C.THETA, "cache_sha256": U.sha256(cache),
+                    "query_sha256": U.sha256(f)}
+            for lay in (None, {"query_blocks": [1, 2]}):
+                st = U.update(diamond=fake, old_fasta=f, new_fasta=f, query=f, cache=cache,
+                              cache_meta=dict(meta, stock_layout=lay), work=d / f"w{lay is None}")
+                self.assertEqual(st["status"], "REFUSED")
+                self.assertIn("recorded layout facts", st["reasons"][0])
 
     def test_cache_binding(self):
         with tempfile.TemporaryDirectory() as d:

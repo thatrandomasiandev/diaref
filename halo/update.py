@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "nrec"))
 import fast_update as F  # noqa: E402
 import nrec as R  # noqa: E402
 
-from contract import THETA, ContractError, check_log, check_preconditions, check_records  # noqa: E402
+from contract import THETA, ContractError, check_log, check_preconditions, check_records, verify_facts  # noqa: E402
 
 B, A = 16, 32
 
@@ -63,7 +63,9 @@ def update(*, diamond: Path, old_fasta: Path, new_fasta: Path, query: Path, cach
            work: Path) -> dict:
     work.mkdir(parents=True, exist_ok=True)
     S = F.Stages()
-    status = {"status": "REFUSED", "reasons": []}
+    # publish ⇒ I ∧ A ∧ K ∧ (τ = 0) ∧ completed. Each predicate starts False and is set only by its check.
+    P = {"I": False, "A": False, "K": False, "tau0": False, "completed": False}
+    status = {"status": "REFUSED", "reasons": [], "predicates": P}
     t0 = time.perf_counter()
     try:
         binary_sha = sha256(diamond)
@@ -71,12 +73,14 @@ def update(*, diamond: Path, old_fasta: Path, new_fasta: Path, query: Path, cach
             raise ContractError("cache was not produced by this binary and θ")
         if cache_meta.get("cache_sha256") != sha256(cache) or cache_meta.get("query_sha256") != sha256(query):
             raise ContractError("cache or query file differs from the cache metadata")
+        verify_facts(cache_meta.get("stock_layout"), "cache stock run")   # A and K for the run behind the cache
         with S("parse"):
             old, new, qrecs = F.read_fasta_fast(old_fasta), F.read_fasta_fast(new_fasta), F.read_fasta_fast(query)
         with S("identity_checks"):                                   # O7: before any indexed structure
             check_records(old, "old release", hashes=True)
             check_records(new, "new release", hashes=True)
             check_records(qrecs, "queries", hashes=False)
+        P["I"] = True
         with S("diff"):
             sel_info = R.selection(old, new, B, A)
         with S("select"):
@@ -134,6 +138,8 @@ def update(*, diamond: Path, old_fasta: Path, new_fasta: Path, query: Path, cach
             raw_rows = [r for r in (work / "P_rep.m8").read_text().splitlines() if r.strip()]
         else:
             raw_rows = []
+        # Every DIAMOND search of this update passed check_log (A: algorithm; K: blocks) and its preconditions.
+        P["A"] = P["K"] = True
         with S("filter"):
             cq = {qnames[i] for i in keep_q}
             rows = [r for r in raw_rows if r.split("\t")[0] in cq and r.split("\t")[1] in U_names]
@@ -143,17 +149,22 @@ def update(*, diamond: Path, old_fasta: Path, new_fasta: Path, query: Path, cach
         prov.write_text("".join(r + "\n" for r in rows))
         if trip:
             raise ContractError(f"tripwire {trip}")
+        P["tau0"] = True
+        P["completed"] = True
+        if not all(P.values()):
+            raise ContractError(f"publication predicates not all true: {P}")
         final = work / "update_output.m8"
         prov.rename(final)
-        status = {"status": "PUBLISHED", "reasons": [], "output": str(final), "output_sha256": sha256(final)}
+        status = {"status": "PUBLISHED", "reasons": [], "predicates": P, "output": str(final), "output_sha256": sha256(final)}
         status.update({"tripwire": trip, "dropped_halo_or_nonA_rows": dropped_halo_rows, "layouts": layouts,
                        "delta": len(sel_info["delta"]), "n_rec": len(sel_info["n_rec"]), "n_raw": len(sel_info["n_raw"]),
                        "candidate_pairs": sum(len(v) for v in cand.values()),
                        "candidates": sorted([q, s] for q, ss in cand.items() for s in ss),
                        "sizes": {"disc_entries": len(disc_idx), "rep_entries": len(rep_idx), "U": len(U),
                                  "queries_with_candidates": len(keep_q), "query_halo": len(qh)}})
-    except (ContractError, RuntimeError) as e:
+    except (ContractError, RuntimeError, OSError, ValueError) as e:
         status["reasons"].append(f"{type(e).__name__}: {e}")
+        status["refusal_kind"] = "CONTRACT_REFUSAL" if isinstance(e, ContractError) else "EXECUTION_FAILURE"
     status["stages_s"] = dict(S.t)
     status["total_s"] = time.perf_counter() - t0
     (work / "status.json").write_text(json.dumps({k: v for k, v in status.items() if k != "candidates"}, indent=1))

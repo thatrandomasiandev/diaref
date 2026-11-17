@@ -104,3 +104,11 @@ def check_log(log: str, tag: str) -> dict:
     if bad:
         raise ContractError(f"{tag}: " + "; ".join(bad))
     return facts
+
+
+def verify_facts(facts, tag: str) -> None:
+    """Re-check recorded layout facts (e.g. those of the stock run that produced a cache)."""
+    if not isinstance(facts, dict) or facts.get("query_blocks") != [1] or [tuple(x) for x in facts.get("ref_blocks", [])] != [(1, 1)] \
+            or facts.get("algorithm") != ["Double-indexed"] or facts.get("block_size") != [str(BLOCK_LETTERS)] \
+            or facts.get("targets") != ["unlimited"] or not facts.get("progress_lines"):
+        raise ContractError(f"{tag}: recorded layout facts missing or outside the contract")
