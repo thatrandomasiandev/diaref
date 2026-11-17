@@ -17,3 +17,4 @@ regen/
 validation/work*/
 diagnostics/*/work*/
 diagnostics/*/diamond-diag
+nrec/work*/
