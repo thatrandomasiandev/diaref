@@ -34,20 +34,21 @@ for cfg in theta nr; do
 set pagination off
 set confirm off
 set breakpoint pending on
-break ranking_chunk_size
+break Extension::ranking_chunk_size
 commands 1
 silent
 printf "ARGS target_count=%ld ref_letters=%ld max_target_seqs=%ld\n", \$rdi, \$rsi, \$rdx
-finish
+tbreak *(*(long*)\$rsp)
+continue
 end
 run blastp --db E --query Q.faa --out o_$cfg.m8 --tmpdir . ${THETA[*]} $extra
-info breakpoints
+printf "RET %ld\n", \$rax
 G
   gdb -q -batch -x gdb_$cfg.cmd "$BIN" > gdb_$cfg.out 2>&1 || true
-  { echo "== $cfg: calls, first returned values (rax), hit count"
-    { grep -E "^ARGS" gdb_$cfg.out || true; } | head -5
-    { grep -E "Value returned|rax" gdb_$cfg.out || true; } | head -5
-    { grep -E "already hit" gdb_$cfg.out || true; }; } >> PROBE.txt
+  { echo "== $cfg: first call arguments and returned value (rax at the return address)"
+    { grep -E "^(ARGS|RET)" gdb_$cfg.out || true; } | head -4; } >> PROBE.txt
 done
-{ echo "== disassembly of ranking_chunk_size"; gdb -q -batch -ex "disassemble ranking_chunk_size" "$BIN" 2>&1 | head -60; } >> PROBE.txt
+{ echo "== disassembly of Extension::ranking_chunk_size (production)"
+  gdb -q -batch -ex "disassemble 'Extension::ranking_chunk_size(long, long, long)'" "$BIN" 2>&1 | head -80 || true; } >> PROBE.txt
+echo PROBE_DONE >> PROBE.txt
 cat PROBE.txt

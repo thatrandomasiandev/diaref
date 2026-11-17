@@ -13,6 +13,10 @@ import re
 THETA = ["--min-score", "40", "-k", "0", "--motif-masking", "0", "-b", "2.0", "--comp-based-stats", "1",
          "--threads", "2", "--outfmt", "6", "qseqid", "sseqid", "pident", "length", "mismatch", "gapopen",
          "qstart", "qend", "sstart", "send", "evalue", "bitscore"]
+# θ_nr: θ_CARC + --no-ranking (extend.cpp:116-118: the ranking chunk becomes the whole target list, so
+# extension never stops early). A separately identified configuration; θ (above) is unchanged and default.
+THETA_NR = THETA + ["--no-ranking"]
+CONFIGS = {"theta_carc": THETA, "theta_nr": THETA_NR}
 BLOCK_LETTERS = 2_000_000_000                 # -b 2.0: config.h:447 block_size() = chunk_size * 1e9
 QUERY_INDEXED_MIN_DB = 256 * (1 << 20)        # double_indexed.cpp:65 MIN_QUERY_INDEXED_DB_SIZE
 # Output ids: OutputFormat::print_title cuts the title at the first of these (output_format.cpp:150-164,

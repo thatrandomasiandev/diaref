@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "nrec"))
 import fast_update as F  # noqa: E402
 import nrec as R  # noqa: E402
 
-from contract import THETA, ContractError, check_log, check_preconditions, check_records, verify_facts  # noqa: E402
+from contract import CONFIGS, THETA, ContractError, check_log, check_preconditions, check_records, verify_facts  # noqa: E402
 
 B, A = 16, 32
 
@@ -44,7 +44,7 @@ def run_diamond(binary: Path, argv: list, log_path: Path | None = None) -> str:
     return p.stderr.decode()
 
 
-def stock(binary: Path, db_fasta: Path, query: Path, out: Path, work: Path) -> dict:
+def stock(binary: Path, db_fasta: Path, query: Path, out: Path, work: Path, theta: list = THETA) -> dict:
     """O_stock(Q, E; θ): makedb + search with θ (no --dbsize). Contract-checked; returns facts."""
     work.mkdir(parents=True, exist_ok=True)
     E, Q = F.read_fasta_fast(db_fasta), F.read_fasta_fast(query)
@@ -54,13 +54,13 @@ def stock(binary: Path, db_fasta: Path, query: Path, out: Path, work: Path) -> d
     db = work / (out.stem + "_db")
     run_diamond(binary, ["makedb", "--in", db_fasta, "--db", db, "--threads", "8"])
     t = time.perf_counter()
-    log = run_diamond(binary, ["blastp", "--db", db, "--query", query, "--out", out, "--tmpdir", work, *THETA],
+    log = run_diamond(binary, ["blastp", "--db", db, "--query", query, "--out", out, "--tmpdir", work, *theta],
                       out.with_suffix(".log"))
     return {"search_s": time.perf_counter() - t, "layout": check_log(log, "stock"), "n_ref": len(E), "n_query": len(Q)}
 
 
 def update(*, diamond: Path, old_fasta: Path, new_fasta: Path, query: Path, cache: Path, cache_meta: dict,
-           work: Path) -> dict:
+           work: Path, theta: list = THETA) -> dict:
     work.mkdir(parents=True, exist_ok=True)
     S = F.Stages()
     # publish ⇒ I ∧ A ∧ K ∧ (τ = 0) ∧ completed. Each predicate starts False and is set only by its check.
@@ -69,7 +69,9 @@ def update(*, diamond: Path, old_fasta: Path, new_fasta: Path, query: Path, cach
     t0 = time.perf_counter()
     try:
         binary_sha = sha256(diamond)
-        if cache_meta.get("binary_sha256") != binary_sha or cache_meta.get("theta") != THETA:
+        if theta not in CONFIGS.values():
+            raise ContractError(f"unsupported configuration {theta}")
+        if cache_meta.get("binary_sha256") != binary_sha or cache_meta.get("theta") != theta:
             raise ContractError("cache was not produced by this binary and θ")
         if cache_meta.get("cache_sha256") != sha256(cache) or cache_meta.get("query_sha256") != sha256(query):
             raise ContractError("cache or query file differs from the cache metadata")
@@ -99,7 +101,7 @@ def update(*, diamond: Path, old_fasta: Path, new_fasta: Path, query: Path, cach
             run_diamond(diamond, ["makedb", "--in", disc_fa, "--db", work / "P_disc", "--threads", "8"])
         with S("search"):
             log = run_diamond(diamond, ["blastp", "--db", work / "P_disc", "--query", query, "--out", work / "P_disc.m8",
-                                        "--tmpdir", work, *THETA, "--dbsize", letters], work / "P_disc.log")
+                                        "--tmpdir", work, *theta, "--dbsize", letters], work / "P_disc.log")
         layouts["discovery"] = check_log(log, "discovery")
         with S("filter"):
             discovered = [r for r in (work / "P_disc.m8").read_text().splitlines()
@@ -133,7 +135,7 @@ def update(*, diamond: Path, old_fasta: Path, new_fasta: Path, query: Path, cach
                 run_diamond(diamond, ["makedb", "--in", rep_fa, "--db", work / "P_rep", "--threads", "8"])
             with S("search"):
                 log = run_diamond(diamond, ["blastp", "--db", work / "P_rep", "--query", rq, "--out", work / "P_rep.m8",
-                                            "--tmpdir", work, *THETA, "--dbsize", letters], work / "P_rep.log")
+                                            "--tmpdir", work, *theta, "--dbsize", letters], work / "P_rep.log")
             layouts["replay"] = check_log(log, "replay")
             raw_rows = [r for r in (work / "P_rep.m8").read_text().splitlines() if r.strip()]
         else:
@@ -155,7 +157,7 @@ def update(*, diamond: Path, old_fasta: Path, new_fasta: Path, query: Path, cach
             raise ContractError(f"publication predicates not all true: {P}")
         final = work / "update_output.m8"
         prov.rename(final)
-        status = {"status": "PUBLISHED", "reasons": [], "predicates": P, "output": str(final), "output_sha256": sha256(final)}
+        status = {"status": "PUBLISHED", "reasons": [], "predicates": P, "theta": theta, "output": str(final), "output_sha256": sha256(final)}
         status.update({"tripwire": trip, "dropped_halo_or_nonA_rows": dropped_halo_rows, "layouts": layouts,
                        "delta": len(sel_info["delta"]), "n_rec": len(sel_info["n_rec"]), "n_raw": len(sel_info["n_raw"]),
                        "candidate_pairs": sum(len(v) for v in cand.values()),

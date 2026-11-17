@@ -90,6 +90,28 @@ class Logs(unittest.TestCase):
                 C.check_log(bad, "t")
 
 
+class Configurations(unittest.TestCase):
+    def test_theta_nr(self):
+        self.assertEqual(C.THETA_NR, C.THETA + ["--no-ranking"])
+        self.assertNotIn("--no-ranking", C.THETA)
+
+    def test_cache_from_other_configuration_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            fake = d / "diamond"; fake.write_text("x")
+            f = d / "a.faa"; f.write_text(">e1\nMK\n")
+            cache = d / "S.m8"; cache.write_text("")
+            meta = {"binary_sha256": U.sha256(fake), "theta": C.THETA, "cache_sha256": U.sha256(cache),
+                    "query_sha256": U.sha256(f), "stock_layout": C.check_log(GOOD_LOG, "t")}
+            st = U.update(diamond=fake, old_fasta=f, new_fasta=f, query=f, cache=cache, cache_meta=meta,
+                          work=d / "w", theta=C.THETA_NR)       # θ cache offered to a θ_nr update
+            self.assertEqual(st["status"], "REFUSED")
+            self.assertIn("binary and θ", st["reasons"][0])
+            st = U.update(diamond=fake, old_fasta=f, new_fasta=f, query=f, cache=cache, cache_meta=meta,
+                          work=d / "w2", theta=C.THETA + ["--max-hsps", "2"])
+            self.assertIn("unsupported configuration", st["reasons"][0])
+
+
 class Facts(unittest.TestCase):
     def test_verify_facts(self):
         C.verify_facts(C.check_log(GOOD_LOG, "t"), "t")
