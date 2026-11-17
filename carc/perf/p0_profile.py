@@ -236,7 +236,7 @@ class Bindings:
 
 
 def call_update(work: Path, binary: Path, old: Path, new: Path, query: Path, cache: Path, meta: dict) -> tuple[float, dict]:
-    work.mkdir()
+    work.mkdir(parents=True)
     t0 = time.perf_counter()
     st = U.update(diamond=binary, old_fasta=old, new_fasta=new, query=query, cache=cache, cache_meta=meta,
                   work=work, theta=C.THETA_NR)
