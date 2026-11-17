@@ -45,14 +45,19 @@ def lines(b: bytes) -> list[bytes]:
 
 
 def timed_search(binary: Path, db: Path, q: Path, out: Path, w: Path, theta: list, env=None) -> dict:
-    """One search under /usr/bin/time (wall, peak RSS); log checked against the contract."""
-    p = subprocess.run(["/usr/bin/time", "-f", "TIME %e %M", str(binary), "blastp", "--db", str(db), "--query", str(q),
-                        "--out", str(out), "--tmpdir", str(w), *theta], capture_output=True, text=True, env=env)
+    """One search; wall time and the child's peak RSS from os.wait4 (Amendment 1: attempt 1 used /usr/bin/time,
+    which compute nodes lack). Log checked against the contract."""
+    t0 = time.perf_counter()
+    p = subprocess.Popen([str(binary), "blastp", "--db", str(db), "--query", str(q), "--out", str(out), "--tmpdir", str(w),
+                          *theta], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, env=env)
+    err = p.stderr.read()
+    _pid, status, ru = os.wait4(p.pid, 0)
+    p.returncode = os.waitstatus_to_exitcode(status)
+    wall = time.perf_counter() - t0
     if p.returncode != 0:
-        raise RuntimeError(f"search failed: {p.stderr[-400:]}")
-    t = [l for l in p.stderr.splitlines() if l.startswith("TIME ")][-1].split()
-    (out.with_suffix(".log")).write_text(p.stderr)
-    return {"wall_s": float(t[1]), "peak_rss_kb": int(t[2]), "layout": C.check_log(p.stderr, out.name)}
+        raise RuntimeError(f"search failed: {err[-400:]}")
+    out.with_suffix(".log").write_text(err)
+    return {"wall_s": wall, "peak_rss_kb": ru.ru_maxrss, "layout": C.check_log(err, out.name)}
 
 
 def divergence(a: bytes, b: bytes) -> dict:

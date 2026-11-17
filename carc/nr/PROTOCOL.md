@@ -61,7 +61,7 @@ None of these ran a qualification workload or a mechanism control.
 ## Implementation and configuration hashes at registration
 | File | SHA-256 |
 |---|---|
-| `carc/nr/run_nr.py` | `2586db3dd51b411863448506904f59f182814d292b7c7a8f781011e9eb51aab0` |
+| `carc/nr/run_nr.py` | `78c88dd6167f20874ac002dadd1ac9caf86d7d1e8c5d15c1caff4558b1cd4dd5` (Amendment 1; attempt 1 ran the earlier version) |
 | `carc/jobs/nr_qualify.sbatch` | `8344b74658d29cdbac5eeff47c8fc5fc0ad13ef55de3a6445b71e5684b9a93da` |
 | `carc/nr/diag_rank.patch` | `ef115bf154a6f3650089ca8e70b9cf3d532d60f8e0a8f5b3071ef64c89f2162d` |
 | `halo/contract.py` | `9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab` |
@@ -138,3 +138,20 @@ outcome.
 - W5 uses a fixed family rule, not a search for worst cases.
 - A QUALIFIED outcome covers θ_nr on these inputs. Universal claims still rest on the open obligations
   (O1, O6 residue, O8).
+
+## Amendment 1 (after attempt 1, job 14308010; registered before attempt 2)
+**What happened.** Attempt 1 ran under registration `e135676`. Its three mechanism-control parts failed with
+`FileNotFoundError: '/usr/bin/time'`, because the compute nodes lack that program. This is an infrastructure
+failure, so build agreement was never evaluated. By the registered precedence, attempt 1's outcome is **INVALID**.
+Its outcome and data are kept unchanged in `results/attempt1/`.
+
+**Recorded but not used to decide anything:** comparison 1 (W1–W5 EXACT under θ_nr), comparison 2 (θ_CARC and
+θ_nr stock byte-identical on all five workloads), and the original-configuration W5 update (EXACT). These are
+attempt-1 observations.
+
+**Change (measurement only).** `timed_search` now runs DIAMOND directly. It takes wall time from the clock and
+peak RSS from `os.wait4`. Nothing else changes: arguments, configurations, workloads, generation rules, binaries,
+controls and outcome precedence are all as registered.
+
+**Attempt 2** runs the complete matrix again in a fresh directory, under the commit that `run_commit.txt` names.
+That commit includes this amendment. Attempt 2's outcome is the qualification outcome.
