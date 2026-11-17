@@ -11,8 +11,8 @@
   `HALO_BENCH_SMOKE` was unset; modules gcc/13.3.0, cmake/3.29.4, python/3.11.9, sqlite/3.43.2.
 - *Record:* `results/result.json`, `results/job-14309142.out` and `.err`, `results/sacct.txt`. The run directory
   (5.9 GB) is on `/scratch1`.
-- No retries; every measurement is kept. The background watcher on the Mac failed to report completion; the job
-  itself was unaffected.
+- No retries; every measurement is kept. The background watcher on the Mac reported completion late (connection
+  interruptions); the job itself was unaffected.
 
 ## Correctness: every registered check passed, 10/10 pairs
 For each pair:
