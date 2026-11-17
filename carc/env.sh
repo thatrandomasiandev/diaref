@@ -16,7 +16,7 @@ export DIAMOND_TREE="0315bcd4b43ec180d45f8a6ed680558d55607420"
 halo_modules() {
   if [[ -f /etc/profile.d/modules.sh ]]; then source /etc/profile.d/modules.sh; fi
   module purge >/dev/null 2>&1 || true
-  module load gcc/13.3.0 cmake/3.29.4 python/3.11.9
+  module load gcc/13.3.0 cmake/3.29.4 python/3.11.9 sqlite/3.43.2   # sqlite3.h: src/data/blastdb
 }
 
 # Record the node and the scheduler allocation for a job (append-only).
