@@ -27,9 +27,10 @@ evidence are kept apart; finite tests never stand in for a proof.
   with \texttt{--dbsize} pinned, so the wrapper refuses databases of 256\,MiB or more. Extension processes a query's seeded
   targets in score-ranked chunks of 400 and can stop early, so under the default command alignment can depend on which other
   targets the database holds; this early stop executed for 1 of 960 queries in one workload, without changing output there.
-  We therefore state guarantees for $\theta_{\mathrm{nr}}=\theta+$\texttt{--no-ranking}, under which, by source, every
+  We therefore state conditional exactness for $\theta_{\mathrm{nr}}=\theta+$\texttt{--no-ranking}, under which, by source, every
   seeded target is extended in one pass; $\theta_{\mathrm{nr}}$ qualified on five workloads, and its stock output equalled the
-  default command's on all of them (an observation, not a guarantee). This item is \textbf{discharged within
+  default command's on all of them (an observation, not a guarantee). Exactness under $\theta_{\mathrm{nr}}$ remains conditional on
+  O1 and on the open part of O6; empirically it held on five workloads. This item is \textbf{discharged within
   $\theta_{\mathrm{nr}}$} and \textbf{open under the default command}. The enumeration of globals is not shown complete
   (target batching in the SIMD alignment kernels is untraced), so O6 as a whole remains \textbf{open}.
   \item[O7] \emph{Identities.} \textbf{Enforced as a contract restriction.} Identifiers must be unique within each input and
