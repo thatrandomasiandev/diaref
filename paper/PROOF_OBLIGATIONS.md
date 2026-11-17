@@ -18,3 +18,21 @@ discharges any of them universally.
 Notes:
 - The tripwire τ can falsify (CC) or (L) for pairs inside A × U. τ = 0 does not discharge any obligation.
 - Probes (escalation pads, halo sweeps, neighbor restoration) can falsify O1 at a given radius. They cannot discharge it.
+
+## Status on CARC under θ_CARC (2026-11-16; `carc/osuite/RESULT.md`, `carc/O_REPORT.md`)
+Scope: production binary `598df3d1…` (pinned source rebuilt with gcc 13.3 on AMD EPYC 7513; AVX2 path observed at run
+time), θ options, 2 threads, a single block, databases under 256 MiB. Nothing below generalizes beyond that.
+
+| ID | Classification | Source argument | Wrapper enforcement | Experimental evidence |
+|---|---|---|---|---|
+| O1 | **OPEN** | Fingerprint radius (16, 32) re-established for AVX2 (`finger_print.h:59–78`); other boundary reads untraced; O6's ranking heuristic is non-local | tripwire (falsification only) | none establishes it |
+| O2 | **DISCHARGED WITHIN THE STATED CONTRACT** | per-residue encoding; per-record tantan (architecture-independent) | — | x86 layout dump agrees |
+| O3 | **FALSIFIED** (raw rule); replaced by N_rec + Lemma 2 under (K) | — | — | Mac diagnostic |
+| O4 | **ENFORCED AS A CONTRACT RESTRICTION** | single-block bound; delimiter and 256-byte padding layout | letter bounds before; all progress lines after; cache stock facts; provisional output | P2 detector (2 query blocks, 5 reference blocks: refused); x86 layout dump |
+| O5 | **DISCHARGED WITHIN THE STATED CONTRACT, given content fidelity** | total order (e-value, score, block id); ReorderQueue by query index; no length sort; one HSP per pair | — | P4 exact, ties exercised (18 groups; 4 shifted) |
+| O6 | **OPEN** (one item); the rest discharged or enforced | size → E-value pinned; algorithm switch on actual size; ranking chunk multiplier 1; ranking early termination per query is non-local | refuse ≥ 256 MiB; require `Algorithm: Double-indexed` | P3: query-indexed on 418 M letters even with `--dbsize`; `--no-ranking` equal to θ on one input (observation) |
+| O7 | **ENFORCED AS A CONTRACT RESTRICTION** | DIAMOND enforces no uniqueness; printed id = title cut at the first delimiter | `check_records` per input, before any indexed structure, search or cache use | 14 unit tests; qualification rejections; P1 7/7 |
+| O8 | **SUPPORTED BY FINITE TESTS ONLY** | — | — | repeated stock runs byte-identical in every CARC workload |
+
+**Publication rule (maintained code):** publish ⇒ I ∧ A ∧ K ∧ (τ = 0) ∧ completed. These guards do not establish
+candidate completeness or bounded locality.

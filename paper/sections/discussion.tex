@@ -3,29 +3,35 @@
 % ~0.75 page.
 
 \paragraph{What is proved, and what is assumed.}
-Proposition~\ref{prop:replay} is conditional. It turns exactness into a short list of hypotheses about the
-tool. The evidence (Table~\ref{tab:evidence}) tests several of them on finite inputs, and the tripwire and
-probes can only falsify them. The following obligations remain open:
+Proposition~\ref{prop:replay} is conditional. It turns exactness into a short list of hypotheses about the tool. We
+classify each obligation for one platform contract $\theta_{\mathrm{CARC}}$: the pinned DIAMOND~2.2.5 source built
+unmodified with gcc~13.3, run on AMD EPYC~7513 nodes (the AVX2 code path, observed at run time), with our options,
+two threads, a single block, and databases below 256\,MiB. Source arguments, wrapper enforcement and experimental
+evidence are kept apart; finite tests never stand in for a proof.
 \begin{enumerate}
-  \item[O1] \emph{Bounded locality (L) for all inputs.} No pilot establishes a universal radius. A source-level argument
-  that no code path reads across a record boundary beyond $(16,32)$ on either input is not given.
-  \item[O2] \emph{Representation (R)(i).} \emph{Discharged for our configuration by the source:} encoding is per residue and tantan
-  masking is per record. Other masking modes and algorithms were not traced.
-  \item[O3] \emph{Raw-context sufficiency for $N$.} \emph{Falsified for our configuration} by a registered diagnostic on both axes
-  (Section~\ref{sec:model:select}). We replace $N$ with the record-level $N_{\mathrm{rec}}$. Lemma~\ref{lem:sig} removes the
-  dependence on O3 under (R)(i) and (K). A registered evaluation found it complete and exact on four workloads, at
-  $+66\%$ $|\dplus|$ on the real update.
-  \item[O4] \emph{Block layout.} Our runs used one reference block and one query block, as DIAMOND's logs confirm. This
-  is condition (K) for Lemma~\ref{lem:sig}, and (R)(ii) for replay. With several blocks, perimeter padding and block
-  boundaries add context that neither the halos nor the signature control.
-  \item[O5] \emph{Output order (O).} Order preservation is assumed from observed byte equality, not derived from DIAMOND's
-  sort and tie-break code.
-  \item[O6] \emph{Global pinning (G).} We pin the database size and rely on bit-score thresholds. The source shows one more global:
-  DIAMOND's automatic algorithm choice depends on the database's actual size (double-indexed below 256\,M letters), not on
-  \texttt{--dbsize}. Swiss-Prot and its subsets stay double-indexed, but larger databases need \texttt{--algo} pinned. Other
-  reference-wide quantities were not enumerated.
-  \item[O7] \emph{Identity edge cases.} Duplicate identical entries (equal hashes) and non-unique identifiers are rejected by
-  the runners rather than handled in the model.
+  \item[O1] \emph{Bounded locality (L).} \textbf{Open.} The fingerprint radius $(16,32)$ is re-established from source for
+  the executed AVX2 path, but other boundary reads are untraced, and O6's ranking heuristic is a non-local mechanism.
+  \item[O2] \emph{Representation (R)(i).} \textbf{Discharged within the contract} by source: per-residue encoding and per-record
+  tantan masking, in architecture-independent code.
+  \item[O3] \emph{Raw-context sufficiency for $N$.} \textbf{Falsified} (Section~\ref{sec:model:select}); replaced by
+  $N_{\mathrm{rec}}$ and Lemma~\ref{lem:sig}, whose layout hypothesis (K) is now enforced (O4).
+  \item[O4] \emph{Block layout (K).} \textbf{Enforced as a contract restriction.} Before each search the wrapper bounds the
+  letters; afterwards it requires every DIAMOND progress line to show one query block and reference block~1/1. Output stays
+  provisional until these checks, the algorithm check and the tripwire pass. A registered control with a tiny block size
+  produced two query and five reference blocks and was refused. Multi-block runs are outside the contract.
+  \item[O5] \emph{Output order (O).} \textbf{Discharged within the contract, given content fidelity.} Within a query, DIAMOND
+  sorts hits by a strict total order (e-value, score, target position); queries are emitted in input order through a reorder
+  queue; halo subsets preserve relative order. A registered case with exercised ties matched stock byte for byte.
+  \item[O6] \emph{Globals (G).} The database size is pinned by \texttt{--dbsize}. The automatic algorithm choice depends on the
+  \emph{actual} size; a registered control showed DIAMOND switching to query-indexed search on a 418\,M-letter database even
+  with \texttt{--dbsize} pinned, so the wrapper refuses databases of 256\,MiB or more. One item is \textbf{open}: extension
+  processes each query's targets in score-ranked chunks and stops early, so alignment can depend on which other targets the
+  database holds. \texttt{--no-ranking} removes this by source, as a separately identified configuration; on one input it
+  produced output identical to $\theta$.
+  \item[O7] \emph{Identities.} \textbf{Enforced as a contract restriction.} Identifiers must be unique within each input and
+  equal to the identifier DIAMOND prints, and entry hashes unique within each release, before any indexed structure,
+  search or cache use; matches across releases stay allowed.
+  \item[O8] \emph{Determinism (D).} \textbf{Supported by finite tests only}: repeated stock runs were byte-identical in every run.
 \end{enumerate}
 
 \paragraph{Probes cannot certify a radius.}

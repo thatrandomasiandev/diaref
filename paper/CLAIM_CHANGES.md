@@ -37,3 +37,15 @@ Historical pilot documents and outcomes were not edited.
 | Abstract: "A record-level rule follows from the source" | "...justified from the source under a stated layout condition, selected complete candidates, with byte-identical output, on four registered workloads" | Same |
 
 Explicitly not claimed: that the raw rule ever lost a pair in practice (its defect was not exercised at the output level; this is not evidence the repair is unnecessary), or that the 1.88× benchmark transfers to the repaired method.
+
+## Revision after the CARC investigation (2026-11-16)
+| Before | After | Why |
+|---|---|---|
+| O4 "runs used one block, logs confirm" | O4 **enforced** as a contract restriction (bounds, all progress lines, provisional output); multi-block outside the contract | `halo/contract.py`; P2 detector control |
+| O5 "assumed from observed byte equality" | **Discharged within the contract, given content fidelity**, from DIAMOND's sort and output code; registered tie case | `carc/O_REPORT.md`; P4 |
+| O6 "other quantities not enumerated" | Enumerated (table in `carc/O_REPORT.md`). The algorithm switch is enforced. **Adaptive ranking with early termination is a newly identified, non-local dependence: OPEN.** `--no-ranking` is a separately identified configuration | source `align/extend.cpp:116–156, 273–336`; P3 |
+| O7 "rejected by runners" | **Enforced** in maintained code before any indexed structure, search or cache use, including the printed-id rule | P1 7/7 |
+| O1 open | Still **OPEN**, now with a concrete non-local mechanism (O6 ranking) named | source |
+| Evidence from one machine | Adds a second platform (x86 AVX2, CARC), with stock and update compared under the same configuration; Mac equality reported only as an observation | CARC suite |
+
+Not claimed: exactness beyond θ_CARC on the qualified binary and layout; any speed result on CARC (no benchmark rerun).
