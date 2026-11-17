@@ -71,23 +71,30 @@ def run(binary: Path, records: list, q: tuple, d: Path, log: bool) -> dict:
 
 
 def passes(d: Path, focal_block: int) -> list[dict]:
-    """Split the diagnostic log into alignment passes (each starts with MAP lines) and extract the focal task."""
-    out, cur, idx = [], None, None
+    """Parse the diagnostic log. MAP lines give target_idx -> block id (DIAMOND writes them once per align() call;
+    the smoke run showed one MAP block per query with two DP passes after it). LANE lines precede the ROUND line of
+    their bin round, so each lane is attached to the next ROUND line with the same bin. Returns one entry per MAP
+    block with the focal task's lanes in log order."""
+    out, cur, pending = [], None, []
     for line in (d / "batch.tsv").read_text().splitlines() if (d / "batch.tsv").exists() else []:
         f = line.split("\t")
         if f[0] == "MAP":
             if cur is None or cur["_lanes_started"]:
                 cur = {"map": {}, "lanes": [], "rounds": [], "_lanes_started": False}; out.append(cur)
             cur["map"][int(f[2])] = int(f[3])
-        elif f[0] == "ROUND" and cur is not None:
-            cur["_lanes_started"] = True
-            cur["rounds"].append({"bin": int(f[2]), "own": int(f[3]), "carried": int(f[4]), "overflow_out": int(f[5])})
         elif f[0] == "LANE" and cur is not None:
             cur["_lanes_started"] = True
-            cur["lanes"].append({"bin": int(f[2]), "ch_width": int(f[3]), "reverse": int(f[4]), "serial": int(f[5]),
-                                 "n": int(f[6]), "band": int(f[7]), "channel": int(f[8]), "tidx": int(f[9]),
-                                 "d_begin": int(f[10]), "d_end": int(f[11]), "best": int(f[12]), "overflow": int(f[13]),
-                                 "reported": int(f[14])})
+            l = {"bin": int(f[2]), "ch_width": int(f[3]), "reverse": int(f[4]), "serial": int(f[5]),
+                 "n": int(f[6]), "band": int(f[7]), "channel": int(f[8]), "tidx": int(f[9]),
+                 "d_begin": int(f[10]), "d_end": int(f[11]), "best": int(f[12]), "overflow": int(f[13]),
+                 "reported": int(f[14]), "round": None}
+            cur["lanes"].append(l); pending.append(l)
+        elif f[0] == "ROUND" and cur is not None:
+            cur["_lanes_started"] = True
+            r = {"bin": int(f[2]), "own": int(f[3]), "carried": int(f[4]), "overflow_out": int(f[5])}
+            cur["rounds"].append(r)
+            for l in [x for x in pending if x["bin"] == r["bin"]]:
+                l["round"] = r; pending.remove(l)
     res = []
     for p in out:
         fidx = [t for t, b in p["map"].items() if b == focal_block]
@@ -97,28 +104,26 @@ def passes(d: Path, focal_block: int) -> list[dict]:
             l["companions_in_batch"] = len(mates) - 1
             l["companion_tidx"] = sorted(m["tidx"] for m in mates if m["tidx"] not in fidx)
             l["shared_band_gt_own"] = l["band"] > l["d_end"] - l["d_begin"]
-            l["round"] = next((r for r in p["rounds"] if r["bin"] == l["bin"]), None)
         res.append({"focal_tidx": fidx, "focal_lanes": fl, "rounds": p["rounds"], "n_targets": len(p["map"])})
     return res
 
 
 def classify(ps: list[dict]) -> set:
+    """Classes from all focal lanes in log order (a query's DP passes all follow its MAP block)."""
+    lanes = [l for p in ps for l in p["focal_lanes"]]
+    b = [(l["bin"], l["overflow"], l["reported"], l["reverse"]) for l in lanes]
     cl = set()
-    for k, p in enumerate(ps):
-        bins = [(l["bin"], l["overflow"], l["reported"], l["reverse"]) for l in p["focal_lanes"]]
-        if any(b == 0 and o for b, o, r, v in bins) and any(b == 1 for b, o, r, v in bins):
-            cl.add("CO")
-        if any(b in (2, 5) for b, o, r, v in bins):
-            cl.add("C32")
-        if any(v for b, o, r, v in bins):
-            cl.add("CB")
-    if ps:
-        last = [(l["bin"], l["overflow"], l["reported"]) for l in ps[-1]["focal_lanes"]]
-        allb = {l["bin"] for p in ps for l in p["focal_lanes"]}
-        if any(b == 0 and not o and r for b, o, r in last):
-            cl.add("C8")
-        if 0 not in allb and any(b == 1 and r for b, o, r in last):
-            cl.add("C16")
+    if any(x == 0 and o for x, o, r, v in b) and any(x == 1 for x, o, r, v in b):
+        cl.add("CO")
+    if any(x in (2, 5) for x, o, r, v in b):
+        cl.add("C32")
+    if any(v for x, o, r, v in b):
+        cl.add("CB")
+    bins = {x for x, o, r, v in b}
+    if bins == {0} and any(r for x, o, r, v in b) and not any(o for x, o, r, v in b):
+        cl.add("C8")
+    if bins == {1} and any(r for x, o, r, v in b):
+        cl.add("C16")
     return cl
 
 
@@ -228,16 +233,18 @@ def intervene(w: Path, cls: str, f: dict, prod: Path, diag: Path) -> dict:
     L = LANES[solo_bins[0]] if solo_bins else LANES[min(want)]
     # Companion pool: same recipe as the focal on the same query, distinct seeds; screened solo by bin.
     pool, i = [], 0
-    pool_size = {"C8": 160, "CO": 100, "C16": 100, "C32": 0, "CB": 40}[cls] if not SMOKE else 6
+    pool_size = {"C8": 400, "CO": 150, "C16": 150, "C32": 0, "CB": 40}[cls] if not SMOKE else 6
+    comp_recipes = [(kind, rate)] if cls not in ("C8", "CO") else [(kind, rate), ("half", 0.4), ("half", 0.5), ("full", 0.6), ("full", 0.65)]
     while i < pool_size and len(pool) < L:
         rng = random.Random(f"{f['id']}/comp/{i}")
+        ck, cr = comp_recipes[i % len(comp_recipes)]
         bs = q[2]
-        if kind == "half":
-            s = mutate(bs[:len(bs) // 2], rate, rng) + randseq(len(bs) - len(bs) // 2, rng)
-        elif kind == "identical":
+        if ck == "half":
+            s = mutate(bs[:len(bs) // 2], cr, rng) + randseq(len(bs) - len(bs) // 2, rng)
+        elif ck == "identical":
             s = bs
         else:
-            s = mutate(bs, rate, rng)
+            s = mutate(bs, cr, rng)
         rec = (f"comp_{i}", f"comp_{i}", s)
         r = run(diag, context(rec), q, w / "screen" / f"c{i}", True)
         bins = {l["bin"] for p in passes(r["dir"], 1) for l in p["focal_lanes"]}
