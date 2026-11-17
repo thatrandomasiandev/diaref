@@ -233,7 +233,7 @@ def intervene(w: Path, cls: str, f: dict, prod: Path, diag: Path) -> dict:
     L = LANES[solo_bins[0]] if solo_bins else LANES[min(want)]
     # Companion pool: same recipe as the focal on the same query, distinct seeds; screened solo by bin.
     pool, i = [], 0
-    pool_size = {"C8": 400, "CO": 150, "C16": 150, "C32": 0, "CB": 40}[cls] if not SMOKE else 6
+    pool_size = {"C8": 800, "CO": 150, "C16": 150, "C32": 0, "CB": 40}[cls] if not SMOKE else 6
     comp_recipes = [(kind, rate)] if cls not in ("C8", "CO") else [(kind, rate), ("half", 0.4), ("half", 0.5), ("full", 0.6), ("full", 0.65)]
     while i < pool_size and len(pool) < L:
         rng = random.Random(f"{f['id']}/comp/{i}")
