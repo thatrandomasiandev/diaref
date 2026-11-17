@@ -92,3 +92,5 @@ observation, not a claimed result.
 - **Storage:** per pair the F directory is 1.2 GB (the full `.dmnd` and output) and the U directory 226 MB (subset
   databases, logs, output). Each cache fill is 296 MB, including its own full old-release database; the cache itself
   is one `.m8` file plus metadata.
+
+Note (2026-11-17): the workload key `W2_heldout` is a frozen identifier; under `PROTOCOL.md` both query sets are development data, not held out.
