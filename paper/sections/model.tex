@@ -109,6 +109,7 @@ in $\dplus$. The candidate set of a query is
 \begin{lemma}[Completeness]
 \label{lem:cc}
 Under (D), (G), (L), (R), and raw-context sufficiency for $N$ (obligation O3, Section~\ref{sec:discussion}), (CC) holds.
+With $N_{\mathrm{rec}}$ (below) in place of $N$, O3 is replaced by layout condition (K).
 \end{lemma}
 \begin{proof}
 Take $(q,e)\in\pairs(S)$. If $e\in\dplus$: $D$ contains $e$ together with whole-record neighbors covering
@@ -134,11 +135,35 @@ internal context without entering $N$, so the lemma does not guarantee (CC) for 
 Replay (Proposition~\ref{prop:replay}, part~2) is unaffected, because halos carry whole, unchanged records.
 The query axis does not affect the method, because $Q$ is never changed between cache and update.
 
-A source-justified alternative, \emph{proposed but not yet evaluated}, compares whole records instead of residues.
-Let $R_{w}(e;X)$ be the ordered identities of all records overlapping $e$'s byte reach (16 before its start, 31 after its
-end), together with the delimiter and edge layout. Define
-$N_{\mathrm{rec}}=\{e\in E_1\setminus\Delta: R_w(e;E_0)\neq R_w(e;E_1)\}$. Under (R)(i), equal overlapping whole records
-imply equal internal context. So Lemma~\ref{lem:cc} holds with $N_{\mathrm{rec}}$ in place of $N$, without O3.
+\paragraph{Record-level invalidation.} We therefore compare whole records instead of residues. The
+\emph{dependency signature} $\sigma_w(e;X)$ describes $e$'s before- and after-regions (the same $b$ and $a$ positions
+the raw rule compares), left to right, as a sequence of segments. A segment is either a run of positions
+outside the file, a separator, or the residue interval $[lo,hi)$ of a whole record given by its identity and length.
+Short records are walked transitively. Define
+$N_{\mathrm{rec}}=\{e\in E_1\setminus\Delta:\sigma_w(e;E_0)\neq\sigma_w(e;E_1)\}$ and
+$\dplus_{\mathrm{rec}}=\Delta\cup N_{\mathrm{rec}}$. The raw context is a rendering of $\sigma_w$, so
+$N\subseteq N_{\mathrm{rec}}$.
+\begin{lemma}[Signature sufficiency]
+\label{lem:sig}
+Assume (R)(i) and (K): in both full-release runs, $e$ lies in a single reference block laid out as padding, the
+transformed records in file order joined by one delimiter, then padding, with at least $\max(b,a)$ padding positions.
+Then $\sigma_w(e;E_0)=\sigma_w(e;E_1)$ implies that $e$'s internal before- and after-regions are equal in the two runs.
+\end{lemma}
+\begin{proof}
+Under (K), each internal position in the regions is determined by its segment. An edge position is padding, a
+separator position is the delimiter, and a residue position is the transformed sequence of the identified record at a
+fixed offset, which (R)(i) determines from the identity alone. Equal signatures give equal segments at equal offsets.
+\end{proof}
+So Lemma~\ref{lem:cc} holds with $N_{\mathrm{rec}}$ in place of $N$, without O3, under (K) in addition to its other
+assumptions. Lemma~\ref{lem:sig} covers only the fingerprint's boundary read. It says nothing about untraced reads,
+other masking modes or algorithms, multi-block layout, algorithm switching, or output order.
+
+A registered evaluation (Table~\ref{tab:evidence}) found $N\subseteq N_{\mathrm{rec}}$ on every tested transition. Every
+observed internal-context change was in $N_{\mathrm{rec}}$, which holds by construction, since each constructed edit lies
+inside the focal entry's byte reach. Candidates were complete and the output was exact on four workloads. On the real
+2026\_01$\rightarrow$2026\_03 update, $|\dplus|$ grows from 16{,}285 to 27{,}094 and the discovery database by 27\% in letters,
+with no new candidate pairs. The raw rule was also exact on all four workloads, so its defect was never exercised at the
+output level. That is not evidence that the repair is unnecessary.
 
 \subsection{Replay and the main proposition}
 \label{sec:model:replay}
@@ -234,7 +259,8 @@ Implementation equivalence & Engineering checks & Optimized path equals frozen p
 Exactness of the optimized update on unseen queries & Independent validation & Disjoint 1{,}000-query draw; 5/5 runs byte-identical to stock, $\tau=0$. Same release pair, machine and binary as development. \\
 (R)(i) per-record internal representation & Source (pinned commit) & Established for this configuration: tantan masks each record separately and reads only that record. Other $\theta$ not traced. \\
 O3: raw context $\Rightarrow$ internal context & Registered diagnostic & \textbf{False} on both axes: 20/214 (reference) and 22/214 (query) constructed cases with equal raw contexts but changed fingerprint-visible bytes; controls passed; no focal output change observed. Reused Swiss-Prot and validation queries; constructed neighbors and edits. \\
-(R)(ii) block layout & --- & Not tested. Open obligation (Section~\ref{sec:discussion}). \\
+Record-level $N_{\mathrm{rec}}$ (Lemma~\ref{lem:sig}) & Registered evaluation & 15/15 construction tests; $N\subseteq N_{\mathrm{rec}}$ on three transitions; 26/26 reference-axis and 2/2 exploratory internal-context changes covered, by construction. $M_{\mathrm{rec}}=\varnothing$, byte-identical output and $\tau=0$ on 4/4 workloads (both 2026 query sets, the deletion update, and the masking counterexamples). Reused inputs throughout. The raw rule was also exact, so its defect was not exercised. Timing descriptive only. \\
+(R)(ii)/(K) block layout & DIAMOND logs & One query block, reference block 1/1, double-indexed, in every run of the $N_{\mathrm{rec}}$ evaluation. Not proven in general (Section~\ref{sec:discussion}). \\
 \bottomrule
 \end{tabular}
 \end{table*}

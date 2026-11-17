@@ -12,6 +12,7 @@ representation and output order, \sys's two-axis halo replay provably reproduces
 byte for byte, given complete candidates. Neighbor-aware selection is required for completeness even
 when no entry is edited. Detecting neighbor change from raw residues is not enough: DIAMOND's
 default masking runs over whole records, so a neighbor edited outside the window can still change
-the bytes the filter reads. A record-level rule follows from the source. Finite probes can
+the bytes the filter reads. A record-level rule, justified from the source under a stated layout condition, selected
+complete candidates, with byte-identical output, on four registered workloads. Finite probes can
 falsify a declared radius but cannot establish it.
 \todo{Evaluation summary: lines compared / differing; refusal controls; timing from the locked campaign.}

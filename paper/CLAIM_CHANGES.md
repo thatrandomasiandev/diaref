@@ -25,3 +25,15 @@
 Unchanged: no headline numbers or speed claims in the abstract or introduction (TODO placeholders remain). The
 independent validation appears in the evidence table **only as a correctness outcome** (5/5 exact, τ = 0), with no timing.
 Historical pilot documents and outcomes were not edited.
+
+
+## Revision after the N_rec evaluation (2026-11-16)
+| Before | After | Why |
+|---|---|---|
+| N_rec proposed, "not evaluated"; Lemma 1 "holds with N_rec" asserted informally | N_rec defined via an exact dependency signature σ_w; **Lemma 2 (signature sufficiency)** with proof, under (R)(i) and a new explicit layout condition (K); N ⊆ N_rec stated | `nrec/PROTOCOL.md` §1–2 |
+| O3 open/falsified with no replacement evaluated | O3 replaced: N_rec evaluated. Complete candidates and exact output on 4/4 workloads; all observed internal-context changes covered (by construction) | `nrec/RESULT.md` |
+| O4 = replay block layout only | O4 also carries (K) for selection; logs confirm one block in every evaluated run; not proven | Same |
+| — | Cost of the repair on the real update: \|Δ⁺\| +66%, discovery letters +27%, no new candidate pairs; timing descriptive, no speed claim | Same |
+| Abstract: "A record-level rule follows from the source" | "...justified from the source under a stated layout condition, selected complete candidates, with byte-identical output, on four registered workloads" | Same |
+
+Explicitly not claimed: that the raw rule ever lost a pair in practice (its defect was not exercised at the output level; this is not evidence the repair is unnecessary), or that the 1.88× benchmark transfers to the repaired method.

@@ -12,11 +12,12 @@ probes can only falsify them. The following obligations remain open:
   \item[O2] \emph{Representation (R)(i).} \emph{Discharged for our configuration by the source:} encoding is per residue and tantan
   masking is per record. Other masking modes and algorithms were not traced.
   \item[O3] \emph{Raw-context sufficiency for $N$.} \emph{Falsified for our configuration} by a registered diagnostic on both axes
-  (Section~\ref{sec:model:select}). Completeness of the implemented selection therefore rests on an unproven assumption. The
-  record-level rule $N_{\mathrm{rec}}$ removes the dependence on O3 under (R)(i), but its inflation and end-to-end
-  exactness have not yet been evaluated.
-  \item[O4] \emph{Block layout.} Our runs used one reference block and one query block. With several blocks,
-  perimeter padding and block boundaries add context that the halos do not control.
+  (Section~\ref{sec:model:select}). We replace $N$ with the record-level $N_{\mathrm{rec}}$. Lemma~\ref{lem:sig} removes the
+  dependence on O3 under (R)(i) and (K). A registered evaluation found it complete and exact on four workloads, at
+  $+66\%$ $|\dplus|$ on the real update.
+  \item[O4] \emph{Block layout.} Our runs used one reference block and one query block, as DIAMOND's logs confirm. This
+  is condition (K) for Lemma~\ref{lem:sig}, and (R)(ii) for replay. With several blocks, perimeter padding and block
+  boundaries add context that neither the halos nor the signature control.
   \item[O5] \emph{Output order (O).} Order preservation is assumed from observed byte equality, not derived from DIAMOND's
   sort and tie-break code.
   \item[O6] \emph{Global pinning (G).} We pin the database size and rely on bit-score thresholds. The source shows one more global:
