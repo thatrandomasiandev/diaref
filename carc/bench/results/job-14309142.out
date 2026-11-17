@@ -1,0 +1,24 @@
+host=a04-08.hpc.usc.edu job=14309142 cpus_per_task=8 mem_per_node=32768 constraint=?
+Architecture:        x86_64
+CPU(s):              64
+Thread(s) per core:  1
+Core(s) per socket:  32
+Socket(s):           2
+NUMA node(s):        2
+Model name:          AMD EPYC 7513 32-Core Processor
+L3 cache:            32768K
+avx avx2 bmi2 fma popcnt sse4_1 sse4_2 ssse3 
+modules: gcc/13.3.0 cmake/3.29.4 python/3.11.9 sqlite/3.43.2 
+HALO_BENCH_SMOKE=unset
+3c3566e61c0ed2fbbb9cce453c12a5475935ec9d
+W1_dev 0 ['U', 'F'] T_F=22.28 T_U=18.00 s=1.238 {'output_equals_stock': True, 'tripwire': 0, 'M': 0, 'predicates': {'I': True, 'A': True, 'K': True, 'tau0': True, 'completed': True}, 'F_deterministic': True}
+W1_dev 1 ['U', 'F'] T_F=21.89 T_U=17.89 s=1.224 {'output_equals_stock': True, 'tripwire': 0, 'M': 0, 'predicates': {'I': True, 'A': True, 'K': True, 'tau0': True, 'completed': True}, 'F_deterministic': True}
+W1_dev 2 ['U', 'F'] T_F=21.92 T_U=17.91 s=1.224 {'output_equals_stock': True, 'tripwire': 0, 'M': 0, 'predicates': {'I': True, 'A': True, 'K': True, 'tau0': True, 'completed': True}, 'F_deterministic': True}
+W1_dev 3 ['F', 'U'] T_F=21.94 T_U=17.95 s=1.222 {'output_equals_stock': True, 'tripwire': 0, 'M': 0, 'predicates': {'I': True, 'A': True, 'K': True, 'tau0': True, 'completed': True}, 'F_deterministic': True}
+W1_dev 4 ['F', 'U'] T_F=21.90 T_U=17.89 s=1.224 {'output_equals_stock': True, 'tripwire': 0, 'M': 0, 'predicates': {'I': True, 'A': True, 'K': True, 'tau0': True, 'completed': True}, 'F_deterministic': True}
+W2_heldout 0 ['F', 'U'] T_F=21.87 T_U=17.68 s=1.237 {'output_equals_stock': True, 'tripwire': 0, 'M': 0, 'predicates': {'I': True, 'A': True, 'K': True, 'tau0': True, 'completed': True}, 'F_deterministic': True}
+W2_heldout 1 ['U', 'F'] T_F=21.88 T_U=17.67 s=1.238 {'output_equals_stock': True, 'tripwire': 0, 'M': 0, 'predicates': {'I': True, 'A': True, 'K': True, 'tau0': True, 'completed': True}, 'F_deterministic': True}
+W2_heldout 2 ['F', 'U'] T_F=21.95 T_U=17.64 s=1.244 {'output_equals_stock': True, 'tripwire': 0, 'M': 0, 'predicates': {'I': True, 'A': True, 'K': True, 'tau0': True, 'completed': True}, 'F_deterministic': True}
+W2_heldout 3 ['U', 'F'] T_F=21.89 T_U=17.76 s=1.232 {'output_equals_stock': True, 'tripwire': 0, 'M': 0, 'predicates': {'I': True, 'A': True, 'K': True, 'tau0': True, 'completed': True}, 'F_deterministic': True}
+W2_heldout 4 ['U', 'F'] T_F=21.92 T_U=17.59 s=1.246 {'output_equals_stock': True, 'tripwire': 0, 'M': 0, 'predicates': {'I': True, 'A': True, 'K': True, 'tau0': True, 'completed': True}, 'F_deterministic': True}
+COMPLETED  {'W1_dev': 1.223852700693933, 'W2_heldout': 1.2382846324065833}

@@ -1,0 +1,10 @@
+14309142|COMPLETED|0:0|2026-11-16T21:23:35|2026-11-17T02:01:33|2026-11-17T02:09:06|00:07:33|64|32G||14:02.932|a04-08
+14309142.batch|COMPLETED|0:0|2026-11-17T02:01:33|2026-11-17T02:01:33|2026-11-17T02:09:06|00:07:33|64||2089800K|14:02.932|a04-08
+14309142.extern|COMPLETED|0:0|2026-11-17T02:01:33|2026-11-17T02:01:33|2026-11-17T02:09:07|00:07:34|64|||00:00:00|a04-08
+ CPUAlloc=44 CPUEfctv=64 CPUTot=64 CPULoad=5.57
+ AvailableFeatures=epyc-7513,hdr100
+ RealMemory=256000 AllocMem=251904 FreeMem=239186 Sockets=2 Boards=1
+5.9G	/scratch1/jjt_373/halo-carc/experiments/bench-14309142
+1.2G	/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W1_dev/pair_0/F
+226M	/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W1_dev/pair_0/U
+296M	/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W1_dev/cache_fill

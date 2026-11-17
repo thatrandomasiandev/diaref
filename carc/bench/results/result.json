@@ -1,0 +1,2041 @@
+{
+ "label": "REGISTERED_CARC_BENCHMARK",
+ "protocol": "carc/bench/PROTOCOL.md",
+ "job": "14309142",
+ "host": "a04-08.hpc.usc.edu",
+ "slurm": {
+  "SLURM_CPUS_PER_TASK": "8",
+  "SLURM_CPUS_ON_NODE": "64",
+  "SLURM_JOB_CPUS_PER_NODE": "64",
+  "SLURM_MEM_PER_NODE": "32768",
+  "SLURM_JOB_PARTITION": "main",
+  "SLURM_JOB_ACCOUNT": "biyik_1165"
+ },
+ "checkout_commit": "3c3566e61c0ed2fbbb9cce453c12a5475935ec9d",
+ "sources_sha256": {
+  "carc/bench/PROTOCOL.md": "cefd902e99a9bf4dd6a88f13c6ba5d6cf047b95062e7bdae3244076ecbb1a12d",
+  "carc/bench/run_bench.py": "a2d197467bf59970bd712c16d79e3a4e5a123ab6938f2b7333f7102548ecd398",
+  "carc/bench/update_cli.py": "af4cca8347fa9bc36d6051b4d800d9dfefb696a77a08c1540462270a9073ee8a",
+  "halo/contract.py": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
+  "halo/update.py": "b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d",
+  "nrec/nrec.py": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2",
+  "engineering/fast_update.py": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627"
+ },
+ "prod_sha256": "598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e",
+ "theta_nr": [
+  "--min-score",
+  "40",
+  "-k",
+  "0",
+  "--motif-masking",
+  "0",
+  "-b",
+  "2.0",
+  "--comp-based-stats",
+  "1",
+  "--threads",
+  "2",
+  "--outfmt",
+  "6",
+  "qseqid",
+  "sseqid",
+  "pident",
+  "length",
+  "mismatch",
+  "gapopen",
+  "qstart",
+  "qend",
+  "sstart",
+  "send",
+  "evalue",
+  "bitscore",
+  "--no-ranking"
+ ],
+ "storage": "/scratch1/jjt_373/halo-carc/experiments/bench-14309142",
+ "started": 1794909695.539184,
+ "identities": {
+  "prod": "598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e",
+  "rel01_md5": "5245b19456d9a063b13c46602269bc5f",
+  "rel03_md5": "bc9d398533e6df582b563c6c03093bd0",
+  "W1_dev_md5": "73885735a402007a416ddcc7ef8b694a",
+  "W2_heldout_md5": "696269204269639baa2617bacfb6088f"
+ },
+ "order": {
+  "W1_dev": [
+   [
+    "U",
+    "F"
+   ],
+   [
+    "U",
+    "F"
+   ],
+   [
+    "U",
+    "F"
+   ],
+   [
+    "F",
+    "U"
+   ],
+   [
+    "F",
+    "U"
+   ]
+  ],
+  "W2_heldout": [
+   [
+    "F",
+    "U"
+   ],
+   [
+    "U",
+    "F"
+   ],
+   [
+    "F",
+    "U"
+   ],
+   [
+    "U",
+    "F"
+   ],
+   [
+    "U",
+    "F"
+   ]
+  ]
+ },
+ "workloads": {
+  "W1_dev": {
+   "pairs": [
+    {
+     "pair": 0,
+     "order": [
+      "U",
+      "F"
+     ],
+     "U": {
+      "T_U_s": 18.00061795208603,
+      "process": {
+       "wall_s": 18.00061795208603,
+       "exit": 0,
+       "max_single_process_rss_kb": 1738600,
+       "user_s": 24.221514,
+       "sys_s": 1.808055,
+       "stderr_tail": ""
+      },
+      "status": {
+       "status": "PUBLISHED",
+       "reasons": [],
+       "predicates": {
+        "I": true,
+        "A": true,
+        "K": true,
+        "tau0": true,
+        "completed": true
+       },
+       "theta": [
+        "--min-score",
+        "40",
+        "-k",
+        "0",
+        "--motif-masking",
+        "0",
+        "-b",
+        "2.0",
+        "--comp-based-stats",
+        "1",
+        "--threads",
+        "2",
+        "--outfmt",
+        "6",
+        "qseqid",
+        "sseqid",
+        "pident",
+        "length",
+        "mismatch",
+        "gapopen",
+        "qstart",
+        "qend",
+        "sstart",
+        "send",
+        "evalue",
+        "bitscore",
+        "--no-ranking"
+       ],
+       "output": "/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W1_dev/pair_0/U/update_output.m8",
+       "output_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+       "tripwire": 0,
+       "dropped_halo_or_nonA_rows": 2,
+       "layouts": {
+        "discovery": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        },
+        "replay": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        }
+       },
+       "delta": 10239,
+       "n_rec": 16855,
+       "n_raw": 6046,
+       "candidate_pairs": 107092,
+       "sizes": {
+        "disc_entries": 42417,
+        "rep_entries": 92582,
+        "U": 75284,
+        "queries_with_candidates": 869,
+        "query_halo": 123
+       },
+       "stages_s": {
+        "parse": 3.161841961555183,
+        "identity_checks": 2.529843126423657,
+        "diff": 4.082137976773083,
+        "select": 0.3538923468440771,
+        "halo": 0.0559805678203702,
+        "write": 0.1333876485005021,
+        "build": 0.5189028400927782,
+        "search": 6.374574669636786,
+        "filter": 0.1086091659963131
+       },
+       "total_s": 17.60748526174575,
+       "rusage_self_maxrss_kb": 1738600,
+       "rusage_children_maxrss_kb": 1738600
+      }
+     },
+     "F": {
+      "T_F_s": 22.280732966028154,
+      "makedb": {
+       "wall_s": 3.128532623872161,
+       "exit": 0,
+       "max_single_process_rss_kb": 1139460,
+       "user_s": 9.523833,
+       "sys_s": 0.9411959999999999,
+       "stderr_tail": "0.026s]\nLoading sequences...  [1.065s]\nMasking sequences...  [0.961s]\nWriting sequences...  [0.958s]\nHashing sequences...  [0.051s]\nLoading sequences...  [0.001s]\nWriting trailer...  [0.052s]\nClosing the input file...  [0s]\nClosing the database file...  [0s]\n\nDatabase sequences  575748\n  Database letters  209017843\n     Database hash  2a9cab1cd980db75fbf44f98985c18b3\n        Total time  3.118000s\n"
+      },
+      "search": {
+       "wall_s": 19.149193321354687,
+       "exit": 0,
+       "max_single_process_rss_kb": 1139460,
+       "user_s": 37.527065,
+       "sys_s": 0.268943,
+       "stderr_tail": "ng alignments...  [1.279s]\nDeallocating reference...  [0.001s]\nLoading reference sequences...  [0s]\nDeallocating buffers...  [0s]\nDeallocating queries...  [0s]\nLoading query sequences...  [0s]\nClosing the input file...  [0s]\nClosing the output file...  [0s]\nClosing the database...  [0s]\nCleaning up...  [0s]\nTotal time = 19.14s\nReported 107092 pairwise alignments, 107092 HSPs.\n869 queries aligned.\n"
+      },
+      "layout": {
+       "algorithm": [
+        "Double-indexed"
+       ],
+       "block_size": [
+        "2000000000"
+       ],
+       "targets": [
+        "unlimited"
+       ],
+       "query_blocks": [
+        1
+       ],
+       "ref_blocks": [
+        [
+         1,
+         1
+        ]
+       ],
+       "progress_lines": 8
+      }
+     },
+     "F_deterministic_vs_pair0": true,
+     "correct": {
+      "output_equals_stock": true,
+      "tripwire": 0,
+      "M": 0,
+      "predicates": {
+       "I": true,
+       "A": true,
+       "K": true,
+       "tau0": true,
+       "completed": true
+      },
+      "F_deterministic": true
+     },
+     "s": 1.237776004431343
+    },
+    {
+     "pair": 1,
+     "order": [
+      "U",
+      "F"
+     ],
+     "U": {
+      "T_U_s": 17.886738879606128,
+      "process": {
+       "wall_s": 17.886738879606128,
+       "exit": 0,
+       "max_single_process_rss_kb": 1738660,
+       "user_s": 24.15851,
+       "sys_s": 1.742061,
+       "stderr_tail": ""
+      },
+      "status": {
+       "status": "PUBLISHED",
+       "reasons": [],
+       "predicates": {
+        "I": true,
+        "A": true,
+        "K": true,
+        "tau0": true,
+        "completed": true
+       },
+       "theta": [
+        "--min-score",
+        "40",
+        "-k",
+        "0",
+        "--motif-masking",
+        "0",
+        "-b",
+        "2.0",
+        "--comp-based-stats",
+        "1",
+        "--threads",
+        "2",
+        "--outfmt",
+        "6",
+        "qseqid",
+        "sseqid",
+        "pident",
+        "length",
+        "mismatch",
+        "gapopen",
+        "qstart",
+        "qend",
+        "sstart",
+        "send",
+        "evalue",
+        "bitscore",
+        "--no-ranking"
+       ],
+       "output": "/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W1_dev/pair_1/U/update_output.m8",
+       "output_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+       "tripwire": 0,
+       "dropped_halo_or_nonA_rows": 2,
+       "layouts": {
+        "discovery": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        },
+        "replay": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        }
+       },
+       "delta": 10239,
+       "n_rec": 16855,
+       "n_raw": 6046,
+       "candidate_pairs": 107092,
+       "sizes": {
+        "disc_entries": 42417,
+        "rep_entries": 92582,
+        "U": 75284,
+        "queries_with_candidates": 869,
+        "query_halo": 123
+       },
+       "stages_s": {
+        "parse": 3.115816479548812,
+        "identity_checks": 2.480396669358015,
+        "diff": 4.083565985783935,
+        "select": 0.35292243771255016,
+        "halo": 0.05564152076840401,
+        "write": 0.12836018949747086,
+        "build": 0.5173963448032737,
+        "search": 6.381320375949144,
+        "filter": 0.1066150851547718
+       },
+       "total_s": 17.512659332714975,
+       "rusage_self_maxrss_kb": 1738660,
+       "rusage_children_maxrss_kb": 1738660
+      }
+     },
+     "F": {
+      "T_F_s": 21.890733684413135,
+      "makedb": {
+       "wall_s": 2.7452049674466252,
+       "exit": 0,
+       "max_single_process_rss_kb": 1139460,
+       "user_s": 9.578269,
+       "sys_s": 0.9478519999999999,
+       "stderr_tail": "  [0.001s]\nLoading sequences...  [1.1s]\nMasking sequences...  [0.962s]\nWriting sequences...  [0.58s]\nHashing sequences...  [0.051s]\nLoading sequences...  [0.001s]\nWriting trailer...  [0.037s]\nClosing the input file...  [0s]\nClosing the database file...  [0s]\n\nDatabase sequences  575748\n  Database letters  209017843\n     Database hash  2a9cab1cd980db75fbf44f98985c18b3\n        Total time  2.736000s\n"
+      },
+      "search": {
+       "wall_s": 19.142609319649637,
+       "exit": 0,
+       "max_single_process_rss_kb": 1139460,
+       "user_s": 37.541975,
+       "sys_s": 0.239941,
+       "stderr_tail": "ng alignments...  [1.28s]\nDeallocating reference...  [0.001s]\nLoading reference sequences...  [0s]\nDeallocating buffers...  [0s]\nDeallocating queries...  [0s]\nLoading query sequences...  [0s]\nClosing the input file...  [0s]\nClosing the output file...  [0s]\nClosing the database...  [0s]\nCleaning up...  [0s]\nTotal time = 19.134s\nReported 107092 pairwise alignments, 107092 HSPs.\n869 queries aligned.\n"
+      },
+      "layout": {
+       "algorithm": [
+        "Double-indexed"
+       ],
+       "block_size": [
+        "2000000000"
+       ],
+       "targets": [
+        "unlimited"
+       ],
+       "query_blocks": [
+        1
+       ],
+       "ref_blocks": [
+        [
+         1,
+         1
+        ]
+       ],
+       "progress_lines": 8
+      }
+     },
+     "F_deterministic_vs_pair0": true,
+     "correct": {
+      "output_equals_stock": true,
+      "tripwire": 0,
+      "M": 0,
+      "predicates": {
+       "I": true,
+       "A": true,
+       "K": true,
+       "tau0": true,
+       "completed": true
+      },
+      "F_deterministic": true
+     },
+     "s": 1.223852700693933
+    },
+    {
+     "pair": 2,
+     "order": [
+      "U",
+      "F"
+     ],
+     "U": {
+      "T_U_s": 17.91171588562429,
+      "process": {
+       "wall_s": 17.91171588562429,
+       "exit": 0,
+       "max_single_process_rss_kb": 1738756,
+       "user_s": 24.238918,
+       "sys_s": 1.695201,
+       "stderr_tail": ""
+      },
+      "status": {
+       "status": "PUBLISHED",
+       "reasons": [],
+       "predicates": {
+        "I": true,
+        "A": true,
+        "K": true,
+        "tau0": true,
+        "completed": true
+       },
+       "theta": [
+        "--min-score",
+        "40",
+        "-k",
+        "0",
+        "--motif-masking",
+        "0",
+        "-b",
+        "2.0",
+        "--comp-based-stats",
+        "1",
+        "--threads",
+        "2",
+        "--outfmt",
+        "6",
+        "qseqid",
+        "sseqid",
+        "pident",
+        "length",
+        "mismatch",
+        "gapopen",
+        "qstart",
+        "qend",
+        "sstart",
+        "send",
+        "evalue",
+        "bitscore",
+        "--no-ranking"
+       ],
+       "output": "/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W1_dev/pair_2/U/update_output.m8",
+       "output_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+       "tripwire": 0,
+       "dropped_halo_or_nonA_rows": 2,
+       "layouts": {
+        "discovery": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        },
+        "replay": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        }
+       },
+       "delta": 10239,
+       "n_rec": 16855,
+       "n_raw": 6046,
+       "candidate_pairs": 107092,
+       "sizes": {
+        "disc_entries": 42417,
+        "rep_entries": 92582,
+        "U": 75284,
+        "queries_with_candidates": 869,
+        "query_halo": 123
+       },
+       "stages_s": {
+        "parse": 3.1183428186923265,
+        "identity_checks": 2.497017238289118,
+        "diff": 4.062098913826048,
+        "select": 0.3510988960042596,
+        "halo": 0.055945660918951035,
+        "write": 0.128021702170372,
+        "build": 0.5082279043272138,
+        "search": 6.413217914290726,
+        "filter": 0.10590804927051067
+       },
+       "total_s": 17.529305740259588,
+       "rusage_self_maxrss_kb": 1738756,
+       "rusage_children_maxrss_kb": 1738756
+      }
+     },
+     "F": {
+      "T_F_s": 21.924300983548164,
+      "makedb": {
+       "wall_s": 2.782633791677654,
+       "exit": 0,
+       "max_single_process_rss_kb": 1139460,
+       "user_s": 9.52499,
+       "sys_s": 0.995201,
+       "stderr_tail": "0.001s]\nLoading sequences...  [1.101s]\nMasking sequences...  [0.959s]\nWriting sequences...  [0.617s]\nHashing sequences...  [0.051s]\nLoading sequences...  [0.002s]\nWriting trailer...  [0.038s]\nClosing the input file...  [0s]\nClosing the database file...  [0s]\n\nDatabase sequences  575748\n  Database letters  209017843\n     Database hash  2a9cab1cd980db75fbf44f98985c18b3\n        Total time  2.773000s\n"
+      },
+      "search": {
+       "wall_s": 19.138725712895393,
+       "exit": 0,
+       "max_single_process_rss_kb": 1139460,
+       "user_s": 37.515906,
+       "sys_s": 0.250994,
+       "stderr_tail": "g alignments...  [1.282s]\nDeallocating reference...  [0.001s]\nLoading reference sequences...  [0s]\nDeallocating buffers...  [0s]\nDeallocating queries...  [0s]\nLoading query sequences...  [0s]\nClosing the input file...  [0s]\nClosing the output file...  [0s]\nClosing the database...  [0s]\nCleaning up...  [0s]\nTotal time = 19.128s\nReported 107092 pairwise alignments, 107092 HSPs.\n869 queries aligned.\n"
+      },
+      "layout": {
+       "algorithm": [
+        "Double-indexed"
+       ],
+       "block_size": [
+        "2000000000"
+       ],
+       "targets": [
+        "unlimited"
+       ],
+       "query_blocks": [
+        1
+       ],
+       "ref_blocks": [
+        [
+         1,
+         1
+        ]
+       ],
+       "progress_lines": 8
+      }
+     },
+     "F_deterministic_vs_pair0": true,
+     "correct": {
+      "output_equals_stock": true,
+      "tripwire": 0,
+      "M": 0,
+      "predicates": {
+       "I": true,
+       "A": true,
+       "K": true,
+       "tau0": true,
+       "completed": true
+      },
+      "F_deterministic": true
+     },
+     "s": 1.2240201398652333
+    },
+    {
+     "pair": 3,
+     "order": [
+      "F",
+      "U"
+     ],
+     "F": {
+      "T_F_s": 21.940218335017562,
+      "makedb": {
+       "wall_s": 2.781259434297681,
+       "exit": 0,
+       "max_single_process_rss_kb": 1139460,
+       "user_s": 9.493916,
+       "sys_s": 1.028647,
+       "stderr_tail": "0.001s]\nLoading sequences...  [1.102s]\nMasking sequences...  [0.961s]\nWriting sequences...  [0.614s]\nHashing sequences...  [0.051s]\nLoading sequences...  [0.001s]\nWriting trailer...  [0.038s]\nClosing the input file...  [0s]\nClosing the database file...  [0s]\n\nDatabase sequences  575748\n  Database letters  209017843\n     Database hash  2a9cab1cd980db75fbf44f98985c18b3\n        Total time  2.771000s\n"
+      },
+      "search": {
+       "wall_s": 19.15622748620808,
+       "exit": 0,
+       "max_single_process_rss_kb": 1139460,
+       "user_s": 37.558353,
+       "sys_s": 0.200697,
+       "stderr_tail": "g alignments...  [1.282s]\nDeallocating reference...  [0.001s]\nLoading reference sequences...  [0s]\nDeallocating buffers...  [0s]\nDeallocating queries...  [0s]\nLoading query sequences...  [0s]\nClosing the input file...  [0s]\nClosing the output file...  [0s]\nClosing the database...  [0s]\nCleaning up...  [0s]\nTotal time = 19.147s\nReported 107092 pairwise alignments, 107092 HSPs.\n869 queries aligned.\n"
+      },
+      "layout": {
+       "algorithm": [
+        "Double-indexed"
+       ],
+       "block_size": [
+        "2000000000"
+       ],
+       "targets": [
+        "unlimited"
+       ],
+       "query_blocks": [
+        1
+       ],
+       "ref_blocks": [
+        [
+         1,
+         1
+        ]
+       ],
+       "progress_lines": 8
+      }
+     },
+     "U": {
+      "T_U_s": 17.94745788909495,
+      "process": {
+       "wall_s": 17.94745788909495,
+       "exit": 0,
+       "max_single_process_rss_kb": 1738656,
+       "user_s": 24.174959,
+       "sys_s": 1.702839,
+       "stderr_tail": ""
+      },
+      "status": {
+       "status": "PUBLISHED",
+       "reasons": [],
+       "predicates": {
+        "I": true,
+        "A": true,
+        "K": true,
+        "tau0": true,
+        "completed": true
+       },
+       "theta": [
+        "--min-score",
+        "40",
+        "-k",
+        "0",
+        "--motif-masking",
+        "0",
+        "-b",
+        "2.0",
+        "--comp-based-stats",
+        "1",
+        "--threads",
+        "2",
+        "--outfmt",
+        "6",
+        "qseqid",
+        "sseqid",
+        "pident",
+        "length",
+        "mismatch",
+        "gapopen",
+        "qstart",
+        "qend",
+        "sstart",
+        "send",
+        "evalue",
+        "bitscore",
+        "--no-ranking"
+       ],
+       "output": "/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W1_dev/pair_3/U/update_output.m8",
+       "output_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+       "tripwire": 0,
+       "dropped_halo_or_nonA_rows": 2,
+       "layouts": {
+        "discovery": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        },
+        "replay": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        }
+       },
+       "delta": 10239,
+       "n_rec": 16855,
+       "n_raw": 6046,
+       "candidate_pairs": 107092,
+       "sizes": {
+        "disc_entries": 42417,
+        "rep_entries": 92582,
+        "U": 75284,
+        "queries_with_candidates": 869,
+        "query_halo": 123
+       },
+       "stages_s": {
+        "parse": 3.117496035993099,
+        "identity_checks": 2.484933592379093,
+        "diff": 4.055744694545865,
+        "select": 0.3585284845903516,
+        "halo": 0.056449587456882,
+        "write": 0.15336413588374853,
+        "build": 0.5057239690795541,
+        "search": 6.443990963511169,
+        "filter": 0.10721215512603521
+       },
+       "total_s": 17.57092947885394,
+       "rusage_self_maxrss_kb": 1738656,
+       "rusage_children_maxrss_kb": 1738656
+      }
+     },
+     "F_deterministic_vs_pair0": true,
+     "correct": {
+      "output_equals_stock": true,
+      "tripwire": 0,
+      "M": 0,
+      "predicates": {
+       "I": true,
+       "A": true,
+       "K": true,
+       "tau0": true,
+       "completed": true
+      },
+      "F_deterministic": true
+     },
+     "s": 1.2224694143647303
+    },
+    {
+     "pair": 4,
+     "order": [
+      "F",
+      "U"
+     ],
+     "F": {
+      "T_F_s": 21.89550761412829,
+      "makedb": {
+       "wall_s": 2.7553374469280243,
+       "exit": 0,
+       "max_single_process_rss_kb": 1139460,
+       "user_s": 9.505931,
+       "sys_s": 0.972737,
+       "stderr_tail": "[0.001s]\nLoading sequences...  [1.066s]\nMasking sequences...  [0.96s]\nWriting sequences...  [0.625s]\nHashing sequences...  [0.051s]\nLoading sequences...  [0.002s]\nWriting trailer...  [0.038s]\nClosing the input file...  [0s]\nClosing the database file...  [0s]\n\nDatabase sequences  575748\n  Database letters  209017843\n     Database hash  2a9cab1cd980db75fbf44f98985c18b3\n        Total time  2.746000s\n"
+      },
+      "search": {
+       "wall_s": 19.137592162005603,
+       "exit": 0,
+       "max_single_process_rss_kb": 1139460,
+       "user_s": 37.507965,
+       "sys_s": 0.238152,
+       "stderr_tail": "ng alignments...  [1.28s]\nDeallocating reference...  [0.001s]\nLoading reference sequences...  [0s]\nDeallocating buffers...  [0s]\nDeallocating queries...  [0s]\nLoading query sequences...  [0s]\nClosing the input file...  [0s]\nClosing the output file...  [0s]\nClosing the database...  [0s]\nCleaning up...  [0s]\nTotal time = 19.126s\nReported 107092 pairwise alignments, 107092 HSPs.\n869 queries aligned.\n"
+      },
+      "layout": {
+       "algorithm": [
+        "Double-indexed"
+       ],
+       "block_size": [
+        "2000000000"
+       ],
+       "targets": [
+        "unlimited"
+       ],
+       "query_blocks": [
+        1
+       ],
+       "ref_blocks": [
+        [
+         1,
+         1
+        ]
+       ],
+       "progress_lines": 8
+      }
+     },
+     "U": {
+      "T_U_s": 17.891889406368136,
+      "process": {
+       "wall_s": 17.891889406368136,
+       "exit": 0,
+       "max_single_process_rss_kb": 1738408,
+       "user_s": 24.138214,
+       "sys_s": 1.7803909999999998,
+       "stderr_tail": ""
+      },
+      "status": {
+       "status": "PUBLISHED",
+       "reasons": [],
+       "predicates": {
+        "I": true,
+        "A": true,
+        "K": true,
+        "tau0": true,
+        "completed": true
+       },
+       "theta": [
+        "--min-score",
+        "40",
+        "-k",
+        "0",
+        "--motif-masking",
+        "0",
+        "-b",
+        "2.0",
+        "--comp-based-stats",
+        "1",
+        "--threads",
+        "2",
+        "--outfmt",
+        "6",
+        "qseqid",
+        "sseqid",
+        "pident",
+        "length",
+        "mismatch",
+        "gapopen",
+        "qstart",
+        "qend",
+        "sstart",
+        "send",
+        "evalue",
+        "bitscore",
+        "--no-ranking"
+       ],
+       "output": "/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W1_dev/pair_4/U/update_output.m8",
+       "output_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+       "tripwire": 0,
+       "dropped_halo_or_nonA_rows": 2,
+       "layouts": {
+        "discovery": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        },
+        "replay": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        }
+       },
+       "delta": 10239,
+       "n_rec": 16855,
+       "n_raw": 6046,
+       "candidate_pairs": 107092,
+       "sizes": {
+        "disc_entries": 42417,
+        "rep_entries": 92582,
+        "U": 75284,
+        "queries_with_candidates": 869,
+        "query_halo": 123
+       },
+       "stages_s": {
+        "parse": 3.1311101177707314,
+        "identity_checks": 2.499001049436629,
+        "diff": 4.070966779254377,
+        "select": 0.3507294775918126,
+        "halo": 0.05762067437171936,
+        "write": 0.1261379150673747,
+        "build": 0.5130913183093071,
+        "search": 6.376587911508977,
+        "filter": 0.10752135515213013
+       },
+       "total_s": 17.51948820799589,
+       "rusage_self_maxrss_kb": 1738408,
+       "rusage_children_maxrss_kb": 1738408
+      }
+     },
+     "F_deterministic_vs_pair0": true,
+     "correct": {
+      "output_equals_stock": true,
+      "tripwire": 0,
+      "M": 0,
+      "predicates": {
+       "I": true,
+       "A": true,
+       "K": true,
+       "tau0": true,
+       "completed": true
+      },
+      "F_deterministic": true
+     },
+     "s": 1.2237672118817802
+    }
+   ],
+   "cache_fill": {
+    "wall_s": 24.37868103571236,
+    "search_s": 19.120985384099185,
+    "rows": 107025,
+    "S0_sha256": "eaa303ec2f30a898d16e79979768adc19766f4473cc25ea2092e161a8b548a93"
+   },
+   "persistent_state_at_U_start": {
+    "old_release": "/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_01.fasta.gz",
+    "new_release": "/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_03.fasta.gz",
+    "query": "/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa",
+    "cache": "/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W1_dev/cache_fill/S0.m8",
+    "cache_meta": "/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W1_dev/cache_fill/cache_meta.json",
+    "binary": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+    "manifest": null
+   },
+   "median_s": 1.223852700693933,
+   "T_F_s": [
+    22.280732966028154,
+    21.890733684413135,
+    21.924300983548164,
+    21.940218335017562,
+    21.89550761412829
+   ],
+   "T_U_s": [
+    18.00061795208603,
+    17.886738879606128,
+    17.91171588562429,
+    17.94745788909495,
+    17.891889406368136
+   ]
+  },
+  "W2_heldout": {
+   "pairs": [
+    {
+     "pair": 0,
+     "order": [
+      "F",
+      "U"
+     ],
+     "F": {
+      "T_F_s": 21.872332853265107,
+      "makedb": {
+       "wall_s": 2.7419025851413608,
+       "exit": 0,
+       "max_single_process_rss_kb": 1209308,
+       "user_s": 9.464864,
+       "sys_s": 0.980223,
+       "stderr_tail": "[0.001s]\nLoading sequences...  [1.103s]\nMasking sequences...  [0.96s]\nWriting sequences...  [0.575s]\nHashing sequences...  [0.051s]\nLoading sequences...  [0.002s]\nWriting trailer...  [0.037s]\nClosing the input file...  [0s]\nClosing the database file...  [0s]\n\nDatabase sequences  575748\n  Database letters  209017843\n     Database hash  2a9cab1cd980db75fbf44f98985c18b3\n        Total time  2.731000s\n"
+      },
+      "search": {
+       "wall_s": 19.12723869085312,
+       "exit": 0,
+       "max_single_process_rss_kb": 1209308,
+       "user_s": 37.488845,
+       "sys_s": 0.254013,
+       "stderr_tail": "g alignments...  [1.277s]\nDeallocating reference...  [0.001s]\nLoading reference sequences...  [0s]\nDeallocating buffers...  [0s]\nDeallocating queries...  [0s]\nLoading query sequences...  [0s]\nClosing the input file...  [0s]\nClosing the output file...  [0s]\nClosing the database...  [0s]\nCleaning up...  [0s]\nTotal time = 19.117s\nReported 105798 pairwise alignments, 105798 HSPs.\n869 queries aligned.\n"
+      },
+      "layout": {
+       "algorithm": [
+        "Double-indexed"
+       ],
+       "block_size": [
+        "2000000000"
+       ],
+       "targets": [
+        "unlimited"
+       ],
+       "query_blocks": [
+        1
+       ],
+       "ref_blocks": [
+        [
+         1,
+         1
+        ]
+       ],
+       "progress_lines": 8
+      }
+     },
+     "U": {
+      "T_U_s": 17.675633520819247,
+      "process": {
+       "wall_s": 17.675633520819247,
+       "exit": 0,
+       "max_single_process_rss_kb": 1738660,
+       "user_s": 23.641589,
+       "sys_s": 1.7742,
+       "stderr_tail": ""
+      },
+      "status": {
+       "status": "PUBLISHED",
+       "reasons": [],
+       "predicates": {
+        "I": true,
+        "A": true,
+        "K": true,
+        "tau0": true,
+        "completed": true
+       },
+       "theta": [
+        "--min-score",
+        "40",
+        "-k",
+        "0",
+        "--motif-masking",
+        "0",
+        "-b",
+        "2.0",
+        "--comp-based-stats",
+        "1",
+        "--threads",
+        "2",
+        "--outfmt",
+        "6",
+        "qseqid",
+        "sseqid",
+        "pident",
+        "length",
+        "mismatch",
+        "gapopen",
+        "qstart",
+        "qend",
+        "sstart",
+        "send",
+        "evalue",
+        "bitscore",
+        "--no-ranking"
+       ],
+       "output": "/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W2_heldout/pair_0/U/update_output.m8",
+       "output_sha256": "4ae7f67261f6a5eb03c706f8ccf6c8b9e3d7b7926bf32ceb816f5077a7d630d5",
+       "tripwire": 0,
+       "dropped_halo_or_nonA_rows": 1,
+       "layouts": {
+        "discovery": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        },
+        "replay": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        }
+       },
+       "delta": 10239,
+       "n_rec": 16855,
+       "n_raw": 6046,
+       "candidate_pairs": 105798,
+       "sizes": {
+        "disc_entries": 42417,
+        "rep_entries": 86594,
+        "U": 70245,
+        "queries_with_candidates": 869,
+        "query_halo": 116
+       },
+       "stages_s": {
+        "parse": 3.1141905998811126,
+        "identity_checks": 2.5220271619036794,
+        "diff": 4.0756004098802805,
+        "select": 0.3507381724193692,
+        "halo": 0.05525708943605423,
+        "write": 0.11963715124875307,
+        "build": 0.48992176819592714,
+        "search": 6.1902251383289695,
+        "filter": 0.10520948935300112
+       },
+       "total_s": 17.309051078744233,
+       "rusage_self_maxrss_kb": 1738660,
+       "rusage_children_maxrss_kb": 1738660
+      }
+     },
+     "F_deterministic_vs_pair0": true,
+     "correct": {
+      "output_equals_stock": true,
+      "tripwire": 0,
+      "M": 0,
+      "predicates": {
+       "I": true,
+       "A": true,
+       "K": true,
+       "tau0": true,
+       "completed": true
+      },
+      "F_deterministic": true
+     },
+     "s": 1.2374285101296527
+    },
+    {
+     "pair": 1,
+     "order": [
+      "U",
+      "F"
+     ],
+     "U": {
+      "T_U_s": 17.667414313182235,
+      "process": {
+       "wall_s": 17.667414313182235,
+       "exit": 0,
+       "max_single_process_rss_kb": 1738648,
+       "user_s": 23.620677,
+       "sys_s": 1.781018,
+       "stderr_tail": ""
+      },
+      "status": {
+       "status": "PUBLISHED",
+       "reasons": [],
+       "predicates": {
+        "I": true,
+        "A": true,
+        "K": true,
+        "tau0": true,
+        "completed": true
+       },
+       "theta": [
+        "--min-score",
+        "40",
+        "-k",
+        "0",
+        "--motif-masking",
+        "0",
+        "-b",
+        "2.0",
+        "--comp-based-stats",
+        "1",
+        "--threads",
+        "2",
+        "--outfmt",
+        "6",
+        "qseqid",
+        "sseqid",
+        "pident",
+        "length",
+        "mismatch",
+        "gapopen",
+        "qstart",
+        "qend",
+        "sstart",
+        "send",
+        "evalue",
+        "bitscore",
+        "--no-ranking"
+       ],
+       "output": "/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W2_heldout/pair_1/U/update_output.m8",
+       "output_sha256": "4ae7f67261f6a5eb03c706f8ccf6c8b9e3d7b7926bf32ceb816f5077a7d630d5",
+       "tripwire": 0,
+       "dropped_halo_or_nonA_rows": 1,
+       "layouts": {
+        "discovery": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        },
+        "replay": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        }
+       },
+       "delta": 10239,
+       "n_rec": 16855,
+       "n_raw": 6046,
+       "candidate_pairs": 105798,
+       "sizes": {
+        "disc_entries": 42417,
+        "rep_entries": 86594,
+        "U": 70245,
+        "queries_with_candidates": 869,
+        "query_halo": 116
+       },
+       "stages_s": {
+        "parse": 3.105132158845663,
+        "identity_checks": 2.48398610483855,
+        "diff": 4.116949191316962,
+        "select": 0.347992854192853,
+        "halo": 0.05381209868937731,
+        "write": 0.11813624668866396,
+        "build": 0.49904705584049225,
+        "search": 6.194477986544371,
+        "filter": 0.10464466735720634
+       },
+       "total_s": 17.30570838879794,
+       "rusage_self_maxrss_kb": 1738648,
+       "rusage_children_maxrss_kb": 1738648
+      }
+     },
+     "F": {
+      "T_F_s": 21.877287638373673,
+      "makedb": {
+       "wall_s": 2.7812094455584884,
+       "exit": 0,
+       "max_single_process_rss_kb": 1209308,
+       "user_s": 9.468335,
+       "sys_s": 1.027351,
+       "stderr_tail": "  [0.001s]\nLoading sequences...  [1.1s]\nMasking sequences...  [0.96s]\nWriting sequences...  [0.617s]\nHashing sequences...  [0.051s]\nLoading sequences...  [0.001s]\nWriting trailer...  [0.038s]\nClosing the input file...  [0s]\nClosing the database file...  [0s]\n\nDatabase sequences  575748\n  Database letters  209017843\n     Database hash  2a9cab1cd980db75fbf44f98985c18b3\n        Total time  2.772000s\n"
+      },
+      "search": {
+       "wall_s": 19.09318933263421,
+       "exit": 0,
+       "max_single_process_rss_kb": 1209308,
+       "user_s": 37.485882,
+       "sys_s": 0.226178,
+       "stderr_tail": "g alignments...  [1.275s]\nDeallocating reference...  [0.001s]\nLoading reference sequences...  [0s]\nDeallocating buffers...  [0s]\nDeallocating queries...  [0s]\nLoading query sequences...  [0s]\nClosing the input file...  [0s]\nClosing the output file...  [0s]\nClosing the database...  [0s]\nCleaning up...  [0s]\nTotal time = 19.082s\nReported 105798 pairwise alignments, 105798 HSPs.\n869 queries aligned.\n"
+      },
+      "layout": {
+       "algorithm": [
+        "Double-indexed"
+       ],
+       "block_size": [
+        "2000000000"
+       ],
+       "targets": [
+        "unlimited"
+       ],
+       "query_blocks": [
+        1
+       ],
+       "ref_blocks": [
+        [
+         1,
+         1
+        ]
+       ],
+       "progress_lines": 8
+      }
+     },
+     "F_deterministic_vs_pair0": true,
+     "correct": {
+      "output_equals_stock": true,
+      "tripwire": 0,
+      "M": 0,
+      "predicates": {
+       "I": true,
+       "A": true,
+       "K": true,
+       "tau0": true,
+       "completed": true
+      },
+      "F_deterministic": true
+     },
+     "s": 1.2382846324065833
+    },
+    {
+     "pair": 2,
+     "order": [
+      "F",
+      "U"
+     ],
+     "F": {
+      "T_F_s": 21.94720418471843,
+      "makedb": {
+       "wall_s": 2.794437729753554,
+       "exit": 0,
+       "max_single_process_rss_kb": 1209308,
+       "user_s": 9.562587,
+       "sys_s": 0.9989859999999999,
+       "stderr_tail": "0.001s]\nLoading sequences...  [1.104s]\nMasking sequences...  [0.965s]\nWriting sequences...  [0.619s]\nHashing sequences...  [0.051s]\nLoading sequences...  [0.001s]\nWriting trailer...  [0.039s]\nClosing the input file...  [0s]\nClosing the database file...  [0s]\n\nDatabase sequences  575748\n  Database letters  209017843\n     Database hash  2a9cab1cd980db75fbf44f98985c18b3\n        Total time  2.784000s\n"
+      },
+      "search": {
+       "wall_s": 19.149732895195484,
+       "exit": 0,
+       "max_single_process_rss_kb": 1209308,
+       "user_s": 37.543278,
+       "sys_s": 0.250328,
+       "stderr_tail": "ng alignments...  [1.276s]\nDeallocating reference...  [0.001s]\nLoading reference sequences...  [0s]\nDeallocating buffers...  [0s]\nDeallocating queries...  [0s]\nLoading query sequences...  [0s]\nClosing the input file...  [0s]\nClosing the output file...  [0s]\nClosing the database...  [0s]\nCleaning up...  [0s]\nTotal time = 19.14s\nReported 105798 pairwise alignments, 105798 HSPs.\n869 queries aligned.\n"
+      },
+      "layout": {
+       "algorithm": [
+        "Double-indexed"
+       ],
+       "block_size": [
+        "2000000000"
+       ],
+       "targets": [
+        "unlimited"
+       ],
+       "query_blocks": [
+        1
+       ],
+       "ref_blocks": [
+        [
+         1,
+         1
+        ]
+       ],
+       "progress_lines": 8
+      }
+     },
+     "U": {
+      "T_U_s": 17.640239218249917,
+      "process": {
+       "wall_s": 17.640239218249917,
+       "exit": 0,
+       "max_single_process_rss_kb": 1738540,
+       "user_s": 23.725949,
+       "sys_s": 1.635095,
+       "stderr_tail": ""
+      },
+      "status": {
+       "status": "PUBLISHED",
+       "reasons": [],
+       "predicates": {
+        "I": true,
+        "A": true,
+        "K": true,
+        "tau0": true,
+        "completed": true
+       },
+       "theta": [
+        "--min-score",
+        "40",
+        "-k",
+        "0",
+        "--motif-masking",
+        "0",
+        "-b",
+        "2.0",
+        "--comp-based-stats",
+        "1",
+        "--threads",
+        "2",
+        "--outfmt",
+        "6",
+        "qseqid",
+        "sseqid",
+        "pident",
+        "length",
+        "mismatch",
+        "gapopen",
+        "qstart",
+        "qend",
+        "sstart",
+        "send",
+        "evalue",
+        "bitscore",
+        "--no-ranking"
+       ],
+       "output": "/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W2_heldout/pair_2/U/update_output.m8",
+       "output_sha256": "4ae7f67261f6a5eb03c706f8ccf6c8b9e3d7b7926bf32ceb816f5077a7d630d5",
+       "tripwire": 0,
+       "dropped_halo_or_nonA_rows": 1,
+       "layouts": {
+        "discovery": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        },
+        "replay": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        }
+       },
+       "delta": 10239,
+       "n_rec": 16855,
+       "n_raw": 6046,
+       "candidate_pairs": 105798,
+       "sizes": {
+        "disc_entries": 42417,
+        "rep_entries": 86594,
+        "U": 70245,
+        "queries_with_candidates": 869,
+        "query_halo": 116
+       },
+       "stages_s": {
+        "parse": 3.116752116009593,
+        "identity_checks": 2.5030832858756185,
+        "diff": 4.070587196387351,
+        "select": 0.349372792057693,
+        "halo": 0.051895253360271454,
+        "write": 0.11824597045779228,
+        "build": 0.4911314267665148,
+        "search": 6.177366149611771,
+        "filter": 0.10545091982930899
+       },
+       "total_s": 17.267321803607047,
+       "rusage_self_maxrss_kb": 1738540,
+       "rusage_children_maxrss_kb": 1738540
+      }
+     },
+     "F_deterministic_vs_pair0": true,
+     "correct": {
+      "output_equals_stock": true,
+      "tripwire": 0,
+      "M": 0,
+      "predicates": {
+       "I": true,
+       "A": true,
+       "K": true,
+       "tau0": true,
+       "completed": true
+      },
+      "F_deterministic": true
+     },
+     "s": 1.2441557006785198
+    },
+    {
+     "pair": 3,
+     "order": [
+      "U",
+      "F"
+     ],
+     "U": {
+      "T_U_s": 17.763723296113312,
+      "process": {
+       "wall_s": 17.763723296113312,
+       "exit": 0,
+       "max_single_process_rss_kb": 1738548,
+       "user_s": 23.658031,
+       "sys_s": 1.739757,
+       "stderr_tail": ""
+      },
+      "status": {
+       "status": "PUBLISHED",
+       "reasons": [],
+       "predicates": {
+        "I": true,
+        "A": true,
+        "K": true,
+        "tau0": true,
+        "completed": true
+       },
+       "theta": [
+        "--min-score",
+        "40",
+        "-k",
+        "0",
+        "--motif-masking",
+        "0",
+        "-b",
+        "2.0",
+        "--comp-based-stats",
+        "1",
+        "--threads",
+        "2",
+        "--outfmt",
+        "6",
+        "qseqid",
+        "sseqid",
+        "pident",
+        "length",
+        "mismatch",
+        "gapopen",
+        "qstart",
+        "qend",
+        "sstart",
+        "send",
+        "evalue",
+        "bitscore",
+        "--no-ranking"
+       ],
+       "output": "/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W2_heldout/pair_3/U/update_output.m8",
+       "output_sha256": "4ae7f67261f6a5eb03c706f8ccf6c8b9e3d7b7926bf32ceb816f5077a7d630d5",
+       "tripwire": 0,
+       "dropped_halo_or_nonA_rows": 1,
+       "layouts": {
+        "discovery": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        },
+        "replay": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        }
+       },
+       "delta": 10239,
+       "n_rec": 16855,
+       "n_raw": 6046,
+       "candidate_pairs": 105798,
+       "sizes": {
+        "disc_entries": 42417,
+        "rep_entries": 86594,
+        "U": 70245,
+        "queries_with_candidates": 869,
+        "query_halo": 116
+       },
+       "stages_s": {
+        "parse": 3.119067467749119,
+        "identity_checks": 2.4771233713254333,
+        "diff": 4.061380826868117,
+        "select": 0.3459724234417081,
+        "halo": 0.051812516525387764,
+        "write": 0.13390815071761608,
+        "build": 0.540872641839087,
+        "search": 6.279923753812909,
+        "filter": 0.10486250929534435
+       },
+       "total_s": 17.400527055375278,
+       "rusage_self_maxrss_kb": 1738548,
+       "rusage_children_maxrss_kb": 1738548
+      }
+     },
+     "F": {
+      "T_F_s": 21.887980073690414,
+      "makedb": {
+       "wall_s": 2.776935789734125,
+       "exit": 0,
+       "max_single_process_rss_kb": 1209308,
+       "user_s": 9.53243,
+       "sys_s": 0.978964,
+       "stderr_tail": "[0.017s]\nLoading sequences...  [1.107s]\nMasking sequences...  [0.961s]\nWriting sequences...  [0.59s]\nHashing sequences...  [0.051s]\nLoading sequences...  [0.001s]\nWriting trailer...  [0.037s]\nClosing the input file...  [0s]\nClosing the database file...  [0s]\n\nDatabase sequences  575748\n  Database letters  209017843\n     Database hash  2a9cab1cd980db75fbf44f98985c18b3\n        Total time  2.767000s\n"
+      },
+      "search": {
+       "wall_s": 19.108035932295024,
+       "exit": 0,
+       "max_single_process_rss_kb": 1209308,
+       "user_s": 37.45124,
+       "sys_s": 0.264729,
+       "stderr_tail": "ng alignments...  [1.27s]\nDeallocating reference...  [0.001s]\nLoading reference sequences...  [0s]\nDeallocating buffers...  [0s]\nDeallocating queries...  [0s]\nLoading query sequences...  [0s]\nClosing the input file...  [0s]\nClosing the output file...  [0s]\nClosing the database...  [0s]\nCleaning up...  [0s]\nTotal time = 19.098s\nReported 105798 pairwise alignments, 105798 HSPs.\n869 queries aligned.\n"
+      },
+      "layout": {
+       "algorithm": [
+        "Double-indexed"
+       ],
+       "block_size": [
+        "2000000000"
+       ],
+       "targets": [
+        "unlimited"
+       ],
+       "query_blocks": [
+        1
+       ],
+       "ref_blocks": [
+        [
+         1,
+         1
+        ]
+       ],
+       "progress_lines": 8
+      }
+     },
+     "F_deterministic_vs_pair0": true,
+     "correct": {
+      "output_equals_stock": true,
+      "tripwire": 0,
+      "M": 0,
+      "predicates": {
+       "I": true,
+       "A": true,
+       "K": true,
+       "tau0": true,
+       "completed": true
+      },
+      "F_deterministic": true
+     },
+     "s": 1.2321729914853765
+    },
+    {
+     "pair": 4,
+     "order": [
+      "U",
+      "F"
+     ],
+     "U": {
+      "T_U_s": 17.590206189081073,
+      "process": {
+       "wall_s": 17.590206189081073,
+       "exit": 0,
+       "max_single_process_rss_kb": 1738572,
+       "user_s": 23.578997,
+       "sys_s": 1.6903549999999998,
+       "stderr_tail": ""
+      },
+      "status": {
+       "status": "PUBLISHED",
+       "reasons": [],
+       "predicates": {
+        "I": true,
+        "A": true,
+        "K": true,
+        "tau0": true,
+        "completed": true
+       },
+       "theta": [
+        "--min-score",
+        "40",
+        "-k",
+        "0",
+        "--motif-masking",
+        "0",
+        "-b",
+        "2.0",
+        "--comp-based-stats",
+        "1",
+        "--threads",
+        "2",
+        "--outfmt",
+        "6",
+        "qseqid",
+        "sseqid",
+        "pident",
+        "length",
+        "mismatch",
+        "gapopen",
+        "qstart",
+        "qend",
+        "sstart",
+        "send",
+        "evalue",
+        "bitscore",
+        "--no-ranking"
+       ],
+       "output": "/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W2_heldout/pair_4/U/update_output.m8",
+       "output_sha256": "4ae7f67261f6a5eb03c706f8ccf6c8b9e3d7b7926bf32ceb816f5077a7d630d5",
+       "tripwire": 0,
+       "dropped_halo_or_nonA_rows": 1,
+       "layouts": {
+        "discovery": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        },
+        "replay": {
+         "algorithm": [
+          "Double-indexed"
+         ],
+         "block_size": [
+          "2000000000"
+         ],
+         "targets": [
+          "unlimited"
+         ],
+         "query_blocks": [
+          1
+         ],
+         "ref_blocks": [
+          [
+           1,
+           1
+          ]
+         ],
+         "progress_lines": 8
+        }
+       },
+       "delta": 10239,
+       "n_rec": 16855,
+       "n_raw": 6046,
+       "candidate_pairs": 105798,
+       "sizes": {
+        "disc_entries": 42417,
+        "rep_entries": 86594,
+        "U": 70245,
+        "queries_with_candidates": 869,
+        "query_halo": 116
+       },
+       "stages_s": {
+        "parse": 3.108537496998906,
+        "identity_checks": 2.465541707351804,
+        "diff": 4.035333508625627,
+        "select": 0.3481570612639189,
+        "halo": 0.05194637831300497,
+        "write": 0.117435771971941,
+        "build": 0.4929026998579502,
+        "search": 6.21103248000145,
+        "filter": 0.10535438917577267
+       },
+       "total_s": 17.230584503151476,
+       "rusage_self_maxrss_kb": 1738572,
+       "rusage_children_maxrss_kb": 1738572
+      }
+     },
+     "F": {
+      "T_F_s": 21.91590804886073,
+      "makedb": {
+       "wall_s": 2.806169044226408,
+       "exit": 0,
+       "max_single_process_rss_kb": 1209308,
+       "user_s": 9.501985,
+       "sys_s": 1.033606,
+       "stderr_tail": "0.019s]\nLoading sequences...  [1.102s]\nMasking sequences...  [0.964s]\nWriting sequences...  [0.617s]\nHashing sequences...  [0.051s]\nLoading sequences...  [0.001s]\nWriting trailer...  [0.038s]\nClosing the input file...  [0s]\nClosing the database file...  [0s]\n\nDatabase sequences  575748\n  Database letters  209017843\n     Database hash  2a9cab1cd980db75fbf44f98985c18b3\n        Total time  2.796000s\n"
+      },
+      "search": {
+       "wall_s": 19.106812266632915,
+       "exit": 0,
+       "max_single_process_rss_kb": 1209308,
+       "user_s": 37.466492,
+       "sys_s": 0.248432,
+       "stderr_tail": "g alignments...  [1.279s]\nDeallocating reference...  [0.001s]\nLoading reference sequences...  [0s]\nDeallocating buffers...  [0s]\nDeallocating queries...  [0s]\nLoading query sequences...  [0s]\nClosing the input file...  [0s]\nClosing the output file...  [0s]\nClosing the database...  [0s]\nCleaning up...  [0s]\nTotal time = 19.098s\nReported 105798 pairwise alignments, 105798 HSPs.\n869 queries aligned.\n"
+      },
+      "layout": {
+       "algorithm": [
+        "Double-indexed"
+       ],
+       "block_size": [
+        "2000000000"
+       ],
+       "targets": [
+        "unlimited"
+       ],
+       "query_blocks": [
+        1
+       ],
+       "ref_blocks": [
+        [
+         1,
+         1
+        ]
+       ],
+       "progress_lines": 8
+      }
+     },
+     "F_deterministic_vs_pair0": true,
+     "correct": {
+      "output_equals_stock": true,
+      "tripwire": 0,
+      "M": 0,
+      "predicates": {
+       "I": true,
+       "A": true,
+       "K": true,
+       "tau0": true,
+       "completed": true
+      },
+      "F_deterministic": true
+     },
+     "s": 1.2459153584262581
+    }
+   ],
+   "cache_fill": {
+    "wall_s": 24.0878478102386,
+    "search_s": 19.050442178733647,
+    "rows": 105691,
+    "S0_sha256": "e36840aedba01aa6e7531533fc9dc813597ab5c734caaf24fc18167751c9ae7d"
+   },
+   "persistent_state_at_U_start": {
+    "old_release": "/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_01.fasta.gz",
+    "new_release": "/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_03.fasta.gz",
+    "query": "/scratch1/jjt_373/halo-carc/transfer_20261116/files/validation/work/qv1000.faa",
+    "cache": "/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W2_heldout/cache_fill/S0.m8",
+    "cache_meta": "/scratch1/jjt_373/halo-carc/experiments/bench-14309142/W2_heldout/cache_fill/cache_meta.json",
+    "binary": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+    "manifest": null
+   },
+   "median_s": 1.2382846324065833,
+   "T_F_s": [
+    21.872332853265107,
+    21.877287638373673,
+    21.94720418471843,
+    21.887980073690414,
+    21.91590804886073
+   ],
+   "T_U_s": [
+    17.675633520819247,
+    17.667414313182235,
+    17.640239218249917,
+    17.763723296113312,
+    17.590206189081073
+   ]
+  }
+ },
+ "outcome": "COMPLETED",
+ "finished": 1794910144.5618834
+}
