@@ -61,7 +61,8 @@ Do not submit the current manuscript anywhere. The introduction, design, related
 
 ## Correctness limitations that stay in the paper
 
-- (L) is open for every stage past the fingerprint.
+- (L) is open for every stage past the fingerprint. As written, it also does not cover Lemma 1's comparison of `E_0` with `E_1`. That step needs locality restated as a function of the windows and the pinned globals.
+- A refusal does not return a stock run. The caller gets a status and no published body.
 - A read inside the window need not affect output, so `N_rec` is not claimed to be semantically minimal. `DESIGN.md` 69–84 is the right wording.
 - `τ = 0` does not mean the candidate set is complete.
 - The publisher does not re-execute stock. Exactness in deployment is unchecked beyond the contract predicates.

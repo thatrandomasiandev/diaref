@@ -4,7 +4,7 @@ Date: 2026-11-18. Independent review. Read-only. No code was executed.
 
 This note separates what the repository implements, what a registered run observed, what a design document proposes, and what prose asserts without support. It does not treat other workstreams' conclusions as evidence. Line numbers refer to commit `8b84162` unless a file is named as untracked.
 
-Two commissioned drafts (`_LIT_AGENT.md`, `_TECH_AGENT.md`) had not been written when this audit was closed. They are not a source for any claim below.
+Two commissioned drafts were requested. The technical draft is `research/novelty_review/_TECH_AGENT.md`, integrated in `REVIEWER_CHALLENGE.md` after this file's first commit. The literature draft had not been written at that integration. Overlap between this audit and the technical draft is one reading of the same artifacts.
 
 ## 1. What the manuscript actually is
 
@@ -41,7 +41,7 @@ This is not DIAMOND's default command. The official option page, read 2026-11-18
 
 Both `halo/update.py` (line 63) and `halo/ri_update.py` (line 110) default the `theta` argument to `THETA`, which still includes ranking. The discharged ranking claim is only for an explicit `θ_nr`. A caller who uses the default argument is outside that claim. `CONFIGS` accepts both.
 
-Publication in `halo/update.py` 66 and 145–159 requires identity checks, the algorithm check, the single-block check, a zero tripwire, and completion. It does not compare the body to a stock run, and it does not run TARE's pads or sampled audit. `PROOF_OBLIGATIONS.md` 37–38 says the same: those guards do not establish candidate completeness or bounded locality. The CARC benchmark did compare to stock, because the experiment ran stock. A deployed update does not.
+Publication in `halo/update.py` 66 and 145–159 requires identity checks, the algorithm check, the single-block check, a zero tripwire, and completion. It does not compare the body to a stock run, and it does not run TARE's pads or sampled audit. `PROOF_OBLIGATIONS.md` 37–38 says the same: those guards do not establish candidate completeness or bounded locality. The CARC benchmark did compare to stock, because the experiment ran stock. A deployed update does not. On a contract failure the status stays `REFUSED` and the provisional body is not renamed into the published output (`update.py` 167–171). TARE's refusal returns a full stock run (`tare/pipeline/paper/tare/main.tex` 186–187). Halo's refusal returns a status.
 
 ## 4. Claim inventory
 
@@ -83,6 +83,7 @@ What is not tautological:
 
 What the theorem does not do:
 
+- The written (L) does not license the cross-release step in Lemma 1. (L) says that a subset of one pair of files `(Q, E)` matches that same full run when the internal windows match (`model.tex` 51–60). Replay inside one release can use that sentence. The stable-entry case of Lemma 1 concludes that rows against `E_0` equal rows against `E_1` (`model.tex` 118–121). Those are two full runs. Equal windows plus the subset-versus-full statement do not equate them. `DESIGN.md` 37–40 rewrites locality as a function of the windows and the pinned globals. The manuscript does not. This gap was identified in the later technical draft and checked against those lines. It is a defect in the written proof, separate from O1 being open.
 - It does not show that DIAMOND's later stages stay inside (16, 32). O1 is open: the fingerprint radius was re-read for the AVX2 path; other boundary reads are untraced (`PROOF_OBLIGATIONS.md` 27–28). A bounded load in the fingerprint is not a bound on every input the search uses, and a byte that is read need not affect the printed row (`DESIGN.md` 16–19 states the second point and withdraws semantic minimality).
 - It does not apply to the default command. Adaptive ranking can stop extension using other targets (`discussion.tex` 27–32). That dependence is outside (L) at any fixed window.
 - `τ = 0` does not prove (CC) or (L). A missed pair whose subject is outside `U` never appears in the replay (`model.tex` 221–225). A wrong row whose subject is inside `C_q` does not trip `τ` either. `DESIGN.md` 109–114 sketches that case for ranking; it is an information argument, not a registered counterexample. The one observed early stop did not change output.

@@ -22,7 +22,7 @@ Experiments that only repeat byte equality on another Swiss-Prot draw strengthen
 
 **What already answers part of it.** The paper's abstract and discussion say conditional exactness and name the open obligations (`abstract.tex` 8–15; `discussion.tex` 5–43). Lemma 2 is not empty: raw windows were falsified, and the signature argument says why whole-record identity restores the implication under layout (K) (`model.tex` 126–159). Order is separated from content and tied to a total key plus input order, with one registered tie case (`discussion.tex` 22–24). The single-block and algorithm checks are real refusals, including a control that forced multiple blocks. The ranking early stop is identified and excluded from the guarantee rather than ignored. `τ > 0` fails the run instead of stripping the row.
 
-**Remaining gap.** Conditional exactness with an unchecked condition is a specification, not an assurance result. The deployed check does not enforce (L), (CC), or content fidelity. Finite byte equality on development queries does not discharge O1. A reader who stops at "we prove byte-identical replay" will think the obligations are closed. They are not. R3b in `DESIGN.md` 99–125, the silent failure under pre-alignment pruning, is a sketch: the quantifiers are stated, the DIAMOND chunk rule is cited from source notes, and no output-changing instance was registered. It should not be written as a theorem until the score-drop rule is quoted from the pinned source in the paper and a synthetic instance is either run or fully specified from that source.
+**Remaining gap.** Conditional exactness with an unchecked condition is a specification, not an assurance result. The deployed check does not enforce (L), (CC), or content fidelity. Finite byte equality on development queries does not discharge O1. A reader who stops at "we prove byte-identical replay" will think the obligations are closed. They are not. The written (L) is subset-versus-full for one `(Q, E)` (`model.tex` 51–60). Lemma 1's stable-entry paragraph uses it to equate a run on `E_0` with a run on `E_1` (`model.tex` 118–121). That cross-release step is not an instance of the sentence that was assumed. Replay of a subset of `E_1` can use (L) as written. Completeness from the cache cannot, until locality is restated as a function of the windows and the pinned globals. R3b in `DESIGN.md` 99–125 is a sketch with a further quantifier problem: the chunk size is chosen by the existential claim, while the source notes fix DIAMOND's chunk at 400. An instance that only places more hitless targets than the wrapper's size bound does not fill a chunk of 400, and no output-changing input was registered. It should not be written as a theorem about this binary.
 
 **Smallest decisive result.** This objection is not retired by another exact Swiss-Prot run. It is retired only by a source argument that every residue read on a path that can affect a printed row stays inside the declared windows, for this option set, or by an explicit decision to stop calling the proposition a guarantee about DIAMOND and to call the runs observations. A useful intermediate artifact, still validation rather than novelty, is a one-page trace list: each DIAMOND stage, whether its reads were inspected, and the sentence it is allowed to support. Stages that are untraced stay outside the proof.
 
@@ -75,6 +75,25 @@ Stop these as research, not as optional cleanup:
 - An iSeqSearch comparison on hit overlap and time, labeled as a different equivalence.
 - The boundary-check flag's row diff, which pilot 1 already has.
 - Re-running the tie case and the multi-block refusal.
+
+## Integration of the technical challenge
+
+`research/novelty_review/_TECH_AGENT.md` was written by [Technical claim challenge](1adf3a0d-3820-4144-aab5-ea342fbbbdcd) after the first commit of this review. Overlapping conclusions were checked against the same files. Agreement is one reading, not a second source of evidence. The literature draft had not arrived.
+
+Points adopted after that check, because the files support them and the first writeup omitted them:
+
+- Lemma 1's cross-release use of (L) is outside the written quantifiers. See the claim audit.
+- A Halo refusal does not publish an m8. TARE's refusal returns stock.
+- Pilot 4b's own header is **INCONCLUSIVE**: the both-halo arm was byte-identical and the reference halo was necessary (5 rows), but the query axis was not exposed and `Δ+` was not exercised (`pilots/pilot4b_two_axis/RESULT.md` 1–25). The model table's "end to end" row should not be read as a pass of both axes.
+- The CARC benchmark did not purge the page cache and makes no cold-cache claim (`carc/bench/PROTOCOL.md` 34–35).
+- On the constructed deletion workload, one `θ_nr` update wall was 26.2 s against a stock search wall of 16.7 s (`θ`) or 17.9 s (`θ_nr`) (`carc/nr/RESULT.md` 19, 55–56). Those are single runs, and the stock figure is search time rather than the benchmark's `T_F`. They are the only high-churn timing in the tree, and they do not show the update ahead of search.
+- The evidence-table caption still says every run was on one laptop (`model.tex` 246). Later rows of that table are CARC. The caption is wrong.
+- `nrec/RESULT.md` 84–88 still says block layout and output order are not established. `discussion.tex` 18–24 later marks them enforced or discharged given content fidelity. The later text has the source argument. The earlier file was not revised. Order still depends on content fidelity.
+- `research/frontier/ARGUMENT.md` line 3 still says the frontier work was not qualified. `carc/frontier/RESULT.md` records a passed job. The result file wins on the fact of the run. It does not win a speedup.
+- TARE already measured iSeqSearch on one DIAMOND configuration: 407 of 31,377 shared rows were byte-identical (1.3%), and 133 hits pointed at sequences the new release had deleted (`tare/pipeline/paper/tare/main.tex` 165–167). Halo has not repeated that comparison. Q5 is still a todo.
+- The single-block query check bounds sequence letters (`contract.py` 75–76). `DESIGN.md` 137–139 says DIAMOND cuts query blocks on raw FASTA bytes, headers included. A query file of a thousand proteins does not exercise that hole.
+
+No conclusion in the first commit was withdrawn. The proof is weaker than that commit said, because of the quantifier gap. The practical recommendation is unchanged.
 
 ## What would change the contribution
 

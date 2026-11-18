@@ -2,7 +2,7 @@
 
 Date: 2026-11-18. Primary sources were fetched and the sections named below were read. Snippets were not treated as findings. An unsuccessful search is not a novelty proof. Personal literature notes were read first and then checked against the papers; disagreements with those notes or with `novelty_check.md` are marked.
 
-Commissioned literature and technical drafts had not landed when this matrix was written. Nothing here rests on them.
+The technical draft landed after the first commit and is integrated in `REVIEWER_CHALLENGE.md`. It did not change the predecessor assignments below. The literature draft had not landed. Agreement with the technical draft is not counted as extra evidence.
 
 ## How to read a row
 
@@ -75,7 +75,7 @@ Uncertainty is about whether a careful reader of the predecessor would already c
 - **Claim.** There is no speed claim that should be in a novelty sentence. The registered end-to-end ratios are 1.224× and 1.238× (`carc/bench/RESULT.md` 41–45). A separate design targets about 3× and reports that grouping cannot get there (`COMBINED_PERFORMANCE_DESIGN.md` 123–133).
 - **Closest predecessor.** iBLAST's `(1+δ)/δ` model on growth, GeStore's incremental BLAST timing, TARE's HMMER campaign (about 3.5–4.2× in the predecessor manuscript, on a different tool and audit).
 - **Precise difference.** None that is favorable. Halo's search portion is about 3× on this database (19.1 s versus 6.3 s) and the wrapper gives the gain back.
-- **Evidence.** `carc/bench/RESULT.md` 55–72. iBLAST reports about 3–5× in the figures discussed in the sections read, for growth fractions where the formula is large. Those numbers are a different equivalence relation and a different cost model. They are not a baseline Halo has beaten.
+- **Evidence.** `carc/bench/RESULT.md` 55–72. The benchmark protocol says the page cache was not purged (`carc/bench/PROTOCOL.md` 34–35). iBLAST reports about 3–5× in the figures discussed in the sections read, for growth fractions where the formula is large. Those numbers are a different equivalence relation and a different cost model. They are not a baseline Halo has beaten. TARE's own iSeqSearch measurement, in the predecessor manuscript at lines 165–167, found 407 of 31,377 shared DIAMOND rows byte-identical and 133 hits to deleted sequences. That is TARE's comparison, not a Halo result. Halo's Q5 is still a todo.
 - **Novelty uncertainty.** Not applicable. Speed is not a contribution on the present evidence. A larger ratio would still not be novelty by itself.
 
 ## Piece 8. Frontier selection, grouping, multi-block replay, pipeline transfer
