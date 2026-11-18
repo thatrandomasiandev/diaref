@@ -1,0 +1,58 @@
+{
+  "kind": "replay_k1_qualification",
+  "status": "registered_not_run",
+  "implementation_commit": "ab6467fc64ee1c1e30b60e924fbb8e13754c9a1b",
+  "registration_commit": "checkout",
+  "registration_commit_meaning": "The commit that adds this file. qualify.py stores the string and does not resolve git. Submit that commit. Do not amend this file afterward.",
+  "review": "research/perf/REPLAY_K1_REVIEW.md",
+  "review_verdict": "not blocking",
+  "review_sha256": "c22a4abdac9ba24c2c807996c038e0801c04d8ce748e58656df168e6ba2bc017",
+  "tests_executed": false,
+  "searches_executed": false,
+  "k": 1,
+  "selection_default": "full",
+  "frontier_is_opt_in": true,
+  "binary_sha256": "598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e",
+  "binary_path": "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+  "m8_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+  "qualified_tree": "/scratch1/jjt_373/halo-carc/exploratory/ri-14322894/w1",
+  "theta_nr": [
+    "--min-score", "40", "-k", "0", "--motif-masking", "0", "-b", "2.0",
+    "--comp-based-stats", "1", "--threads", "2", "--outfmt", "6",
+    "qseqid", "sseqid", "pident", "length", "mismatch", "gapopen",
+    "qstart", "qend", "sstart", "send", "evalue", "bitscore",
+    "--no-ranking"
+  ],
+  "theta_nr_source": "halo/contract.py THETA_NR = THETA + [\"--no-ranking\"]. The contract file hash is unchanged, so this array is the previously registered spelling.",
+  "unit_test_methods": 7,
+  "cases": {
+    "phase0": "python3 -I halo/test_replay_k1.py: orphan key, zero query letters through check_preconditions, empty cand, missing subject KeyError, k other than integer 1, two-query file order, selection default full",
+    "phase1": "one ri_update.update at k=1 with selection left at the default full, against exploratory/ri-14322894/w1"
+  },
+  "controls": {
+    "oracle": "the qualified indexed artifacts under exploratory/ri-14322894/w1/diff/indexed",
+    "not_this_job": "k>1, frontier, schema 2, halo.update, a new stock timing"
+  },
+  "outcomes": {
+    "phase0": "exit 0",
+    "phase1": "PUBLISHED, tripwire 0, no selection key, load_completed, m8 sha equal to the qualified output, byte equality of P_disc.faa, P_q.faa, P_rep.faa, and release_index.idx, four DIAMOND argument vectors, both blastp logs contain exactly one #CPU threads: 2 line"
+  },
+  "stopping": "Stop at the first mismatch. Keep the directory. Do not start a second update or any k other than 1. A Phase 0 failure does not start Phase 1. A fifth DIAMOND invocation is refused before exec.",
+  "clocks": "not a timing experiment. Stage times are recorded by the update and are not a pass condition.",
+  "open": ["O1", "O8", "O6 global dependency"],
+  "not_a_speedup": true,
+  "sha256": {
+    "halo/contract.py": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
+    "halo/update.py": "b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d",
+    "nrec/nrec.py": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2",
+    "engineering/fast_update.py": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627",
+    "halo/replay_strategy.py": "b08d050c565e13300d500e22ff32249d3418a4ec0111ad19b0d45077c965b2b1",
+    "halo/test_replay_k1.py": "8abd8473ed3e0927cd62f8315619efd2eeea094811596495407bfca4b1c37879",
+    "halo/ri_update.py": "66e3396cd6e1976217e506d985e6168958b7cf0a53e7bc5c92bbd2330c71349b",
+    "halo/ri_format.py": "cf9c2bf1729f591d3a6fcbb04790a75bc0c85ac9b009d3fb2c20f9b71772a167",
+    "halo/frontier.py": "fa8bf2315a82d64ef54e07280ffab213d14440e7dbb325d8a54f37972cec9f67",
+    "carc/replay/PROTOCOL.md": "c80d08ababd594d668bdf5c5f7f46619a1f8c72a347052efa4f96f4d14afa3e6",
+    "carc/replay/qualify.py": "29ba9f741c3a215fbac51105644b529fef7431084583e3547db884db3f20fcb0",
+    "carc/jobs/replay_k1.sbatch": "0aa064713b08468cd8fb8a4448556f12d93c93d333943d028e84fe1abf5cabd4"
+  }
+}
