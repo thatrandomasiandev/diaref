@@ -1,104 +1,61 @@
 # Research decision
 
-Checkout: branch `depth-research`, base `8b84162`. DIAMOND source read: v2.2.5, `6dc5717`.
-Nothing here was run. No manuscript edit, no implementation, no job.
+Date: 2026-11-18. Branch `depth-research` at base `8b84162`. Nothing here was implemented or run. The manuscript was not edited.
 
-The three drafts and the review disagree. This note is the decision.
+**Decision.** No primary contribution, and no supporting contribution. The three notes do not clear soundness, prior art, and a falsifiable new result together. [Independent review](INDEPENDENT_REVIEW.md) reaches the same conclusion. Return this to the main coordinator as a stop, not as a paper plan.
 
-## Decision
+The maintained claim stays where `paper/CLAIM_CHANGES.md` left it: conditional exactness of the repaired single-block method under θ_nr. The registered CARC result remains about 1.22–1.24× on two development workloads. O1 is open. O8 is finite evidence. Part of O6 is unresolved.
 
-**Primary question.** For DIAMOND 2.2.5 under θ_nr plus an explicit `--algo 0`, does one unmodified invocation on a reduced reference reproduce the multi-block stock rows of the candidates, when that reference keeps the stock block size and places all-`X` filler records so that each candidate's transformed block context matches the stock block?
+## What was actually established
 
-**Supporting statement, not a second paper.** Cut-local invalidation. Shifting every later cut does not, by itself, put every later stable record into the invalidation set. Under the draft's hypotheses, a record enters the extra set only if its window straddles a cut, and each cut contributes at most ⌈(a−1)/2⌉ + ⌈b/2⌉ records. At the declared radius (16, 32) that is 24. The argument is `FORMAL_CONTRACT.md` Proposition M2. It is a selection bound. It does not replay anything.
+**Layout.** DIAMOND 2.2.5 `6dc5717` ends a reference block on the record that crosses the letter budget (`sequence_file.cpp`, `load_twopass`: the loop continues while the sum *before* the current record is below `M`). Every non-final block therefore satisfies \(L - \ell_{\mathrm{last}} < M \le L\). Keeping the stock `-b` meets that interval for every spanning block at once. DESIGN §3's "infeasible" label is wrong. The case is feasible by replaying that stock block whole. The cost is about (touched blocks) × `M`, not a function of the candidate count. Context equality under that construction is a source argument. Row equality is not. It needs an extra premise, L⁺, because the manuscript's locality quantifies over subsets of the original file, and all-`X` fillers are not in that file. `X` is mask letter 23, and the default seed routine rejects it. That does not show the printed rows are unchanged.
 
-**Not claimed.** The notation P = J ∘ F ∘ L ∘ T. A BLAST+ qualification. An MMseqs2 refusal experiment. Necessity, minimality, or an impossibility. Any speedup. The Mac 1.88× figure is not used. The CARC result for the current method remains about 1.22–1.24× on two development workloads, single-block, and is not evidence for this question.
+**Contract.** For the pinned single-block configuration, \(P = J \circ F \circ L \circ T\) restates Proposition 1 and Lemmas 1–2. The one sharpening is that row existence and row bytes use different global premises (G-inv and G-pin). The one new statement is an invalidation bound: a retained record is extra-invalidated only when its block-local window, or the matched old record's window, straddles a cut, and each cut touches at most \(\lceil(a-1)/2\rceil + \lceil b/2\rceil\) non-empty records (24 at radius (16, 32)). That bounds selection. It does not replay.
 
-## The construction
+**Second tool.** BLAST+ 2.14.1 `blastp` (tarball SHA-256 `712c2dbdf0fb13cc1c2d4f4ef5dd1ce4b06c3b57e96dfea8f23e6e99f5b1650e`) and MMseqs2 `18-8cc5c` (`8cc5ce367b5638c4306c2d7cfc652dd099a4643f`) do not read across a record boundary in the paths that were opened. \(N_{\mathrm{rec}}\) is empty for both. Neither tests the halo. BLAST+ can still change which alignment is printed through the database residue total and the sequence count. `-dbsize` pins only the total. The sequence count is visible to the unmodified binary through alias keys `STATS_NSEQ` and `STATS_TOTLEN`. The review re-opened that statistics path. If `-dbsize` alone already matches stock, the study replicates TARE's pin and stops. A default MMseqs2 refusal is boundary evidence, not a transfer.
 
-Stock reference blocks are cut by `load_twopass`: a record is admitted while the letters so far are below M = b·10⁹, and the record that reaches M ends the block (`sequence_file.cpp:222–232`). For every non-final block, M lies in (L_k − ℓ_last, L_k].
+## The question that is not ready
 
-The replay input, at that same M:
+Can one invocation of unmodified DIAMOND, at the stock block size, with all-`X` fillers, `--dbsize` pinned to the full release and `--algo 0`, reproduce the stock retained rows on a multi-block reference?
 
-1. Compute the stock cuts from the `.dmnd` length array and M.
-2. Select candidates with the current N_rec rule, and also the stable records whose windows straddle a cut (M2). This step is the supporting statement. It is not required to state the replay question, and it is not yet a reason to change the selector.
-3. Inside each stock block that contains a candidate, emit the whole-record halos truncated at that block's edges, in stock order. Insert one all-`X` filler so the stock edge record ends the replay block. A group that already spans the block is emitted as that whole block, with no filler. `LAYOUT_FEASIBILITY.md` Lemma C.
-4. If only one replay block would result, add a filler block of at least M letters so both the stock run and the replay use `join_blocks`.
-5. Pin `--dbsize` to the full release's letter count and pass `--algo 0`. Filter to the candidate pairs. Keep the tripwire.
+The construction in `LAYOUT_FEASIBILITY.md` is a sufficient layout procedure for edge context. It is not an algorithm for exact output until L⁺, filler neutrality, the join path, and the open obligations are discharged or the bytes match under a registered kill.
 
-Context equality for candidates is an argument from the cut rule, the 256-byte perimeter padding (`string_set.h:36–55`), and per-record masking. It is not an output theorem.
+**Strongest simple alternative.** Keep contract K: one reference block and one query block, and refuse anything larger. That is the method that has registered exactness. It does not need fillers.
 
-Row equality needs an extra premise, called (L⁺) in the layout note. The manuscript's (L) quantifies over subsets of the original file. A filler is not a record of that file. O1 stays open either way.
+**Decisive experiment, not started.** Arm (ii-a) of the layout note: insert all-`X` blocks into an otherwise unchanged multi-block reference, pin `--dbsize`, set `--algo 0`, and compare ordered bytes with stock. Any difference kills filler replay. Arms that change `-b`, move cuts, or subset the reference stay unstarted until that arm passes. A pass would still not be a paper. It would only reopen row equality.
 
-## Strongest simple alternative
+**Applicability and what a run can check.** The construction is for θ_nr plus `--algo 0`, sequential `makedb`/`blastp`, non-empty records, and one delimiter. That option set is not the qualified contract: the wrapper refuses a database at or above 256 MiB because the automatic algorithm follows the actual size, and `--algo 0` has not been qualified. `--multiprocessing` uses a different cut (`letters > M` in `DatabaseFile::create_partition`) and is outside the claim. A block of at most 2×10⁹ letters cannot reach `Block::long_offsets` (`block.cpp:67–68`) while every record is non-empty, because the buffer is letters plus one delimiter per record plus 512 padding bytes, and that sum stays below 2³². Production logs can show block size, algorithm, query block, progress lines, and the stored lengths and order. They cannot show which record landed in which block. A diagnostic build would not become a production enforcement mechanism.
 
-Keep the current contract: one reference block, and refuse otherwise. That alternative is already qualified on the Swiss-Prot workloads. It does not depend on fillers, on `--algo 0`, or on the join path. If the experiment below fails, this alternative is the paper's scope, and multi-block replay stops.
+**Minimum evidence that would reopen a claim.** Ordered-byte equality on arm (ii-a), with the determinism control passed, and then the same equality on a reduced replay in which at least one stock edge context is exercised and would have differed without the filler placement. One Swiss-Prot-scale mechanism test. Not a speedup.
 
-## What would reject the proposal
+**Stop or pivot.**
 
-Register later, on CARC, only arm (ii-a) of `LAYOUT_FEASIBILITY.md` §7, plus its controls. Do not start it from this note.
+- Any byte difference on arm (ii-a): stop. Do not tune fillers.
+- Arm (ii-a) passes but the reduced replay does not: the dependence is not only the edge context. Stop the construction.
+- Spanning blocks dominate the letter count on a real release pair: the construction does not reduce work. Keep the single-block refusal.
+- BLAST `MATCH_PIN_ONLY`: do not describe BLAST as a second mechanism.
+- Do not pivot to MMseqs2, a third tool, or the 3× performance plan from this note.
 
-Arm (ii-a): the full reference, same block size, with an all-`X` record of length at least M inserted so that it forms its own block between existing blocks, and one leading filler block. `--dbsize` is the unfilled database's letter count. `--algo 0`. The query file is unchanged.
+## What this decision does not claim
 
-**Kill.** Any output byte differs from the unfilled stock run. One differing query is enough. Fillers are then not neutral, and the construction is dead. Do not replace `X` with another letter in that same registration.
+No necessity, minimality, or impossibility. No exact multi-block replay. No output-neutral fillers. No new theorem from the four-layer notation. No halo transfer to BLAST+ or MMseqs2. iBLAST is not approximate. Exact top-\(k\) after full alignment is not a replay obstruction. The Mac 1.88× figure is not this method.
 
-Controls that make a mismatch uninterpretable, rather than a kill: the two stock replicates differ; the diagnostic build's first and last sequence ids disagree with the predicted cuts; a filler-only database emits a row; the run is not double-indexed or not multi-block.
+## Disagreements, and where they stand
 
-Arms (i), (ii-b), and (iii) stay unregistered until (ii-a) matches. Arm (iii) is the construction itself. It dies on any byte difference in the candidate rows. It is unexercised unless a spanning block, both edge types, an interior filler, and cross-block printed e-value ties are present.
+The layout note calls the edge-context construction a sufficient condition for a reduced input. The review says that is a layout fact, not a replay proof. The decision follows the review.
 
-## Limits
+The contract note lists three additions. None is a contribution. G-inv versus G-pin and the cut bound stay in the note as clarifications.
 
-- **Configuration.** θ_nr,a0 is not the qualified contract. Any database with two or more reference blocks has at least about 2×10⁹ letters, which the current wrapper refuses because automatic algorithm choice follows the actual size. `--algo 0` has not been qualified.
-- **Scope.** One query block, sequential `.dmnd` loading, 12-column output, `--no-ranking`, `-k 0`. FASTA reference cuts and `--multiprocessing` use different cut rules and are outside the claim.
-- **Checkability.** A production log prints M and the reference-block indices. It does not print which records fell in which block (`LAYOUT_FEASIBILITY.md` row 9). The wrapper can recompute the cuts from stored lengths and can read the replay database back. Edge placement in a production run is the source rule plus a diagnostic-build qualification. A diagnostic build is not an enforcement mechanism.
-- **Cost.** Each touched stock block contributes about M letters, mostly `X` when the candidate group is small. If candidates touch every block, the input is not smaller than the stock database. No timing exists, and none is claimed.
-- **Long-offset switch.** `Block::long_offsets` is `raw_len() > 2³²−1` (`block.cpp:67–68`). With one delimiter per record, `raw_len = letters + record count + 256`. A block of at most 2×10⁹ letters cannot reach the switch when every record is non-empty, because the record count cannot exceed the letter count. The review's objection that fillers trip this switch is not supported for this construction.
+An earlier second-tool draft recommended BLAST+ with composition-based statistics off, and an earlier review preferred an MMseqs2 refusal. The current second-tool note supersedes that draft. The review withdraws the refusal objection against the current note. Neither version is a contribution.
 
-## Minimum evidence
+## Provenance
 
-All of the following, on one pre-registered input, with the diagnostic build used only to check cuts:
-
-- stock replicates byte-identical;
-- predicted cuts equal the diagnostic build's block ends;
-- arm (ii-a) byte-identical to stock;
-- arm (iii) byte-identical on the candidate rows, with the validity conditions in §7 met.
-
-That package is finite evidence for this binary, this option set, and this input. It does not prove O1, (L⁺), or determinism beyond the replicates. It does not justify a UniRef run.
-
-## Stop or pivot
-
-| Observation | Action |
+| Item | Revision read |
 |---|---|
-| (ii-a) differs by any byte | Stop. Do not invent another filler. |
-| Diagnostic cuts ≠ greedy prediction | Stop. The source reading is wrong. |
-| Arm (i), if it is ever run, changes a row whose block-local signature did not change | Stop. Edge context is not sufficient for rows. |
-| (ii-a) matches and (iii) differs, and the diagnostic cuts were right | Stop. Do not retune filler lengths. |
-| (iii) matches but no retained row sits on a record whose edge status differed from a single-block layout | Do not claim the mechanism. Report it as unexercised. |
-| Bytes match, and almost every block is touched on a release of realistic size | Stop the systems claim. Feasible and not smaller is not a result. |
+| Halo tree | `8b84162` |
+| DIAMOND | `6dc57174369ba131d35a21db9735a48ac01e6610` |
+| BLAST+ | 2.14.1, SHA-256 above; manual not read |
+| MMseqs2 | tag `18-8cc5c`, commit above |
+| Claim record | `paper/CLAIM_CHANGES.md`, `paper/PROOF_OBLIGATIONS.md`, `research/DESIGN.md` rev. 2 |
 
-No implementation of fillers, and no change to the search contract, follows from a match. Implementation waits on the evidence above.
-
-## Disagreements
-
-1. **Reviewer versus the contract draft.** The review says the formal draft is decorative and should be cut. The four-layer notation is not a result, and the draft already says so (`FORMAL_CONTRACT.md` §4.2). Proposition M2 is not in the manuscript and was not in the review's verdict. It stands as the supporting selection bound, pending a line audit of its index ranges before anyone copies it into the paper. The contract draft's gap M3-a was stale: it still called a spanning group infeasible. Lemma C closes that only at the stock block size. A smaller block size stays unresolved. A coordinator note is now in the contract draft.
-2. **Reviewer versus the layout draft, on fillers.** The review treats "no seeds" as the draft's neutrality argument and adds the long-offset switch as an open risk. The layout note already separates seed rejection from output neutrality and leaves (L⁺) open. The long-offset point is answered above from `block.cpp`. What remains open is real: seed rejection does not decide rows, and arm (ii-a) is the test.
-3. **Reviewer versus the second-tool draft.** The review would replace the BLAST+ study with an MMseqs2 refusal experiment. Neither is adopted. BLAST+ under `-comp_based_stats 0` and a hit list large enough to avoid truncation does not exercise block edges, halos, or whole-record masking. MMseqs2 15-6f452, as read in `SECOND_TOOL.md`, has no database-size pin and a split-dependent prefilter. That is a source observation. Running it to watch a refusal does not test the construction. The disagreement with the second-tool draft is recorded there as its own strongest objection, and it is accepted.
-4. **Layout agent's summary versus its file.** The summary said `--log` prints exact per-block letter totals and that copying whole blocks avoids O1. The file on disk, row 9, says a `.dmnd` load does not log per-block membership. The file is the record.
-5. **Contract draft versus the layout note, on filler seeds.** M3-b said the seed behavior was unverified, citing DESIGN. The layout note traces rejection of the mask letter on the default seed path. Output neutrality is still unverified.
-
-## Prior work, for this decision only
-
-| Proposed piece | Closest predecessor | Difference | Result still required | Uncertainty |
-|---|---|---|---|---|
-| Filler replay at the stock block size | DIAMOND's own block rule, plus the maintainer's statement that block size changes results (PASTIS quotes the manual; the layout draft also cites issues #207 and #913 as provisional, and those issues were not re-opened here) | The predecessor states that different block sizes need not match. This construction tries to keep the stock size and imitate its edges with fillers. | Arm (ii-a), then arm (iii). | (L⁺). |
-| Cut-local invalidation (M2) | Incoop (Bhatotia et al., SOCC 2011, doi:10.1145/2038916.2038923). Content-based chunking was read in Bhatotia's 2015 dissertation excerpt. The SOCC PDF was not opened. | Incoop changes the partitioner so an insertion does not move later chunk boundaries. DIAMOND's cutter is fixed. M2 says a moved cut invalidates only the windows that straddle it. | A line audit of the index ranges, then only if the replay experiment matches. The bound is not a result by itself. | The count assumes non-empty records and one delimiter. It is about signatures, not rows. |
-| Second tool | iBLAST (hit and E-value match on growth; not approximate) and iSeqSearch (concordance) | Neither is a block-edge replay of an unmodified binary. | Nothing in this decision. | A tool with a real boundary-crossing or fixed-cut mechanism was not found in these two candidates. |
-
-Ghost cells, halos, pinning, and dependency provenance are established and are not the claim.
-
-## Next action
-
-The main coordinator reads this note and either accepts the question or keeps the single-block refusal as the scope.
-
-What that acceptance allows is one later registration: arm (ii-a) and its controls, written into git before any search. What it does not allow is filler code in the wrapper, arms (i) and (iii), a θ_nr,a0 benchmark, or a manuscript edit.
-
-What kills the question before any of that is worth doing: a line audit that finds a per-block quantity, other than letters and the edge context, that the construction changes and that θ_nr,a0 does not pin. None was found in this pass. The audit is not a reason to delay the coordinator's decision; it is the decision's content.
+Workstreams: layout, contract, second tool, and the independent review in this directory. The replay-`k=1` and metadata worktrees were not edited.
