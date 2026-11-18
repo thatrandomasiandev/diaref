@@ -4,6 +4,22 @@ A persisted old-release index so a maintained \(N_{\mathrm{rec}}\) update can co
 
 The notes this text integrates are `research/p1/index_design.md`, `research/p1/cost.md`, and `research/p1/correctness.md`. Where they disagree, the resolution table below wins. The untracked prompt `research/prompts/P1_INDEX_FRONTIER.md` bundles frontier invalidation into this stage and quotes the superseded column-median denominator \(8.917\,\mathrm{s}\). This document does not.
 
+## P2 corrections
+
+These three rules override any earlier sentence in this file that disagrees with them.
+
+**A. Removed set.** Construct the new-identity set once:
+
+\[
+H_1 = \operatorname{set}(\text{new identities}), \qquad R = \{j : h_j^{(0)} \notin H_1\}.
+\]
+
+The membership test reads that set. It does not call `set` again inside the loop. Rebuilding \(H_1\) on every old index is \(O(n_0 n_1)\) hashing work. One construction is \(O(n_0 + n_1)\).
+
+**B. Bytes actually parsed.** A digest computed by a read that is not the read the parser consumes is not the source identity. `read_fasta_fast` stays frozen. The maintained helper captures the file bytes once into an immutable buffer, hashes that buffer, writes those same bytes to a snapshot whose suffix equals `path.suffix` (case-sensitive, last suffix only), and calls `read_fasta_fast` on the snapshot. Gzip-by-suffix, newline splitting, the id token, and `\n` removal are therefore the frozen function’s, on the hashed bytes. Equivalence is: on an immutable input, the helper’s records equal `read_fasta_fast` of the original path, and its digest equals SHA-256 of that path’s bytes. Refusals of `check_records` are unchanged because they see those records. The helper’s dependency is that frozen function; its own source is part of `halo/release_index.py` and is hashed with the qualification registration. The live old-file hash in the update is still a read of `old_fasta` during \(T_{\mathrm{load/validate}}\), and that read is not a parse. The new release, the query, and index construction use the helper.
+
+**C. Completion.** The m8 and the next index are written under provisional names and validated before either durable name exists. Both are then renamed. A completion marker is written last, naming both durable artifacts and the checksums of the bytes that were validated. Only a marker whose checksums match the files on disk is a completed indexed update. A consumer that does not see that marker rejects the generation, even if `update_output.m8` is present and byte-correct. Valid output content is not completion of the lifecycle. The returned status is `PUBLISHED` only after the marker rename. An interruption after one or both artifact renames and before the marker is `INCOMPLETE`, not `PUBLISHED`. Recovery is to discard the generation: the next consumer refuses it and does not parse \(E_0\) in its place. The marker contains no timestamp, hostname, or absolute path, so two completions of the same bytes compare equal.
+
 Frozen, and not edited by this design: `halo/update.py`, `halo/contract.py`, `nrec/nrec.py`, `engineering/fast_update.py`, and `carc/bench`, `carc/nr`, `carc/batch`, `carc/osuite`. The new module is `halo/release_index.py`. It imports those modules. `halo.update` stays the oracle.
 
 ## What this is not
@@ -94,7 +110,7 @@ Lengths are `len(sequence)` after `read_fasta_fast` removes `\n` and leaves `\r`
 
 `build_index(fasta, out)` runs in cache preparation, from the same path `stock` received as `db_fasta`. P0 left the cache fill untimed. This build is untimed too.
 
-1. `source_sha256 = sha256(fasta.read_bytes())`, record `source_suffix_gz`, then `records = read_fasta_fast(fasta)`. The file can change between the two reads. That window is a residual. The parser is frozen, so the hash cannot be taken from the buffer `read_fasta_fast` already consumed without forking it. The parser is not forked.
+1. Capture the file once with the helper in correction B. `source_sha256` is the digest of that buffer. `source_suffix_gz` is `path.suffix == ".gz"` on the path whose suffix the snapshot copied. `records` are `read_fasta_fast` of the snapshot. The frozen parser is not reimplemented.
 2. `check_records(records, ..., hashes=False)`.
 3. One loop: `entry_hash` once, `setdefault` on the digest, refuse if the stored index differs, append digest, id, and `len(sequence)`. `hashes()` is not called.
 4. Write `out` with a provisional name in the same directory, fsync, `os.replace`. A failed check raises before the replace.
@@ -142,18 +158,16 @@ def update(
 Order:
 
 1. The five frozen cache checks, then `reference_sha256` and `reference_n`.
-2. Live SHA-256 of `old_fasta` and the suffix check. Load the index. No parse of \(E_0\).
-3. SHA-256 of `new_fasta.read_bytes()`, then one `read_fasta_fast`, then `check_records(..., hashes=False)`, then one `entry_hash` loop. Sequences and headers stay in memory. `halo`, `write_fasta`, and the letter totals need them.
-4. One `read_fasta_fast` of the query and `check_records(..., hashes=False)`. The query is not hashed and not indexed. It is not parsed again. `fast_update.update` parses it a second time (`engineering/fast_update.py:228`). This module does not.
-5. \(\Delta\), \(N_{\mathrm{rec}}\), and `removed`, as below.
-6. Discovery, replay, filter, and the tripwire, using the statements in `halo/update.py:94-155` and the imported `run_diamond`, `check_preconditions`, `check_log`, `halo`, and `write_fasta`. `selection`, `nrec`, `diff_fast`, `contexts_fast`, and `hashes` are not called. `selection` always builds raw contexts (`nrec/nrec.py:111-112`). `fast_update.update` selects `nchanged` (`engineering/fast_update.py:199`).
-7. Write `update_output.provisional.m8`. Write `work/release_index.provisional` from the arrays already produced in step 3 and from the new file’s live digest. Rename the m8 only when every predicate is true, including tripwire 0 (`halo/update.py:150-159`). `os.replace` the index onto `work/release_index.idx` only after that rename. On any earlier failure, delete the provisional index if it exists. Do not create the durable index.
+2. Live SHA-256 of `old_fasta.read_bytes()` and the suffix check, inside the update timer. Load the index. No parse of \(E_0\). A failed load raises `ContractError` and does not call `read_fasta_fast` on `old_fasta`.
+3. Capture `new_fasta` with the helper. `check_records(..., hashes=False)`, then one `entry_hash` loop. The next index’s `source_sha256` is the helper’s digest. Sequences and headers stay in memory.
+4. Capture the query with the helper and `check_records(..., hashes=False)`. The query is not entry-hashed and not indexed. It is not parsed again.
+5. \(\Delta\), \(N_{\mathrm{rec}}\), and \(R\), with \(H_1\) built once.
+6. Discovery, replay, filter, and the tripwire, using the statements in `halo/update.py:94-155` and the imported `run_diamond`, `check_preconditions`, `check_log`, `halo`, and `write_fasta`. `selection`, `nrec`, `diff_fast`, `contexts_fast`, and `hashes` are not called.
+7. Write `update_output.provisional.m8` and `release_index.provisional`. Validate both. Rename them to `update_output.m8` and `release_index.idx` only when every predicate is true, including tripwire 0. Write `completion.provisional` naming those two files and the checksums, then rename it to `completion.json`. `status` is `PUBLISHED` only after that rename. Any earlier failure deletes provisionals that this run created and does not write the marker. A crash after a rename and before the marker leaves `status` unset or `INCOMPLETE`. A consumer rejects a directory whose marker is absent or whose checksums do not match.
 
 Predicate `I` on this path means the index load, the new-release hash loop, and the query check succeeded. It does not mean `check_records` ran on old sequences.
 
-If the m8 rename has succeeded and the index replace then raises, the handler records `EXECUTION_FAILURE`. The m8 is not deleted. The next update finds no durable index and refuses. It does not parse \(E_0\). Two renames are not one transaction. That crash window is a missing index, not a silent wrong output.
-
-The returned status uses the maintained keys except: `n_raw` is absent; `removed` is the count from the digest list; `next_index` and `next_index_sha256` are present only after the index replace. `status.json` is still written on the refusal path.
+The m8 may already contain the bytes the maintained update would have published while the generation is still incomplete. That is valid output content. It is not `PUBLISHED`. `status.json` is written on every return. On the success path it records `PUBLISHED` only together with the marker checksum. On an incomplete generation it records `INCOMPLETE` and does not use `PUBLISHED`. `n_raw` is absent. `removed` is \(|R|\).
 
 ### The next index
 
@@ -171,7 +185,8 @@ for i, h in enumerate(new_identities):
         continue
     if sigma(old.identities, old.lengths, j, 16, 32) != sigma(new_identities, new_lengths, i, 16, 32):
         n_rec.add(i)
-removed = [j for j, h in enumerate(old.identities) if h not in set(new_identities)]
+H1 = set(new_identities)
+removed = [j for j, h in enumerate(old.identities) if h not in H1]
 ```
 
 `sigma` is the frozen function. The radii are written at the call. Every new index whose digest is in `old.pos` gets both calls. \(\Delta\) entries get neither (`nrec/nrec.py:97-98`). The comparison is byte equality of the serialization, including `E`, `S`, and `R` segments.
@@ -192,7 +207,7 @@ No `{h: i for i, h in enumerate(...)}`. The `removed` set is built only after th
 
 ### Complexity
 
-Build is one parse and one hash of \(n\) records, plus one write. Load is one read of the index, a body hash, two uniqueness passes, and one hash of the old file bytes. The new scan is one parse and one hash of \(m\) records. Selection is one digest lookup per new record and two `sigma` calls per retained record. Each `sigma` walks \(O(B + A)\) residues and therefore \(O(1)\) records at the fixed radii 16 and 32, so the signature work is \(O(m)\). The next-index write is \(O(m)\). The DIAMOND calls are unchanged.
+Build is one parse and one hash of \(n\) records, plus one write. Load is one read of the index, a body hash, two uniqueness passes, and one hash of the old file bytes. The new scan is one parse and one hash of \(m\) records. Selection is one digest lookup per new record and two `sigma` calls per retained record. Each `sigma` walks \(O(B + A)\) residues and therefore \(O(1)\) records at the fixed radii 16 and 32, so the signature work is \(O(m)\). \(H_1\) is built once, and \(R\) is one pass over the old identities, \(O(n_0 + n_1)\). The next-index write is \(O(m)\). The DIAMOND calls are unchanged.
 
 ### Frontier, later
 
@@ -298,8 +313,8 @@ Residuals that remain after those checks:
 
 - Equal digests across releases are treated as one record. That is the collision assumption, not structural equality.
 - A body-digest match after a modification is the same assumption about the arrays.
-- A crash between the two renames leaves a published m8 and a missing index. The next update refuses. It does not roll the m8 back.
-- The new file can change between `read_bytes` and `read_fasta_fast`. The parser is not forked to close that window.
+- A crash between an artifact rename and the marker leaves files on disk and an incomplete generation. The consumer rejects it. The m8 is not rolled back and is not reported `PUBLISHED`.
+- The old-file live hash and a later replacement of that path are ordered by the single read inside the update. The new file’s digest is the buffer the snapshot parser consumed.
 - The pins cover the Python functions this path calls. They do not cover DIAMOND’s FASTA reader. The maintained path has the same limit: `check_records` equates the printed id with the parsed token and does not equate sequence bytes.
 - Reimplementing discovery, replay, filter, and the tripwire in the new module can diverge from `halo/update.py`, because that file stays frozen. Qualification compares the outputs. It does not assume the transcription is faithful.
 
@@ -328,7 +343,7 @@ Reject an implementation of this text if any of the following hold.
 7. The path calls `selection()` or `fast_update.update` and still claims contexts and \(N_{\mathrm{raw}}\) are off the production path.
 8. Any retained entry skips `sigma`.
 9. Index load failure falls back to parsing \(E_0\).
-10. The durable index name is created when the status is not `PUBLISHED`, or a post-rename index error is reported as `CONTRACT_REFUSAL` while `update_output.m8` exists.
+10. `PUBLISHED` is reported without a valid completion marker, or a failed index load parses \(E_0\).
 11. The checks are patched into a frozen file.
 12. The qualification oracle is W1 m8 equality, \(C_q\) equality, or \(|N_{\mathrm{rec}}| = 16{,}855\) without the set.
 13. Equal identity digests are described as structural equality.
