@@ -1,0 +1,744 @@
+{
+ "T_star_s": 7.308,
+ "all_minimal_closures_ok": false,
+ "bare": {
+  "T_U_s": 20.72467721439898,
+  "T_complete_s": 20.898941464722157,
+  "candidate_pairs": 107092,
+  "candidate_sha256": "65deddf035773ec883f40313258d36d8e7ece422865d3765bafadaea679635a0",
+  "delta_sha256": "f1189c4cf3f090ba6906c6d28a4f527e23f5473483d595d381e6752bbdf1c352",
+  "mode": "bare",
+  "n_rec_sha256": "3933bdabe65466c5f4a65a06025a780b9e050ebca24fe6da5f941cec5feb4a7f",
+  "outer_s": 20.898941464722157,
+  "outside_T_U_s": 0.17426425032317638,
+  "removed_sha256": "6945f447878a69fd5260c0eb8d6caffb54a282e9bd6ea557aca3067c5e7d09c8"
+ },
+ "component_medians_not_summed": true,
+ "correct": true,
+ "count": {
+  "T_U_s": 39.104958821088076,
+  "T_complete_s": 39.275669265538454,
+  "candidate_pairs": 107092,
+  "candidate_sha256": "65deddf035773ec883f40313258d36d8e7ece422865d3765bafadaea679635a0",
+  "counts": {
+   "buffer_sha_bytes": 250002425,
+   "buffer_sha_calls": 23,
+   "bytes_read": {
+    "I0.idx": 36827933,
+    "P_disc.m8": 510739,
+    "P_rep.m8": 8268730,
+    "S0.m8": 16526566,
+    "completion.json": 277,
+    "completion.provisional": 277,
+    "diamond": 17881152,
+    "new.gz": 93801562,
+    "q1000.faa": 392701,
+    "query.faa": 392701,
+    "release_index.idx": 36900867,
+    "release_index.provisional": 73801734,
+    "uniprot_sprot_2026_01.fasta.gz": 93457057,
+    "uniprot_sprot_2026_03.fasta.gz": 93801562,
+    "update_output.m8": 8268573,
+    "update_output.provisional.m8": 8268573
+   },
+   "calls": {
+    "encode_index": 1,
+    "entry_hash": 575748,
+    "fsync": 3,
+    "gzip_decompress": 1,
+    "load_completed": 1,
+    "load_index": 2,
+    "read_fasta_fast": 2,
+    "replace": 3,
+    "sigma": 1131018
+   },
+   "file_sha_calls": {
+    "S0.m8": 1,
+    "completion.provisional": 1,
+    "diamond": 1,
+    "release_index.idx": 1,
+    "release_index.provisional": 1,
+    "uniprot_sprot_2026_01.fasta.gz": 1,
+    "update_output.m8": 1,
+    "update_output.provisional.m8": 1
+   },
+   "file_sha_s": [],
+   "full_reads": {
+    "I0.idx": 1,
+    "P_disc.m8": 1,
+    "P_rep.m8": 1,
+    "S0.m8": 2,
+    "completion.json": 1,
+    "completion.provisional": 1,
+    "diamond": 1,
+    "new.gz": 1,
+    "q1000.faa": 1,
+    "query.faa": 1,
+    "release_index.idx": 1,
+    "release_index.provisional": 2,
+    "uniprot_sprot_2026_01.fasta.gz": 1,
+    "uniprot_sprot_2026_03.fasta.gz": 1,
+    "update_output.m8": 1,
+    "update_output.provisional.m8": 1
+   },
+   "nested_s": {},
+   "reads_by_via": {
+    "read_bytes:I0.idx": 1,
+    "read_bytes:S0.m8": 1,
+    "read_bytes:completion.provisional": 1,
+    "read_bytes:diamond": 1,
+    "read_bytes:new.gz": 1,
+    "read_bytes:q1000.faa": 1,
+    "read_bytes:query.faa": 1,
+    "read_bytes:release_index.idx": 1,
+    "read_bytes:release_index.provisional": 2,
+    "read_bytes:uniprot_sprot_2026_01.fasta.gz": 1,
+    "read_bytes:uniprot_sprot_2026_03.fasta.gz": 1,
+    "read_bytes:update_output.m8": 1,
+    "read_bytes:update_output.provisional.m8": 1,
+    "read_text:P_disc.m8": 1,
+    "read_text:P_rep.m8": 1,
+    "read_text:S0.m8": 1,
+    "read_text:completion.json": 1
+   }
+  },
+  "delta_sha256": "f1189c4cf3f090ba6906c6d28a4f527e23f5473483d595d381e6752bbdf1c352",
+  "mode": "count",
+  "n_rec_sha256": "3933bdabe65466c5f4a65a06025a780b9e050ebca24fe6da5f941cec5feb4a7f",
+  "outer_s": 39.275669265538454,
+  "outside_T_U_s": 0.17071044445037842,
+  "removed_sha256": "6945f447878a69fd5260c0eb8d6caffb54a282e9bd6ea557aca3067c5e7d09c8"
+ },
+ "detailed_closure_ok": false,
+ "detailed_diagnostic": {
+  "T_U_s": 41.160071201622486,
+  "T_complete_s": 41.3355096206069,
+  "candidate_pairs": 107092,
+  "candidate_sha256": "65deddf035773ec883f40313258d36d8e7ece422865d3765bafadaea679635a0",
+  "categories_s": {
+   "b_d": 0.17769968416541815,
+   "b_r": 0.31874469481408596,
+   "commit": 2.7386104594916105,
+   "filter_output": 0.7608498092740774,
+   "next_index": 5.800218936055899,
+   "prepare": 2.149990492500365,
+   "s_d": 1.726564459502697,
+   "s_r": 4.6444235779345036,
+   "scan": 7.803000579588115,
+   "selection": 10.877571562305093,
+   "validation_load": 3.9326691767200828
+  },
+  "category_minus_stage_s": {
+   "build": 6.395112723112106e-05,
+   "search": 0.0
+  },
+  "category_sum_s": 40.93034343235195,
+  "closure_ok": false,
+  "counts": {
+   "buffer_sha_bytes": 250002425,
+   "buffer_sha_calls": 23,
+   "bytes_read": {
+    "I0.idx": 36827933,
+    "P_disc.m8": 510739,
+    "P_rep.m8": 8268730,
+    "S0.m8": 16526566,
+    "completion.json": 277,
+    "completion.provisional": 277,
+    "diamond": 17881152,
+    "new.gz": 93801562,
+    "q1000.faa": 392701,
+    "query.faa": 392701,
+    "release_index.idx": 36900867,
+    "release_index.provisional": 73801734,
+    "uniprot_sprot_2026_01.fasta.gz": 93457057,
+    "uniprot_sprot_2026_03.fasta.gz": 93801562,
+    "update_output.m8": 8268573,
+    "update_output.provisional.m8": 8268573
+   },
+   "calls": {
+    "encode_index": 1,
+    "entry_hash": 575748,
+    "fsync": 3,
+    "gzip_decompress": 1,
+    "load_completed": 1,
+    "load_index": 2,
+    "read_fasta_fast": 2,
+    "replace": 3,
+    "sigma": 1131018
+   },
+   "file_sha_calls": {
+    "S0.m8": 1,
+    "completion.provisional": 1,
+    "diamond": 1,
+    "release_index.idx": 1,
+    "release_index.provisional": 1,
+    "uniprot_sprot_2026_01.fasta.gz": 1,
+    "update_output.m8": 1,
+    "update_output.provisional.m8": 1
+   },
+   "file_sha_s": [
+    {
+     "name": "diamond",
+     "s": 0.012195815332233906
+    },
+    {
+     "name": "S0.m8",
+     "s": 0.005837181583046913
+    },
+    {
+     "name": "uniprot_sprot_2026_01.fasta.gz",
+     "s": 0.06425921712070704
+    },
+    {
+     "name": "update_output.provisional.m8",
+     "s": 0.005954854190349579
+    },
+    {
+     "name": "release_index.provisional",
+     "s": 0.02533947303891182
+    },
+    {
+     "name": "completion.provisional",
+     "s": 0.0003784205764532089
+    },
+    {
+     "name": "update_output.m8",
+     "s": 0.006188863888382912
+    },
+    {
+     "name": "release_index.idx",
+     "s": 0.025328192859888077
+    }
+   ],
+   "full_reads": {
+    "I0.idx": 1,
+    "P_disc.m8": 1,
+    "P_rep.m8": 1,
+    "S0.m8": 2,
+    "completion.json": 1,
+    "completion.provisional": 1,
+    "diamond": 1,
+    "new.gz": 1,
+    "q1000.faa": 1,
+    "query.faa": 1,
+    "release_index.idx": 1,
+    "release_index.provisional": 2,
+    "uniprot_sprot_2026_01.fasta.gz": 1,
+    "uniprot_sprot_2026_03.fasta.gz": 1,
+    "update_output.m8": 1,
+    "update_output.provisional.m8": 1
+   },
+   "nested_s": {
+    "entry_hash": 1.7779016373679042,
+    "gzip_decompress": 0.5277011236175895,
+    "read_fasta_fast": 2.5673732543364167,
+    "sigma": 9.251580613665283
+   },
+   "reads_by_via": {
+    "read_bytes:I0.idx": 1,
+    "read_bytes:S0.m8": 1,
+    "read_bytes:completion.provisional": 1,
+    "read_bytes:diamond": 1,
+    "read_bytes:new.gz": 1,
+    "read_bytes:q1000.faa": 1,
+    "read_bytes:query.faa": 1,
+    "read_bytes:release_index.idx": 1,
+    "read_bytes:release_index.provisional": 2,
+    "read_bytes:uniprot_sprot_2026_01.fasta.gz": 1,
+    "read_bytes:uniprot_sprot_2026_03.fasta.gz": 1,
+    "read_bytes:update_output.m8": 1,
+    "read_bytes:update_output.provisional.m8": 1,
+    "read_text:P_disc.m8": 1,
+    "read_text:P_rep.m8": 1,
+    "read_text:S0.m8": 1,
+    "read_text:completion.json": 1
+   }
+  },
+  "covered_window_s": 40.93034343235195,
+  "delta_b": -0.00011487770825624466,
+  "delta_basis": "subprocess sum minus stages_s, not minus the category that also holds the inter-stage gap",
+  "delta_s": -0.00016484037041664124,
+  "delta_sha256": "f1189c4cf3f090ba6906c6d28a4f527e23f5473483d595d381e6752bbdf1c352",
+  "diamond_reported_s": {
+   "b_d": null,
+   "b_r": null,
+   "s_d": 1.703,
+   "s_r": 4.636
+  },
+  "duplicate_publication": {
+   "body_hash_is_inside_provisional_load": true,
+   "note": "diagnostic-pass durations; not a remeasurement of the minimal repetitions",
+   "rereads_s": {
+    "buffer_hashes_during_provisional_load_s": 0.020434624515473843,
+    "provisional_load_index_s": 3.769578748382628,
+    "reread_completed_index_s": 0.025328192859888077,
+    "reread_completed_m8_s": 0.006188863888382912,
+    "reread_index_body_s": 0.020415058359503746,
+    "reread_index_provisional_s": 0.02533947303891182,
+    "reread_m8_provisional_s": 0.005954854190349579,
+    "reread_marker_provisional_s": 0.0003784205764532089
+   },
+   "sum_s": 3.8327685529366136
+  },
+  "epsilon_note": "T_U minus the sum of directly timed spans. Adding epsilon back to that sum is an identity, not attribution.",
+  "epsilon_s": 0.22972776927053928,
+  "mode": "detailed",
+  "n_rec_sha256": "3933bdabe65466c5f4a65a06025a780b9e050ebca24fe6da5f941cec5feb4a7f",
+  "nested_by_stage": {
+   "build": {
+    "buf_sha_bytes": 0,
+    "buf_sha_s": 0.0,
+    "read_bytes_n": 0,
+    "read_bytes_s": 0.0
+   },
+   "filter": {
+    "buf_sha_bytes": 0,
+    "buf_sha_s": 0.0,
+    "read_bytes_n": 0,
+    "read_bytes_s": 0.0
+   },
+   "halo": {
+    "buf_sha_bytes": 0,
+    "buf_sha_s": 0.0,
+    "read_bytes_n": 0,
+    "read_bytes_s": 0.0
+   },
+   "load": {
+    "buf_sha_bytes": 36830859,
+    "buf_sha_s": 0.02039062511175871,
+    "read_bytes_n": 4,
+    "read_bytes_s": 0.021072804927825928
+   },
+   "publish": {
+    "buf_sha_bytes": 118977303,
+    "buf_sha_s": 0.0658921180292964,
+    "read_bytes_n": 6,
+    "read_bytes_s": 0.01871175318956375
+   },
+   "query": {
+    "buf_sha_bytes": 392701,
+    "buf_sha_s": 0.00021966267377138138,
+    "read_bytes_n": 2,
+    "read_bytes_s": 0.0004954822361469269
+   },
+   "scan": {
+    "buf_sha_bytes": 93801562,
+    "buf_sha_s": 0.05191274732351303,
+    "read_bytes_n": 2,
+    "read_bytes_s": 0.026655799709260464
+   },
+   "search": {
+    "buf_sha_bytes": 0,
+    "buf_sha_s": 0.0,
+    "read_bytes_n": 0,
+    "read_bytes_s": 0.0
+   },
+   "select": {
+    "buf_sha_bytes": 0,
+    "buf_sha_s": 0.0,
+    "read_bytes_n": 0,
+    "read_bytes_s": 0.0
+   },
+   "selection": {
+    "buf_sha_bytes": 0,
+    "buf_sha_s": 0.0,
+    "read_bytes_n": 0,
+    "read_bytes_s": 0.0
+   },
+   "write": {
+    "buf_sha_bytes": 0,
+    "buf_sha_s": 0.0,
+    "read_bytes_n": 0,
+    "read_bytes_s": 0.0
+   }
+  },
+  "nested_not_in_T_U": true,
+  "outer_s": 41.3355096206069,
+  "outside_T_U_s": 0.17543841898441315,
+  "publish_split_s": {
+   "after_load": 0.010761837475001812,
+   "commit": 2.7386104594916105,
+   "m8": 0.47570555936545134,
+   "next_index": 5.789457098580897
+  },
+  "removed_sha256": "6945f447878a69fd5260c0eb8d6caffb54a282e9bd6ea557aca3067c5e7d09c8",
+  "same_clock_stage_minus_bucket_s": {
+   "build": 0.0,
+   "filter": 0.0,
+   "halo": 0.0,
+   "load": 0.0,
+   "publish": 0.0,
+   "query": 0.0,
+   "scan": 0.0,
+   "search": 0.0,
+   "select": 0.0,
+   "selection": 0.0,
+   "write": 0.0
+  },
+  "scenarios": {
+   "T_star_s": 7.308,
+   "boundary": "T_complete is the outer wall of update(), including status.json. T* is scored on T_complete. P0 scored T* on the outer wall of halo.update, which also includes the status write. Indexed total_s stops before that write.",
+   "current_T_U_s": 41.160071201622486,
+   "current_T_complete_s": 41.3355096206069,
+   "note": "arithmetic on this repetition, not a predicted runtime",
+   "replay_required_if_rest_stays_T_complete_s": -29.383086042672396,
+   "selection_zero_unattainable_T_complete_s": 30.457938058301806
+  },
+  "stages_s": {
+   "build": 0.496380427852273,
+   "filter": 0.2418231349438429,
+   "halo": 0.20855074655264616,
+   "load": 3.910708158276975,
+   "publish": 9.01453495491296,
+   "query": 0.02183145470917225,
+   "scan": 7.803000579588115,
+   "search": 6.3709880374372005,
+   "select": 1.6487710503861308,
+   "selection": 10.877528252080083,
+   "write": 0.20537920948117971
+  },
+  "subprocess_s": {
+   "b_d": 0.17760894168168306,
+   "b_r": 0.3186566084623337,
+   "s_d": 1.7264807121828198,
+   "s_r": 4.644342484883964
+  },
+  "unassigned_s": 0.0
+ },
+ "detailed_material": true,
+ "detailed_minus_median_s": 25.10078641679138,
+ "driver_sha256": "d8318a426e54e8008760c6cf9b62ed4c7519d0fe98ee9ce7f688eb7a474292ef",
+ "historical_five_term_gap_s": 1.43924335856,
+ "historical_note": "recorded buckets omitted from a five-term sum, plus the outside-stage gap; not a cause",
+ "label": "EXPLORATORY_INDEXED_PROFILE",
+ "maintained_candidate_match": true,
+ "median_T_U_s": 16.059284784831107,
+ "median_T_complete_s": 16.228895640932024,
+ "median_elapsed_s": 16.228895640932024,
+ "median_is_middle_of_three_minimal": true,
+ "minimal": [
+  {
+   "T_U_s": 16.059284784831107,
+   "T_complete_s": 16.228895640932024,
+   "candidate_pairs": 107092,
+   "candidate_sha256": "65deddf035773ec883f40313258d36d8e7ece422865d3765bafadaea679635a0",
+   "categories_s": {
+    "b_d": 0.1543540097773075,
+    "b_r": 0.3251907918602228,
+    "commit": 0.286066553555429,
+    "filter_output": 0.7918881252408028,
+    "next_index": 1.8443095162510872,
+    "prepare": 0.5693025644868612,
+    "s_d": 1.6726461490616202,
+    "s_r": 4.611343740485609,
+    "scan": 2.858397555537522,
+    "selection": 1.724629650823772,
+    "validation_load": 1.0170205486938357
+   },
+   "category_minus_stage_s": {
+    "build": 5.5693089962005615e-05,
+    "search": 0.0
+   },
+   "category_sum_s": 15.855149205774069,
+   "closure_ok": false,
+   "covered_window_s": 15.855149205774069,
+   "delta_b": -7.301755249500275e-05,
+   "delta_basis": "subprocess sum minus stages_s, not minus the category that also holds the inter-stage gap",
+   "delta_s": -7.96690583229065e-05,
+   "delta_sha256": "f1189c4cf3f090ba6906c6d28a4f527e23f5473483d595d381e6752bbdf1c352",
+   "diamond_reported_s": {
+    "b_d": null,
+    "b_r": null,
+    "s_d": 1.666,
+    "s_r": 4.604
+   },
+   "epsilon_note": "T_U minus the sum of directly timed spans. Adding epsilon back to that sum is an identity, not attribution.",
+   "epsilon_s": 0.20413557905703783,
+   "mode": "minimal",
+   "n_rec_sha256": "3933bdabe65466c5f4a65a06025a780b9e050ebca24fe6da5f941cec5feb4a7f",
+   "outer_s": 16.228895640932024,
+   "outside_T_U_s": 0.16961085610091686,
+   "publish_split_s": {
+    "after_load": 0.010701323859393597,
+    "commit": 0.286066553555429,
+    "m8": 0.6664368212223053,
+    "next_index": 1.8336081923916936
+   },
+   "removed_sha256": "6945f447878a69fd5260c0eb8d6caffb54a282e9bd6ea557aca3067c5e7d09c8",
+   "same_clock_stage_minus_bucket_s": {
+    "build": 0.0,
+    "filter": 0.0,
+    "halo": 0.0,
+    "load": 0.0,
+    "publish": 0.0,
+    "query": 0.0,
+    "scan": 0.0,
+    "search": 0.0,
+    "select": 0.0,
+    "selection": 0.0,
+    "write": 0.0
+   },
+   "scenarios": {
+    "T_star_s": 7.308,
+    "boundary": "T_complete is the outer wall of update(), including status.json. T* is scored on T_complete. P0 scored T* on the outer wall of halo.update, which also includes the status write. Indexed total_s stops before that write.",
+    "current_T_U_s": 16.059284784831107,
+    "current_T_complete_s": 16.228895640932024,
+    "duplicate_publication_removed_on_T_complete_s": 12.39612708799541,
+    "duplicate_publication_removed_s": 3.8327685529366136,
+    "duplicate_source": "detailed pass; not a remeasurement and not a predicted runtime",
+    "note": "arithmetic on this repetition, not a predicted runtime",
+    "replay_required_if_rest_stays_T_complete_s": -4.309551900446415,
+    "selection_zero_unattainable_T_complete_s": 14.504265990108252
+   },
+   "stages_s": {
+    "build": 0.4794891085475683,
+    "filter": 0.10951024200767279,
+    "halo": 0.05642789322882891,
+    "load": 0.9990841019898653,
+    "publish": 2.7968128910288215,
+    "query": 0.017827190458774567,
+    "scan": 2.858397555537522,
+    "search": 6.283989889547229,
+    "select": 0.35895258095115423,
+    "selection": 1.7245924407616258,
+    "write": 0.13288374710828066
+   },
+   "subprocess_s": {
+    "b_d": 0.15428717527538538,
+    "b_r": 0.32512891571968794,
+    "s_d": 1.6726059028878808,
+    "s_r": 4.611304317601025
+   },
+   "unassigned_s": 0.0
+  },
+  {
+   "T_U_s": 20.360509891062975,
+   "T_complete_s": 20.532144382596016,
+   "candidate_pairs": 107092,
+   "candidate_sha256": "65deddf035773ec883f40313258d36d8e7ece422865d3765bafadaea679635a0",
+   "categories_s": {
+    "b_d": 0.15431957598775625,
+    "b_r": 0.31996441911906004,
+    "commit": 1.1124703269451857,
+    "filter_output": 0.5634627360850573,
+    "next_index": 5.447824392467737,
+    "prepare": 0.5718176951631904,
+    "s_d": 1.6368418065831065,
+    "s_r": 4.627731192857027,
+    "scan": 2.9076106445863843,
+    "selection": 1.7127769505605102,
+    "validation_load": 1.0148118333891034
+   },
+   "category_minus_stage_s": {
+    "build": 5.4531730711460114e-05,
+    "search": 0.0
+   },
+   "category_sum_s": 20.069631573744118,
+   "closure_ok": false,
+   "covered_window_s": 20.069631573744118,
+   "delta_b": -7.154420018196106e-05,
+   "delta_basis": "subprocess sum minus stages_s, not minus the category that also holds the inter-stage gap",
+   "delta_s": -8.179526776075363e-05,
+   "delta_sha256": "f1189c4cf3f090ba6906c6d28a4f527e23f5473483d595d381e6752bbdf1c352",
+   "diamond_reported_s": {
+    "b_d": null,
+    "b_r": null,
+    "s_d": 1.63,
+    "s_r": 4.619
+   },
+   "epsilon_note": "T_U minus the sum of directly timed spans. Adding epsilon back to that sum is an identity, not attribution.",
+   "epsilon_s": 0.2908783173188567,
+   "mode": "minimal",
+   "n_rec_sha256": "3933bdabe65466c5f4a65a06025a780b9e050ebca24fe6da5f941cec5feb4a7f",
+   "outer_s": 20.532144382596016,
+   "outside_T_U_s": 0.171634491533041,
+   "publish_split_s": {
+    "after_load": 0.01074899360537529,
+    "commit": 1.1124703269451857,
+    "m8": 0.4375501647591591,
+    "next_index": 5.437075398862362
+   },
+   "removed_sha256": "6945f447878a69fd5260c0eb8d6caffb54a282e9bd6ea557aca3067c5e7d09c8",
+   "same_clock_stage_minus_bucket_s": {
+    "build": 0.0,
+    "filter": 0.0,
+    "halo": 0.0,
+    "load": 0.0,
+    "publish": 0.0,
+    "query": 0.0,
+    "scan": 0.0,
+    "search": 0.0,
+    "select": 0.0,
+    "selection": 0.0,
+    "write": 0.0
+   },
+   "scenarios": {
+    "T_star_s": 7.308,
+    "boundary": "T_complete is the outer wall of update(), including status.json. T* is scored on T_complete. P0 scored T* on the outer wall of halo.update, which also includes the status write. Indexed total_s stops before that write.",
+    "current_T_U_s": 20.360509891062975,
+    "current_T_complete_s": 20.532144382596016,
+    "duplicate_publication_removed_on_T_complete_s": 16.699375829659402,
+    "duplicate_publication_removed_s": 3.8327685529366136,
+    "duplicate_source": "detailed pass; not a remeasurement and not a predicted runtime",
+    "note": "arithmetic on this repetition, not a predicted runtime",
+    "replay_required_if_rest_stays_T_complete_s": -8.596413189738989,
+    "selection_zero_unattainable_T_complete_s": 18.819367432035506
+   },
+   "stages_s": {
+    "build": 0.47422946337610483,
+    "filter": 0.10971479769796133,
+    "halo": 0.056282018311321735,
+    "load": 0.9964977251365781,
+    "publish": 6.997844884172082,
+    "query": 0.018192286603152752,
+    "scan": 2.9076106445863843,
+    "search": 6.264572999440134,
+    "select": 0.3676884165033698,
+    "selection": 1.7127412436529994,
+    "write": 0.1269825343042612
+   },
+   "subprocess_s": {
+    "b_d": 0.1542565282434225,
+    "b_r": 0.31990139093250036,
+    "s_d": 1.6368012093007565,
+    "s_r": 4.627689994871616
+   },
+   "unassigned_s": 0.0
+  },
+  {
+   "T_U_s": 15.937690349295735,
+   "T_complete_s": 16.111031912267208,
+   "candidate_pairs": 107092,
+   "candidate_sha256": "65deddf035773ec883f40313258d36d8e7ece422865d3765bafadaea679635a0",
+   "categories_s": {
+    "b_d": 0.15612141601741314,
+    "b_r": 0.3557388549670577,
+    "commit": 0.4976414004340768,
+    "filter_output": 0.5344288321211934,
+    "next_index": 1.6709548169746995,
+    "prepare": 0.5846126573160291,
+    "s_d": 1.6337909465655684,
+    "s_r": 4.64032072853297,
+    "scan": 2.886241721920669,
+    "selection": 1.7503577964380383,
+    "validation_load": 1.0214146440848708
+   },
+   "category_minus_stage_s": {
+    "build": 5.989242345094681e-05,
+    "search": 0.0
+   },
+   "category_sum_s": 15.731623815372586,
+   "closure_ok": false,
+   "covered_window_s": 15.731623815372586,
+   "delta_b": -6.406940519809723e-05,
+   "delta_basis": "subprocess sum minus stages_s, not minus the category that also holds the inter-stage gap",
+   "delta_s": -7.443968206644058e-05,
+   "delta_sha256": "f1189c4cf3f090ba6906c6d28a4f527e23f5473483d595d381e6752bbdf1c352",
+   "diamond_reported_s": {
+    "b_d": null,
+    "b_r": null,
+    "s_d": 1.627,
+    "s_r": 4.632
+   },
+   "epsilon_note": "T_U minus the sum of directly timed spans. Adding epsilon back to that sum is an identity, not attribution.",
+   "epsilon_s": 0.2060665339231491,
+   "mode": "minimal",
+   "n_rec_sha256": "3933bdabe65466c5f4a65a06025a780b9e050ebca24fe6da5f941cec5feb4a7f",
+   "outer_s": 16.111031912267208,
+   "outside_T_U_s": 0.17334156297147274,
+   "publish_split_s": {
+    "after_load": 0.011014382354915142,
+    "commit": 0.4976414004340768,
+    "m8": 0.4101417390629649,
+    "next_index": 1.6599404346197844
+   },
+   "removed_sha256": "6945f447878a69fd5260c0eb8d6caffb54a282e9bd6ea557aca3067c5e7d09c8",
+   "same_clock_stage_minus_bucket_s": {
+    "build": 0.0,
+    "filter": 0.0,
+    "halo": 0.0,
+    "load": 0.0,
+    "publish": 0.0,
+    "query": 0.0,
+    "scan": 0.0,
+    "search": 0.0,
+    "select": 0.0,
+    "selection": 0.0,
+    "write": 0.0
+   },
+   "scenarios": {
+    "T_star_s": 7.308,
+    "boundary": "T_complete is the outer wall of update(), including status.json. T* is scored on T_complete. P0 scored T* on the outer wall of halo.update, which also includes the status write. Indexed total_s stops before that write.",
+    "current_T_U_s": 15.937690349295735,
+    "current_T_complete_s": 16.111031912267208,
+    "duplicate_publication_removed_on_T_complete_s": 12.278263359330595,
+    "duplicate_publication_removed_s": 3.8327685529366136,
+    "duplicate_source": "detailed pass; not a remeasurement and not a predicted runtime",
+    "note": "arithmetic on this repetition, not a predicted runtime",
+    "replay_required_if_rest_stays_T_complete_s": -4.162711183734238,
+    "selection_zero_unattainable_T_complete_s": 14.36067411582917
+   },
+   "stages_s": {
+    "build": 0.5118003785610199,
+    "filter": 0.10786491632461548,
+    "halo": 0.05683607142418623,
+    "load": 1.0027647567912936,
+    "publish": 2.578737956471741,
+    "query": 0.01853206753730774,
+    "scan": 2.886241721920669,
+    "search": 6.274111675098538,
+    "select": 0.3726797578856349,
+    "selection": 1.7503197444602847,
+    "write": 0.13384899124503136
+   },
+   "subprocess_s": {
+    "b_d": 0.1560599310323596,
+    "b_r": 0.3556763781234622,
+    "s_d": 1.6337553700432181,
+    "s_r": 4.640281865373254
+   },
+   "unassigned_s": 0.0
+  }
+ ],
+ "minimal_T_U_s": [
+  16.059284784831107,
+  20.360509891062975,
+  15.937690349295735
+ ],
+ "minimal_T_complete_s": [
+  16.228895640932024,
+  20.532144382596016,
+  16.111031912267208
+ ],
+ "overhead_material": true,
+ "overhead_minimal_minus_bare_s": -4.6653924295678735,
+ "pins_after": {
+  "engineering/fast_update.py": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627",
+  "halo/contract.py": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
+  "halo/release_index.py": "96835d7a7155cfe32aac1d4a289dbb1726bbcdd9be777c5591c0190662c3ba25",
+  "halo/ri_format.py": "cf9c2bf1729f591d3a6fcbb04790a75bc0c85ac9b009d3fb2c20f9b71772a167",
+  "halo/ri_update.py": "0dcafa0040feab452d0f38bb3184caba3b437c161a793fd21b9266e5e1183db8",
+  "halo/update.py": "b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d",
+  "nrec/nrec.py": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2"
+ },
+ "pins_before": {
+  "engineering/fast_update.py": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627",
+  "halo/contract.py": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
+  "halo/release_index.py": "96835d7a7155cfe32aac1d4a289dbb1726bbcdd9be777c5591c0190662c3ba25",
+  "halo/ri_format.py": "cf9c2bf1729f591d3a6fcbb04790a75bc0c85ac9b009d3fb2c20f9b71772a167",
+  "halo/ri_update.py": "0dcafa0040feab452d0f38bb3184caba3b437c161a793fd21b9266e5e1183db8",
+  "halo/update.py": "b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d",
+  "nrec/nrec.py": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2"
+ },
+ "qualified_job": "14322894",
+ "qualified_result": "carc/ri/results/qualify-14322894.json",
+ "shared_node": "14328408 dandanpe ff5f713a-b8f4-45b5-9822-467a807440ce R 17:45\n14328409 dandanpe ff5f713a-b8f4-45b5-9822-467a807440ce R 17:45\n14328410 dandanpe ff5f713a-b8f4-45b5-9822-467a807440ce R 17:45\n14328411 dandanpe ff5f713a-b8f4-45b5-9822-467a807440ce R 17:45\n14328412 dandanpe ff5f713a-b8f4-45b5-9822-467a807440ce R 17:45\n14328413 dandanpe ff5f713a-b8f4-45b5-9822-467a807440ce R 17:45\n14328414 dandanpe ff5f713a-b8f4-45b5-9822-467a807440ce R 17:45\n14328415 dandanpe ff5f713a-b8f4-45b5-9822-467a807440ce R 17:45\n14328618_68 haghim creditprule R 9:37\n14318083_999 haonanme circulation R 10:10\n14318083_1000 haonanme circulation R 10:10\n14295304 tereeves ea_c20_b5sum R 26:27\n14327146_88 bz_722 temporal_drift-80483002-fit R 36:01\n14327146_89 bz_722 temporal_drift-80483002-fit R 36:01\n14328870 jjt_373 halo_p3 R INVALID\n",
+ "slurm_job": "14328870",
+ "spec_sha256": "87d895fd31d912f8dcadcf08cbb4d74b7736d4fef8dcc661c14e9356f7068f69",
+ "tolerances_s": {
+  "epsilon": 0.05,
+  "overhead_abs": 0.5,
+  "overhead_rel": 0.05,
+  "subprocess_vs_stage": 0.02
+ }
+}
