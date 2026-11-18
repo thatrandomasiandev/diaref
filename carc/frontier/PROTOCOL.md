@@ -34,6 +34,8 @@ On Swiss-Prot 2026_01 \(\to\) 2026_03, using the loaded index and the one new-re
 
 The check is set equality of \(\Delta\), \(R\), and \(N_{\mathrm{rec}}\) between `select_sets` and `select_sets_frontier`, plus \(N_{\mathrm{rec}}\subseteq F\). The counts identify this pair. They are not a substitute for the sets. If `length_breaks` or `identity_breaks` is not 0, stop as an index-invariant failure and do not reinterpret the P0 counts.
 
+`halo.update` returns \(\Delta\) and \(N_{\mathrm{rec}}\) as counts and does not return the sets. Phase B compares those counts, the candidate lists, and the output bytes. The set comparison for the two indexed updates is against `select_sets` on the Phase A arrays. Phase B calls `update` with the qualified `I0.idx` only after `build_index` of \(E_0\) is byte-identical to that file.
+
 When both break counts are 0, Phase A also builds the P0 predicate on the same arrays and requires the frontier sets to be equal, not only the counts. That predicate is: \(s(0)=0\), \(s(i+1)=s(i)+L_i+1\), \(t(i)=s(i)+L_i\); maximal runs of retained indices with \(p_{i+1}=p_i+1\), ignoring the length and identity guards; interior when \(s(k)-16\ge s(i_0)\) and \(t(k)+32\le t(i_1)\); \(F\) is retained minus interior. A count-preserving swap of equal-signature entries between \(F\) and the interior fails this check. It cannot by itself change \(N_{\mathrm{rec}}\).
 
 `halo/test_frontier.py` must exit 0. Its constants are `SEED = 20261117` and `TRIALS = 500`. A source change to either constant is a different protocol. The file has 26 test methods. The methods added for the review are the in-run length break, the after-side and left-side boundary edits, the mid-file deletion, and the planted `pos`/`identities` disagreement.
@@ -58,7 +60,9 @@ Required equalities, sets or bytes, not counts alone:
 - tripwire 0, `PUBLISHED`, and `load_completed` accepting the marker, on both indexed updates;
 - the two next indexes byte-equal to each other and to `build_index` of the new release.
 
-Frontier status must report `selection = frontier`, `sigma_calls = 33730`, `frontier_entries = 16865`, `length_breaks = 0`, and `identity_breaks = 0`. Those scalar fields are attached as soon as selection returns, including when a later stage refuses. Full status must not contain `selection`. Its `sigma_calls` must be 1131018. `operations.new_entry_hash` is the scan length 575748, not a tracer, and `query_entry_hash` is 0.
+A `PUBLISHED` frontier status must report `selection = frontier`, `sigma_calls = 33730`, `frontier_entries = 16865`, `length_breaks = 0`, and `identity_breaks = 0`. Full status must not contain `selection`. Its `sigma_calls` must be 1131018. `operations.new_entry_hash` is the scan length 575748, not a tracer, and `query_entry_hash` is 0.
+
+`sigma_calls` is written only on the `PUBLISHED` dict, from `chosen["sigma_calls"]`. It is not part of `frontier_note`. A later `REFUSED` or `INCOMPLETE` copies `frontier_note` (`selection`, `frontier_entries`, `interior_entries`, `runs`, `n_retained`, `length_breaks`, `identity_breaks`, `frontier_build_s`, `signature_s`) and does not carry `sigma_calls`. This qualification does not change that refusal shape. The pass checks above apply to `PUBLISHED` statuses. The W1 counts, the 500 trials, and the fixtures are unchanged.
 
 The registration commit that authorizes a run stores `sha256(inspect.getsource(ri_format.select_sets))` and Phase A stops if the running function does not match. This draft does not embed that digest. Hashing `ri_format.py` is not a substitute for the function-source pin, and the substring check in the unit test is not that pin either.
 
