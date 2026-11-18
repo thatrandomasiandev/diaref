@@ -170,7 +170,10 @@ def partition(intervals: list, events: list, total: float) -> dict:
     unassigned = 0.0
     publish = None
     if not intervals:
-        return {"categories_s": cats, "unassigned_s": total, "publish": None, "builds": 0, "searches": 0}
+        return {
+            "categories_s": cats, "unassigned_s": total, "publish": None,
+            "builds": 0, "searches": 0, "covered_window_s": 0.0,
+        }
     builds = searches = 0
     for index, (name, start, end) in enumerate(intervals):
         duration = end - start
@@ -202,18 +205,13 @@ def partition(intervals: list, events: list, total: float) -> dict:
                 unassigned += gap
             else:
                 cats[key] += gap
-    after = intervals[0][1] + total - intervals[-1][2]
-    if after >= 0:
-        cats["commit"] += after
-    else:
-        unassigned += after
     return {
         "categories_s": cats,
         "unassigned_s": unassigned,
         "publish": publish,
         "builds": builds,
         "searches": searches,
-        "after_stage_s": after,
+        "covered_window_s": intervals[-1][2] - intervals[0][1],
     }
 
 
@@ -462,12 +460,18 @@ class Observe:
 def close_run(status: dict, obs: Observe, outer_s: float) -> dict:
     total = status.get("total_s")
     if obs.mode not in ("minimal", "detailed") or type(total) is not float:
-        return {"mode": obs.mode, "outer_s": outer_s, "T_U_s": total}
+        outside = None if type(total) is not float else outer_s - total
+        return {
+            "mode": obs.mode, "outer_s": outer_s, "T_complete_s": outer_s,
+            "T_U_s": total, "outside_T_U_s": outside,
+        }
     for row in obs.diamonds:
         row["diamond_reported_s"] = diamond_internal(row.pop("log", ""))
     part = partition(obs.intervals, obs.events, total)
     cats = part["categories_s"]
-    epsilon = total - sum(cats.values())
+    category_sum = sum(cats.values())
+    # Residual inside T_U. Not folded back into a category: adding it to the sum recovers T_U by subtraction.
+    epsilon = total - category_sum
     by_role = {row["role"]: row for row in obs.diamonds}
     stages = status.get("stages_s") or {}
     sub_s = sub_b = None
@@ -496,12 +500,15 @@ def close_run(status: dict, obs: Observe, outer_s: float) -> dict:
         "mode": obs.mode,
         "outer_s": outer_s,
         "T_U_s": total,
+        "T_complete_s": outer_s,
         "outside_T_U_s": outer_s - total,
         "categories_s": cats,
+        "category_sum_s": category_sum,
         "epsilon_s": epsilon,
+        "epsilon_note": "T_U minus the sum of directly timed spans. Adding epsilon back to that sum is an identity, not attribution.",
         "unassigned_s": part["unassigned_s"],
+        "covered_window_s": part["covered_window_s"],
         "publish_split_s": part["publish"],
-        "after_stage_s": part["after_stage_s"],
         "subprocess_s": {row["role"]: row["subprocess_s"] for row in obs.diamonds},
         "diamond_reported_s": {row["role"]: row["diamond_reported_s"] for row in obs.diamonds},
         "delta_s": delta_s,
@@ -515,9 +522,11 @@ def close_run(status: dict, obs: Observe, outer_s: float) -> dict:
         "closure_ok": ok,
         "stages_s": status["stages_s"],
         "scenarios": {
-            "current_s": total,
-            "selection_zero_unattainable_s": total - cats["selection"],
-            "replay_required_if_rest_stays_s": T_STAR - (total - cats["s_r"]),
+            "boundary": "T_complete is the outer wall of update(), including status.json. T* is scored on T_complete. P0 scored T* on the outer wall of halo.update, which also includes the status write. Indexed total_s stops before that write.",
+            "current_T_U_s": total,
+            "current_T_complete_s": outer_s,
+            "selection_zero_unattainable_T_complete_s": outer_s - cats["selection"],
+            "replay_required_if_rest_stays_T_complete_s": T_STAR - (outer_s - cats["s_r"]),
             "T_star_s": T_STAR,
             "note": "arithmetic on this repetition, not a predicted runtime",
         },
@@ -706,11 +715,12 @@ def one(mode: str, work: Path, common: dict, oracle: dict, ref: Path, problems: 
 def share() -> str:
     try:
         import subprocess
+        host = subprocess.run(["hostname", "-s"], check=False, capture_output=True, text=True)
         proc = subprocess.run(
-            ["squeue", "-w", os.uname().nodename, "-h", "-o", "%i %u %j %t %M"],
+            ["squeue", "-w", host.stdout.strip(), "-h", "-o", "%i %u %j %t %M"],
             check=False, capture_output=True, text=True,
         )
-        return proc.stdout
+        return proc.stdout or proc.stderr
     except OSError as exc:
         return f"squeue failed: {exc}"
 
@@ -788,23 +798,31 @@ def main() -> None:
         if after != before:
             raise RuntimeError("source hash changed during the profile")
         totals = [row["T_U_s"] for row in minimal]
+        completes = [row["T_complete_s"] for row in minimal]
         median = statistics.median(totals)
+        median_complete = statistics.median(completes)
         overhead = median - bare["T_U_s"]
         detailed_shift = detailed["T_U_s"] - median
         dup = detailed["duplicate_publication"]["sum_s"]
         for row in minimal:
             row["scenarios"]["duplicate_publication_removed_s"] = dup
-            row["scenarios"]["duplicate_publication_removed_counterfactual_s"] = row["T_U_s"] - dup
-            row["scenarios"]["duplicate_source"] = "detailed pass; not remeasured on this repetition"
+            row["scenarios"]["duplicate_publication_removed_on_T_complete_s"] = row["T_complete_s"] - dup
+            row["scenarios"]["duplicate_source"] = "detailed pass; not a remeasurement and not a predicted runtime"
         payload.pop("completed_runs", None)
         payload.update({
+            "driver_sha256": file_sha(Path(__file__)),
+            "spec_sha256": file_sha(ROOT / "carc/perf/P3_SPEC.md"),
             "pins_before": before,
             "pins_after": after,
             "bare": bare,
             "minimal": minimal,
             "count": counted,
             "detailed_diagnostic": detailed,
+            "minimal_T_U_s": totals,
+            "minimal_T_complete_s": completes,
             "median_T_U_s": median,
+            "median_T_complete_s": median_complete,
+            "median_elapsed_s": median_complete,
             "median_is_middle_of_three_minimal": True,
             "component_medians_not_summed": True,
             "overhead_minimal_minus_bare_s": overhead,

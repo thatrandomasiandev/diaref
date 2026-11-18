@@ -18,7 +18,7 @@ halo_node_facts
 cd "$HALO_CHECKOUT"
 echo "EXPLORATORY_INDEXED_PROFILE commit $(git rev-parse HEAD)"
 echo "shared node; other jobs:" 
-squeue -w "$(hostname)" -h -o "%i %u %j %t %M" || true
+squeue -w "$(hostname -s)" -h -o "%i %u %j %t %M" || true
 BIN="$HALO_ROOT/build/diamond-14307442/diamond/build/diamond"
 OUT="$HALO_ROOT/exploratory/p3-$SLURM_JOB_ID"
 python3 -I carc/perf/p3_profile.py "$OUT" "$BIN"

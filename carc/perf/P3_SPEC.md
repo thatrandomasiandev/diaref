@@ -1,5 +1,7 @@
 # EXPLORATORY_INDEXED_PROFILE
 
+Reviewed driver `67d934e9f7200179266b008ab909eda95c9c726720152a35c206cbdae2a92b19` and spec `875363ac0ebe43fc96e53a0d42d28bde932500f081bdb45ef7bc0b3252738925` are commit `006b086`, the run of job 14327132. That driver added a constructed tail onto `commit`, so `epsilon` was identically zero. This file removes that tail. The hashes of the files that actually run are written into the result.
+
 Profile of the qualified indexed update. Not a speedup and not an optimization run. Frozen files and `halo/ri_update.py` stay as they are. The driver only observes.
 
 Checkpoint: job 14322894, result `carc/ri/results/qualify-14322894.json`, implementation hashes in `carc/ri/REGISTERED.json`. The old index, stock cache, stock log, m8, three subset FASTAs, and next index are the files still under `/scratch1/jjt_373/halo-carc/exploratory/ri-14322894/w1/`. This run reuses that index and that cache. It does not rebuild them.
@@ -23,9 +25,11 @@ Top-level categories, disjoint, covering the window from the first stage entry t
 - `b_d`, `s_d`, `b_r`, `s_r`: the four stage intervals, identified by argv (`makedb`/`blastp` and `P_disc`/`P_rep`)
 - `filter_output`: both filter stages, both search-to-filter gaps (both `check_log` calls and the replay m8 read), and the m8 work inside publish up to `encode_index`
 - `next_index`: from `encode_index` through the provisional `load_index`, then the identity and length comparison that follows it. The `if trip` branch and the predicate assignments sit in that same slice; the tripwire count itself is computed in the second filter stage. Those few lines are not a separate clock
-- `commit`: from the m8 rename through `load_completed`, plus the in-timer status dict
+- `commit`: from the m8 rename through `load_completed`. The status dict built after `publish` and before `total_s` is not given a span.
 
-`epsilon = T_U - sum(categories)`. Tolerance, fixed before the run: `|epsilon|` at most 0.050 s. A miss is reported. It does not by itself discard a correct output.
+`epsilon = T_U - sum(categories)`, where the categories are only spans read off `perf_counter` boundaries. The time before the first stage and the time after the last stage stay in `epsilon`. Adding `epsilon` back onto the category sum recovers `T_U` by subtraction. That identity is not evidence that the remainder has been attributed. A value above 0.050 s is recorded as a missed closure check and the run is kept.
+
+`T_complete` is the wall around the `update()` call. It includes directory creation before `t0` and the `status.json` write after `total_s`. `T*` is scored on `T_complete`. P0 scored `T*` on the outer wall of `halo.update`, which includes that status write. The indexed `total_s` stops before the write.
 
 Subprocess walls around `run_diamond`, and DIAMOND's `Total time = ` line, are nested. They are not added to `T_U`.
 
@@ -48,10 +52,10 @@ Every update, including diagnostic ones: set equality of `delta`, `removed`, and
 
 `T* = 21.924 / 3 = 7.308` s.
 
-- current `T_U`
-- `T_U - selection`, selection set to zero, an unattainable lower bound
-- `T_U` minus the detailed-pass time of these duplicate publication reads only: readback hash of the provisional m8, readback hash of the provisional index, readback hash of the provisional marker, provisional `load_index`, and the two `load_completed` rehashes. What remains is the live validation, the scan, selection, prepare, both searches, one filter, the in-memory hashes of the three payloads, the writes, the renames, and the marker. This subtraction is not a predicted runtime. The marker readback is in the list because `update` hashes `completion.provisional` the same way it hashes the other two provisionals.
-- replay required if every other measured second stayed: `T* - (T_U - s_r)`. A negative value means the non-replay part is already above `T*`.
+- current `T_complete`
+- `T_complete - selection`, selection set to zero, an unattainable lower bound
+- `T_complete` minus the detailed-pass time of these duplicate publication reads only: readback hash of the provisional m8, readback hash of the provisional index, readback hash of the provisional marker, provisional `load_index`, and the two `load_completed` rehashes. What remains is the live validation, the scan, selection, prepare, both searches, one filter, the in-memory hashes of the three payloads, the writes, the renames, the marker, and the `status.json` write. This subtraction is not a predicted runtime.
+- replay required if every other measured second stayed: `T* - (T_complete - s_r)`. A negative value means the non-replay part is already above `T*`.
 
 ## Resources
 
