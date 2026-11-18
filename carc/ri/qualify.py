@@ -117,27 +117,34 @@ def meta_for(binary: Path, old_fa: Path, query: Path, cache: Path, layout: dict,
 
 
 def watch_parse(fn):
-    """Count read_fasta_fast and entry_hash calls. Restore both before returning."""
+    """Count parser and entry_hash calls without replacing either function.
+
+    ``source_pins`` hashes ``inspect.getsource`` of the running functions. A
+    wrapper installed in their place is a different source and the index
+    correctly refuses it. A thread tracer observes the original code objects.
+    """
     seen: list[Path] = []
     hashes = {"n": 0}
-    orig_parse = ri_format.fast_update.read_fasta_fast
-    orig_hash = ri_format.entry_hash
+    parse_code = ri_format.fast_update.read_fasta_fast.__code__
+    hash_code = ri_format.entry_hash.__code__
 
-    def parse(path):
-        seen.append(Path(path).resolve())
-        return orig_parse(path)
+    def tracer(frame, event, _arg):
+        if event in ("return", "exception"):
+            code = frame.f_code
+            if code is parse_code:
+                path = frame.f_locals.get("path")
+                if path is not None:
+                    seen.append(Path(path).resolve())
+            elif event == "return" and code is hash_code:
+                hashes["n"] += 1
+        return tracer
 
-    def entry(header, seq):
-        hashes["n"] += 1
-        return orig_hash(header, seq)
-
-    ri_format.fast_update.read_fasta_fast = parse
-    ri_format.entry_hash = entry
+    previous = sys.gettrace()
+    sys.settrace(tracer)
     try:
         status = fn()
     finally:
-        ri_format.fast_update.read_fasta_fast = orig_parse
-        ri_format.entry_hash = orig_hash
+        sys.settrace(previous)
     return status, seen, hashes["n"]
 
 
@@ -374,7 +381,7 @@ def stock_pair(binary: Path, old_fa: Path, new_fa: Path, query: Path, work: Path
 
 
 def differential(binary: Path, old_fa: Path, new_fa: Path, query: Path, prepared: dict, work: Path,
-                 index: Path | None = None) -> dict:
+                 index: Path | None = None, trace: bool = True) -> dict:
     work.mkdir(parents=True)
     if index is None:
         t_index = time.perf_counter()
@@ -398,9 +405,15 @@ def differential(binary: Path, old_fa: Path, new_fa: Path, query: Path, prepared
             cache=prepared["cache"], cache_meta=prepared["meta"], work=indexed_dir, theta=C.THETA_NR,
         )
 
-    indexed, seen, n_hash = watch_parse(call)
-    old_resolved = old_fa.resolve()
-    check(all(path != old_resolved for path in seen), f"parsed the old release: {seen}")
+    if trace:
+        indexed, seen, n_hash = watch_parse(call)
+        old_resolved = old_fa.resolve()
+        check(len(seen) == 2, f"expected the new and query snapshots, saw {seen}")
+        check(all(path != old_resolved for path in seen), f"parsed the old release: {seen}")
+        check(all(path.name.startswith(("new", "query")) for path in seen), f"parsed something other than the snapshots: {seen}")
+    else:
+        indexed = call()
+        seen, n_hash = [], indexed.get("operations", {}).get("new_entry_hash")
     check(indexed.get("status") == "PUBLISHED", f"indexed status {indexed.get('status')} {reasons(indexed)}")
     check(maintained.get("status") == "PUBLISHED", f"maintained status {maintained.get('status')} {reasons(maintained)}")
     marker = ri_update.load_completed(indexed_dir)
@@ -485,6 +498,7 @@ def refusals(binary: Path, old_fa: Path, new_fa: Path, query: Path, prepared: di
         )
         check(status["status"] == "REFUSED", reasons(status))
         check(status["refusal_kind"] == "CONTRACT_REFUSAL", status["refusal_kind"])
+        check("differs from cache reference_sha256" in reasons(status), reasons(status))
         check(all(p != path.resolve() for p in seen), "source replacement parsed the old file")
         no_publication(dest)
         return {"reasons": status["reasons"]}
@@ -496,6 +510,7 @@ def refusals(binary: Path, old_fa: Path, new_fa: Path, query: Path, prepared: di
         bad.write_bytes(blob)
         status, seen, dest = invoke("corrupt_load", index=bad)
         check(status["status"] == "REFUSED" and status["refusal_kind"] == "CONTRACT_REFUSAL", reasons(status))
+        check("checksum" in reasons(status), reasons(status))
         check(seen == [], f"failed load parsed something: {seen}")
         no_publication(dest)
         return {"parse_calls": 0}
@@ -561,15 +576,15 @@ def refusals(binary: Path, old_fa: Path, new_fa: Path, query: Path, prepared: di
         missing = dict(meta)
         missing.pop("reference_sha256")
         status, seen, dest = invoke("meta_missing", cache_meta=missing)
-        check(status["status"] == "REFUSED" and seen == [], reasons(status))
+        check(status["status"] == "REFUSED" and seen == [] and "reference_sha256" in reasons(status), reasons(status))
         no_publication(dest)
         wrong_n = dict(meta, reference_n=meta["reference_n"] + 1)
         status, seen, dest = invoke("meta_n", cache_meta=wrong_n)
-        check(status["status"] == "REFUSED" and seen == [], reasons(status))
+        check(status["status"] == "REFUSED" and seen == [] and "reference_n" in reasons(status), reasons(status))
         no_publication(dest)
         wrong_type = dict(meta, reference_n=str(meta["reference_n"]))
         status, seen, dest = invoke("meta_type", cache_meta=wrong_type)
-        check(status["status"] == "REFUSED" and seen == [], reasons(status))
+        check(status["status"] == "REFUSED" and seen == [] and "reference_n" in reasons(status), reasons(status))
         no_publication(dest)
         return {"three": True}
 
@@ -841,7 +856,9 @@ def w1(binary: Path, work: Path) -> dict:
     gate = sigma_gate(work / "I0.idx", REL0, built["n"])
     check(gate["n"] == built["n"] == 574627, f"E0 n {gate['n']}")
     prepared = stock_pair(binary, REL0, REL1, QUERY, work / "stock")
-    diff = differential(binary, REL0, REL1, QUERY, prepared, work / "diff", index=work / "I0.idx")
+    diff = differential(
+        binary, REL0, REL1, QUERY, prepared, work / "diff", index=work / "I0.idx", trace=False,
+    )
     check(diff["delta"] == W1_DELTA, f"delta {diff['delta']}")
     check(diff["removed"] == W1_REMOVED, f"removed {diff['removed']}")
     check(diff["n_rec"] == W1_NREC, f"n_rec {diff['n_rec']}")

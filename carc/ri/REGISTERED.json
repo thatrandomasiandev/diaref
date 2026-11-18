@@ -14,7 +14,7 @@
     "halo/update.py": "b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d",
     "nrec/nrec.py": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2",
     "engineering/fast_update.py": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627",
-    "carc/ri/qualify.py": "4f323523358c38c2a32c9fc2383f66c7ea571652899f1d0a9ecb7dac56f7bf8d",
+    "carc/ri/qualify.py": "0c9036995d3e566087f3248421e0f39989d75c637fe6423b830b02154231456e",
     "carc/ri/PROTOCOL.md": "dd7600b891954fa48083bc6f633d817ad48bdc276229216e585540cd790016f3",
     "carc/jobs/ri_qualify.sbatch": "ec4fda4fa1f635e8973013e8eb707fc70dccacd9273bfcfbedef6cb7947f71fb"
   }
