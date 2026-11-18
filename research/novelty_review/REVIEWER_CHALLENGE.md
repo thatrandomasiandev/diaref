@@ -95,6 +95,23 @@ Points adopted after that check, because the files support them and the first wr
 
 No conclusion in the first commit was withdrawn. The proof is weaker than that commit said, because of the quantifier gap. The practical recommendation is unchanged.
 
+## Integration of the literature review
+
+`research/novelty_review/_LIT_AGENT.md` is [Literature novelty audit](3d2d53a7-e764-4a31-9356-289da44d4577). It was read after the technical integration. Shared conclusions about iBLAST, GeStore, ghost zones, TARE, and the 1.23× ratio are the same corpus, not corroboration.
+
+**Not adopted.** The draft says DIAMOND issue 207 shows that frequent-seed suppression depends on the whole block, so a boundary halo cannot make subset replay exact, and the conditional writeup should not be started. The issue comment is real: Benjamin Buchfink, 22 April 2018, wrote that ignoring very frequent seeds "can be different depending on the block size" (https://github.com/bbuchfink/diamond/issues/207). The current advanced-options page, re-read in this integration, says `--freq-masking` enables frequency masking "instead of complexity" and that frequency masking "was the default behaviour prior to v2.0.12" (https://github.com/bbuchfink/diamond/wiki/Advanced-options). The qualified binary is 2.2.5. `carc/O_REPORT.md` line 98 classifies seed-frequency masking as off by default and not active under θ, citing `run/config.cpp:156–159`. `research/DESIGN.md` line 156 says the same for the θ_nr multi-block reading. This integration did not re-open `config.cpp`. The 2018 comment does not by itself kill the registered byte-identical runs, and it does not replace the halo-off ablation. A low-complexity seed cut remains in the option page (`--seed-cut`). The project's table calls that cut local. That classification was not re-traced here.
+
+**Adopted as a limitation on citations.**
+
+- Do not cite a Kendall τ for iSeqSearch. The draft reports that the PeerJ HTML disagrees with itself (body 0.48 and 0.57; caption 0.85 and 0.93). This integration did not re-open the PDF. `research/DESIGN.md` 203–205 uses 0.48. That number stays unverified.
+- Do not cite Darling, Carey, and Feng 2003 for the database-length pin. The draft read that PDF and did not find the sentence. iBLAST's methods paragraph is the source in hand.
+- `--no-ranking` is a documented switch since v2.0.3, not an undocumented patch. The same page defines it as disabling the heuristic that drops hits before gapped extension. The wiki also says `-k` "does not only affect the reporting, but also the algorithm." Both sentences were on the pages re-read here. The contract is still not the default command.
+- The draft's reading of Buchfink, Reuter, and Drost, Nature Methods 2021, is that the methods already describe a 48-letter window loaded at both the query location and the subject location, and do not say the window crosses a record boundary. This integration did not re-open that paper. If that reading holds, the two-sided window is DIAMOND's published algorithm, the 16/32 split and the cross-entry effect are TARE's, and Halo's query-file experiments are an output measurement rather than the discovery that a query window exists. The draft did not read the call graph, and it says so.
+
+**Left as the draft's reading, not re-fetched here.** Madden's 2019 reply: database order breaks ties, and composition-based statistics for proteins are applied to a limited subject set. Useful for a BLAST+ refusal paragraph. Not a DIAMOND result. ScalaBLAST was not opened. The 2017 GeStore journal PDF was not opened; the workshop PDF remains the source for the HMMER plugin sentence.
+
+The recommendation is unchanged. The frequency-filter experiment the draft asks for is not the next action.
+
 ## What would change the contribution
 
 Only one nearby result would change the scope: a pre-registered multi-block replay that matches stock ordered bytes when cuts move, with the controls in `DESIGN.md` §5, including a diagnostic build that confirms cuts. That result is not in hand. It is allowed to kill the scale claim. It is not a reason to keep the performance workstreams alive in the meantime.

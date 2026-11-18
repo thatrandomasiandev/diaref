@@ -2,7 +2,7 @@
 
 Date: 2026-11-18. Primary sources were fetched and the sections named below were read. Snippets were not treated as findings. An unsuccessful search is not a novelty proof. Personal literature notes were read first and then checked against the papers; disagreements with those notes or with `novelty_check.md` are marked.
 
-The technical draft landed after the first commit and is integrated in `REVIEWER_CHALLENGE.md`. It did not change the predecessor assignments below. The literature draft had not landed. Agreement with the technical draft is not counted as extra evidence.
+Both commissioned drafts are now in this directory. Agreement with either is not counted as extra evidence. The literature draft's issue-207 objection is not adopted; see `REVIEWER_CHALLENGE.md`. One correction is adopted: do not cite the 2003 mpiBLAST PDF for the database-length pin. The draft read that PDF and did not find the sentence. This review did not re-open it. The earlier memory note already called that PDF thin. Cite iBLAST's characterization of mpiBLAST and NOBLAST for the pin.
 
 ## How to read a row
 
@@ -95,7 +95,7 @@ Command caches (ProcessCache, Riker, ccache) miss when the reference file change
 
 ## Established knowledge Halo must not reinvent
 
-- Database-length pinning or E-value rescaling for a search that sees only part of a database (mpiBLAST lineage; iBLAST; GeStore's BLAST merger; TARE).
+- Database-length pinning or E-value rescaling for a search that sees only part of a database. The pin wording used here is iBLAST's account of mpiBLAST and NOBLAST, plus TARE and GeStore's BLAST merger. The 2003 mpiBLAST PDF is not the citation for that sentence.
 - Append-growth incremental search with hit and E-value agreement, including extra hits (iBLAST). The same merge on DIAMOND, under a concordance metric (iSeqSearch).
 - Plugin-generated incremental inputs and merged outputs for unmodified genomics tools (GeStore 2014 and 2017).
 - Command-grain incremental execution and memoization (INCR and the cache systems).

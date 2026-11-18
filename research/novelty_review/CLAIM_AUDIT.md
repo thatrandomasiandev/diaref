@@ -4,7 +4,7 @@ Date: 2026-11-18. Independent review. Read-only. No code was executed.
 
 This note separates what the repository implements, what a registered run observed, what a design document proposes, and what prose asserts without support. It does not treat other workstreams' conclusions as evidence. Line numbers refer to commit `8b84162` unless a file is named as untracked.
 
-Two commissioned drafts were requested. The technical draft is `research/novelty_review/_TECH_AGENT.md`, integrated in `REVIEWER_CHALLENGE.md` after this file's first commit. The literature draft had not been written at that integration. Overlap between this audit and the technical draft is one reading of the same artifacts.
+Two commissioned drafts are in the same directory: `_TECH_AGENT.md` and `_LIT_AGENT.md`. Overlap with either draft is one reading, not a second source of evidence. The disagreements are in `REVIEWER_CHALLENGE.md`.
 
 ## 1. What the manuscript actually is
 
