@@ -12,7 +12,9 @@ query
     ``capture`` of the query. The cache query digest is that buffer's digest.
     ``check_records(..., hashes=False)`` only: the query is not entry-hashed.
 selection
-    ``select_sets``: full sigma on every retained entry. No frontier skip.
+    ``selection="full"`` (the default) is ``select_sets``: full sigma on every
+    retained entry. ``selection="frontier"`` is ``select_sets_frontier``.
+    The qualified selector is unchanged and is the ablation.
 select
     The maintained name sets and the cache/discovery candidate assembly.
 halo, write, build, search, filter
@@ -43,6 +45,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import contract as C  # noqa: E402
 import fast_update as F  # noqa: E402
+import frontier  # noqa: E402
 import ri_format  # noqa: E402
 import update as U  # noqa: E402
 
@@ -104,11 +107,14 @@ def load_completed(work: Path) -> dict:
 
 
 def update(*, diamond: Path, old_fasta: Path, index: Path, new_fasta: Path, query: Path,
-           cache: Path, cache_meta: dict, work: Path, theta: list = C.THETA) -> dict:
+           cache: Path, cache_meta: dict, work: Path, theta: list = C.THETA,
+           selection: str = "full") -> dict:
     """Publish update_output.m8 and release_index.idx only after completion.json is renamed.
 
     The live hash of old_fasta is sha256 of its bytes, inside the update timer.
-    That read is not a parse.
+    That read is not a parse. ``selection="full"`` calls ``select_sets``.
+    ``selection="frontier"`` calls ``select_sets_frontier`` with radii 16 and 32.
+    Search options, guards, the index schema, and publication are the same.
     """
     work.mkdir(parents=True, exist_ok=True)
     S = F.Stages()
@@ -117,8 +123,11 @@ def update(*, diamond: Path, old_fasta: Path, index: Path, new_fasta: Path, quer
     status: dict = {"status": "REFUSED", "reasons": [], "predicates": P}
     created: list[Path] = []
     durable = False
+    frontier_note = None
     t0 = time.perf_counter()
     try:
+        if selection not in ("full", "frontier"):
+            raise C.ContractError(f"unknown selection mode {selection!r}")
         snap = work / "snap"
         with S("load"):
             binary_sha = U.sha256(diamond)
@@ -153,7 +162,23 @@ def update(*, diamond: Path, old_fasta: Path, index: Path, new_fasta: Path, quer
         query_snap = snap / ("query" + query.suffix)
         P["I"] = True
         with S("selection"):
-            chosen = ri_format.select_sets(old, new_digests, new_lengths)
+            if selection == "full":
+                chosen = ri_format.select_sets(old, new_digests, new_lengths)
+            else:
+                chosen = frontier.select_sets_frontier(
+                    old, new_digests, new_lengths, before=B, after=A,
+                )
+                frontier_note = {
+                    "selection": "frontier",
+                    "frontier_entries": len(chosen["frontier"]),
+                    "interior_entries": len(chosen["interior"]),
+                    "runs": chosen["runs"],
+                    "n_retained": chosen["n_retained"],
+                    "length_breaks": chosen["length_breaks"],
+                    "identity_breaks": chosen["identity_breaks"],
+                    "frontier_build_s": chosen["frontier_build_s"],
+                    "signature_s": chosen["signature_s"],
+                }
         with S("select"):
             sel = chosen["delta"] | chosen["n_rec"]
             sel_names = {new[i][0] for i in sel}
@@ -309,8 +334,14 @@ def update(*, diamond: Path, old_fasta: Path, index: Path, new_fasta: Path, quer
                 "query_halo": len(qh),
             },
         }
+        if frontier_note is not None:
+            # Scalars only. The frontier and interior sets stay out of status.
+            # Full mode leaves frontier_note unset, so its keys do not change.
+            status.update(frontier_note)
     except (C.ContractError, RuntimeError, OSError, ValueError) as exc:
         status["reasons"].append(f"{type(exc).__name__}: {exc}")
+        if frontier_note is not None:
+            status.update(frontier_note)
         if durable:
             status["status"] = "INCOMPLETE"
             status["refusal_kind"] = "INCOMPLETE" if isinstance(exc, C.ContractError) else "EXECUTION_FAILURE"
