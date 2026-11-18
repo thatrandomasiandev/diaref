@@ -1,0 +1,29 @@
+{
+ "expected_registration": "91c464247dda567a133dac93f6efc7b27df2b5b3",
+ "git_revision": "91c464247dda567a133dac93f6efc7b27df2b5b3",
+ "job_id": "14345272",
+ "kind": "frontier_source_pin",
+ "module_is_isolated_snapshot": true,
+ "module_path": "/scratch1/jjt_373/halo-carc/frontier-qualify/halo/ri_format.py",
+ "python": "3.11.9 (main, Jun  4 2024, 14:22:24) [GCC 13.3.0]",
+ "python_implementation": "CPython",
+ "registration_matches_snapshot": true,
+ "searches_executed": false,
+ "select_sets_lines": 25,
+ "select_sets_source_sha256": "c1baebbd8512cb8bd5c8b848afde8dc187848b5fcadf28439476620e5dad8e85",
+ "sha256": {
+  "carc/frontier/PROTOCOL.md": "e3142731336122d434a591a0181ee6cd56f4d0dda8363e642f25e4e7813ffbd7",
+  "carc/frontier/qualify.py": "0ee00b9699d92abd14c77f76487da0c00d462bfcd0a548faf5868af75f0dc7a5",
+  "engineering/fast_update.py": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627",
+  "halo/contract.py": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
+  "halo/frontier.py": "fa8bf2315a82d64ef54e07280ffab213d14440e7dbb325d8a54f37972cec9f67",
+  "halo/release_index.py": "d20c8992424d61f86e9c3c79433c8aed7f965407c0190016803d6b2da6b6c8ef",
+  "halo/ri_format.py": "cf9c2bf1729f591d3a6fcbb04790a75bc0c85ac9b009d3fb2c20f9b71772a167",
+  "halo/ri_update.py": "64ab9eb5c9ca29a5208d2ce4442f53807d1d33dbe98ff9815dfde567914f501e",
+  "halo/test_frontier.py": "3f7979bdabd9bc57bd1df67a7eaa235bf4066282e1f526a5e8dd9958b7f04a61",
+  "halo/update.py": "b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d",
+  "nrec/nrec.py": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2"
+ },
+ "snapshot": "/scratch1/jjt_373/halo-carc/frontier-qualify",
+ "tests_executed": false
+}

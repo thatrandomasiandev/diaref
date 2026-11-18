@@ -1,0 +1,318 @@
+{
+ "arm_order": [
+  "frontier indexed update",
+  "full indexed update",
+  "halo.update"
+ ],
+ "arms": {
+  "frontier": {
+   "T_complete_s": 17.034682357683778,
+   "ran": true,
+   "selection_stage_s": 0.4843316162005067,
+   "status": "PUBLISHED",
+   "timing_label": "descriptive_single_run",
+   "total_s": 16.862763334065676
+  },
+  "full": {
+   "T_complete_s": 16.45691279321909,
+   "ran": true,
+   "selection_stage_s": 1.812926216982305,
+   "status": "PUBLISHED",
+   "timing_label": "descriptive_single_run",
+   "total_s": 16.285725535824895
+  },
+  "maintained": {
+   "T_complete_s": 17.75521577242762,
+   "ran": true,
+   "status": "PUBLISHED",
+   "timing_label": "descriptive_single_run",
+   "total_s": 17.53593805618584
+  }
+ },
+ "artifacts": [
+  "phase_a.json",
+  "phase_a/test_frontier.stdout",
+  "phase_a/test_frontier.stderr",
+  "phase_a/I0.idx",
+  "phase_b/candidates.json",
+  "phase_b/new_index.idx",
+  "phase_b/frontier/status.json",
+  "phase_b/frontier/update_output.m8",
+  "phase_b/frontier/release_index.idx",
+  "phase_b/frontier/completion.json",
+  "phase_b/frontier/P_disc.faa",
+  "phase_b/frontier/P_q.faa",
+  "phase_b/frontier/P_rep.faa",
+  "phase_b/full/status.json",
+  "phase_b/full/update_output.m8",
+  "phase_b/full/release_index.idx",
+  "phase_b/full/completion.json",
+  "phase_b/full/P_disc.faa",
+  "phase_b/full/P_q.faa",
+  "phase_b/full/P_rep.faa",
+  "phase_b/maintained/status.json",
+  "phase_b/maintained/update_output.m8",
+  "phase_b/maintained/P_disc.faa",
+  "phase_b/maintained/P_q.faa",
+  "phase_b/maintained/P_rep.faa"
+ ],
+ "assumptions": {
+  "O1": "open",
+  "O6": "global dependency undischarged",
+  "O8": "finite tests only",
+  "W1": "development",
+  "claim": "not a 3x claim",
+  "default_selection": "full; frontier is not the default",
+  "run": "single run"
+ },
+ "base": "70824a8",
+ "binary_sha256": "598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e",
+ "byte_comparisons": {
+  "fasta": {
+   "P_disc.faa": true,
+   "P_q.faa": true,
+   "P_rep.faa": true
+  }
+ },
+ "call_counts": {
+  "frontier_new_entry_hash": 575748,
+  "frontier_query_entry_hash": 0,
+  "frontier_sigma_calls": 33730,
+  "full_new_entry_hash": 575748,
+  "full_query_entry_hash": 0,
+  "full_sigma_calls": 1131018,
+  "phase_a_frontier_sigma_calls": 33730,
+  "phase_a_full_sigma_calls": 1131018
+ },
+ "checkout_commit": "91c464247dda567a133dac93f6efc7b27df2b5b3",
+ "file_sha256": {
+  "carc/frontier/PROTOCOL.md": {
+   "equal": true,
+   "expected": "e3142731336122d434a591a0181ee6cd56f4d0dda8363e642f25e4e7813ffbd7",
+   "frozen": false,
+   "sha256": "e3142731336122d434a591a0181ee6cd56f4d0dda8363e642f25e4e7813ffbd7"
+  },
+  "carc/frontier/qualify.py": {
+   "equal": true,
+   "expected": "0ee00b9699d92abd14c77f76487da0c00d462bfcd0a548faf5868af75f0dc7a5",
+   "frozen": false,
+   "sha256": "0ee00b9699d92abd14c77f76487da0c00d462bfcd0a548faf5868af75f0dc7a5"
+  },
+  "carc/jobs/frontier_qualify.sbatch": {
+   "equal": true,
+   "expected": "6be755dd79d7821f18a80aa2fc7bbd6136d2c3a2489c46637cc2784397eb2131",
+   "frozen": false,
+   "sha256": "6be755dd79d7821f18a80aa2fc7bbd6136d2c3a2489c46637cc2784397eb2131"
+  },
+  "diamond": {
+   "equal": true,
+   "expected": "598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e",
+   "sha256": "598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e"
+  },
+  "engineering/fast_update.py": {
+   "equal": true,
+   "expected": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627",
+   "frozen": true,
+   "sha256": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627"
+  },
+  "halo/contract.py": {
+   "equal": true,
+   "expected": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
+   "frozen": true,
+   "sha256": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab"
+  },
+  "halo/frontier.py": {
+   "equal": true,
+   "expected": "fa8bf2315a82d64ef54e07280ffab213d14440e7dbb325d8a54f37972cec9f67",
+   "frozen": false,
+   "sha256": "fa8bf2315a82d64ef54e07280ffab213d14440e7dbb325d8a54f37972cec9f67"
+  },
+  "halo/release_index.py": {
+   "equal": true,
+   "expected": "d20c8992424d61f86e9c3c79433c8aed7f965407c0190016803d6b2da6b6c8ef",
+   "frozen": false,
+   "sha256": "d20c8992424d61f86e9c3c79433c8aed7f965407c0190016803d6b2da6b6c8ef"
+  },
+  "halo/ri_format.py": {
+   "equal": true,
+   "expected": "cf9c2bf1729f591d3a6fcbb04790a75bc0c85ac9b009d3fb2c20f9b71772a167",
+   "frozen": false,
+   "sha256": "cf9c2bf1729f591d3a6fcbb04790a75bc0c85ac9b009d3fb2c20f9b71772a167"
+  },
+  "halo/ri_update.py": {
+   "equal": true,
+   "expected": "64ab9eb5c9ca29a5208d2ce4442f53807d1d33dbe98ff9815dfde567914f501e",
+   "frozen": false,
+   "sha256": "64ab9eb5c9ca29a5208d2ce4442f53807d1d33dbe98ff9815dfde567914f501e"
+  },
+  "halo/test_frontier.py": {
+   "equal": true,
+   "expected": "3f7979bdabd9bc57bd1df67a7eaa235bf4066282e1f526a5e8dd9958b7f04a61",
+   "frozen": false,
+   "sha256": "3f7979bdabd9bc57bd1df67a7eaa235bf4066282e1f526a5e8dd9958b7f04a61"
+  },
+  "halo/update.py": {
+   "equal": true,
+   "expected": "b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d",
+   "frozen": true,
+   "sha256": "b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d"
+  },
+  "nrec/nrec.py": {
+   "equal": true,
+   "expected": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2",
+   "frozen": true,
+   "sha256": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2"
+  },
+  "qualified_m8": {
+   "equal": true,
+   "expected": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+   "sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857"
+  }
+ },
+ "input_md5": {
+  "new": "bc9d398533e6df582b563c6c03093bd0",
+  "old": "5245b19456d9a063b13c46602269bc5f",
+  "query": "73885735a402007a416ddcc7ef8b694a"
+ },
+ "job_id": "14332666",
+ "m8_sha256": {
+  "frontier": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+  "full": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+  "maintained": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857"
+ },
+ "maintained_set_fields": "halo.update has no delta_set, n_rec_set, or removed_set; delta and n_rec are counts",
+ "next_index": {
+  "byte_equal": true,
+  "bytes": 36900867,
+  "n": 575748
+ },
+ "old_sha256": "5ba5cb332fc7794ab1c02075a79c8b3d95b573f9b244a38bb53558172e1f9b7b",
+ "passed": true,
+ "phase_a": {
+  "breaks_zero": true,
+  "built_index_n": 574627,
+  "counts": {
+   "delta": 10239,
+   "frontier": 16865,
+   "frontier_sigma_calls": 33730,
+   "full_sigma_calls": 1131018,
+   "identity_breaks": 0,
+   "interior": 548644,
+   "length_breaks": 0,
+   "n_rec": 16855,
+   "removed": 9118,
+   "retained": 565509,
+   "runs": 8657
+  },
+  "frontier_sha256": "c1b0257d63b0584a1d9a7e1edb733be83a601d1ae5853a826154f414d5dd2052",
+  "identity_lengths_equal": true,
+  "identity_sigma_seconds": 3.6986598605290055,
+  "identity_sigma_timing_label": "descriptive_single_run",
+  "index_bytes_equal": true,
+  "interior_sha256": "c2d77efee8c2b6f2b74eee7eb7fcbfb4d53027d93d5723bc9695463d1385e99a",
+  "kill_counts": true,
+  "n_rec_subset_of_frontier": true,
+  "outside_update_timer": true,
+  "p0_frontier_equal": true,
+  "p0_interior_equal": true,
+  "p0_runs": 8657,
+  "p0_runs_equal": true,
+  "passed": true,
+  "reason": null,
+  "set_equality": true,
+  "sigma_agreement": true,
+  "sigma_positions": 574627,
+  "source_pin_equal": true,
+  "stderr": "phase_a/test_frontier.stderr",
+  "stdout": "phase_a/test_frontier.stdout",
+  "unit_test_returncode": 0
+ },
+ "prepared_commit": "700d18b2a31fae5353c31195781c7a886f25150d",
+ "reason": null,
+ "registration_commit": "91c464247dda567a133dac93f6efc7b27df2b5b3",
+ "select_sets_source_sha256": {
+  "equal": true,
+  "expected": "c1baebbd8512cb8bd5c8b848afde8dc187848b5fcadf28439476620e5dad8e85",
+  "sha256": "c1baebbd8512cb8bd5c8b848afde8dc187848b5fcadf28439476620e5dad8e85"
+ },
+ "selection_argument": {
+  "frontier": "frontier",
+  "full": "default",
+  "maintained": "halo.update has no selection argument"
+ },
+ "selection_stages": {
+  "frontier": 0.4843316162005067,
+  "full": 1.812926216982305,
+  "timing_label": "descriptive_single_run"
+ },
+ "selector_components": {
+  "construction": 0.41515394765883684,
+  "frontier_selection_stage": 0.4843316162005067,
+  "full_selection_stage": 1.812926216982305,
+  "other": 0.011137145571410656,
+  "signature_comparisons": 0.05804052297025919,
+  "sum": 0.4843316162005067,
+  "sum_minus_frontier_stage": 0.0,
+  "timing_label": "descriptive_single_run"
+ },
+ "set_comparisons": {
+  "candidates": {
+   "equal": true,
+   "n": 107092,
+   "sha256": "4433f482533f9c2a092262d47e35899fae09ebfa6caf61ffe5d26ef4b6ccc93a"
+  },
+  "indexed_delta": true,
+  "indexed_match_phase_a_select_sets": true,
+  "indexed_n_rec": true,
+  "indexed_removed_list": true,
+  "maintained_delta_count": 10239,
+  "maintained_has_set_fields": false,
+  "maintained_n_rec_count": 16855,
+  "phase_a_delta": true,
+  "phase_a_n_rec": true,
+  "phase_a_n_rec_subset_of_frontier": true,
+  "phase_a_p0_frontier": true,
+  "phase_a_p0_interior": true,
+  "phase_a_p0_runs": true,
+  "phase_a_removed_list": true
+ },
+ "shared_node": {
+  "hostname": "a02-09",
+  "hostname_returncode": 0,
+  "squeue": "             JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)\n      14124926_199      main iso-scan zarakely  R   20:49:53      1 a02-09\n          14307932      main slurm_sc sohrabre  R    2:19:05      1 a02-09\n      14321392_214      main slurm_mi  ebilgin  R      29:29      1 a02-09\n        14329882_3      main slurm_mi  ebilgin  R      17:27      1 a02-09\n       14330902_37      main temporal   bz_722  R      18:01      1 a02-09\n          14332666      main halo_fro  jjt_373  R    INVALID      1 a02-09\n",
+  "squeue_returncode": 0,
+  "squeue_stderr": ""
+ },
+ "theta": [
+  "--min-score",
+  "40",
+  "-k",
+  "0",
+  "--motif-masking",
+  "0",
+  "-b",
+  "2.0",
+  "--comp-based-stats",
+  "1",
+  "--threads",
+  "2",
+  "--outfmt",
+  "6",
+  "qseqid",
+  "sseqid",
+  "pident",
+  "length",
+  "mismatch",
+  "gapopen",
+  "qstart",
+  "qend",
+  "sstart",
+  "send",
+  "evalue",
+  "bitscore",
+  "--no-ranking"
+ ],
+ "theta_source": "contract.THETA_NR",
+ "timing_boundary": "T_complete is the outer wall of update() (mkdir through status.json) and total_s stops before status.json",
+ "timing_label": "descriptive_single_run"
+}
