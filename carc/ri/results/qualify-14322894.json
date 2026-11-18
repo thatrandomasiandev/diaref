@@ -1,0 +1,332 @@
+{
+ "label": "REGISTERED_QUALIFICATION",
+ "job": "14322894",
+ "host": "a01-04.hpc.usc.edu",
+ "started": "2026-11-18T00:45:32Z",
+ "registration": {
+  "files": 10,
+  "implementation_commit": "2c8aeb4fe4f59368f7856baaf64982e4e8715e8f"
+ },
+ "identities": {
+  "binary_sha256": "598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e",
+  "md5": {
+   "uniprot_sprot_2026_01.fasta.gz": "5245b19456d9a063b13c46602269bc5f",
+   "uniprot_sprot_2026_03.fasta.gz": "bc9d398533e6df582b563c6c03093bd0",
+   "q1000.faa": "73885735a402007a416ddcc7ef8b694a"
+  },
+  "frozen_sha256": {
+   "halo/contract.py": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
+   "halo/update.py": "b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d",
+   "nrec/nrec.py": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2",
+   "engineering/fast_update.py": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627"
+  },
+  "reference_m8_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857"
+ },
+ "pure": [
+  {
+   "name": "capture_equivalence",
+   "passed": true,
+   "detail": {
+    "records": 2
+   }
+  },
+  {
+   "name": "packer_roundtrip",
+   "passed": true,
+   "detail": {
+    "n": 2,
+    "bytes": 970
+   }
+  },
+  {
+   "name": "index_corruption",
+   "passed": true,
+   "detail": {
+    "mutations": 8
+   }
+  },
+  {
+   "name": "forced_duplicate_hash",
+   "passed": true,
+   "detail": {
+    "patched": true
+   }
+  }
+ ],
+ "fixtures": [
+  {
+   "name": "identical",
+   "passed": true,
+   "detail": {
+    "n": 5,
+    "delta": 0,
+    "n_rec": 0,
+    "removed": 0
+   }
+  },
+  {
+   "name": "insertion",
+   "passed": true,
+   "detail": {
+    "n": 5,
+    "delta": 1,
+    "n_rec": 2,
+    "removed": 0
+   }
+  },
+  {
+   "name": "deletion",
+   "passed": true,
+   "detail": {
+    "n": 5,
+    "delta": 0,
+    "n_rec": 2,
+    "removed": 1
+   }
+  },
+  {
+   "name": "move",
+   "passed": true,
+   "detail": {
+    "n": 5,
+    "delta": 2,
+    "n_rec": 3,
+    "removed": 1
+   }
+  },
+  {
+   "name": "swap",
+   "passed": true,
+   "detail": {
+    "n": 5,
+    "delta": 0,
+    "n_rec": 5,
+    "removed": 0
+   }
+  },
+  {
+   "name": "short_record",
+   "passed": true,
+   "detail": {
+    "n": 9,
+    "delta": 1,
+    "n_rec": 7,
+    "removed": 1
+   }
+  },
+  {
+   "name": "masking_outside_raw",
+   "passed": true,
+   "detail": {
+    "n": 5,
+    "delta": 1,
+    "n_rec": 2,
+    "removed": 1
+   }
+  },
+  {
+   "name": "length_far_side",
+   "passed": true,
+   "detail": {
+    "n": 5,
+    "delta": 1,
+    "n_rec": 2,
+    "removed": 1
+   }
+  },
+  {
+   "name": "header_only",
+   "passed": true,
+   "detail": {
+    "n": 5,
+    "delta": 1,
+    "n_rec": 2,
+    "removed": 1
+   }
+  },
+  {
+   "name": "file_edge",
+   "passed": true,
+   "detail": {
+    "n": 2,
+    "delta": 1,
+    "n_rec": 1,
+    "removed": 1,
+    "edge": true
+   }
+  }
+ ],
+ "small_stock_s": 0.21149382181465626,
+ "small": {
+  "index_build_s": 0.5606808662414551,
+  "maintained_s": 0.4293839568272233,
+  "indexed_total_s": 1.716983220539987,
+  "stages_s": {
+   "load": 0.04869722109287977,
+   "scan": 0.0348009904846549,
+   "query": 0.0021981224417686462,
+   "selection": 0.03095983900129795,
+   "select": 0.002398056909441948,
+   "halo": 0.0010905861854553223,
+   "write": 0.004678323864936829,
+   "build": 0.04674435965716839,
+   "search": 0.234242239035666,
+   "filter": 0.000561191700398922,
+   "publish": 1.3090331079438329
+  },
+  "rebuild_s": 0.45690289232879877,
+  "sigma_calls": 5464,
+  "entry_hash_calls": 2752,
+  "parse_calls": [
+   "new.faa",
+   "query.faa"
+  ],
+  "delta": 20,
+  "removed": 293,
+  "n_rec": 579,
+  "m8_sha256": "f9ef580ee1733462926a14aea65766adfbc2a3935af15c4f3a4fc7583401261b",
+  "tripwire": 0
+ },
+ "guards": [
+  {
+   "name": "source_replacement",
+   "passed": true,
+   "detail": {
+    "reasons": [
+     "ContractError: old release digest differs from cache reference_sha256"
+    ]
+   }
+  },
+  {
+   "name": "failed_load_no_parse",
+   "passed": true,
+   "detail": {
+    "parse_calls": 0
+   }
+  },
+  {
+   "name": "duplicate_ids",
+   "passed": true,
+   "detail": {
+    "both_refused": true
+   }
+  },
+  {
+   "name": "duplicate_query",
+   "passed": true,
+   "detail": {
+    "diamond_fasta": false
+   }
+  },
+  {
+   "name": "empty_sequence",
+   "passed": true,
+   "detail": {
+    "reasons": [
+     "ContractError: new release: record 0 (a) has an empty sequence"
+    ]
+   }
+  },
+  {
+   "name": "diamond_id_ctrl_a",
+   "passed": true,
+   "detail": {
+    "reasons": [
+     "ContractError: new release: record 0: parsed id 'ab\\x01cd' differs from DIAMOND's printed id 'ab'"
+    ]
+   }
+  },
+  {
+   "name": "empty_header",
+   "passed": true,
+   "detail": {
+    "exception": "IndexError"
+   }
+  },
+  {
+   "name": "malformed_metadata",
+   "passed": true,
+   "detail": {
+    "three": true
+   }
+  },
+  {
+   "name": "interrupted_publication",
+   "passed": true,
+   "detail": {
+    "status": "INCOMPLETE",
+    "m8_bytes": 1206
+   }
+  },
+  {
+   "name": "deleted_marker",
+   "passed": true,
+   "detail": {
+    "m8_kept": true
+   }
+  },
+  {
+   "name": "tripwire",
+   "passed": true,
+   "detail": {
+    "removed": [
+     "WP_000003377.1",
+     "ref_copy_0_a"
+    ]
+   }
+  }
+ ],
+ "w1": {
+  "T_index0_s": 3.6518376702442765,
+  "sigma_check_s": 4.586563415825367,
+  "stock_s": 24.124494390562177,
+  "T_U_s": 16.158741315826774,
+  "stages_s": {
+   "load": 1.0083560729399323,
+   "scan": 2.9565890515223145,
+   "query": 0.017542026937007904,
+   "selection": 1.717920608818531,
+   "select": 0.37155475188046694,
+   "halo": 0.0587493721395731,
+   "write": 0.13229046389460564,
+   "build": 0.5476760286837816,
+   "search": 6.52512576803565,
+   "filter": 0.11266501806676388,
+   "publish": 2.511506455950439
+  },
+  "maintained_oracle_s": 17.665511556901038,
+  "next_index_rebuild_s": 3.998302960768342,
+  "operations": {
+   "sigma_calls": 1131018,
+   "entry_hash_calls": 575748,
+   "parse_calls": [],
+   "old_release_parsed": false
+  },
+  "sets": {
+   "delta": 10239,
+   "removed": 9118,
+   "n_rec": 16855
+  },
+  "m8_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+  "tripwire": 0
+ },
+ "outcome": "PASS",
+ "remaining_bottleneck": {
+  "stage": "search",
+  "seconds": 6.52512576803565,
+  "stages_s": {
+   "load": 1.0083560729399323,
+   "scan": 2.9565890515223145,
+   "query": 0.017542026937007904,
+   "selection": 1.717920608818531,
+   "select": 0.37155475188046694,
+   "halo": 0.0587493721395731,
+   "write": 0.13229046389460564,
+   "build": 0.5476760286837816,
+   "search": 6.52512576803565,
+   "filter": 0.11266501806676388,
+   "publish": 2.511506455950439
+  },
+  "statement": "Largest indexed-update stage on this run. Not a speedup claim."
+ }
+}
