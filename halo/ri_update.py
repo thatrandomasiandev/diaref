@@ -46,6 +46,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import contract as C  # noqa: E402
 import fast_update as F  # noqa: E402
 import frontier  # noqa: E402
+import replay_strategy  # noqa: E402
 import ri_format  # noqa: E402
 import update as U  # noqa: E402
 
@@ -182,7 +183,6 @@ def update(*, diamond: Path, old_fasta: Path, index: Path, new_fasta: Path, quer
         with S("select"):
             sel = chosen["delta"] | chosen["n_rec"]
             sel_names = {new[i][0] for i in sel}
-            pos = {e[0]: i for i, e in enumerate(new)}
             letters = sum(len(e[2]) for e in new)
             q_letters = sum(len(q[2]) for q in qrecs)
         with S("halo"):
@@ -216,15 +216,15 @@ def update(*, diamond: Path, old_fasta: Path, index: Path, new_fasta: Path, quer
             for r in discovered:
                 q, s = r.split("\t")[:2]
                 cand[q].add(s)
-            used = {pos[s] for ss in cand.values() for s in ss}
-            used_names = {new[i][0] for i in used}
             qnames = [r[0] for r in qrecs]
-            keep_q = {i for i, q in enumerate(qnames) if cand.get(q)}
         with S("halo"):
-            qh = F.halo(qrecs, keep_q, B, A)
-            rep_idx = sorted(used | F.halo(new, used, B, A))
+            used, keep_q, rep_idx, rq_idx = replay_strategy.k1(
+                new, qrecs, cand, before=B, after=A, k=1,
+            )
+            used_names = {new[i][0] for i in used}
+            # halo() returns neighbors only, which is the count status reports.
+            qh = set(rq_idx) - keep_q
         with S("write"):
-            rq_idx = sorted(keep_q | qh)
             rq = F.write_fasta([qrecs[i] for i in rq_idx], work / "P_q.faa")
             rep_fa = F.write_fasta([new[i] for i in rep_idx], work / "P_rep.faa")
         if rep_idx:
