@@ -1,0 +1,21 @@
+{
+  "label": "REGISTERED_QUALIFICATION",
+  "implementation_commit": "2c8aeb4fe4f59368f7856baaf64982e4e8715e8f",
+  "helper": {
+    "name": "ri_format.capture",
+    "depends_on": "engineering/fast_update.py read_fasta_fast",
+    "identity": "Hashes one captured buffer, writes those bytes to a snapshot whose suffix is path.suffix, and calls the frozen parser on the snapshot."
+  },
+  "sha256": {
+    "halo/ri_format.py": "cf9c2bf1729f591d3a6fcbb04790a75bc0c85ac9b009d3fb2c20f9b71772a167",
+    "halo/ri_update.py": "0dcafa0040feab452d0f38bb3184caba3b437c161a793fd21b9266e5e1183db8",
+    "halo/release_index.py": "96835d7a7155cfe32aac1d4a289dbb1726bbcdd9be777c5591c0190662c3ba25",
+    "halo/contract.py": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
+    "halo/update.py": "b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d",
+    "nrec/nrec.py": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2",
+    "engineering/fast_update.py": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627",
+    "carc/ri/qualify.py": "c08e900c925aa2a7a1925760562d948a06f61088ff90d4cb6b2122bb77c9119c",
+    "carc/ri/PROTOCOL.md": "dd7600b891954fa48083bc6f633d817ad48bdc276229216e585540cd790016f3",
+    "carc/jobs/ri_qualify.sbatch": "ec4fda4fa1f635e8973013e8eb707fc70dccacd9273bfcfbedef6cb7947f71fb"
+  }
+}
