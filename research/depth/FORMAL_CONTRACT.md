@@ -359,7 +359,7 @@ Each construction drops one named premise, keeps the others, and breaks a named 
 **C5. (K) dropped. Breaks RF.** Abstract for output; source-backed for windows.
 - *Construction:* e is the first record of stock block 2 of E_1, so in stock its window before position o(e) is padding. A single-block replay places τ(y) δ there instead, where y is e's file predecessor. The AVX2 fingerprint for a seed within 16 positions of e's start loads from q − 16 (`finger_print.h:71`), so the bytes read differ.
 - Whether the output differs on DIAMOND is not observed; it is baseline B1 of DESIGN §5, which was not run.
-- The same construction shows σ equal but σ^{blk} unequal. N_rec under-invalidates in the multi-block case, which is why M2 adds Cut_0 ∪ Cut_1.
+- The same construction shows σ equal but σ^{blk} unequal. N_rec under-invalidates in the multi-block case. M2 accounts for that by the identity match: e is extra-invalidated when e's window in E_1, or e₀'s window in E_0, straddles a cut.
 
 **C6. Gap note for O1: a stage outside the fingerprint window. No counterexample is known, and none is claimed.** F-loc_w at w = (16, 32) rests on the fingerprint read alone. Suppose some later stage reads more than a = 32 bytes beyond a seed near the end of e, for example an extension that does not stop at the delimiter. Then a change to a neighbor's bytes at distance more than a leaves σ_w(e) equal but changes the bytes read, and the theorem's hypothesis fails at w.
 - Untraced: gapped-filter loads near target ends (`SOURCE_TRACE.md:33`), extension behavior at δ, and seed-index composition.
