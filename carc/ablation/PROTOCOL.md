@@ -1,0 +1,200 @@
+# S0 halo ablation under \(\theta_{nr}\)
+
+This protocol measures whether the qualified update's halos move output rows. It is not a speedup measurement. It does not report a timing result. Walls that `halo.update.update` writes into its own `status.json` are that function's record. This protocol does not use them.
+
+O1 stays open. O8 stays open. The undischarged global-dependency part of O6 stays open. Two matching stock runs are a control for this job. They do not discharge O8. Finite byte equality is not universal exactness. Ranking stays off because every call passes `contract.THETA_NR`. The distance from \(\theta_{nr}\) to DIAMOND's default command is a different measurement and is not this protocol.
+
+`carc/ablation/REGISTERED.json` is not created here. Until that file exists, `qualify.py` exits 2 and writes no `result.json`. A job that exits that way is not a run of this protocol.
+
+The qualified update is `halo/update.py` `update`. The driver rebinds `update.F.halo` in memory for the duration of one call, then restores it. It does not edit `halo/contract.py`, `halo/update.py`, `nrec/nrec.py`, or `engineering/fast_update.py`.
+
+## Configuration
+
+\[
+\theta_{nr} = \texttt{contract.THETA\_NR} = \texttt{THETA} + [\texttt{--no-ranking}]
+\]
+
+`THETA` remains the default parameter of `stock` and `update`. This protocol does not use that default. Every `stock` call and every `update` call passes `theta=contract.THETA_NR` as an explicit argument.
+
+Radii are the qualified pair \((b, a) = (16, 32)\).
+
+The binary is `/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond`, SHA-256 `598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e`.
+
+Pinned file SHA-256, checked before the first search and again after every arm:
+
+| File | SHA-256 |
+|---|---|
+| `halo/contract.py` | `9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab` |
+| `halo/update.py` | `b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d` |
+| `nrec/nrec.py` | `ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2` |
+| `engineering/fast_update.py` | `1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627` |
+
+## Halo
+
+A record is \((\mathrm{id}, \mathrm{header}, s)\). \(H(E, K)\) is `engineering/fast_update.py` `halo(E, K, 16, 32)`.
+
+For each index \(i \in K\), walk \(j = i-1, i-2, \ldots\) while \(j \ge 0\) and the residue-plus-separator total already accepted on that walk is \(< 16\). Accept \(j\), then add \(|s_j| + 1\). Walk \(j = i+1, i+2, \ldots\) the same way with bound \(32\), while \(j < |E|\). \(H(E, K)\) is the set of accepted indices minus \(K\). The focal index is not counted in the walk total. A short record continues the walk into the next record.
+
+An ablated call does not execute this function. It returns \(\emptyset\).
+
+Inside `update`, after \(\mathrm{sel} = \Delta \cup N_{\mathrm{rec}}\) and after the candidate map has been built, the qualified function calls `F.halo` three times, in this order:
+
+1. Discovery reference. `entries` is the new release `new`. `keep` is `sel`. The discovery index is \(\mathrm{sorted}(\mathrm{sel} \cup H_1)\).
+2. Query halo. `entries` is the query records `qrecs`. `keep` is `keep_q = \{ i : \mathrm{cand}(q_i) \ne \emptyset \}\). The replay query index is \(\mathrm{sorted}(\mathrm{keep\_q} \cup H_2)\).
+3. Replay reference. `entries` is `new` again. `keep` is `U`, the index set of candidate subjects. The replay reference index is \(\mathrm{sorted}(U \cup H_3)\).
+
+Calls 1 and 3 receive the same release object. The driver distinguishes them by this order, and accepts a call only when the caller is `halo.update.update` and the objects are those locals. Radii on every accepted call are \(16, 32\). Any other caller, any other objects, or any count other than three, is a rebinding failure.
+
+`check_preconditions` is unchanged and is not skipped by an ablation. Discovery always checks the discovery index's database letters against the full query's letters. Replay checks the replay index's database letters against the replay query index's letters when the replay index is non-empty. A check refuses when database letters are outside \(0 < n \le 2\,000\,000\,000\), query letters are outside \(0 < n < 2\,000\,000\,000\), or database letters are \(\ge 256\,\mathrm{MiB}\).
+
+## Publication
+
+\[
+\mathrm{publish} \iff I \land A \land K \land (\tau = 0) \land \mathrm{completed}
+\]
+
+The update writes `update_output.provisional.m8` before the tripwire can refuse. It renames that file to `update_output.m8` only when it publishes. Otherwise the status is `REFUSED` and the provisional file stays in place when it was written. The driver copies those bytes for every arm: the provisional path when it remains, otherwise the renamed `update_output.m8`. It records `status`, `tripwire`, and `reasons`. A refusal that names `tripwire N` in `reasons` is recorded as tripwire \(N\). A missing body is not \(d = 0\).
+
+## Arms
+
+| Arm | Call 1, discovery reference | Call 2, query halo | Call 3, replay reference |
+|---|---|---|---|
+| U | \(H\) | \(H\) | \(H\) |
+| U-E | \(H\) | \(H\) | \(\emptyset\) |
+| U-Q | \(H\) | \(\emptyset\) | \(H\) |
+| U-EQ | \(H\) | \(\emptyset\) | \(\emptyset\) |
+| U-D | \(\emptyset\) | \(H\) | \(H\) |
+
+Axis E is call 3, the replay reference halo. Axis Q is call 2, the query halo. Call 1, the discovery reference halo, is reported as \(d\) of U-D and is not an input to the axis predicates or to KILL.
+
+U runs first. The off-arms run only after U has passed on that workload.
+
+## Row difference
+
+This definition is fixed before any run.
+
+Let \(L(X)\) be the multiset of non-empty lines of body \(X\). Lines are the file bytes decoded as UTF-8, split on `\n`, with one trailing empty piece from a final newline removed, and with any other empty line removed. A line is the full outfmt text. The fields are the qualified 12 columns: `qseqid`, `sseqid`, `pident`, `length`, `mismatch`, `gapopen`, `qstart`, `qend`, `sstart`, `send`, `evalue`, `bitscore`.
+
+\[
+d(X, Y) = \sum_{\ell} \bigl| m_{L(X)}(\ell) - m_{L(Y)}(\ell) \bigr|
+\]
+
+\(d\) is the cardinality of the multiset symmetric difference of full lines. The stock side of a comparison is F1 of that workload. F1 and F2 are byte-identical before any \(d\) is interpreted.
+
+The excess copies, stock minus arm and arm minus stock, are split as follows. The coordinate key of a line with at least ten columns is
+
+\[
+(\texttt{qseqid}, \texttt{sseqid}, \texttt{qstart}, \texttt{qend}, \texttt{sstart}, \texttt{send}).
+\]
+
+A line with fewer than ten columns has no key. Sort each excess by \((\mathrm{key\ or\ the\ line}, \mathrm{full\ line})\). Walk the stock excess in that order. Pair a stock line with the first still-unpaired arm line that has the same key. Each pair is one value-changed pair: the full lines differ, and the pair accounts for one excess line on each side. Unpaired stock excess lines are missing. Unpaired arm excess lines are extra.
+
+\[
+d(X, Y) = n_{\mathrm{missing}} + n_{\mathrm{extra}} + 2\, n_{\mathrm{value\text{-}changed}}
+\]
+
+Reorder-only: \(L(X) = L(Y)\) as multisets and the sequences of lines differ. Then \(d = 0\), and the three split counts are 0.
+
+\(\nu\) is not an input to the predicates below.
+
+- When \(d > 0\), \(\nu\) is the number of distinct `qseqid` values on a missing line, an extra line, or either line of a value-changed pair.
+- When the comparison is reorder-only, the query block of a `qseqid` is the subsequence of lines with that `qseqid`, and the positions of those lines. The block is reordered when that subsequence differs or those positions differ. \(\nu\) is the number of distinct `qseqid` values with a reordered block.
+- When the sequences are equal, \(\nu = 0\).
+
+Byte equality of arm U is the raw file bytes, including the final newline. It is a separate predicate from \(d\). Equal bytes imply \(d = 0\) and not reorder-only. The axis predicates and KILL use \(d\), including the clause that reorder-only has \(d = 0\).
+
+Up to five example lines may be stored. The counts are the result. The examples are not.
+
+## Predicates
+
+Let \(S_W\) be F1 of workload \(W\), after F1 and F2 have equal bytes. \(d(\mathrm{arm}, W)\) is \(d\) between that arm's copied body and \(S_W\).
+
+For every workload whose arms are interpreted,
+
+\[
+\mathrm{bytes}(U_W) = \mathrm{bytes}(F1_W) = \mathrm{bytes}(F2_W)
+\quad\text{and}\quad
+\tau(U_W) = 0
+\quad\text{and}\quad
+\mathrm{status}(U_W) = \texttt{PUBLISHED}.
+\]
+
+Otherwise the driver outcome is `CORRECTNESS_FAILURE`. It writes `result.json` and stops. It does not start later arms or later workloads.
+
+\[
+\begin{align*}
+\mathrm{LOAD\_BEARING}(E) &\iff d(\mathrm{U\text{-}E}, \mathrm{TE}) > 0 \\
+\mathrm{UNEXERCISED}(E) &\iff d(\mathrm{U\text{-}E}, \mathrm{TE}) = 0 \\
+\mathrm{LOAD\_BEARING}(Q) &\iff d(\mathrm{U\text{-}Q}, \mathrm{TQ}) > 0 \\
+\mathrm{UNEXERCISED}(Q) &\iff d(\mathrm{U\text{-}Q}, \mathrm{TQ}) = 0 \\
+\mathrm{KILL} &\iff d(\mathrm{U\text{-}EQ}, \mathrm{TE}) = 0 \land d(\mathrm{U\text{-}EQ}, \mathrm{TQ}) = 0
+\end{align*}
+\]
+
+KILL is not evaluable when TE is `INPUT_ABSENT`. The result says so. KILL is also not evaluable when TE is `AMBIGUOUS`, when TE or TQ stock is `INVALID`, when either U-EQ body is missing, or when an earlier stop prevented either U-EQ from running. A missing body is not \(d = 0\). \(\nu\) does not change these predicates. Status is recorded beside \(d\) and does not change them.
+
+\(d\) of U-D is reported for each workload whose arms were interpreted. It is not an axis outcome.
+
+On W1, \(d = 0\) for an off-arm is recorded as "not exercised naturally". That sentence is not a failure. \(d > 0\) on W1 is reported as a number. It is not a driver failure and it is not \(\mathrm{LOAD\_BEARING}\).
+
+## Workloads
+
+Releases, for every workload that runs: old `/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_01.fasta.gz` (md5 `5245b19456d9a063b13c46602269bc5f`), new `.../uniprot_sprot_2026_03.fasta.gz` (md5 `bc9d398533e6df582b563c6c03093bd0`).
+
+W1, labelled development. Query `/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa`, md5 prefix `73885735`. The cache is the qualified \(\theta_{nr}\) stock already at `/scratch1/jjt_373/halo-carc/exploratory/ri-14322894/w1/stock/S0.m8`. The driver reads it and does not rebuild it. `cache_meta` has the fields the indexed update requires:
+
+- `binary_sha256`, the production binary
+- `theta`, the object `contract.THETA_NR`
+- `cache_sha256`, SHA-256 of that `S0.m8`
+- `query_sha256`, SHA-256 of the query file
+- `stock_layout`, `contract.check_log` of `S0.log` in that same directory
+- `reference_sha256`, SHA-256 of the old release
+- `reference_n`, \(574627\)
+
+The cache file and `S0.log` stay read-only.
+
+TE, the pilot-1 300-query set. The driver looks under `/scratch1/jjt_373/halo-carc` for an existing file. It accepts a file whose md5 starts with `a703200e`, including `q300.faa` only when that prefix matches, and otherwise a file named `e1_q.faa`. A file that is the W1 query is not a TE candidate. Two accepted files with different bytes are `AMBIGUOUS`. No accepted file is `INPUT_ABSENT`. The walk does not hash the DIAMOND build tree's object files except a basename `e1_q.faa` or `q300.faa`, and it does not hash a recorded path larger than 20 MB unless the basename is `e1_q.faa`. `INPUT_ABSENT` does not download, does not draw a query set, and does not run TE `stock` or TE arms. A found TE query is a different file from W1, so the W1 cache does not bind it. The driver then makes one cache fill: `stock` of the old release against that query, `theta=contract.THETA_NR`, with the same meta fields and `reference_n` \(574627\). That fill is not F1, F2, or an arm.
+
+TQ, the pilot 4c/4e query file. That file is W1's `q1000.faa`. TQ is its own labelled workload. The result records `same_file_as: W1` and `independent_draw: false`. It uses the same cache and the same meta as W1. It is not a second draw, and it is not pilot 4e's subset partition \(A_j, B_j\). The intervention is U-Q on the full file.
+
+F1 and F2, for each workload that actually runs, are two `stock` calls of the new release against that workload's query, each with `theta=contract.THETA_NR`. They are the oracle. The old-release cache is not an oracle. If F1 and F2 differ in output bytes, the workload is `INVALID`. Its arms are not started and are not interpreted. Later workloads still start.
+
+Order is W1, then TE, then TQ. U, then U-E, U-Q, U-EQ, U-D.
+
+## Stop rules
+
+Exit 2 writes no `result.json` and starts no search:
+
+- `carc/ablation/REGISTERED.json` is missing, unreadable, or not a JSON object
+- `HALO_ABLATION` is unset, does not resolve to this clone, or is `/scratch1/jjt_373/halo-carc/checkout`
+- `HALO_ROOT` is not `/scratch1/jjt_373/halo-carc`, or `SLURM_JOB_ID` is unset
+- the output path is not an empty `/scratch1/jjt_373/halo-carc/exploratory/ablation-$SLURM_JOB_ID`
+- the binary argument is not the production path named above
+
+After that directory is accepted, a stop writes `result.json`, keeps the directory, and does not continue:
+
+| Outcome | Condition |
+|---|---|
+| `FROZEN_HASH_MISMATCH` | a pinned file does not have the SHA-256 above, before any search |
+| `PROTECTED_FILE_CHANGED` | a pinned file's bytes change during the run |
+| `PROTOCOL_CHANGED` | `PROTOCOL.md`, `qualify.py`, or `ablation.sbatch` changes during the run |
+| `BINARY_MISSING` / `BINARY_HASH_MISMATCH` | the production binary is missing or its SHA-256 differs |
+| `INPUT_IDENTITY` | a release md5 or the W1 query prefix differs |
+| `CACHE_ABSENT` / `CACHE_LAYOUT` | the qualified W1 `S0.m8` or `S0.log` is missing, or `check_log` / `verify_facts` refuses the log |
+| `CACHE_CHANGED` | that cache or log changes during the run |
+| `REBINDING_FAILURE` | an arm does not make exactly the three calls above; the directory is kept |
+| `CORRECTNESS_FAILURE` | arm U is not byte-equal to stock, tripwire is not 0, or status is not `PUBLISHED` |
+| `EXECUTION_FAILURE` | `stock` or `update` raises outside the update's own refusal path |
+| `ROW_DIFFERENCE` | the split does not sum to \(d\), or equal bytes produce \(d \ne 0\) |
+
+`INVALID` stock does not use those outcomes. The workload is marked `INVALID` and left uninterpreted. `INPUT_ABSENT` and `AMBIGUOUS` do not run TE arms and do not stop TQ.
+
+Exit 0 means the driver finished under these rules. `KILL`, `LOAD_BEARING`, `UNEXERCISED`, `INPUT_ABSENT`, and "not exercised naturally" are results inside that exit. They are not softened.
+
+## Resources
+
+One job: account `biyik_1165`, partition `main`, constraint `epyc-7513`, 8 CPUs, 16 GB, `01:30:00`. Logs are `/scratch1/jjt_373/halo-carc/logs/ablation-%j`. The job sources this clone's `carc/env.sh` for modules, then sets `HALO_CHECKOUT` to the clone. The interpreter is `python3 -I`.
+
+## What a finished result does not decide
+
+It does not decide O1, O8, or the undischarged global-dependency part of O6. It does not decide a speedup. W1 is development data. TQ repeats W1's query file under a second label. TE, when present, is the pilot-1 query file on this cross-release update, not a replay of pilot 1's single-release arm B.

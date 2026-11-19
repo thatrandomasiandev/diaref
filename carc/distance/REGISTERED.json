@@ -1,0 +1,34 @@
+{
+  "label": "REGISTERED_DISTANCE",
+  "registration_parent": "8b84162de4044b78d29be7405d4194f87146b2a3",
+  "not_a_speedup": true,
+  "timing_claim": false,
+  "pass_fail": false,
+  "seed": null,
+  "sha256": {
+    "carc/distance/PROTOCOL.md": "7d5725fe0713e31ad1f7e113914e36f31c1c432fa7461063d8a5730d08522213",
+    "carc/distance/qualify.py": "f779642e5d5f5b3e72d9c80add40e26d2bd9477e52045680b2de4a61cd929392",
+    "carc/distance/distance.sbatch": "911bfe98142630b1fd5c041914925b0cb90a46cd9fa398a6f124d5341e2ae4be"
+  },
+  "binary_sha256": "598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e",
+  "database_md5": "bc9d398533e6df582b563c6c03093bd0",
+  "w1_query_md5": "73885735a402007a416ddcc7ef8b694a",
+  "workloads": {
+    "W1": "q1000.faa against Swiss-Prot 2026_03",
+    "TE": "existing e1_q.faa or md5 prefix a703200e, else INPUT_ABSENT"
+  },
+  "chain": ["theta_nr", "theta_nr_25", "theta_25", "theta_def"],
+  "argv": {
+    "makedb": ["makedb", "--in", "/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_03.fasta.gz", "--db", "$DB", "--threads", "8"],
+    "theta_nr": ["blastp", "--db", "$DB", "--query", "$QUERY", "--out", "$OUT", "--tmpdir", "$TMP", "--min-score", "40", "-k", "0", "--motif-masking", "0", "-b", "2.0", "--comp-based-stats", "1", "--threads", "2", "--outfmt", "6", "qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore", "--no-ranking"],
+    "theta_nr_25": ["blastp", "--db", "$DB", "--query", "$QUERY", "--out", "$OUT", "--tmpdir", "$TMP", "--min-score", "40", "-k", "25", "--motif-masking", "0", "-b", "2.0", "--comp-based-stats", "1", "--threads", "2", "--outfmt", "6", "qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore", "--no-ranking"],
+    "theta_25": ["blastp", "--db", "$DB", "--query", "$QUERY", "--out", "$OUT", "--tmpdir", "$TMP", "--min-score", "40", "-k", "25", "--motif-masking", "0", "-b", "2.0", "--comp-based-stats", "1", "--threads", "2", "--outfmt", "6", "qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"],
+    "theta_def": ["blastp", "--db", "$DB", "--query", "$QUERY", "--out", "$OUT", "--tmpdir", "$TMP", "--threads", "2", "--outfmt", "6", "qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"]
+  },
+  "equations": {
+    "delta": "multiset symmetric difference of full m8 lines, split into missing, extra, value-changed, and reorder-only",
+    "phi": "fraction of queries whose ordered row tuple differs",
+    "prefix": "for theta_nr versus theta_nr_25, each query's rows equal the first 25 rows of theta_nr, or the whole list if shorter; count the failures"
+  },
+  "open": ["O1", "O8", "O6_global_dependency"]
+}
