@@ -6,8 +6,8 @@
   "pass_fail": false,
   "seed": null,
   "sha256": {
-    "carc/distance/PROTOCOL.md": "7d5725fe0713e31ad1f7e113914e36f31c1c432fa7461063d8a5730d08522213",
-    "carc/distance/qualify.py": "f779642e5d5f5b3e72d9c80add40e26d2bd9477e52045680b2de4a61cd929392",
+    "carc/distance/PROTOCOL.md": "96fa2a1a387f6a4aebea719aae14a877fede882009550a5acaa9df71c9620089",
+    "carc/distance/qualify.py": "81434dc389d079f8508033f8d3900065779f9a0d8c102b1e452b6d27762de812",
     "carc/distance/distance.sbatch": "911bfe98142630b1fd5c041914925b0cb90a46cd9fa398a6f124d5341e2ae4be"
   },
   "binary_sha256": "598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e",
@@ -15,7 +15,7 @@
   "w1_query_md5": "73885735a402007a416ddcc7ef8b694a",
   "workloads": {
     "W1": "q1000.faa against Swiss-Prot 2026_03",
-    "TE": "existing e1_q.faa or md5 prefix a703200e, else INPUT_ABSENT"
+    "TE": "/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot1_halo/work/q300.faa, m_TE a703200e3967517b57f8f7469bb1bd8c; h_TE is computed in the job"
   },
   "chain": ["theta_nr", "theta_nr_25", "theta_25", "theta_def"],
   "argv": {

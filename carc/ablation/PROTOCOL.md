@@ -131,7 +131,7 @@ Otherwise the driver outcome is `CORRECTNESS_FAILURE`. It writes `result.json` a
 \end{align*}
 \]
 
-KILL is not evaluable when TE is `INPUT_ABSENT`. The result says so. KILL is also not evaluable when TE is `AMBIGUOUS`, when TE or TQ stock is `INVALID`, when either U-EQ body is missing, or when an earlier stop prevented either U-EQ from running. A missing body is not \(d = 0\). \(\nu\) does not change these predicates. Status is recorded beside \(d\) and does not change them.
+KILL is not evaluable when `INVALID_INPUT` stops the job before TE or TQ runs. KILL is also not evaluable when TE or TQ stock is `INVALID`, when either U-EQ body is missing, or when an earlier stop prevented either U-EQ from running. A missing body is not \(d = 0\). \(\nu\) does not change these predicates. Status is recorded beside \(d\) and does not change them.
 
 \(d\) of U-D is reported for each workload whose arms were interpreted. It is not an axis outcome.
 
@@ -141,7 +141,7 @@ On W1, \(d = 0\) for an off-arm is recorded as "not exercised naturally". That s
 
 Releases, for every workload that runs: old `/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_01.fasta.gz` (md5 `5245b19456d9a063b13c46602269bc5f`), new `.../uniprot_sprot_2026_03.fasta.gz` (md5 `bc9d398533e6df582b563c6c03093bd0`).
 
-W1, labelled development. Query `/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa`, md5 prefix `73885735`. The cache is the qualified \(\theta_{nr}\) stock already at `/scratch1/jjt_373/halo-carc/exploratory/ri-14322894/w1/stock/S0.m8`. The driver reads it and does not rebuild it. `cache_meta` has the fields the indexed update requires:
+W1, labelled development. Query `/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa`, md5 `73885735a402007a416ddcc7ef8b694a`. The cache is the qualified \(\theta_{nr}\) stock already at `/scratch1/jjt_373/halo-carc/exploratory/ri-14322894/w1/stock/S0.m8`. The driver reads it and does not rebuild it. `cache_meta` has the fields the indexed update requires:
 
 - `binary_sha256`, the production binary
 - `theta`, the object `contract.THETA_NR`
@@ -153,9 +153,9 @@ W1, labelled development. Query `/scratch1/jjt_373/halo-carc/transfer_20261116/f
 
 The cache file and `S0.log` stay read-only.
 
-TE, the pilot-1 300-query set. The driver looks under `/scratch1/jjt_373/halo-carc` for an existing file. It accepts a file whose md5 starts with `a703200e`, including `q300.faa` only when that prefix matches, and otherwise a file named `e1_q.faa`. A file that is the W1 query is not a TE candidate. Two accepted files with different bytes are `AMBIGUOUS`. No accepted file is `INPUT_ABSENT`. The walk does not hash the DIAMOND build tree's object files except a basename `e1_q.faa` or `q300.faa`, and it does not hash a recorded path larger than 20 MB unless the basename is `e1_q.faa`. `INPUT_ABSENT` does not download, does not draw a query set, and does not run TE `stock` or TE arms. A found TE query is a different file from W1, so the W1 cache does not bind it. The driver then makes one cache fill: `stock` of the old release against that query, `theta=contract.THETA_NR`, with the same meta fields and `reference_n` \(574627\). That fill is not F1, F2, or an arm.
+TE is one path. `pilots/pilot1_halo/halo_pilot1.py` wrote `work/q300.faa`, and `pilots/pilot1_halo/results/pilot1.json` records its md5 `a703200e3967517b57f8f7469bb1bd8c`. That is the file this protocol runs. v1's `e1_q.faa` md5 `3e5efa5cbd22b83c5533d5c0bec6f9e9` is a different file and is not accepted. The CARC path is `/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot1_halo/work/q300.faa`. The committed record has no SHA-256. Before any search the driver requires that path to exist and its md5 to equal those 32 hex digits, then logs SHA-256 of the same bytes. A missing file or an md5 mismatch is `INVALID_INPUT`. The driver does not walk, does not accept another name, and does not draw a query set. The W1 cache does not bind TE. The driver then makes one cache fill: `stock` of the old release against that query, `theta=contract.THETA_NR`, with the same meta fields and `reference_n` \(574627\). That fill is not F1, F2, or an arm.
 
-TQ, the pilot 4c/4e query file. That file is W1's `q1000.faa`. TQ is its own labelled workload. The result records `same_file_as: W1` and `independent_draw: false`. It uses the same cache and the same meta as W1. It is not a second draw, and it is not pilot 4e's subset partition \(A_j, B_j\). The intervention is U-Q on the full file.
+TQ is one path, the same file as W1: `/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa`, md5 `73885735a402007a416ddcc7ef8b694a` (`pilots/pilot4b_two_axis/results/pilot4b.json`). The committed record has no SHA-256. Before any search the driver requires that md5 and logs SHA-256 of those bytes. A mismatch is `INVALID_INPUT`. TQ is its own labelled workload. The result records `same_file_as: W1` and `independent_draw: false`. It uses the same cache and the same meta as W1. It is not a second draw, and it is not pilot 4e's subset partition \(A_j, B_j\). The intervention is U-Q on the full file.
 
 F1 and F2, for each workload that actually runs, are two `stock` calls of the new release against that workload's query, each with `theta=contract.THETA_NR`. They are the oracle. The old-release cache is not an oracle. If F1 and F2 differ in output bytes, the workload is `INVALID`. Its arms are not started and are not interpreted. Later workloads still start.
 
@@ -179,7 +179,8 @@ After that directory is accepted, a stop writes `result.json`, keeps the directo
 | `PROTECTED_FILE_CHANGED` | a pinned file's bytes change during the run |
 | `PROTOCOL_CHANGED` | `PROTOCOL.md`, `qualify.py`, or `ablation.sbatch` changes during the run |
 | `BINARY_MISSING` / `BINARY_HASH_MISMATCH` | the production binary is missing or its SHA-256 differs |
-| `INPUT_IDENTITY` | a release md5 or the W1 query prefix differs |
+| `INPUT_IDENTITY` | a release md5 differs |
+| `INVALID_INPUT` | TE or TQ is missing, unreadable, or its md5 is not the 32 hex digits named above. No search starts |
 | `CACHE_ABSENT` / `CACHE_LAYOUT` | the qualified W1 `S0.m8` or `S0.log` is missing, or `check_log` / `verify_facts` refuses the log |
 | `CACHE_CHANGED` | that cache or log changes during the run |
 | `REBINDING_FAILURE` | an arm does not make exactly the three calls above; the directory is kept |
@@ -187,9 +188,9 @@ After that directory is accepted, a stop writes `result.json`, keeps the directo
 | `EXECUTION_FAILURE` | `stock` or `update` raises outside the update's own refusal path |
 | `ROW_DIFFERENCE` | the split does not sum to \(d\), or equal bytes produce \(d \ne 0\) |
 
-`INVALID` stock does not use those outcomes. The workload is marked `INVALID` and left uninterpreted. `INPUT_ABSENT` and `AMBIGUOUS` do not run TE arms and do not stop TQ.
+`INVALID` stock does not use those outcomes. The workload is marked `INVALID` and left uninterpreted. `INVALID_INPUT` stops before any search.
 
-Exit 0 means the driver finished under these rules. `KILL`, `LOAD_BEARING`, `UNEXERCISED`, `INPUT_ABSENT`, and "not exercised naturally" are results inside that exit. They are not softened.
+Exit 0 means the driver finished under these rules. `KILL`, `LOAD_BEARING`, `UNEXERCISED`, and "not exercised naturally" are results inside that exit. They are not softened.
 
 ## Resources
 
@@ -197,4 +198,4 @@ One job: account `biyik_1165`, partition `main`, constraint `epyc-7513`, 8 CPUs,
 
 ## What a finished result does not decide
 
-It does not decide O1, O8, or the undischarged global-dependency part of O6. It does not decide a speedup. W1 is development data. TQ repeats W1's query file under a second label. TE, when present, is the pilot-1 query file on this cross-release update, not a replay of pilot 1's single-release arm B.
+It does not decide O1, O8, or the undischarged global-dependency part of O6. It does not decide a speedup. W1 is development data. TQ repeats W1's query file under a second label. TE is the pilot-1 `q300.faa` on this cross-release update, not a replay of pilot 1's single-release arm B. `INVALID_INPUT` means that file was not at the named path with the recorded md5.

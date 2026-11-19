@@ -4,10 +4,10 @@
   "not_a_speedup": true,
   "timing_claim": false,
   "seed": null,
-  "seed_note": "No draw. The pilot-1 seed 20261017 is not reused. TE is an existing file or INPUT_ABSENT.",
+  "seed_note": "No draw. TE is q300.faa at the named path. TQ is q1000.faa at the named path.",
   "sha256": {
-    "carc/ablation/PROTOCOL.md": "8d7f7e8585af6443c9e91de6b7692969ff31297cef1ead4ecc8a6ce01781024b",
-    "carc/ablation/qualify.py": "68140364cebebdaf90a98f2ff141c469bc11b5da9bc935be06f48802b6b62496",
+    "carc/ablation/PROTOCOL.md": "6f97693ad2334973d097e5ab6a91657cf0b7ff043a42255a69f84a83d5da19b6",
+    "carc/ablation/qualify.py": "5812e41a8801fbe596870aff7954763dda9ac7470024da92dd35a7c3dbdbf9fa",
     "carc/ablation/ablation.sbatch": "e40699e6f73c4a292266f31c8b348c042b3d63b95da3f525311b42431b907c72"
   },
   "frozen_sha256": {
@@ -29,8 +29,17 @@
   "call_order": ["discovery_reference", "query", "replay_reference"],
   "workloads": {
     "W1": "q1000.faa md5 prefix 73885735, development, Swiss-Prot 2026_01 to 2026_03",
-    "TE": "existing e1_q.faa or md5 prefix a703200e, else INPUT_ABSENT",
-    "TQ": "same file as W1, labelled SAME_FILE_AS_W1"
+    "TE": {
+      "path": "/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot1_halo/work/q300.faa",
+      "md5": "a703200e3967517b57f8f7469bb1bd8c",
+      "sha256": "computed in the job before any search"
+    },
+    "TQ": {
+      "path": "/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa",
+      "md5": "73885735a402007a416ddcc7ef8b694a",
+      "sha256": "computed in the job before any search",
+      "same_file_as": "W1"
+    }
   },
   "equations": {
     "d": "multiset symmetric difference of full m8 lines, split into missing, extra, value-changed, and reorder-only",
@@ -39,7 +48,7 @@
     "LOAD_BEARING_E": "d of U-E on TE > 0",
     "LOAD_BEARING_Q": "d of U-Q on TQ > 0",
     "UNEXERCISED": "the corresponding targeted d is 0",
-    "KILL": "d of U-EQ on TE is 0 and d of U-EQ on TQ is 0; not evaluable if TE is INPUT_ABSENT"
+    "KILL": "d of U-EQ on TE is 0 and d of U-EQ on TQ is 0; not evaluable if INVALID_INPUT stops the job"
   },
   "open": ["O1", "O8", "O6_global_dependency"]
 }

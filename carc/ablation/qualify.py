@@ -29,8 +29,11 @@ CACHE_M8 = HALO_ROOT / "exploratory/ri-14322894/w1/stock/S0.m8"
 CACHE_LOG = HALO_ROOT / "exploratory/ri-14322894/w1/stock/S0.log"
 OLD_MD5 = "5245b19456d9a063b13c46602269bc5f"
 NEW_MD5 = "bc9d398533e6df582b563c6c03093bd0"
-W1_MD5_PREFIX = "73885735"
-TE_MD5_PREFIX = "a703200e"
+W1_MD5 = "73885735a402007a416ddcc7ef8b694a"
+TQ_QUERY = W1_QUERY
+TQ_MD5 = W1_MD5
+TE_QUERY = HALO_ROOT / "transfer_20261116/files/pilots/pilot1_halo/work/q300.faa"
+TE_MD5 = "a703200e3967517b57f8f7469bb1bd8c"
 REFERENCE_N = 574627
 FROZEN = {
     "halo/contract.py": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
@@ -55,9 +58,6 @@ STATUS_FIELDS = (
     "dropped_halo_or_nonA_rows", "delta", "n_rec", "n_raw", "candidate_pairs",
     "sizes", "output", "output_sha256",
 )
-TEXT_SUFFIXES = {".json", ".md", ".txt", ".log"}
-MAX_TEXT = 2_000_000
-MAX_RECORDED_FASTA = 20_000_000
 OPEN = {"O1": "open", "O8": "open", "O6": "global dependency undischarged"}
 
 
@@ -446,133 +446,18 @@ def run_stock(update, contract, binary, database, query, dest: Path):
     return out.read_bytes(), info
 
 
-def under(root: Path, path: Path) -> bool:
+def bind_targeted(path: Path, md5_hex: str) -> dict:
+    """One named path. No walk and no substitute."""
+    if not path.is_file():
+        raise Stop("INVALID_INPUT", f"missing {path}")
     try:
-        path.resolve().relative_to(root.resolve())
-    except (OSError, ValueError):
-        return False
-    return True
-
-
-def find_te(skip: Path, w1_sha: str) -> dict:
-    """Existing pilot-1 file only. No download and no new draw."""
-    named = []
-    q300 = []
-    extracted = []
-    records_with_prefix = 0
-    skip_resolved = skip.resolve()
-    for dirpath, dirnames, filenames in os.walk(HALO_ROOT, followlinks=False):
-        current = Path(dirpath)
-        if not under(HALO_ROOT, current):
-            dirnames.clear()
-            continue
-        if current.resolve() == skip_resolved or skip_resolved in current.resolve().parents:
-            dirnames.clear()
-            continue
-        dirnames[:] = sorted(name for name in dirnames if name != ".git" and not _skipped(current / name, skip_resolved))
-        for name in sorted(filenames):
-            path = current / name
-            if name == "e1_q.faa":
-                named.append(path)
-            elif name == "q300.faa":
-                q300.append(path)
-            elif path.suffix.lower() in TEXT_SUFFIXES:
-                matched, paths = paths_in_record(path)
-                if matched:
-                    records_with_prefix += 1
-                    extracted.extend(paths)
-    candidates = []
-    seen = set()
-    for path in named + q300 + extracted:
-        try:
-            resolved = path.resolve()
-        except OSError:
-            continue
-        if resolved in seen or not resolved.is_file() or not under(HALO_ROOT, resolved):
-            continue
-        if resolved == skip_resolved or skip_resolved in resolved.parents:
-            continue
-        seen.add(resolved)
-        size = resolved.stat().st_size
-        by_name = resolved.name in ("e1_q.faa", "q300.faa")
-        if not by_name and size > MAX_RECORDED_FASTA:
-            continue
-        if resolved.name != "e1_q.faa" and not by_name and resolved.suffix.lower() not in (".faa", ".gz"):
-            continue
-        digest = md5_file(resolved)
-        candidates.append({
-            "path": str(resolved),
-            "name": resolved.name,
-            "md5": digest,
-            "sha256": sha256_file(resolved),
-            "prefix_match": digest.startswith(TE_MD5_PREFIX),
-        })
-    rejected = [item for item in candidates if item["sha256"] == w1_sha]
-    kept = [item for item in candidates if item["sha256"] != w1_sha]
-    prefix_hits = [item for item in kept if item["prefix_match"]]
-    chosen, state, via = choose_te(prefix_hits, [item for item in kept if item["name"] == "e1_q.faa"])
-    found = {
-        "state": state,
-        "via": via,
-        "rejected_same_as_W1": [item["path"] for item in rejected],
-        "record_files_with_prefix": records_with_prefix,
-    }
-    if chosen is None:
-        pool = prefix_hits if prefix_hits else [item for item in kept if item["name"] == "e1_q.faa"]
-        found["alternates"] = [item["path"] for item in pool[:20]]
-        return found
-    found.update({
-        "path": chosen["path"],
-        "md5": chosen["md5"],
-        "sha256": chosen["sha256"],
-        "md5_prefix_match": chosen["prefix_match"],
-    })
-    return found
-
-
-def _skipped(path: Path, skip_resolved: Path) -> bool:
-    try:
-        resolved = path.resolve()
-    except OSError:
-        return True
-    return resolved == skip_resolved or skip_resolved in resolved.parents
-
-
-def paths_in_record(path: Path) -> tuple[bool, list]:
-    try:
-        if path.stat().st_size > MAX_TEXT:
-            return False, []
-        text = path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return False, []
-    if TE_MD5_PREFIX not in text:
-        return False, []
-    found = [
-        path.parent / "q300.faa",
-        path.parent / "e1_q.faa",
-        path.parent.parent / "work" / "q300.faa",
-        path.parent.parent / "work" / "e1_q.faa",
-    ]
-    for match in re.finditer(r"/scratch1/jjt_373/halo-carc/[^\s\"']+", text):
-        found.append(Path(match.group(0).rstrip(".,)")))
-    return True, found
-
-
-def choose_te(prefix_hits: list, named: list):
-    prefix_shas = {item["sha256"] for item in prefix_hits}
-    if len(prefix_shas) > 1:
-        return None, "AMBIGUOUS", "recorded_md5"
-    if len(prefix_shas) == 1:
-        chosen = sorted(prefix_hits, key=lambda item: item["path"])[0]
-        return chosen, "FOUND", "recorded_md5"
-    named_kept = [item for item in named if item["name"] == "e1_q.faa"]
-    named_shas = {item["sha256"] for item in named_kept}
-    if len(named_shas) > 1:
-        return None, "AMBIGUOUS", "e1_q.faa"
-    if len(named_shas) == 1:
-        chosen = sorted(named_kept, key=lambda item: item["path"])[0]
-        return chosen, "FOUND", "e1_q.faa"
-    return None, "INPUT_ABSENT", None
+        got_md5 = md5_file(path)
+        got_sha = sha256_file(path)
+    except OSError as exc:
+        raise Stop("INVALID_INPUT", f"unreadable {path}: {exc}") from exc
+    if got_md5 != md5_hex:
+        raise Stop("INVALID_INPUT", f"{path} md5 {got_md5}")
+    return {"path": str(path), "md5": got_md5, "sha256": got_sha}
 
 
 def blank_workload(name: str, query: Path | None, label: str) -> dict:
@@ -871,11 +756,6 @@ def require_identities() -> str:
         got = md5_file(path)
         if got != digest:
             raise Stop("INPUT_IDENTITY", f"{label} md5 {got}")
-    if not W1_QUERY.is_file():
-        raise Stop("INPUT_IDENTITY", f"W1 query missing: {W1_QUERY}")
-    query_md5 = md5_file(W1_QUERY)
-    if not query_md5.startswith(W1_MD5_PREFIX):
-        raise Stop("INPUT_IDENTITY", f"W1 query md5 {query_md5}")
     return sha256_file(OLD_FA)
 
 
@@ -927,15 +807,21 @@ def main() -> int:
             raise Stop("BINARY_HASH_MISMATCH", binary_sha)
         old_sha = require_identities()
         doc["old_sha256"] = old_sha
-        doc["input_md5"] = {"old": OLD_MD5, "new": NEW_MD5, "W1_query": md5_file(W1_QUERY)}
-        doc["te_input"] = find_te(out, sha256_file(W1_QUERY))
-        te_state = doc["te_input"]["state"]
-        te = blank_workload("TE", Path(doc["te_input"]["path"]) if te_state == "FOUND" else None, "targeted")
-        te["input"] = te_state
-        te["same_file_as_W1"] = False
+        doc["te_input"] = bind_targeted(TE_QUERY, TE_MD5)
+        doc["tq_input"] = bind_targeted(TQ_QUERY, TQ_MD5)
+        doc["input_md5"] = {
+            "old": OLD_MD5,
+            "new": NEW_MD5,
+            "W1_query": doc["tq_input"]["md5"],
+            "TE": doc["te_input"]["md5"],
+        }
+        doc["input_sha256"] = {"TE": doc["te_input"]["sha256"], "TQ": doc["tq_input"]["sha256"]}
+        te = blank_workload("TE", TE_QUERY, "targeted")
+        te["input"] = "PINNED"
+        te["same_file_as_W1"] = doc["te_input"]["sha256"] == doc["tq_input"]["sha256"]
         doc["workloads"]["TE"] = te
-        tq = blank_workload("TQ", W1_QUERY, "targeted")
-        tq["input"] = "PRESENT"
+        tq = blank_workload("TQ", TQ_QUERY, "targeted")
+        tq["input"] = "PINNED"
         tq["same_file_as"] = "W1"
         tq["independent_draw"] = False
         tq["same_bytes_as_W1"] = True
@@ -959,11 +845,10 @@ def main() -> int:
         run_workload(doc, "W1", W1_QUERY, "development", CACHE_M8, w1_meta, binary, contract, update, original, old_sha)
         save()
 
-        if te_state == "FOUND":
-            run_workload(
-                doc, "TE", Path(doc["te_input"]["path"]), "targeted",
-                None, None, binary, contract, update, original, old_sha,
-            )
+        run_workload(
+            doc, "TE", TE_QUERY, "targeted",
+            None, None, binary, contract, update, original, old_sha,
+        )
         save()
 
         run_workload(doc, "TQ", W1_QUERY, "targeted", CACHE_M8, w1_meta, binary, contract, update, original, old_sha)

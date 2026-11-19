@@ -4,7 +4,8 @@
 Exit 2 with no result.json: missing or unreadable REGISTERED.json, the shared
 checkout, a missing job id, or an output directory that is not a fresh
 exploratory/distance-$SLURM_JOB_ID. Exit 2 with result.json and no DIAMOND:
-registration hash mismatch or a binary, database, or W1 identity mismatch.
+registration hash mismatch, a binary, database, or W1 identity mismatch, or
+outcome INVALID_INPUT when p_TE is missing, unreadable, or its md5 is not m_TE.
 Exit 0: the measurements were written. Exit 1: an uncaught exception after
 those refusals.
 """
@@ -35,10 +36,8 @@ DB_FASTA = Path("/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_03.fasta.
 DB_MD5 = "bc9d398533e6df582b563c6c03093bd0"
 W1_QUERY = Path("/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa")
 W1_MD5 = "73885735a402007a416ddcc7ef8b694a"
-TE_MD5_PREFIX = "a703200e"
-TE_HASH_MAX = 5_000_000
-TE_NAMED_HASH_MAX = 50_000_000
-SKIP_DIR_NAMES = {".git", "diamond-src", "diamond-build"}
+TE_QUERY = Path("/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot1_halo/work/q300.faa")
+TE_MD5 = "a703200e3967517b57f8f7469bb1bd8c"
 REGISTERED_FILES = (
     "carc/distance/PROTOCOL.md",
     "carc/distance/qualify.py",
@@ -357,71 +356,25 @@ def run_diamond(binary: Path, argv: list[str], log_path: Path) -> dict:
     return record
 
 
-def te_candidate(path: Path) -> dict | None:
+def pin_te() -> dict:
+    """Read p_TE once. Require md5 of those bytes, then SHA-256 the same bytes."""
+    record: dict = {"problem": None, "md5": None, "sha256": None}
     try:
-        if not path.is_file():
-            return None
-        size = path.stat().st_size
+        payload = TE_QUERY.read_bytes()
+    except FileNotFoundError:
+        record["problem"] = "missing"
+        return record
     except OSError as exc:
-        return {"error": f"{path}: {exc}"}
-    named = path.name == "e1_q.faa"
-    hashable = path.name.endswith((".faa", ".fasta", ".faa.gz", ".fasta.gz")) and size <= TE_HASH_MAX
-    if not named and not hashable:
-        return None
-    digest = None
-    if size <= TE_NAMED_HASH_MAX or hashable:
-        try:
-            digest = md5_file(path)
-        except OSError as exc:
-            return {"error": f"{path}: {exc}"}
-    if named or (digest is not None and digest.startswith(TE_MD5_PREFIX)):
-        try:
-            resolved = str(path.resolve())
-        except OSError:
-            resolved = str(path)
-        return {
-            "path": resolved,
-            "name": path.name,
-            "size": size,
-            "md5": digest,
-            "by_name": named,
-            "by_md5": bool(digest and digest.startswith(TE_MD5_PREFIX)),
-        }
-    return None
-
-
-def find_te(root: Path) -> dict:
-    if not root.is_dir():
-        return {"status": "INPUT_ABSENT", "reason": "halo root is not a directory", "candidates": []}
-    build = root / "build"
-    found: dict[str, dict] = {}
-    errors: list[str] = []
-    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
-        current = Path(dirpath)
-        try:
-            if current.resolve() == build.resolve():
-                dirnames[:] = []
-                continue
-        except OSError:
-            dirnames[:] = []
-            continue
-        dirnames[:] = [name for name in dirnames if name not in SKIP_DIR_NAMES]
-        for name in filenames:
-            item = te_candidate(current / name)
-            if item is None:
-                continue
-            if "error" in item:
-                errors.append(item["error"])
-                continue
-            found.setdefault(item["path"], item)
-    candidates = [found[key] for key in sorted(found)]
-    if not candidates:
-        status = "INPUT_ABSENT"
-    elif len(candidates) == 1:
-        status = "PRESENT"
-    else:
-        status = "AMBIGUOUS"
-    return {"status": status, "candidates": candidates, "walk_errors": errors}
+        record["problem"] = "unreadable"
+        record["error"] = f"{type(exc).__name__}: {exc}"
+        return record
+    digest = hashlib.md5(payload).hexdigest()
+    record["md5"] = digest
+    if digest != TE_MD5:
+        record["problem"] = "md5"
+        return record
+    record["sha256"] = hashlib.sha256(payload).hexdigest()
+    return record
 
 
 def contract_record() -> dict:
@@ -614,19 +567,27 @@ def main() -> int:
     doc["identities"] = identity(binary)
     if doc["identities"]["problems"]:
         doc["outcome"] = "IDENTITY_MISMATCH"
-        doc["te_search"] = find_te(Path(HALO_ROOT))
         write_json(out / "result.json", doc)
         print("identity mismatch: " + ", ".join(doc["identities"]["problems"]), file=sys.stderr)
         return 2
-    doc["te_search"] = find_te(Path(HALO_ROOT))
-    workloads = [("W1", W1_QUERY)]
-    te_status = doc["te_search"]["status"]
-    if te_status == "PRESENT":
-        workloads.append(("TE", Path(doc["te_search"]["candidates"][0]["path"])))
+    te_pin = pin_te()
+    doc["p_TE"] = str(TE_QUERY)
+    doc["m_TE"] = TE_MD5
+    if te_pin["problem"] is not None:
+        doc["outcome"] = "INVALID_INPUT"
+        doc["te_problem"] = te_pin["problem"]
+        if te_pin["md5"] is not None:
+            doc["te_observed_md5"] = te_pin["md5"]
+        if te_pin.get("error"):
+            doc["te_error"] = te_pin["error"]
+        write_json(out / "result.json", doc)
+        print("INVALID_INPUT " + te_pin["problem"], file=sys.stderr)
+        return 2
+    doc["h_TE"] = te_pin["sha256"]
+    workloads = [("W1", W1_QUERY), ("TE", TE_QUERY)]
     argv_doc = {
         "binary": str(binary),
         "workloads": {name: instantiated_argv(query, out / name) for name, query in workloads},
-        "te_status": te_status,
     }
     write_json(out / "argv.json", argv_doc)
     doc["argv_json"] = "argv.json"
@@ -634,8 +595,6 @@ def main() -> int:
     try:
         for name, query in workloads:
             measure_workload(name, query, binary, out, doc)
-        if te_status != "PRESENT":
-            doc["workloads"]["TE"] = {"status": te_status, "candidates": doc["te_search"]["candidates"]}
         doc["outcome"] = "measured"
         write_json(out / "result.json", doc)
     except Exception:
@@ -648,7 +607,7 @@ def main() -> int:
             return 1
         print(doc["error"], file=sys.stderr)
         return 1
-    print("measured", te_status)
+    print("measured")
     return 0
 
 
