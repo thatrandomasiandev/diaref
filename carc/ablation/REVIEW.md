@@ -48,3 +48,62 @@ O1 stays open. O8 stays open: two matching stock runs are this job's control. Th
 Registration is not blocked by this directory.
 
 Blocking findings: 0
+
+## Registration integrity at 609d0bf
+
+Checked only the tree at `609d0bf`. Both registration files were read from that commit. Repeated keys were counted by walking every object in the file text, including nested objects. A second count used `object_pairs_hook` on the raw pairs, before a dict could keep the last value. The two counts agree.
+
+| File | Duplicate keys |
+|---|---|
+| `carc/ablation/REGISTERED.json` | 0 |
+| `carc/distance/REGISTERED.json` | 0 |
+
+Each path below is a key of that file's `sha256` object. The blob digest is `git show 609d0bf:f | shasum -a 256`.
+
+| Path | Registered | Blob at `609d0bf` | Result |
+|---|---|---|---|
+| `carc/ablation/PROTOCOL.md` | `6f97693ad2334973d097e5ab6a91657cf0b7ff043a42255a69f84a83d5da19b6` | `6f97693ad2334973d097e5ab6a91657cf0b7ff043a42255a69f84a83d5da19b6` | pass |
+| `carc/ablation/qualify.py` | `5812e41a8801fbe596870aff7954763dda9ac7470024da92dd35a7c3dbdbf9fa` | `5812e41a8801fbe596870aff7954763dda9ac7470024da92dd35a7c3dbdbf9fa` | pass |
+| `carc/ablation/ablation.sbatch` | `e40699e6f73c4a292266f31c8b348c042b3d63b95da3f525311b42431b907c72` | `e40699e6f73c4a292266f31c8b348c042b3d63b95da3f525311b42431b907c72` | pass |
+| `carc/distance/PROTOCOL.md` | `96fa2a1a387f6a4aebea719aae14a877fede882009550a5acaa9df71c9620089` | `96fa2a1a387f6a4aebea719aae14a877fede882009550a5acaa9df71c9620089` | pass |
+| `carc/distance/qualify.py` | `81434dc389d079f8508033f8d3900065779f9a0d8c102b1e452b6d27762de812` | `81434dc389d079f8508033f8d3900065779f9a0d8c102b1e452b6d27762de812` | pass |
+| `carc/distance/distance.sbatch` | `911bfe98142630b1fd5c041914925b0cb90a46cd9fa398a6f124d5341e2ae4be` | `911bfe98142630b1fd5c041914925b0cb90a46cd9fa398a6f124d5341e2ae4be` | pass |
+
+`carc/ablation/qualify.py` as `5812e41a` is the added line in the diff from `35cecf8` to `609d0bf`. The full hex is the `sha256` entry at `609d0bf`, and it equals the blob at that commit.
+
+`carc/ablation/qualify.py` as `68140364` is the removed line of that same diff. The full hex `68140364cebebdaf90a98f2ff141c469bc11b5da9bc935be06f48802b6b62496` is the `sha256` entry at `35cecf8`, and it equals `git show 35cecf8:carc/ablation/qualify.py`. Its place is that older commit.
+
+`carc/distance/qualify.py` as `81434dc3` is the added line in the distance diff. The full hex is the `sha256` entry at `609d0bf`, and it equals the blob at that commit.
+
+`carc/distance/qualify.py` as `f779642e` is the removed line of that diff. The full hex `f779642e5d5f5b3e72d9c80add40e26d2bd9477e52045680b2de4a61cd929392` is the `sha256` entry at `35cecf8`, and it equals `git show 35cecf8:carc/distance/qualify.py`. Its place is that older commit.
+
+`PROTOCOL.md` appears twice in each `REGISTERED.json` diff because the unified diff prints the key on the removed line and again on the added line. For ablation those lines are `8d7f7e8585af6443c9e91de6b7692969ff31297cef1ead4ecc8a6ce01781024b` at `35cecf8` and `6f97693ad2334973d097e5ab6a91657cf0b7ff043a42255a69f84a83d5da19b6` at `609d0bf`. For distance they are `7d5725fe0713e31ad1f7e113914e36f31c1c432fa7461063d8a5730d08522213` at `35cecf8` and `96fa2a1a387f6a4aebea719aae14a877fede882009550a5acaa9df71c9620089` at `609d0bf`. Each of those digests equals the protocol blob at the commit it belongs to. Each `sha256` object at `609d0bf` contains its `PROTOCOL.md` key once.
+
+Duplicate-key count: 0. Integrity: pass. Blocking count for this section: 0.
+
+O1 stays open. O8 stays open. The undischarged global-dependency part of O6 stays open.
+
+## Diff review of c49a3ef
+
+Reviewed `git diff 07748e3..c49a3ef` only. `c49a3efc71b91fb0a22ca162e36e63500265fbb5` has parent `07748e3a5c70ae10fc359b5d2f7f60ebb2df1af7`. The diff changes `carc/ablation/PROTOCOL.md`, `carc/ablation/REGISTERED.json`, `carc/ablation/construct_tq.py`, and `carc/ablation/qualify.py`. The constructor and the driver were not executed.
+
+`construct_tq.py` reads `/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa`, requires md5 `73885735a402007a416ddcc7ef8b694a` and 1000 records, and parses by the `read_fasta_fast` rules. One `random.Random(20261119)` is created before the loop and is not reseeded. Each sequence is copied to a list of characters and shuffled once. A permutation equal to the source sequence is kept. The written order is \(q_1, z_1, \ldots, q_{1000}, z_{1000}\). Each \(q_i\) keeps its header and sequence. Decoy id and header are `tqz0001` through `tqz1000`. `contract.check_records(records, "TQ", hashes=False)` runs inside `build` before `publish` writes. `ContractError` and `Refuse` return before that write.
+
+The driver reads TQ only at `/scratch1/jjt_373/halo-carc/inputs/s0_qt_20261119.faa`. It requires md5 `32d2d414cc393336a9f1d05aff3f51c9` and sha256 `e3f8bed805c2de85e20a8b380d909be6a7da37d2b50598087bcac289a4e71847`. Those constants are the same in `qualify.py`, `PROTOCOL.md`, and `REGISTERED.json`. TE stays `/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot1_halo/work/q300.faa` with md5 `a703200e3967517b57f8f7469bb1bd8c`.
+
+`load_tq_ids` runs before the W1, TE, and TQ workloads. It requires 2000 records, decoy id and header `tqz0001` through `tqz1000` in the \(z\) slots, and `contract.check_records(records, "TQ", hashes=False)`. The TQ call passes `None` as its cache. The W1 call still passes `CACHE_M8`. A TQ cache equal to `CACHE_M8` raises `EXECUTION_FAILURE`. After F1 equals F2, `tq_construction` stores `z_hit`, the decoy identifiers with hits in file order, and `chi_Q` from F1. `fill_old_cache` then runs one `stock` of this file against the old release with `theta=contract.THETA_NR`. `run_arms` is after that fill. `chi_Q < 100` records UNEXERCISED by construction. That branch does not raise, and the arms still run. `kill_outcome` still sets `kill` from both U-EQ distances equal to 0. On that record, `caveat` adds "a zero on an unexercised-by-construction TQ is not evidence for that conjunction" and leaves the predicate in place.
+
+`halo/contract.py`, `halo/update.py`, `nrec/nrec.py`, and `engineering/fast_update.py` are unchanged from `07748e3`. Their hashes in `qualify.py` and in `frozen_sha256` are `9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab`, `b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d`, `ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2`, and `1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627`. `ablation.sbatch` is byte-identical to the parent, so its resources are unchanged. Its blob is `e40699e6f73c4a292266f31c8b348c042b3d63b95da3f525311b42431b907c72`.
+
+Each value in the `sha256` object equals `git cat-file blob c49a3ef:path | shasum -a 256`.
+
+| Path | Registered at `c49a3ef` | Blob |
+|---|---|---|
+| `carc/ablation/PROTOCOL.md` | `791f40acfc6d87273187881499855fa54cc9529a35016efce36e394ac82be13f` | `791f40acfc6d87273187881499855fa54cc9529a35016efce36e394ac82be13f` |
+| `carc/ablation/qualify.py` | `c37f8f105929816e8a1e81dc172391633df98c026e1398b71fae98132ed7e753` | `c37f8f105929816e8a1e81dc172391633df98c026e1398b71fae98132ed7e753` |
+| `carc/ablation/ablation.sbatch` | `e40699e6f73c4a292266f31c8b348c042b3d63b95da3f525311b42431b907c72` | `e40699e6f73c4a292266f31c8b348c042b3d63b95da3f525311b42431b907c72` |
+| `carc/ablation/construct_tq.py` | `7622b2bfc3ed720d78d031f1b5bab1adb63e1094eb64ffb5d5e499bcb90406af` | `7622b2bfc3ed720d78d031f1b5bab1adb63e1094eb64ffb5d5e499bcb90406af` |
+
+Blocking count: 0
+
+O1 stays open. O8 stays open. The undischarged global-dependency part of O6 stays open.
