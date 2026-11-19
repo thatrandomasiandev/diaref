@@ -1,0 +1,51 @@
+# S2b blocking review (R1)
+
+Reviewed `research/phase2/S2B_DESIGN.md`, `carc/s2b/PROTOCOL.md`, `carc/s2b/PREDICTION.md`, `carc/s2b/driver.py`, and `carc/s2b/s2b.sbatch`. `python3 -I carc/s2b/driver.py --self-check` exited 0. No DIAMOND run, no job submission, no ssh.
+
+`pilots/pilot1_halo/inputs/diamond-src` is a clean checkout of `6dc57174369ba131d35a21db9735a48ac01e6610` (`v2.2.5`). That is the commit the design, the protocol, and `SOURCE_COMMIT` name. The lines below are from that tree.
+
+## Admission
+
+Re-opened sentence, `src/stats/score_matrix.cpp:239-240`:
+
+`if (config.min_bit_score != 0) return bitscore(score) >= config.min_bit_score;`
+
+`bitscore` at `score_matrix.cpp:254-257` is `(lambda() * round(raw_score / scale_) - ln_k()) / LN_2`. `ln_k_` is `log(K)` from the matrix evaluer (`score_matrix.cpp:71`). `bitscore_norm` at `score_matrix.h:149-151` is a different function: `-log(evalue / 1e9 / query_len) / log(2)`.
+
+On `THETA_NR` (`--min-score 40`, `-k 0`, `--no-ranking`, no `--iterate`, no `--anchored-swipe`) the steps that decide whether a target is kept do not read `L` or `--dbsize`.
+
+- The command leaves sensitivity at `Sensitivity::DEFAULT`. `search/setup.cpp:560-562` then sets `ungapped_evalue` to 10000 and `gapped_filter_evalue` to 0. The ungapped raw cutoff is `rawscore(bitscore_norm(...))` (`align/extend.cpp:77-79`), and the cutoff table is built the same way (`util/scores/cutoff_table.h:36`). The gapped filter is not entered (`align/extend.cpp:238`).
+- `--no-ranking` makes `ranking_chunk_size` return the whole target list (`align/extend.cpp:116-118`). The loop that extends that list while `score_matrix.evalue(...) <= max_evalue` sits inside `min_bit_score == 0` (`align/extend.cpp:276-280`), so `--min-score 40` does not take it.
+- The first swipe and the second swipe both call `BandedSwipe::swipe`. A hit is emitted only when `score > 0` and `report_cutoff` holds (`dp/swipe/banded_swipe.h:341-342`). With `min_bit_score != 0` that predicate is the bit-score test. The `evalue` argument is computed and then ignored. A target with no emitted HSP keeps `filter_evalue == DBL_MAX` and is dropped (`align/gapped_score.cpp:238-239`); that test records whether an HSP was stored.
+- `ScoreMatrix::evalue` (`score_matrix.cpp:218-223`) does read `db_letters_`. `run/double_indexed.cpp:926` sets that field from `--dbsize` when `config.db_size != 0`, otherwise from the database's own letter count. The tabular `evalue` column and `filter_evalue` use that value. They are the printed field and the sort key. They are not the admission predicate on this command.
+- Automatic algorithm selection reads `cfg.db->letters()` (`double_indexed.cpp:878` and `:286`), which is the letter count of the database being searched, and does not read `--dbsize`. That choice is not the hit gate. `check_preconditions` refuses `db_letters >= 268435456` before `blastp`.
+
+No admission step on this command reads `L` or `--dbsize`. The design adds no length-flip set. That absence is the claim, and it matches the source.
+
+## Criteria
+
+Identity in the driver is `(accession, SHA-256 of the sequence bytes with newline bytes removed)`. The accession is `read_fasta_fast`'s first field, the header's first whitespace token. The hash is SHA-256 of the UTF-8 of that parser's `rest.replace("\n", "")`. A modified accession, same token and two hashes, is placed in both `delta_minus` and `delta_plus` on the main partition. `C_no_modified` is the registered control that then treats those accessions as retained.
+
+`N_E1` maps each deletion site to the nearest preceding retained accession, or to 0, and takes the record interval `(mapped - 16, mapped + 32]`. `window_indices` implements that interval. `n_e1` does not call `fast_update.halo`.
+
+`H_E` is one `fast_update.halo` call at radii 16 and 32. That function walks `len(sequence) + 1` and returns the walked indices minus the seeds. Discovery unions `Delta+` with that return. Replay unions `U_G` with `fast_update.halo` on the `E_1` indices of `U_G`. `H_Q` is `window_indices` minus the seeds, the same record interval. The query side of a replay calls `hq`. It does not call `fast_update.halo`.
+
+`delta_q` returns added queries, modified queries, and unchanged queries whose `Q_1` indices lie in `(i - 16, i + 32]` of any changed query index. On this pair `Q_0 = Q_1`, so the set is empty and the full-discovery search is not launched. The builder still passes `--dbsize` of the counted `L(E_1)` when the set is non-empty.
+
+Subset discovery, the `DeltaQ` search, and every group replay call `blast_argv` with `dbsize=l1`. `l1` is the parsed letter total, and `prepare_inputs` requires it to equal `209017843` before `makedb`. Stock `blastp` of `(Q_0, E_0)` and of `(Q_1, E_1)` passes `dbsize=None`, and `blast_argv` raises if that argv contains `--dbsize`. `candidate_bytes` takes replay bodies only. `build_u` uses subject ids from `Out(Q_0, E_0)`, intersected with `E_1` ids, for queries outside `DeltaQ`.
+
+`KILL_S2b` on the main cell is `compare.ordered_equal`, which is raw byte equality of the candidate and the stock, including each kept line's trailing newline. A difference sets `outcome` to `unexplained` and returns before the controls. `tau > 0` with equal bytes sets `outcome` to `tau` and returns the same way. No branch drops a pair because it lies in `H_Q`, `H_E`, or `N_E1`.
+
+`PREDICTION.md` commits `C_no_deletion: d>0 = no` and `C_no_modified: d>0 = yes`, and names the falsifier of each: a neighbor-created hit, and a modified count of zero or a stock whose every modified subject was already an old target. Both say that failure is a finding. `require_prediction` reads those lines before any search and exits 2 if either sign is missing. A sign mismatch sets `prediction_holds` false and `outcome` to `finding`. The driver does not edit the command and does not rerun the cell. The other control and the later workload still run.
+
+`prepare_inputs` compares the parsed `2026_01` count with `574627`, the parsed `2026_03` count with `575748`, and the parsed `2026_03` letter total with `209017843`. A mismatch raises `Invalid` before `ensure_database`. `574627` is `E0_N` only. `E1_N` is `575748`.
+
+`s2b.sbatch` `realpath`s `HALO_S2B` and exits 2 when that path is `/scratch1/jjt_373/halo-carc/checkout` or the `realpath` of the shared checkout. After `carc/env.sh` sets `HALO_CHECKOUT` to `$HALO_ROOT/checkout`, the script exits 2 if the code path equals that value or its `realpath`, then assigns `HALO_CHECKOUT` to the isolated clone. `driver.run` refuses the same realpath.
+
+The result records `wall_s` per invocation. No field divides one duration by another. The self-check rejects a key containing `speed`. The design, the protocol, the sbatch comment, and the result flag `development_exact_is_o1` describe this cell as development EXACT with O1 open.
+
+blocking_total: 0
+
+## Coordinator acceptance
+
+The blocking count is accepted. Job `14380067` is still pending, so this pilot is not submitted with this review.
