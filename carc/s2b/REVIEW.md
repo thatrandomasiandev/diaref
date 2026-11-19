@@ -49,3 +49,22 @@ blocking_total: 0
 ## Coordinator acceptance
 
 The blocking count is accepted. Job `14380067` is still pending, so this pilot is not submitted with this review.
+
+## Directory fix after job 14384614
+
+Job `14384614` failed because DIAMOND was passed `--tmpdir stock_e0_tmp` and that directory did not exist. `git diff -- carc/s2b/driver.py` against HEAD is two insertions in `run_diamond`, immediately before `subprocess.run`:
+
+```python
+if "--tmpdir" in argv:
+    Path(argv[argv.index("--tmpdir") + 1]).mkdir(parents=True, exist_ok=True)
+```
+
+`git diff --stat` is `carc/s2b/driver.py | 2 ++`. Diffs of `PROTOCOL.md`, `PREDICTION.md`, `s2b.sbatch`, and `research/phase2/S2B_DESIGN.md` are empty. `python3 -I carc/s2b/driver.py --self-check` exited 0 (`s2b self-check ok`).
+
+The insertion creates the directory named by the existing `--tmpdir` value. It does not assign to `argv`. `search` still builds that list with `blast_argv` and passes it through (`driver.py:426-427`). Stock `(Q_0, E_0)` still uses `out / name / "stock_e0_tmp"` and `dbsize=None` (`807-813`). Stock `(Q_1, E_1)` still uses `stock_e1_tmp` and `dbsize=None` (`818-824`). `blast_argv` still spreads `THETA_NR` and adds `--dbsize` only when `dbsize` is not `None` (`284-311`). `THETA_NR` is still `contract.THETA` plus `--no-ranking` (`92`, self-check `538`).
+
+`KILL_S2b` is still `compare.ordered_equal` on the main cell (`742`). A difference still sets `outcome` to `unexplained` and returns before the controls (`860-866`). `tau > 0` with equal bytes still sets `outcome` to `tau` and returns the same way (`867-873`). `PREDICTION.md` is unchanged: `C_no_deletion: d>0 = no` and `C_no_modified: d>0 = yes`. A sign mismatch still sets `prediction_holds` false and `outcome` to `finding` (`889-894`). A nonzero DIAMOND status still raises `Execution` (`386-388`). There is no second launch.
+
+No command, prediction, or retry changed.
+
+s2b_fix_blocking_total: 0

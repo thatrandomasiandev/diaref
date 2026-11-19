@@ -16,3 +16,7 @@ This commit is the runtime. The measurement job clones it. This record does not 
 | Shared checkout | `054358295926d25abcc8b1da680a65a32298d805` |
 
 `574627` is the 2026_01 count. It is not the 2026_03 count. The workloads are development data. Ordered equality on them is not O1. Wall times are descriptive. This record is not a speed claim. O1, O8, and the global-dependency part of O6 stay open. Job `14380067` was still pending when this runtime was recorded, so the sbatch is not submitted by this commit.
+
+## Resubmission after job 14384614
+
+`dbb6286` is unchanged. Job `14384614` failed because the `--tmpdir` directory did not exist. This later commit creates that directory in `run_diamond` before the process starts. R1 reports `s2b_fix_blocking_total: 0`. The command, `--dbsize`, the predictions, and `KILL_S2b` are the ones registered at `8227cdd`. The resubmission clones this commit, not `dbb6286`.

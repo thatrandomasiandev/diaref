@@ -372,6 +372,8 @@ def build_u(
 
 def run_diamond(binary: Path, argv: list[str], log_path: Path) -> tuple[str, float]:
     log_path.parent.mkdir(parents=True, exist_ok=True)
+    if "--tmpdir" in argv:
+        Path(argv[argv.index("--tmpdir") + 1]).mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
     proc = subprocess.run(
         [str(binary), *argv],
