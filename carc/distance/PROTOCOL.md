@@ -86,7 +86,7 @@ Source tree: `pilots/pilot1_halo/inputs/diamond-src`, commit `6dc57174369ba131d3
 
 W1 query: `/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa`, md5 `73885735a402007a416ddcc7ef8b694a`.
 
-TE is one path and one recorded digest. `p_TE` is `/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot1_halo/work/q300.faa`. `m_TE` is `a703200e3967517b57f8f7469bb1bd8c`. `pilots/pilot1_halo/halo_pilot1.py` writes `work/q300.faa`, and `pilots/pilot1_halo/results/pilot1.json` records this md5. The committed pilot record has no SHA-256 of this file. Before any `makedb` or `blastp`, the driver requires that `p_TE` exists and that `md5(bytes(p_TE))` equals `m_TE`, all 32 hex digits. It then computes `h_TE = SHA256(bytes(p_TE))` and writes that hex digest in the result as `h_TE`. It does not compare `h_TE` to a pre-registered SHA-256. A missing file, an unreadable file, or an md5 mismatch writes `result.json` with outcome `INVALID_INPUT` and does not search. The driver reads `p_TE` only. It does not walk a directory, accept a basename, or substitute another FASTA.
+TE is one path. `p_TE` is `/scratch1/jjt_373/halo-carc/inputs/s0_te_q300_20261119.faa`. `m_TE` is `a703200e3967517b57f8f7469bb1bd8c`. `h_TE` is `93b09356b1cf4df692c028c4cd979657631bd107078e7726054828d0b41661f8`. The byte count is 114470. `pilots/pilot1_halo/halo_pilot1.py` writes `work/q300.faa`, and `pilots/pilot1_halo/results/pilot1.json` records this md5. Job 14370078 regenerated that file from commit `8356043` at `p_TE`. Before any `makedb` or `blastp`, the driver reads `p_TE` once and requires `md5(bytes(p_TE)) = m_TE`, `SHA256(bytes(p_TE)) = h_TE`, and `len(bytes(p_TE)) = 114470`. A missing file, an unreadable file, a different md5, a different sha256, or a different byte count writes `result.json` with outcome `INVALID_INPUT` and does not start `makedb` or `blastp`. When the three equalities hold, the result records `h_TE` and `te_bytes`. The driver reads `p_TE` only. It does not walk a directory and does not substitute another FASTA.
 
 A wrong binary, database, or W1 md5 writes `result.json` and does not start `makedb`.
 
@@ -126,7 +126,7 @@ The job refuses `/scratch1/jjt_373/halo-carc/checkout`. The submitter sets `HALO
 |---|---|---|
 | Missing or unreadable `REGISTERED.json`, shared checkout, missing job id, output directory not the fresh `distance-$SLURM_JOB_ID` | absent | 2 |
 | Registration hash mismatch, or binary / database / W1 identity mismatch | written, no DIAMOND | 2 |
-| Missing `p_TE`, unreadable `p_TE`, or `md5(bytes(p_TE))` not equal to `m_TE` | written, outcome `INVALID_INPUT`, no DIAMOND | 2 |
+| Missing `p_TE`, unreadable `p_TE`, `md5(bytes(p_TE))` not equal to `m_TE`, `SHA256(bytes(p_TE))` not equal to `h_TE`, or the byte count not equal to 114470 | written, outcome `INVALID_INPUT`, no DIAMOND | 2 |
 | Driver finished the measurements, including a nonzero DIAMOND status | written | 0 |
 | Uncaught driver exception after those refusals | written when the directory is writable | 1 |
 

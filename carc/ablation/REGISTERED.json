@@ -6,8 +6,8 @@
   "seed": 20261119,
   "seed_note": "One random.Random(20261119) shuffles each of the 1000 W1 sequences once into tqz0001 through tqz1000. Equal permutations are kept. TE is q300.faa at the named path.",
   "sha256": {
-    "carc/ablation/PROTOCOL.md": "791f40acfc6d87273187881499855fa54cc9529a35016efce36e394ac82be13f",
-    "carc/ablation/qualify.py": "c37f8f105929816e8a1e81dc172391633df98c026e1398b71fae98132ed7e753",
+    "carc/ablation/PROTOCOL.md": "3f18819e7eff24daf944feb87cadbfe9a29a071215886973a6baf117cdf3b390",
+    "carc/ablation/qualify.py": "597b7a72cc9024b6b01c3b75f857a4ef5ad4bfaab922890503bc5cf1db90310f",
     "carc/ablation/ablation.sbatch": "e40699e6f73c4a292266f31c8b348c042b3d63b95da3f525311b42431b907c72",
     "carc/ablation/construct_tq.py": "7622b2bfc3ed720d78d031f1b5bab1adb63e1094eb64ffb5d5e499bcb90406af"
   },
@@ -31,9 +31,10 @@
   "workloads": {
     "W1": "q1000.faa md5 prefix 73885735, development, Swiss-Prot 2026_01 to 2026_03",
     "TE": {
-      "path": "/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot1_halo/work/q300.faa",
+      "path": "/scratch1/jjt_373/halo-carc/inputs/s0_te_q300_20261119.faa",
       "md5": "a703200e3967517b57f8f7469bb1bd8c",
-      "sha256": "computed in the job before any search"
+      "sha256": "93b09356b1cf4df692c028c4cd979657631bd107078e7726054828d0b41661f8",
+      "bytes": 114470
     },
     "TQ": {
       "path": "/scratch1/jjt_373/halo-carc/inputs/s0_qt_20261119.faa",

@@ -34,8 +34,11 @@ TQ_QUERY = HALO_ROOT / "inputs/s0_qt_20261119.faa"
 # Digests of inputs/s0_qt_20261119.faa from construct_tq.py, seed 20261119.
 TQ_MD5 = "32d2d414cc393336a9f1d05aff3f51c9"
 TQ_SHA256 = "e3f8bed805c2de85e20a8b380d909be6a7da37d2b50598087bcac289a4e71847"
-TE_QUERY = HALO_ROOT / "transfer_20261116/files/pilots/pilot1_halo/work/q300.faa"
+TE_QUERY = HALO_ROOT / "inputs/s0_te_q300_20261119.faa"
+# Pins of inputs/s0_te_q300_20261119.faa, job 14370078, commit 8356043.
 TE_MD5 = "a703200e3967517b57f8f7469bb1bd8c"
+TE_SHA256 = "93b09356b1cf4df692c028c4cd979657631bd107078e7726054828d0b41661f8"
+TE_BYTES = 114470
 REFERENCE_N = 574627
 FROZEN = {
     "halo/contract.py": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
@@ -450,20 +453,32 @@ def run_stock(update, contract, binary, database, query, dest: Path):
     return out.read_bytes(), info
 
 
-def bind_targeted(path: Path, md5_hex: str, sha256_hex: str | None = None) -> dict:
-    """One named path. No walk and no substitute. Both digests are required."""
+def bind_targeted(path: Path, md5_hex: str, sha256_hex: str | None = None, nbytes: int | None = None) -> dict:
+    """One named path. No walk and no substitute. A named sha256 or byte count is required."""
     if not path.is_file():
         raise Stop("INVALID_INPUT", f"missing {path}")
     try:
-        got_md5 = md5_file(path)
-        got_sha = sha256_file(path)
+        if nbytes is None:
+            got_md5 = md5_file(path)
+            got_sha = sha256_file(path)
+            got_bytes = None
+        else:
+            payload = path.read_bytes()
+            got_md5 = hashlib.md5(payload).hexdigest()
+            got_sha = hashlib.sha256(payload).hexdigest()
+            got_bytes = len(payload)
     except OSError as exc:
         raise Stop("INVALID_INPUT", f"unreadable {path}: {exc}") from exc
     if got_md5 != md5_hex:
         raise Stop("INVALID_INPUT", f"{path} md5 {got_md5}")
     if sha256_hex is not None and got_sha != sha256_hex:
         raise Stop("INVALID_INPUT", f"{path} sha256 {got_sha}")
-    return {"path": str(path), "md5": got_md5, "sha256": got_sha}
+    if nbytes is not None and got_bytes != nbytes:
+        raise Stop("INVALID_INPUT", f"{path} bytes {got_bytes}")
+    pinned = {"path": str(path), "md5": got_md5, "sha256": got_sha}
+    if got_bytes is not None:
+        pinned["bytes"] = got_bytes
+    return pinned
 
 
 def load_tq_ids(contract, update, path: Path) -> tuple[list[str], list[str]]:
@@ -911,7 +926,7 @@ def main() -> int:
         old_sha = require_identities()
         doc["old_sha256"] = old_sha
         doc["w1_input"] = bind_targeted(W1_QUERY, W1_MD5)
-        doc["te_input"] = bind_targeted(TE_QUERY, TE_MD5)
+        doc["te_input"] = bind_targeted(TE_QUERY, TE_MD5, TE_SHA256, TE_BYTES)
         doc["tq_input"] = bind_targeted(TQ_QUERY, TQ_MD5, TQ_SHA256)
         doc["tq_digest_constants"] = {"TQ_MD5": TQ_MD5, "TQ_SHA256": TQ_SHA256}
         q_ids, z_ids = load_tq_ids(contract, update, TQ_QUERY)

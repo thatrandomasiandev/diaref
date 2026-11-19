@@ -5,7 +5,8 @@ Exit 2 with no result.json: missing or unreadable REGISTERED.json, the shared
 checkout, a missing job id, or an output directory that is not a fresh
 exploratory/distance-$SLURM_JOB_ID. Exit 2 with result.json and no DIAMOND:
 registration hash mismatch, a binary, database, or W1 identity mismatch, or
-outcome INVALID_INPUT when p_TE is missing, unreadable, or its md5 is not m_TE.
+outcome INVALID_INPUT when p_TE is missing, unreadable, its md5 is not m_TE,
+its sha256 is not h_TE, or its byte count is not 114470.
 Exit 0: the measurements were written. Exit 1: an uncaught exception after
 those refusals.
 """
@@ -36,8 +37,10 @@ DB_FASTA = Path("/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_03.fasta.
 DB_MD5 = "bc9d398533e6df582b563c6c03093bd0"
 W1_QUERY = Path("/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa")
 W1_MD5 = "73885735a402007a416ddcc7ef8b694a"
-TE_QUERY = Path("/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot1_halo/work/q300.faa")
+TE_QUERY = Path("/scratch1/jjt_373/halo-carc/inputs/s0_te_q300_20261119.faa")
 TE_MD5 = "a703200e3967517b57f8f7469bb1bd8c"
+TE_SHA256 = "93b09356b1cf4df692c028c4cd979657631bd107078e7726054828d0b41661f8"
+TE_BYTES = 114470
 REGISTERED_FILES = (
     "carc/distance/PROTOCOL.md",
     "carc/distance/qualify.py",
@@ -357,8 +360,8 @@ def run_diamond(binary: Path, argv: list[str], log_path: Path) -> dict:
 
 
 def pin_te() -> dict:
-    """Read p_TE once. Require md5 of those bytes, then SHA-256 the same bytes."""
-    record: dict = {"problem": None, "md5": None, "sha256": None}
+    """Read p_TE once. Require md5, sha256, and byte count. No walk and no substitute."""
+    record: dict = {"problem": None, "md5": None, "sha256": None, "bytes": None}
     try:
         payload = TE_QUERY.read_bytes()
     except FileNotFoundError:
@@ -368,12 +371,15 @@ def pin_te() -> dict:
         record["problem"] = "unreadable"
         record["error"] = f"{type(exc).__name__}: {exc}"
         return record
-    digest = hashlib.md5(payload).hexdigest()
-    record["md5"] = digest
-    if digest != TE_MD5:
-        record["problem"] = "md5"
-        return record
+    record["bytes"] = len(payload)
+    record["md5"] = hashlib.md5(payload).hexdigest()
     record["sha256"] = hashlib.sha256(payload).hexdigest()
+    if record["md5"] != TE_MD5:
+        record["problem"] = "md5"
+    elif record["sha256"] != TE_SHA256:
+        record["problem"] = "sha256"
+    elif record["bytes"] != TE_BYTES:
+        record["problem"] = "bytes"
     return record
 
 
@@ -578,12 +584,17 @@ def main() -> int:
         doc["te_problem"] = te_pin["problem"]
         if te_pin["md5"] is not None:
             doc["te_observed_md5"] = te_pin["md5"]
+        if te_pin["sha256"] is not None:
+            doc["te_observed_sha256"] = te_pin["sha256"]
+        if te_pin["bytes"] is not None:
+            doc["te_observed_bytes"] = te_pin["bytes"]
         if te_pin.get("error"):
             doc["te_error"] = te_pin["error"]
         write_json(out / "result.json", doc)
         print("INVALID_INPUT " + te_pin["problem"], file=sys.stderr)
         return 2
     doc["h_TE"] = te_pin["sha256"]
+    doc["te_bytes"] = te_pin["bytes"]
     workloads = [("W1", W1_QUERY), ("TE", TE_QUERY)]
     argv_doc = {
         "binary": str(binary),
