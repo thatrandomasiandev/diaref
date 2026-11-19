@@ -30,8 +30,10 @@ CACHE_LOG = HALO_ROOT / "exploratory/ri-14322894/w1/stock/S0.log"
 OLD_MD5 = "5245b19456d9a063b13c46602269bc5f"
 NEW_MD5 = "bc9d398533e6df582b563c6c03093bd0"
 W1_MD5 = "73885735a402007a416ddcc7ef8b694a"
-TQ_QUERY = W1_QUERY
-TQ_MD5 = W1_MD5
+TQ_QUERY = HALO_ROOT / "inputs/s0_qt_20261119.faa"
+# Digests of inputs/s0_qt_20261119.faa from construct_tq.py, seed 20261119.
+TQ_MD5 = "32d2d414cc393336a9f1d05aff3f51c9"
+TQ_SHA256 = "e3f8bed805c2de85e20a8b380d909be6a7da37d2b50598087bcac289a4e71847"
 TE_QUERY = HALO_ROOT / "transfer_20261116/files/pilots/pilot1_halo/work/q300.faa"
 TE_MD5 = "a703200e3967517b57f8f7469bb1bd8c"
 REFERENCE_N = 574627
@@ -45,6 +47,7 @@ PROTOCOL_FILES = (
     "carc/ablation/PROTOCOL.md",
     "carc/ablation/qualify.py",
     "carc/ablation/ablation.sbatch",
+    "carc/ablation/construct_tq.py",
 )
 ARM_OFF = (
     ("U", frozenset()),
@@ -59,6 +62,7 @@ STATUS_FIELDS = (
     "sizes", "output", "output_sha256",
 )
 OPEN = {"O1": "open", "O8": "open", "O6": "global dependency undischarged"}
+NOT_EVIDENCE = "a zero on an unexercised-by-construction TQ is not evidence for that conjunction"
 
 
 class Stop(Exception):
@@ -446,8 +450,8 @@ def run_stock(update, contract, binary, database, query, dest: Path):
     return out.read_bytes(), info
 
 
-def bind_targeted(path: Path, md5_hex: str) -> dict:
-    """One named path. No walk and no substitute."""
+def bind_targeted(path: Path, md5_hex: str, sha256_hex: str | None = None) -> dict:
+    """One named path. No walk and no substitute. Both digests are required."""
     if not path.is_file():
         raise Stop("INVALID_INPUT", f"missing {path}")
     try:
@@ -457,7 +461,66 @@ def bind_targeted(path: Path, md5_hex: str) -> dict:
         raise Stop("INVALID_INPUT", f"unreadable {path}: {exc}") from exc
     if got_md5 != md5_hex:
         raise Stop("INVALID_INPUT", f"{path} md5 {got_md5}")
+    if sha256_hex is not None and got_sha != sha256_hex:
+        raise Stop("INVALID_INPUT", f"{path} sha256 {got_sha}")
     return {"path": str(path), "md5": got_md5, "sha256": got_sha}
+
+
+def load_tq_ids(contract, update, path: Path) -> tuple[list[str], list[str]]:
+    """TQ shape, before any search. Order is q1, z1, ..., q1000, z1000."""
+    try:
+        records = update.F.read_fasta_fast(path)
+    except (OSError, UnicodeError, IndexError) as exc:
+        raise Stop("INVALID_INPUT", f"{path} is not a TQ fasta: {exc}") from exc
+    if len(records) != 2000:
+        raise Stop("INVALID_INPUT", f"{path} has {len(records)} records")
+    q_ids: list[str] = []
+    z_ids: list[str] = []
+    for index in range(1000):
+        q_id, _header, _sequence = records[2 * index]
+        z_id, z_header, _z_sequence = records[2 * index + 1]
+        decoy = f"tqz{index + 1:04d}"
+        if z_id != decoy or z_header != decoy:
+            raise Stop("INVALID_INPUT", f"{path} record {2 * index + 2} is not {decoy}")
+        q_ids.append(q_id)
+        z_ids.append(z_id)
+    try:
+        contract.check_records(records, "TQ", hashes=False)
+    except contract.ContractError as exc:
+        raise Stop("INVALID_INPUT", str(exc)) from exc
+    return q_ids, z_ids
+
+
+def tq_construction(q_ids: list[str], z_ids: list[str], stock: bytes) -> dict:
+    """chi_Q from F1 after F1 and F2 match. Does not stop the arms."""
+    lines = lines_of(stock)
+    if lines is None:
+        raise Stop("ROW_DIFFERENCE", "TQ stock F1 is not utf-8")
+    hit = {qseqid_of(line) for line in lines}
+    present = {ident for ident in q_ids if ident in hit}
+    present.update(ident for ident in z_ids if ident in hit)
+    z_hit_ids = [ident for ident in z_ids if ident in present]
+    z_hit = len(z_hit_ids)
+    chi = 0
+    for index, ident in enumerate(q_ids):
+        if ident not in present:
+            continue
+        # No z_0, so z_0 is not in A and q1 with a hit counts.
+        previous_missing = index == 0 or z_ids[index - 1] not in present
+        current_missing = z_ids[index] not in present
+        if previous_missing or current_missing:
+            chi += 1
+    out = {
+        "z_hit": z_hit,
+        "z_hit_ids": z_hit_ids,
+        "n_A": len(present),
+        "chi_Q": chi,
+        "unexercised_by_construction": chi < 100,
+    }
+    if chi < 100:
+        out["note"] = "UNEXERCISED by construction"
+        out["not_evidence"] = NOT_EVIDENCE
+    return out
 
 
 def blank_workload(name: str, query: Path | None, label: str) -> dict:
@@ -472,11 +535,28 @@ def blank_workload(name: str, query: Path | None, label: str) -> dict:
     }
 
 
+def annotate_construction(result: dict, workload) -> dict:
+    construction = (workload or {}).get("construction")
+    if not construction:
+        return result
+    annotated = dict(result)
+    annotated["z_hit"] = construction["z_hit"]
+    annotated["z_hit_ids"] = construction["z_hit_ids"]
+    annotated["n_A"] = construction["n_A"]
+    annotated["chi_Q"] = construction["chi_Q"]
+    annotated["unexercised_by_construction"] = construction["unexercised_by_construction"]
+    if "note" in construction:
+        annotated["construction_note"] = construction["note"]
+    if "not_evidence" in construction:
+        annotated["not_evidence"] = construction["not_evidence"]
+    return annotated
+
+
 def fill_axes(doc: dict) -> None:
     workloads = doc.setdefault("workloads", {})
     doc["axes"] = {
         "E": axis_outcome(workloads.get("TE"), "U-E", "TE"),
-        "Q": axis_outcome(workloads.get("TQ"), "U-Q", "TQ"),
+        "Q": annotate_construction(axis_outcome(workloads.get("TQ"), "U-Q", "TQ"), workloads.get("TQ")),
         "KILL": kill_outcome(workloads.get("TE"), workloads.get("TQ")),
         "D": discovery_report(workloads),
         "natural": natural_report(workloads.get("W1")),
@@ -509,22 +589,36 @@ def axis_outcome(workload, arm: str, workload_name: str) -> dict:
     return {**base, "evaluable": True, "outcome": outcome, "d": difference["d"], "nu": difference["nu"]}
 
 
+def caveat(result: dict, tq) -> dict:
+    construction = (tq or {}).get("construction") or {}
+    if not construction.get("unexercised_by_construction"):
+        return result
+    out = dict(result)
+    out["tq_unexercised_by_construction"] = True
+    out["chi_Q"] = construction.get("chi_Q")
+    out["not_evidence"] = NOT_EVIDENCE
+    return out
+
+
 def kill_outcome(te, tq) -> dict:
     if te is not None and te.get("input") == "INPUT_ABSENT":
-        return {"evaluable": False, "reason": "TE INPUT_ABSENT"}
-    if te is not None and te.get("input") == "AMBIGUOUS":
-        return {"evaluable": False, "reason": "TE AMBIGUOUS"}
-    if te is None or tq is None:
-        return {"evaluable": False, "reason": "TE or TQ was not opened"}
-    if te.get("stock") == "INVALID" or tq.get("stock") == "INVALID":
-        return {"evaluable": False, "reason": "TE or TQ stock INVALID"}
-    if not te.get("started") or not tq.get("started"):
-        return {"evaluable": False, "reason": "TE or TQ did not start"}
-    d_te = arm_d(te, "U-EQ")
-    d_tq = arm_d(tq, "U-EQ")
-    if d_te is None or d_tq is None:
-        return {"evaluable": False, "reason": "U-EQ did not produce a comparable body on TE and TQ"}
-    return {"evaluable": True, "kill": d_te == 0 and d_tq == 0, "d_TE": d_te, "d_TQ": d_tq}
+        result = {"evaluable": False, "reason": "TE INPUT_ABSENT"}
+    elif te is not None and te.get("input") == "AMBIGUOUS":
+        result = {"evaluable": False, "reason": "TE AMBIGUOUS"}
+    elif te is None or tq is None:
+        result = {"evaluable": False, "reason": "TE or TQ was not opened"}
+    elif te.get("stock") == "INVALID" or (tq or {}).get("stock") == "INVALID":
+        result = {"evaluable": False, "reason": "TE or TQ stock INVALID"}
+    elif not te.get("started") or not tq.get("started"):
+        result = {"evaluable": False, "reason": "TE or TQ did not start"}
+    else:
+        d_te = arm_d(te, "U-EQ")
+        d_tq = arm_d(tq, "U-EQ")
+        if d_te is None or d_tq is None:
+            result = {"evaluable": False, "reason": "U-EQ did not produce a comparable body on TE and TQ"}
+        else:
+            result = {"evaluable": True, "kill": d_te == 0 and d_tq == 0, "d_TE": d_te, "d_TQ": d_tq}
+    return caveat(result, tq)
 
 
 def arm_d(workload, arm: str):
@@ -646,7 +740,8 @@ def prepare_w1_cache(contract, binary: Path, old_sha: str) -> dict:
         raise Stop("CACHE_LAYOUT", str(exc)) from exc
 
 
-def run_workload(doc, name, query, label, cache, meta, binary, contract, update, original, old_sha) -> None:
+def run_workload(doc, name, query, label, cache, meta, binary, contract, update, original, old_sha,
+                 construction_ids=None) -> None:
     workload = doc["workloads"][name]
     workload["started"] = True
     workload["label"] = label
@@ -671,8 +766,15 @@ def run_workload(doc, name, query, label, cache, meta, binary, contract, update,
         require_cache_stable(doc)
         return
     workload["stock"] = "DETERMINISTIC"
-    if name == "TE":
-        cache, meta = te_cache(doc, binary, contract, update, query, old_sha)
+    if name == "TQ":
+        if cache == CACHE_M8:
+            raise Stop("EXECUTION_FAILURE", "TQ does not use the W1 cache")
+        if not construction_ids or len(construction_ids[0]) != 1000 or len(construction_ids[1]) != 1000:
+            raise Stop("EXECUTION_FAILURE", "TQ ids were not loaded")
+        workload["construction"] = tq_construction(construction_ids[0], construction_ids[1], f1)
+        cache, meta = fill_old_cache(doc, binary, contract, update, name, query, old_sha)
+    elif name == "TE":
+        cache, meta = fill_old_cache(doc, binary, contract, update, name, query, old_sha)
     run_arms(doc, workload, name, query, cache, meta, binary, contract, update, original, f1)
     workload["arms_interpreted"] = True
 
@@ -681,14 +783,15 @@ def doc_out(doc) -> Path:
     return Path(doc["output"])
 
 
-def te_cache(doc, binary, contract, update, query, old_sha):
-    dest = doc_out(doc) / "TE" / "cache_fill"
+def fill_old_cache(doc, binary, contract, update, name, query, old_sha):
+    """One theta_nr stock of this query against the old release. Not F1, F2, or an arm."""
+    dest = doc_out(doc) / name / "cache_fill"
     try:
         _body, info = run_stock(update, contract, binary, OLD_FA, query, dest)
     except Stop:
         raise
     except Exception as exc:
-        raise Stop("EXECUTION_FAILURE", f"TE cache fill: {type(exc).__name__}: {exc}") from exc
+        raise Stop("EXECUTION_FAILURE", f"{name} cache fill: {type(exc).__name__}: {exc}") from exc
     # run_stock writes out.m8; the qualified meta names the cache S0.m8 bytes.
     produced = dest / "out.m8"
     cache = dest / "S0.m8"
@@ -699,7 +802,7 @@ def te_cache(doc, binary, contract, update, query, old_sha):
         raise
     except contract.ContractError as exc:
         raise Stop("CACHE_LAYOUT", str(exc)) from exc
-    doc["workloads"]["TE"]["cache"] = {
+    doc["workloads"][name]["cache"] = {
         "path": str(cache),
         "sha256": meta["cache_sha256"],
         "reference_n": REFERENCE_N,
@@ -807,24 +910,32 @@ def main() -> int:
             raise Stop("BINARY_HASH_MISMATCH", binary_sha)
         old_sha = require_identities()
         doc["old_sha256"] = old_sha
+        doc["w1_input"] = bind_targeted(W1_QUERY, W1_MD5)
         doc["te_input"] = bind_targeted(TE_QUERY, TE_MD5)
-        doc["tq_input"] = bind_targeted(TQ_QUERY, TQ_MD5)
+        doc["tq_input"] = bind_targeted(TQ_QUERY, TQ_MD5, TQ_SHA256)
+        doc["tq_digest_constants"] = {"TQ_MD5": TQ_MD5, "TQ_SHA256": TQ_SHA256}
+        q_ids, z_ids = load_tq_ids(contract, update, TQ_QUERY)
         doc["input_md5"] = {
             "old": OLD_MD5,
             "new": NEW_MD5,
-            "W1_query": doc["tq_input"]["md5"],
+            "W1_query": doc["w1_input"]["md5"],
             "TE": doc["te_input"]["md5"],
+            "TQ": doc["tq_input"]["md5"],
         }
-        doc["input_sha256"] = {"TE": doc["te_input"]["sha256"], "TQ": doc["tq_input"]["sha256"]}
+        doc["input_sha256"] = {
+            "W1_query": doc["w1_input"]["sha256"],
+            "TE": doc["te_input"]["sha256"],
+            "TQ": doc["tq_input"]["sha256"],
+        }
         te = blank_workload("TE", TE_QUERY, "targeted")
         te["input"] = "PINNED"
-        te["same_file_as_W1"] = doc["te_input"]["sha256"] == doc["tq_input"]["sha256"]
+        te["same_file_as_W1"] = doc["te_input"]["sha256"] == doc["w1_input"]["sha256"]
         doc["workloads"]["TE"] = te
         tq = blank_workload("TQ", TQ_QUERY, "targeted")
         tq["input"] = "PINNED"
-        tq["same_file_as"] = "W1"
+        tq["same_file_as_W1"] = False
         tq["independent_draw"] = False
-        tq["same_bytes_as_W1"] = True
+        tq["uses_w1_cache"] = False
         doc["workloads"]["TQ"] = tq
         doc["w1_cache_sha256"] = sha256_file(CACHE_M8) if CACHE_M8.is_file() else None
         doc["w1_log_sha256"] = sha256_file(CACHE_LOG) if CACHE_LOG.is_file() else None
@@ -851,7 +962,10 @@ def main() -> int:
         )
         save()
 
-        run_workload(doc, "TQ", W1_QUERY, "targeted", CACHE_M8, w1_meta, binary, contract, update, original, old_sha)
+        run_workload(
+            doc, "TQ", TQ_QUERY, "targeted", None, None,
+            binary, contract, update, original, old_sha, (q_ids, z_ids),
+        )
         require_frozen(doc, "end")
         require_protocol_stable(doc)
         require_cache_stable(doc)

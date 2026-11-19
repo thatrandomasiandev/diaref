@@ -3,12 +3,13 @@
   "registration_parent": "8b84162de4044b78d29be7405d4194f87146b2a3",
   "not_a_speedup": true,
   "timing_claim": false,
-  "seed": null,
-  "seed_note": "No draw. TE is q300.faa at the named path. TQ is q1000.faa at the named path.",
+  "seed": 20261119,
+  "seed_note": "One random.Random(20261119) shuffles each of the 1000 W1 sequences once into tqz0001 through tqz1000. Equal permutations are kept. TE is q300.faa at the named path.",
   "sha256": {
-    "carc/ablation/PROTOCOL.md": "6f97693ad2334973d097e5ab6a91657cf0b7ff043a42255a69f84a83d5da19b6",
-    "carc/ablation/qualify.py": "5812e41a8801fbe596870aff7954763dda9ac7470024da92dd35a7c3dbdbf9fa",
-    "carc/ablation/ablation.sbatch": "e40699e6f73c4a292266f31c8b348c042b3d63b95da3f525311b42431b907c72"
+    "carc/ablation/PROTOCOL.md": "791f40acfc6d87273187881499855fa54cc9529a35016efce36e394ac82be13f",
+    "carc/ablation/qualify.py": "c37f8f105929816e8a1e81dc172391633df98c026e1398b71fae98132ed7e753",
+    "carc/ablation/ablation.sbatch": "e40699e6f73c4a292266f31c8b348c042b3d63b95da3f525311b42431b907c72",
+    "carc/ablation/construct_tq.py": "7622b2bfc3ed720d78d031f1b5bab1adb63e1094eb64ffb5d5e499bcb90406af"
   },
   "frozen_sha256": {
     "halo/contract.py": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
@@ -35,10 +36,11 @@
       "sha256": "computed in the job before any search"
     },
     "TQ": {
-      "path": "/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa",
-      "md5": "73885735a402007a416ddcc7ef8b694a",
-      "sha256": "computed in the job before any search",
-      "same_file_as": "W1"
+      "path": "/scratch1/jjt_373/halo-carc/inputs/s0_qt_20261119.faa",
+      "same_file_as_W1": false,
+      "constructor": "python3 -I carc/ablation/construct_tq.py OUTPUT",
+      "TQ_MD5": "32d2d414cc393336a9f1d05aff3f51c9",
+      "TQ_SHA256": "e3f8bed805c2de85e20a8b380d909be6a7da37d2b50598087bcac289a4e71847"
     }
   },
   "equations": {
@@ -48,7 +50,11 @@
     "LOAD_BEARING_E": "d of U-E on TE > 0",
     "LOAD_BEARING_Q": "d of U-Q on TQ > 0",
     "UNEXERCISED": "the corresponding targeted d is 0",
-    "KILL": "d of U-EQ on TE is 0 and d of U-EQ on TQ is 0; not evaluable if INVALID_INPUT stops the job"
+    "z_hit": "number of decoys tqz0001 through tqz1000 with at least one row in F1; the result lists those identifiers in file order and does not redraw them",
+    "A": "the 2000 TQ identifiers that have at least one row in F1",
+    "chi_Q": "after F1 equals F2 on TQ, count of original queries qi in A whose previous decoy is absent from A or whose own decoy is absent from A; there is no z_0, so q1 with a hit counts",
+    "UNEXERCISED_BY_CONSTRUCTION": "chi_Q < 100. Not a failure. Arms still run. A zero on that TQ is not evidence for KILL",
+    "KILL": "d of U-EQ on TE is 0 and d of U-EQ on TQ is 0; not evaluable if INVALID_INPUT stops the job. A zero on an unexercised-by-construction TQ is not evidence for that conjunction."
   },
   "open": ["O1", "O8", "O6_global_dependency"]
 }

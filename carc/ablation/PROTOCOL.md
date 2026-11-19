@@ -133,6 +133,8 @@ Otherwise the driver outcome is `CORRECTNESS_FAILURE`. It writes `result.json` a
 
 KILL is not evaluable when `INVALID_INPUT` stops the job before TE or TQ runs. KILL is also not evaluable when TE or TQ stock is `INVALID`, when either U-EQ body is missing, or when an earlier stop prevented either U-EQ from running. A missing body is not \(d = 0\). \(\nu\) does not change these predicates. Status is recorded beside \(d\) and does not change them.
 
+On TQ, \(\chi_Q\) is computed in Workloads after F1 equals F2 and before any arm. \(\chi_Q < 100\) records that workload as UNEXERCISED by construction. That record is not a failure and it does not stop the arms. It does not change the equation for KILL. The result says that a zero on an unexercised-by-construction TQ is not evidence for that conjunction.
+
 \(d\) of U-D is reported for each workload whose arms were interpreted. It is not an axis outcome.
 
 On W1, \(d = 0\) for an off-arm is recorded as "not exercised naturally". That sentence is not a failure. \(d > 0\) on W1 is reported as a number. It is not a driver failure and it is not \(\mathrm{LOAD\_BEARING}\).
@@ -141,7 +143,7 @@ On W1, \(d = 0\) for an off-arm is recorded as "not exercised naturally". That s
 
 Releases, for every workload that runs: old `/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_01.fasta.gz` (md5 `5245b19456d9a063b13c46602269bc5f`), new `.../uniprot_sprot_2026_03.fasta.gz` (md5 `bc9d398533e6df582b563c6c03093bd0`).
 
-W1, labelled development. Query `/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa`, md5 `73885735a402007a416ddcc7ef8b694a`. The cache is the qualified \(\theta_{nr}\) stock already at `/scratch1/jjt_373/halo-carc/exploratory/ri-14322894/w1/stock/S0.m8`. The driver reads it and does not rebuild it. `cache_meta` has the fields the indexed update requires:
+W1, labelled development. Query `/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa`, md5 `73885735a402007a416ddcc7ef8b694a`. Before any search the driver requires that file and that md5. A missing file or another md5 is `INVALID_INPUT`. The cache is the qualified \(\theta_{nr}\) stock already at `/scratch1/jjt_373/halo-carc/exploratory/ri-14322894/w1/stock/S0.m8`. The driver reads it and does not rebuild it. `cache_meta` has the fields the indexed update requires:
 
 - `binary_sha256`, the production binary
 - `theta`, the object `contract.THETA_NR`
@@ -155,7 +157,33 @@ The cache file and `S0.log` stay read-only.
 
 TE is one path. `pilots/pilot1_halo/halo_pilot1.py` wrote `work/q300.faa`, and `pilots/pilot1_halo/results/pilot1.json` records its md5 `a703200e3967517b57f8f7469bb1bd8c`. That is the file this protocol runs. v1's `e1_q.faa` md5 `3e5efa5cbd22b83c5533d5c0bec6f9e9` is a different file and is not accepted. The CARC path is `/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot1_halo/work/q300.faa`. The committed record has no SHA-256. Before any search the driver requires that path to exist and its md5 to equal those 32 hex digits, then logs SHA-256 of the same bytes. A missing file or an md5 mismatch is `INVALID_INPUT`. The driver does not walk, does not accept another name, and does not draw a query set. The W1 cache does not bind TE. The driver then makes one cache fill: `stock` of the old release against that query, `theta=contract.THETA_NR`, with the same meta fields and `reference_n` \(574627\). That fill is not F1, F2, or an arm.
 
-TQ is one path, the same file as W1: `/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa`, md5 `73885735a402007a416ddcc7ef8b694a` (`pilots/pilot4b_two_axis/results/pilot4b.json`). The committed record has no SHA-256. Before any search the driver requires that md5 and logs SHA-256 of those bytes. A mismatch is `INVALID_INPUT`. TQ is its own labelled workload. The result records `same_file_as: W1` and `independent_draw: false`. It uses the same cache and the same meta as W1. It is not a second draw, and it is not pilot 4e's subset partition \(A_j, B_j\). The intervention is U-Q on the full file.
+TQ is the constructed file, not W1. The result records `same_file_as_W1` false and `independent_draw` false. The only path the driver reads for TQ is `/scratch1/jjt_373/halo-carc/inputs/s0_qt_20261119.faa`. The driver does not use the W1 cache for TQ.
+
+`carc/ablation/construct_tq.py` builds that file. It is run on CARC before this job, as `python3 -I carc/ablation/construct_tq.py OUTPUT`, with OUTPUT that path. The ablation driver does not run it. It reads W1 at `/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa` with the rules of `engineering/fast_update.py` `read_fasta_fast`: gzip only when the suffix is `.gz`, strict UTF-8, split on `\n>`, identifier `header.split()[0]`, newlines removed from the sequence. It requires md5 `73885735a402007a416ddcc7ef8b694a` and exactly 1000 records. Otherwise it writes nothing and exits nonzero.
+
+One `random.Random(20261119)` shuffles each query. It is not reseeded. For \(i\) from 1 to 1000, the constructor copies \(q_i\)'s sequence to a list of characters and shuffles that list once. \(z_i\) is that permutation. A permutation equal to \(q_i\) is kept. There is no redraw. The decoy identifier and the decoy header are both `tqz` and four digits, `tqz0001` through `tqz1000`, with no spaces. `diamond_id` of that header is the header, because the header contains none of `contract.ID_DELIMITERS`. The output order is \(q_1, z_1, q_2, z_2, \ldots, q_{1000}, z_{1000}\). Each \(q_i\) keeps its original header and sequence. The bytes are `>{header}\n{sequence}\n` for each record, which is `write_fasta`'s layout.
+
+Before writing, the constructor builds the 2000 records and calls `contract.check_records(records, "TQ", hashes=False)`. That is the O7 identifier pass: non-empty id, `diamond_id(header) == id`, non-empty sequence, unique ids. If it raises, the constructor writes nothing and exits nonzero. It prints the md5 and the sha256 of the output bytes on stdout, as `TQ_MD5 = ` and `TQ_SHA256 = ` followed by the hex digits.
+
+TQ_MD5 = 32d2d414cc393336a9f1d05aff3f51c9
+
+TQ_SHA256 = e3f8bed805c2de85e20a8b380d909be6a7da37d2b50598087bcac289a4e71847
+
+Those two lines are the constructor's stdout for this path. Both digests are required. A missing file, an unreadable file, or a digest that does not match is `INVALID_INPUT` before any search. Before any search the driver also requires 2000 records in the order \(q_1, z_1, \ldots, q_{1000}, z_{1000}\), decoy id and header `tqz0001` through `tqz1000`, and `contract.check_records(records, "TQ", hashes=False)`. A failure of that shape is `INVALID_INPUT`. The driver does not walk and does not accept another path.
+
+Before any ablation arm, the driver fills one \(\theta_{nr}\) stock cache of this file against the old release, with the same meta fields the W1 cache uses and `reference_n` \(574627\). That fill is not F1, F2, or an arm. The oracle \(F\) is two `stock` runs of this file against the new release, each with `theta=contract.THETA_NR`. If those two bodies differ, TQ is `INVALID`. Its arms are not started and are not interpreted.
+
+After F1 equals F2 and before any arm, the driver computes the following from \(F = \mathrm{F1}\). A row is a non-empty line under the same line rule as \(L\). \(A\) is the set of the 2000 identifiers that have at least one row. \(z_{\mathrm{hit}}\) is the number of decoys `tqz0001` through `tqz1000` that have at least one row. The result lists those decoy identifiers in file order. They stay in the file.
+
+\[
+\chi_Q = \bigl|\{ i \in \{1,\ldots,1000\} : q_i \in A \land (z_{i-1} \notin A \lor z_i \notin A) \}\bigr|
+\]
+
+There is no \(z_0\), so \(z_0 \notin A\), and \(q_1\) with a hit is counted. Decoys that have hits stay in the file. The constructor does not redraw, and the driver does not delete them.
+
+If \(\chi_Q < 100\), the result records TQ as UNEXERCISED by construction. That is not a failure and it does not stop the arms. KILL remains \(d(\mathrm{U\text{-}EQ}, \mathrm{TE}) = 0\) and \(d(\mathrm{U\text{-}EQ}, \mathrm{TQ}) = 0\). The result also says that a zero on an unexercised-by-construction TQ is not evidence for that conjunction.
+
+TQ is not a second copy of W1, and it is not pilot 4e's subset partition \(A_j, B_j\). The arms run on the full constructed file. The query-axis arm is still U-Q. U-EQ is still the KILL arm.
 
 F1 and F2, for each workload that actually runs, are two `stock` calls of the new release against that workload's query, each with `theta=contract.THETA_NR`. They are the oracle. The old-release cache is not an oracle. If F1 and F2 differ in output bytes, the workload is `INVALID`. Its arms are not started and are not interpreted. Later workloads still start.
 
@@ -180,7 +208,7 @@ After that directory is accepted, a stop writes `result.json`, keeps the directo
 | `PROTOCOL_CHANGED` | `PROTOCOL.md`, `qualify.py`, or `ablation.sbatch` changes during the run |
 | `BINARY_MISSING` / `BINARY_HASH_MISMATCH` | the production binary is missing or its SHA-256 differs |
 | `INPUT_IDENTITY` | a release md5 differs |
-| `INVALID_INPUT` | TE or TQ is missing, unreadable, or its md5 is not the 32 hex digits named above. No search starts |
+| `INVALID_INPUT` | the W1 query, TE, or TQ is missing or unreadable; the W1 query md5 or the TE md5 is not the 32 hex digits named for that file; TQ's md5 or sha256 differs from the two digests named above; or TQ is not 2000 records ordered \(q_1, z_1, \ldots, q_{1000}, z_{1000}\) with decoy ids `tqz0001` through `tqz1000`, or `check_records` on those records raises. No search starts |
 | `CACHE_ABSENT` / `CACHE_LAYOUT` | the qualified W1 `S0.m8` or `S0.log` is missing, or `check_log` / `verify_facts` refuses the log |
 | `CACHE_CHANGED` | that cache or log changes during the run |
 | `REBINDING_FAILURE` | an arm does not make exactly the three calls above; the directory is kept |
@@ -190,7 +218,7 @@ After that directory is accepted, a stop writes `result.json`, keeps the directo
 
 `INVALID` stock does not use those outcomes. The workload is marked `INVALID` and left uninterpreted. `INVALID_INPUT` stops before any search.
 
-Exit 0 means the driver finished under these rules. `KILL`, `LOAD_BEARING`, `UNEXERCISED`, and "not exercised naturally" are results inside that exit. They are not softened.
+Exit 0 means the driver finished under these rules. `KILL`, `LOAD_BEARING`, `UNEXERCISED`, UNEXERCISED by construction, and "not exercised naturally" are results inside that exit. They are not softened. UNEXERCISED by construction does not stop the arms.
 
 ## Resources
 
@@ -198,4 +226,4 @@ One job: account `biyik_1165`, partition `main`, constraint `epyc-7513`, 8 CPUs,
 
 ## What a finished result does not decide
 
-It does not decide O1, O8, or the undischarged global-dependency part of O6. It does not decide a speedup. W1 is development data. TQ repeats W1's query file under a second label. TE is the pilot-1 `q300.faa` on this cross-release update, not a replay of pilot 1's single-release arm B. `INVALID_INPUT` means that file was not at the named path with the recorded md5.
+It does not decide O1, O8, or the undischarged global-dependency part of O6. It does not decide a speedup. W1 is development data. TQ is the constructed file at `/scratch1/jjt_373/halo-carc/inputs/s0_qt_20261119.faa`. `same_file_as_W1` is false. TE is the pilot-1 `q300.faa` on this cross-release update, not a replay of pilot 1's single-release arm B. A zero on an unexercised-by-construction TQ is not evidence for KILL. `INVALID_INPUT` means a named file was missing or unreadable, or a required digest did not match. Two matching stock runs do not discharge O8.
