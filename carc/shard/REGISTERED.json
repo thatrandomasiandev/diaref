@@ -2,7 +2,7 @@
   "label": "REGISTERED_SHARD",
   "parent": "6cb8996cf5991e5a6f5f4ebe3f6d476351960f3d",
   "n": 575748,
-  "L": null,
+  "L": 209017843,
   "database": {
     "path": "/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_03.fasta.gz",
     "md5": "bc9d398533e6df582b563c6c03093bd0"
@@ -38,10 +38,298 @@
   },
   "theta": "contract.THETA_NR",
   "dbsize": "L",
-  "k": [2, 4, 8],
-  "cuts_rules": ["natural", "targeted"],
-  "g": [1, 4],
-  "cuts": null,
+  "k": [
+    2,
+    4,
+    8
+  ],
+  "cuts_rules": [
+    "natural",
+    "targeted"
+  ],
+  "g": [
+    1,
+    4
+  ],
+  "cuts": {
+    "source_job": 14373791,
+    "source_path": "/scratch1/jjt_373/halo-carc/exploratory/shard-cuts-14373791/cuts.json",
+    "sha256": "65593b4b33cca063b8ccfb6b8befd4ad73932c70756f05de71370acdfee69848",
+    "natural": {
+      "2": {
+        "k": 2,
+        "boundaries": [
+          266811
+        ],
+        "ranges": [
+          [
+            0,
+            266811
+          ],
+          [
+            266811,
+            575748
+          ]
+        ],
+        "shard_letters": [
+          104509156,
+          104508687
+        ],
+        "adjacent_n": [
+          2
+        ]
+      },
+      "4": {
+        "k": 4,
+        "boundaries": [
+          130897,
+          266811,
+          431110
+        ],
+        "ranges": [
+          [
+            0,
+            130897
+          ],
+          [
+            130897,
+            266811
+          ],
+          [
+            266811,
+            431110
+          ],
+          [
+            431110,
+            575748
+          ]
+        ],
+        "shard_letters": [
+          52254585,
+          52254571,
+          52254215,
+          52254472
+        ],
+        "adjacent_n": [
+          2,
+          2,
+          2
+        ]
+      },
+      "8": {
+        "k": 8,
+        "boundaries": [
+          65382,
+          130897,
+          201251,
+          266811,
+          330723,
+          431110,
+          493577
+        ],
+        "ranges": [
+          [
+            0,
+            65382
+          ],
+          [
+            65382,
+            130897
+          ],
+          [
+            130897,
+            201251
+          ],
+          [
+            201251,
+            266811
+          ],
+          [
+            266811,
+            330723
+          ],
+          [
+            330723,
+            431110
+          ],
+          [
+            431110,
+            493577
+          ],
+          [
+            493577,
+            575748
+          ]
+        ],
+        "shard_letters": [
+          26127460,
+          26127125,
+          26127341,
+          26127230,
+          26127044,
+          26127171,
+          26127076,
+          26127396
+        ],
+        "adjacent_n": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    "targeted": {
+      "2": {
+        "k": 2,
+        "boundaries": [
+          259539
+        ],
+        "ranges": [
+          [
+            0,
+            259539
+          ],
+          [
+            259539,
+            575748
+          ]
+        ],
+        "shard_letters": [
+          101821632,
+          107196211
+        ],
+        "adjacent_n": [
+          2
+        ],
+        "h": [
+          6
+        ],
+        "sum_h": 6
+      },
+      "4": {
+        "k": 4,
+        "boundaries": [
+          135318,
+          259539,
+          444666
+        ],
+        "ranges": [
+          [
+            0,
+            135318
+          ],
+          [
+            135318,
+            259539
+          ],
+          [
+            259539,
+            444666
+          ],
+          [
+            444666,
+            575748
+          ]
+        ],
+        "shard_letters": [
+          53896115,
+          47925517,
+          58749848,
+          48446363
+        ],
+        "adjacent_n": [
+          2,
+          2,
+          2
+        ],
+        "h": [
+          6,
+          6,
+          4
+        ],
+        "sum_h": 16
+      },
+      "8": {
+        "k": 8,
+        "boundaries": [
+          65759,
+          135318,
+          204378,
+          259539,
+          326776,
+          444666,
+          491904
+        ],
+        "ranges": [
+          [
+            0,
+            65759
+          ],
+          [
+            65759,
+            135318
+          ],
+          [
+            135318,
+            204378
+          ],
+          [
+            204378,
+            259539
+          ],
+          [
+            259539,
+            326776
+          ],
+          [
+            326776,
+            444666
+          ],
+          [
+            444666,
+            491904
+          ],
+          [
+            491904,
+            575748
+          ]
+        ],
+        "shard_letters": [
+          26326254,
+          27569861,
+          25836504,
+          22089013,
+          27116596,
+          31633252,
+          21497373,
+          26948990
+        ],
+        "adjacent_n": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "h": [
+          3,
+          6,
+          6,
+          6,
+          6,
+          4,
+          6
+        ],
+        "sum_h": 37
+      }
+    }
+  },
   "review_blocking": 0,
   "sha256": {
     "carc/shard/PROTOCOL.md": "b3ade2a6387c56090b075f5c239b069c9b797b21c5ff0e7757be9c33a6d82b06",
@@ -52,7 +340,8 @@
     "carc/shard/REVIEW.md": "666b8c2896521af0b2599ca1f7312ab9236b7670655411e0fa75a17a32cee2ae",
     "carc/shard/cuts.sbatch": "3729d0990274b59633dc2b628192045180630de84b75b9bfdfbd4516f1ed9e53",
     "carc/shard/grid.sbatch": "65e4874bea3bcc90e63617237a8294afca618b738dab63a0c5617eb04b3f503b",
-    "carc/shard/controls.sbatch": "0d44d5ef0752d2acc7d6eed4a88e5d7359ffe3dd1b82461464591dc9ae5c5d15"
+    "carc/shard/controls.sbatch": "0d44d5ef0752d2acc7d6eed4a88e5d7359ffe3dd1b82461464591dc9ae5c5d15",
+    "carc/shard/cuts.json": "65593b4b33cca063b8ccfb6b8befd4ad73932c70756f05de71370acdfee69848"
   },
   "files": [
     "carc/shard/PROTOCOL.md",
@@ -63,7 +352,8 @@
     "carc/shard/REVIEW.md",
     "carc/shard/cuts.sbatch",
     "carc/shard/grid.sbatch",
-    "carc/shard/controls.sbatch"
+    "carc/shard/controls.sbatch",
+    "carc/shard/cuts.json"
   ],
   "open": {
     "O1": "open",
