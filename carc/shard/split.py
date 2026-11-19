@@ -12,6 +12,10 @@ Success JSON has ``outcome`` ``"cuts"``, ``n``, ``L``, ``reference_md5``,
 ``adjacent_n`` (one count per boundary, same order as ``boundaries``).
 Targeted objects also have ``h`` (one integer per boundary) and ``sum_h``
 (the sum of those integers, not a unique-pair count).
+
+``dependency_cut`` does not call ``halo``. Its JSON has ``outcome``
+``"dependency"``, sorted ``boundaries``, ``k_dep``, ``M``, ``chi_cut``,
+``unrecovered``, and ``sides``.
 """
 from __future__ import annotations
 
@@ -416,5 +420,167 @@ def main(argv: Sequence[str]) -> int:
     return 0
 
 
+_ABLATION = Path("/scratch1/jjt_373/halo-carc/exploratory/ablation-14370248")
+_DEPENDENCY_WORKLOADS = ("TE", "W1")
+
+
+def _m8_pairs(path: Path, label: str, digest: str | None = None) -> set[tuple[str, str]]:
+    """Distinct ``(qseqid, sseqid)`` pairs. A short line is a pin failure."""
+    raw = _read_pinned(path, label)
+    if digest is not None:
+        got = hashlib.sha256(raw).hexdigest()
+        if got != digest:
+            raise PinError(f"{label} sha256 {got}")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise PinError(f"{label} encoding: {exc}") from exc
+    pairs: set[tuple[str, str]] = set()
+    for number, line in enumerate(text.splitlines(), 1):
+        columns = line.split("\t")
+        if len(columns) < 2:
+            raise PinError(f"{label} short line {number}")
+        pairs.add((columns[0], columns[1]))
+    return pairs
+
+
+def _header_ids(path: Path, label: str) -> set[str]:
+    """First token after ``>`` on each header line."""
+    raw = _read_pinned(path, label)
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise PinError(f"{label} encoding: {exc}") from exc
+    found: set[str] = set()
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line.startswith(">"):
+            continue
+        token = line[1:].split()
+        if not token:
+            raise PinError(f"{label} empty header line {number}")
+        found.add(token[0])
+    return found
+
+
+def _dependency_index(
+    workload: str,
+    subject: str,
+    position: dict[str, int],
+    replay_ids: set[str],
+) -> int:
+    """Reference index of ``subject``. It must also head that workload's U-E replay."""
+    index = position.get(subject)
+    if index is None:
+        raise PinError(f"{workload} subject {subject!r} is not a reference id")
+    if subject not in replay_ids:
+        raise PinError(f"{workload} subject {subject!r} is not a U-E P_rep header")
+    return index
+
+
+def dependency_cut() -> dict:
+    """Boundaries placed by restored neighbors of stock pairs missing from U-E.
+
+    ``M`` is the union, over TE and W1 only, of the ``(qseqid, sseqid)`` pairs
+    present in that workload's stock and absent from its U-E body. A restored
+    id is a header id of the full-on ``P_rep.faa`` absent from the U-E
+    ``P_rep.faa`` of the same workload.
+
+    ``e`` is the id of reference record ``i`` and a header in that workload's
+    U-E replay. The left side is restored when ``i > 0`` and the reference id
+    at ``i - 1`` is restored; it places boundary ``i``. The right side is
+    restored when ``i + 1`` is in range and the reference id at ``i + 1`` is
+    restored; it places boundary ``i + 1``. A pair with neither side restored
+    is unrecovered. This does not call ``halo``. ``chi_cut`` counts members of
+    ``M`` for which at least one boundary was placed. A pair that occurs in
+    both workloads is one member of ``M``.
+    """
+    records = load_reference()
+    ids = [record[0] for record in records]
+    n = len(ids)
+    position = {identifier: index for index, identifier in enumerate(ids)}
+    sides: list[dict] = []
+    boundaries: set[int] = set()
+    recovered: set[tuple[str, str]] = set()
+    for workload in _DEPENDENCY_WORKLOADS:
+        root = _ABLATION / workload
+        stock = root / "stock_F1" / "out.m8"
+        digest = PAIRS_SHA256 if stock == PAIRS else None
+        stock_pairs = _m8_pairs(stock, f"{workload} stock", digest)
+        body_pairs = _m8_pairs(
+            root / "arms" / "U-E" / "update_output.m8",
+            f"{workload} U-E body",
+        )
+        full_ids = _header_ids(root / "arms" / "U" / "P_rep.faa", f"{workload} full-on P_rep")
+        replay_ids = _header_ids(
+            root / "arms" / "U-E" / "P_rep.faa",
+            f"{workload} U-E P_rep",
+        )
+        restored = full_ids - replay_ids
+        for query, subject in sorted(stock_pairs - body_pairs):
+            index = _dependency_index(workload, subject, position, replay_ids)
+            left = index > 0 and ids[index - 1] in restored
+            right = index + 1 < n and ids[index + 1] in restored
+            if left:
+                boundaries.add(index)
+            if right:
+                boundaries.add(index + 1)
+            if left or right:
+                recovered.add((query, subject))
+            sides.append({
+                "workload": workload,
+                "q": query,
+                "e": subject,
+                "i": index,
+                "left": left,
+                "right": right,
+            })
+    members: dict[tuple[str, str], list[dict]] = {}
+    for side in sides:
+        members.setdefault((side["q"], side["e"]), []).append(side)
+    chi_cut = 0
+    unrecovered: list[dict] = []
+    for query, subject in sorted(members):
+        group = members[(query, subject)]
+        if (query, subject) in recovered:
+            chi_cut += 1
+            continue
+        unrecovered.append({
+            "q": query,
+            "e": subject,
+            "i": group[0]["i"],
+            "workloads": [side["workload"] for side in group],
+        })
+    ordered = sorted(boundaries)
+    return {
+        "outcome": "dependency",
+        "boundaries": ordered,
+        "k_dep": len(ordered) + 1,
+        "M": len(members),
+        "chi_cut": chi_cut,
+        "unrecovered": unrecovered,
+        "sides": sides,
+    }
+
+
+def _write_dependency(argv: Sequence[str]) -> int:
+    if len(argv) != 3 or argv[1] != "dependency":
+        print(
+            "usage: python3 -I carc/shard/split.py dependency OUTPUT_JSON",
+            file=sys.stderr,
+        )
+        return 2
+    out = Path(argv[2])
+    try:
+        payload = dependency_cut()
+    except PinError as exc:
+        write_json(out, {"outcome": "INVALID_INPUT", "problem": str(exc)})
+        print(f"INVALID_INPUT {exc}", file=sys.stderr)
+        return 2
+    write_json(out, payload)
+    return 0
+
+
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "dependency":
+        sys.exit(_write_dependency(sys.argv))
     sys.exit(main(sys.argv))

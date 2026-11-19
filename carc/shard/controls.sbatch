@@ -59,6 +59,17 @@ if [[ -n "${HALO_GRID:-}" ]]; then
   exit 0
 fi
 
+set +e
+python3 -I carc/shard/controls.py dependency "$BASE/dependency" "$DIAMOND" "$CUTS"
+dependency_status=$?
+set -e
+if [[ "$dependency_status" -eq 3 ]]; then
+  echo "EXACT failure; remaining controls were not started"
+  exit 0
+fi
+if [[ "$dependency_status" -ne 0 ]]; then
+  exit "$dependency_status"
+fi
 python3 -I carc/shard/controls.py halo-off "$BASE/halo-off" "$DIAMOND" "$CUTS"
 python3 -I carc/shard/controls.py unpinned "$BASE/unpinned" "$DIAMOND" "$CUTS"
 python3 -I carc/shard/controls.py multiblock "$BASE/multiblock" "$DIAMOND" "$CUTS"

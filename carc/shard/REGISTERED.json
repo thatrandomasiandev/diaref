@@ -332,16 +332,17 @@
   },
   "review_blocking": 0,
   "sha256": {
-    "carc/shard/PROTOCOL.md": "b3ade2a6387c56090b075f5c239b069c9b797b21c5ff0e7757be9c33a6d82b06",
-    "carc/shard/split.py": "58fad5c63fac837f94f48bc6adaea3a381499bd3005b605ae90708b8de2a6459",
+    "carc/shard/PROTOCOL.md": "f3e68d9750807096a533f31d346fcd434f83526dc769162a7f395b131285e55a",
+    "carc/shard/split.py": "604b77adcd503cb5e5668a27a8fdea9cc456af24ab226b1b565088dab125e453",
     "carc/shard/execute.py": "803e0e6986d3b49bbc9a65f39dc96bf266ae5217179d6b2483f4a400ffd61c35",
-    "carc/shard/controls.py": "67c8ae137b23f1b140afec126d830b46605f3b0ad124fe996c5d0c613564fbd9",
+    "carc/shard/controls.py": "b1e72ba61c704efa7a1b8fd2ed135e1c56c97b3082df4c60109d6e11e94bedd1",
     "carc/shard/compare.py": "290023dbc046c5ace03a724b26bc9b4bea72674e652a27ff0ee4c5bf347a6206",
-    "carc/shard/REVIEW.md": "666b8c2896521af0b2599ca1f7312ab9236b7670655411e0fa75a17a32cee2ae",
+    "carc/shard/REVIEW.md": "9c038817bff47c619d1be2d862535ec0ff02732e8d539608bedf823b7993e521",
+    "carc/shard/test_output_dir.py": "20b3a7d4c9352ff0959385fa97be221fe1f1127feb24121aaef7b42b71330cd9",
     "carc/shard/cuts.sbatch": "3729d0990274b59633dc2b628192045180630de84b75b9bfdfbd4516f1ed9e53",
     "carc/shard/grid.sbatch": "65e4874bea3bcc90e63617237a8294afca618b738dab63a0c5617eb04b3f503b",
-    "carc/shard/controls.sbatch": "0d44d5ef0752d2acc7d6eed4a88e5d7359ffe3dd1b82461464591dc9ae5c5d15",
-    "carc/shard/cuts.json": "65593b4b33cca063b8ccfb6b8befd4ad73932c70756f05de71370acdfee69848"
+    "carc/shard/controls.sbatch": "544f64d1ef798e706051e5adbfeaeb8422469de5594c6ce007fca000f3886386",
+    "carc/shard/cuts.json": "8aaab4b2545dae417d9cc62509ee063aba848cc311152730411a5b866eed215f"
   },
   "files": [
     "carc/shard/PROTOCOL.md",
@@ -350,6 +351,7 @@
     "carc/shard/controls.py",
     "carc/shard/compare.py",
     "carc/shard/REVIEW.md",
+    "carc/shard/test_output_dir.py",
     "carc/shard/cuts.sbatch",
     "carc/shard/grid.sbatch",
     "carc/shard/controls.sbatch",
@@ -361,5 +363,40 @@
     "O6": "global-dependency undischarged"
   },
   "development_data": true,
-  "not_a_speedup": true
+  "not_a_speedup": true,
+  "n_correction": "574627 is the 2026_01 record count. n for Swiss-Prot 2026_03 is 575748. L is 209017843. Both match carc/bench makedb and the pinned dbsize.",
+  "dependency": {
+    "boundaries": [
+      34442,
+      34443,
+      34510,
+      34511,
+      52799,
+      64097,
+      64098,
+      64316,
+      64317,
+      79093,
+      138420,
+      138421,
+      293939,
+      293940,
+      408817,
+      526587,
+      526588,
+      534606
+    ],
+    "k_dep": 19,
+    "M": 11,
+    "chi_cut": 11,
+    "unrecovered": [],
+    "max_shard_letters": 59949214,
+    "prediction": "miss>=1 on TE when the cut halo is empty",
+    "natural_sum_h": {
+      "2": 0,
+      "4": 0,
+      "8": 0
+    }
+  },
+  "reregistration_parent": "b6b07a8d6844911f68602de012d390c97cf8f439"
 }

@@ -25,7 +25,7 @@ The one-run PASS does not say that replay bytes equal stock. That equality is th
 
 `/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_03.fasta.gz`
 
-md5 `bc9d398533e6df582b563c6c03093bd0`. The S0 stocks counted \(n = 575748\) records. \(574627\) is the old-release cache pin and is not \(n\).
+md5 `bc9d398533e6df582b563c6c03093bd0`. The S0 stocks counted \(n = 575748\) records and \(L = 209017843\) letters. Both match the `carc/bench` makedb lines and the pinned `--dbsize` in `carc/batch`. \(574627\) is the 2026_01 record count and the old-release cache pin. It is not \(n\).
 
 `split.py` calls `contract.check_records` on \(E\) with `hashes=True` before any id index. A `ContractError` is `INVALID_INPUT`. The executor calls `check_records` on \(E\) with `hashes=True` and on each query with `hashes=False` before any id dict. A record count other than \(575748\), or an \(L\) or \(n\) that disagrees with the cuts object, is a refusal of that input.
 
@@ -169,25 +169,31 @@ The grid result is `result.json` with `label` `S2_EXACT`, `outcome`, `developmen
 
 `d` is `compare.multiset_delta`. It is the size of the multiset symmetric difference of full lines. A stock-only line and an other-only line with the same coordinate key, columns 0, 1, 6, 7, 8, and 9 when the line has at least ten columns, are one `value_changed` pair and contribute 2 to \(d\). An unmatched stock line is `missing`. An unmatched other line is `extra`. When \(d = 0\) and the line sequences differ, `reorder_only` is true and `nu` is the number of queries whose order changed. When \(d = 0\) and the sequences match, `reorder_only` is false and `nu` is 0. Otherwise `reorder_only` is false and `nu` is the number of distinct `qseqid` values in `missing`, `extra`, or `value_changed` lines. The identity \(d = \mathrm{missing} + \mathrm{extra} + 2 \cdot \mathrm{value\_changed}\) holds. Ordered equality is a separate predicate. A reorder has \(d = 0\) and fails EXACT.
 
-The control command is `python3 -I carc/shard/controls.py MODE OUT DIAMOND CUTS [GRID_RESULT]`, with `MODE` one of `halo-off`, `unpinned`, `multiblock`, or `naive`.
+The control command is `python3 -I carc/shard/controls.py MODE OUT DIAMOND CUTS [GRID_RESULT]`, with `MODE` one of `dependency`, `halo-off`, `unpinned`, `multiblock`, or `naive`.
 
 ### Halo-off
 
-\(H_E\) is empty at the cut. The discovery reference is the shard range alone. Targeted cuts, workload TE, \(k \in \{2, 4, 8\}\), requested \(g = 1\). Replay still uses `fast_update.halo` around \(U_G\) and around the query group. `--dbsize` is \(L\).
+\(H_E\) is empty at the cut. The discovery reference is the shard range alone. Natural and targeted cuts, workloads TE and W1, \(k \in \{2, 4, 8\}\), requested \(g = 1\). Replay still uses `fast_update.halo` around \(U_G\) and around the query group. `--dbsize` is \(L\).
 
-`sum_h = 0` for that \(k\) labels the cell UNEXERCISED. The run still happens. Otherwise the expectation is `miss > 0` or ordered byte inequality with the pinned stock. If `miss` is 0 and the bytes are equal, the cell records `expectation_failed: true`. The cut is not retuned.
+Exposure is `sum_h` for that cut set. A cell with \(d = 0\) is UNEXERCISED. It is not a pass. The run still happens. Natural cuts have `sum_h = 0`. Targeted cuts have `sum_h` 6, 16, and 37 for \(k = 2, 4, 8\).
+
+### Dependency cuts
+
+\(M\) is the union, over TE and W1, of stock pairs absent from that workload's U-E body. The side of each subject is read from the S0 replay FASTA files: a neighbor present in the full-on `P_rep.faa` and absent from the U-E `P_rep.faa`. A left neighbor places the boundary at the subject's index. A right neighbor places the next index. The rule does not call `halo`. \(c^{\mathrm{dep}}\) has 18 boundaries and \(k^{\mathrm{dep}} = 19\). \(M = 11\), \(\chi_{\mathrm{cut}} = 11\), and no pair is unrecovered. Every shard has at least 96 letters and at most 59949214. That maximum is below 256 MiB and below one block.
+
+Requested \(g \in \{1, 4\}\), on TE and W1. EXACT uses the cut halo. LB leaves the cut halo empty. The prediction, registered before the run, is \(\mathrm{miss} \ge 1\) on TE for LB. If \(d = 0\) while \(\chi_{\mathrm{cut}} = |M| > 0\), the cell records that finding. The cuts are not moved. An EXACT failure stops this mode and the remaining controls.
 
 ### Unpinned
 
-\(k = 2\), natural cuts, requested \(g = 1\), all three workloads. Discovery and replay omit `--dbsize`. The comparison stock is the pinned single-block stock, `THETA_NR` plus `--dbsize` \(L\), run in this process. The expectation is \(d > 0\). If \(d = 0\), the cell records `expectation_failed: true`. `--dbsize` is not added back.
+\(k = 4\), natural cuts, requested \(g = 1\), workload W1. Discovery and replay omit `--dbsize`. The comparison stock is the pinned single-block stock, `THETA_NR` plus `--dbsize` \(L\), run in this process. The expectation is \(d > 0\). If \(d = 0\), the cell records `expectation_failed: true`. `--dbsize` is not added back.
 
 ### Naive merge
 
-No new search. For every discovery body already stored for a workload, \(k\), and cut rule, the control concatenates the \(D_s\) rows per query and sorts them by the printed e-value ascending, the printed bitscore descending, the shard index ascending, then the original line index ascending. Those printed fields are columns 10 and 11. The sort parses the printed text. It does not recompute an e-value. The sorted body is compared with the pinned stock body recorded in the grid result. The result reports \(d\) and `phi`. This comparison is descriptive. It is the merge that `K_Q2` merge killed. If the grid result has no discovery paths, the control exits 2 with `INVALID_INPUT` and problem `grid discovery paths missing`. It does not search the filesystem for a substitute m8.
+No new search. For stored discovery of W1 and TE, \(k \in \{2, 4, 8\}\), and both cut rules, the control concatenates the \(D_s\) rows per query and sorts them by the printed e-value ascending, the printed bitscore descending, the shard index ascending, then the original line index ascending. Those printed fields are columns 10 and 11. The sort parses the printed text. It does not recompute an e-value. The sorted body is compared with the pinned stock body recorded in the grid result. The result reports \(d\), `phi`, and the missing, extra, value-changed, and reorder-only counts. This comparison is descriptive. It is the merge that `K_Q2` merge killed. If the grid result has no discovery paths, the control exits 2 with `INVALID_INPUT` and problem `grid discovery paths missing`. It does not search the filesystem for a substitute m8.
 
 ### Stock multi-block
 
-For each workload, for \(\theta \in \{\theta_{nr}, \theta_{def}\}\) and \(B \in \{2, 4, 8\}\), one search is compared with `compare.multiset_delta` and `compare.phi` to the same command's single-block run. Both sides use `--dbsize` \(L\).
+For W1 and TE, for \(\theta \in \{\theta_{nr}, \theta_{def}\}\) and \(B \in \{2, 4, 8\}\), one search is compared with `compare.multiset_delta` and `compare.phi` to the same command's single-block run. Both sides use `--dbsize` \(L\).
 
 \(\theta_{def}\) is `--threads 2` plus the outfmt fields of `THETA`:
 
@@ -227,6 +233,7 @@ The commands are:
 
 ```
 python3 -I carc/shard/split.py OUTPUT_JSON
+python3 -I carc/shard/split.py dependency OUTPUT_JSON
 python3 -I carc/shard/execute.py OUT DIAMOND CUTS_JSON
 python3 -I carc/shard/controls.py MODE OUT DIAMOND CUTS [GRID_RESULT]
 ```
@@ -235,7 +242,7 @@ python3 -I carc/shard/controls.py MODE OUT DIAMOND CUTS [GRID_RESULT]
 
 ## Frozen files
 
-These files are imported and never edited. This registration does not merge a branch and does not edit a manuscript. It does not edit `split.py`, `execute.py`, `controls.py`, `compare.py`, or the sbatch files. `compare.py` has no DIAMOND dependency and no CARC path.
+These files are imported and never edited. This registration does not merge a branch and does not edit a manuscript. `execute.py` and `compare.py` stay byte-identical to `553934f`. `compare.py` has no DIAMOND dependency and no CARC path.
 
 | File | SHA-256 |
 |---|---|

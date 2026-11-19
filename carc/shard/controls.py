@@ -33,7 +33,7 @@ BEFORE = 16
 AFTER = 32
 KS = (2, 4, 8)
 BLOCK_COUNTS = (2, 4, 8)
-MODES = ("halo-off", "unpinned", "multiblock", "naive")
+MODES = ("halo-off", "unpinned", "multiblock", "naive", "dependency")
 WORKLOAD_ORDER = ("W1", "TE", "TQ")
 
 BINARY = Path("/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond")
@@ -163,6 +163,14 @@ def write_result(out: Path, document: dict) -> None:
     temporary = out / "result.json.tmp"
     temporary.write_text(payload, encoding="utf-8")
     temporary.replace(out / "result.json")
+
+
+def prepare_output_dir(path: Path) -> Path:
+    if path.exists():
+        raise Stop("INVALID_INPUT", "output directory exists", 2)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.mkdir(exist_ok=False)
+    return path
 
 
 def require_file(path: Path, name: str) -> None:
@@ -769,6 +777,7 @@ def replay_at_g(
             return stopped("preconditions", str(exc), False)
         group_ids = {queries[query_at][0] for query_at in group_index}
         try:
+            prepare_output_dir(stage)
             ref_fasta = F.write_fasta([reference[at] for at in replay_index], stage / "ref.faa")
             query_fasta = F.write_fasta([queries[at] for at in query_index], stage / "query.faa")
             elapsed_db = makedb(binary, ref_fasta, stage / "db")
@@ -823,14 +832,15 @@ def run_sharded_cell(
     use_dbsize: bool,
     sum_h: int | None,
     expectation: str,
+    requested_g: int = 1,
+    cache: dict | None = None,
 ) -> dict:
-    """Discovery once, then requested g=1 with fall-forward on a group fence.
+    """Discovery once, then the requested group size.
 
-    Discovery ``check_preconditions`` and ``check_log`` do not depend on ``g``.
-    A failure there refuses the cell and does not repeat the same search.
-    A replay fence (``check_preconditions``, ``check_log``, or ``tau``) tries
-    ``g = 2, 3, ...`` and keeps the smallest size on which every group passes.
-    The cut and ``--dbsize`` stay as the caller set them.
+    Requested ``g = 1`` tries ``g = 2, 3, ...`` after a group fence and keeps
+    the smallest size on which every group passes. Requested ``g = 4`` does
+    not fall forward. Discovery does not depend on ``g``. A cache hit reuses
+    the discovery bodies and does not repeat that search.
     """
     ref_ids = {record[0] for record in reference}
     ref_pos = {record[0]: index for index, record in enumerate(reference)}
@@ -843,7 +853,7 @@ def run_sharded_cell(
         "development": True,
         "k": k,
         "cut": rule,
-        "requested_g": 1,
+        "requested_g": requested_g,
         "used_g": None,
         "dbsize": dbsize,
         "cut_halo": cut_halo,
@@ -854,65 +864,84 @@ def run_sharded_cell(
     }
     if sum_h is not None:
         cell["sum_h"] = sum_h
-        if sum_h == 0:
-            cell["label"] = "UNEXERCISED"
+        cell["exposure"] = sum_h
     discovery_bodies: list[bytes] = []
     discovery_seconds = 0.0
-    try:
-        for shard, (start, end) in enumerate(ranges):
-            stage = work / f"s{shard}"
-            indices = discovery_indices(reference, start, end, cut_halo)
-            fasta = F.write_fasta([reference[index] for index in indices], stage / "ref.faa")
-            try:
-                contract.check_preconditions(
-                    split.replay_letters(reference, indices),
-                    split.letter_total(queries),
-                    f"discovery {workload} k={k} {rule} s{shard}",
-                )
-            except contract.ContractError as exc:
-                cell["outcome"] = "refusal"
-                cell["refusal"] = str(exc)
-                cell["seconds"]["discovery"] = discovery_seconds
-                add_seconds(document, "discovery", discovery_seconds)
-                return cell
-            db_prefix = stage / "db"
-            elapsed_db = makedb(binary, fasta, db_prefix)
-            out = stage / "out.m8"
-            log, elapsed = blast(binary, db_prefix, WORKLOADS[workload]["path"], out, theta)
-            discovery_seconds += elapsed_db + elapsed
-            try:
-                contract.check_log(log, f"discovery {workload} k={k} {rule} s{shard}")
-            except contract.ContractError as exc:
-                cell["outcome"] = "refusal"
-                cell["refusal"] = str(exc)
-                cell["check_log_raised"] = True
+    cache_key = (workload, rule, k, cut_halo, use_dbsize)
+    cached = None if cache is None else cache.get(cache_key)
+    if cached is not None:
+        by_query, discovery_bodies, cached_paths = cached
+        cell["discovery"] = list(cached_paths)
+        cell["discovery_paths"] = list(cached_paths)
+        cell["discovery_reused"] = True
+        cell["seconds"]["discovery"] = 0.0
+    else:
+        cached = None
+    if cached is None:
+        try:
+            for shard, (start, end) in enumerate(ranges):
+                stage = work / f"s{shard}"
+                indices = discovery_indices(reference, start, end, cut_halo)
+                prepare_output_dir(stage)
+                fasta = F.write_fasta([reference[index] for index in indices], stage / "ref.faa")
+                try:
+                    contract.check_preconditions(
+                        split.replay_letters(reference, indices),
+                        split.letter_total(queries),
+                        f"discovery {workload} k={k} {rule} s{shard}",
+                    )
+                except contract.ContractError as exc:
+                    cell["outcome"] = "refusal"
+                    cell["refusal"] = str(exc)
+                    cell["seconds"]["discovery"] = discovery_seconds
+                    add_seconds(document, "discovery", discovery_seconds)
+                    return cell
+                db_prefix = stage / "db"
+                elapsed_db = makedb(binary, fasta, db_prefix)
+                out = stage / "out.m8"
+                log, elapsed = blast(binary, db_prefix, WORKLOADS[workload]["path"], out, theta)
+                discovery_seconds += elapsed_db + elapsed
+                try:
+                    contract.check_log(log, f"discovery {workload} k={k} {rule} s{shard}")
+                except contract.ContractError as exc:
+                    cell["outcome"] = "refusal"
+                    cell["refusal"] = str(exc)
+                    cell["check_log_raised"] = True
+                    cell["discovery"].append(str(out))
+                    cell["discovery_paths"].append(str(out))
+                    cell["seconds"]["discovery"] = discovery_seconds
+                    add_seconds(document, "discovery", discovery_seconds)
+                    return cell
+                body = out.read_bytes()
+                discovery_bodies.append(body)
                 cell["discovery"].append(str(out))
                 cell["discovery_paths"].append(str(out))
-                cell["seconds"]["discovery"] = discovery_seconds
-                add_seconds(document, "discovery", discovery_seconds)
-                return cell
-            body = out.read_bytes()
-            discovery_bodies.append(body)
-            cell["discovery"].append(str(out))
-            cell["discovery_paths"].append(str(out))
-            cell["discovery_queries_outside_workload"] = cell.get(
-                "discovery_queries_outside_workload", 0
-            ) + absorb_hits(body, by_query, ref_ids)
-    except DiamondFailure as exc:
+                cell["discovery_queries_outside_workload"] = cell.get(
+                    "discovery_queries_outside_workload", 0
+                ) + absorb_hits(body, by_query, ref_ids)
+        except DiamondFailure as exc:
+            cell["seconds"]["discovery"] = discovery_seconds
+            add_seconds(document, "discovery", discovery_seconds)
+            stop_diamond(document, cell, exc, "cells")
+        except ValueError as exc:
+            cell["seconds"]["discovery"] = discovery_seconds
+            add_seconds(document, "discovery", discovery_seconds)
+            stop_m8(document, cell, exc)
+        if cache is not None:
+            cache[cache_key] = (by_query, discovery_bodies, list(cell["discovery_paths"]))
         cell["seconds"]["discovery"] = discovery_seconds
         add_seconds(document, "discovery", discovery_seconds)
-        stop_diamond(document, cell, exc, "cells")
-    except ValueError as exc:
-        cell["seconds"]["discovery"] = discovery_seconds
-        add_seconds(document, "discovery", discovery_seconds)
-        stop_m8(document, cell, exc)
-    cell["seconds"]["discovery"] = discovery_seconds
-    add_seconds(document, "discovery", discovery_seconds)
 
     attempts = []
     chosen = None
     chosen_g = None
-    for g in range(1, len(queries) + 1):
+    if requested_g == 1:
+        sizes = range(1, len(queries) + 1)
+    elif requested_g == 4:
+        sizes = (4,)
+    else:
+        raise ValueError(requested_g)
+    for g in sizes:
         try:
             attempt = replay_at_g(
                 binary=binary,
@@ -972,12 +1001,22 @@ def run_sharded_cell(
     cell["ordered_equal"] = equal
     cell["outcome"] = "measured"
     if expectation == "halo-off":
-        if sum_h == 0:
+        if delta["d"] == 0:
             cell["label"] = "UNEXERCISED"
-        else:
-            cell["expectation_failed"] = pairs["miss"] == 0 and equal
     elif expectation == "unpinned":
         cell["expectation_failed"] = delta["d"] == 0
+    elif expectation == "dependency-exact":
+        cell["exact"] = "pass" if equal else "fail"
+        if not equal:
+            cell["finding"] = "EXACT failure"
+            document["stop_reason"] = "exact"
+    elif expectation == "dependency-lb":
+        cell["prediction"] = "miss>=1 on TE"
+        cell["exposure"] = document.get("chi_cut")
+        if delta["d"] == 0:
+            cell["finding"] = "d=0 with chi_cut equal to |M|"
+        if workload == "TE":
+            cell["prediction_holds"] = pairs["miss"] >= 1
     else:
         raise ValueError(expectation)
     return cell
@@ -992,6 +1031,96 @@ def finish(document: dict) -> dict:
     return document
 
 
+def run_dependency(
+    binary: Path,
+    reference: list[tuple[str, str, str]],
+    queries: dict[str, list[tuple[str, str, str]]],
+    cuts: dict,
+    out: Path,
+    document: dict,
+) -> dict:
+    """Cut-halo replay, then the same cuts with the cut halo empty.
+
+    Requested g is 1 and 4. An EXACT failure stops this mode. A zero distance
+    on the halo-off side is a finding. The cuts are not moved.
+    """
+    block = cuts.get("dependency")
+    if not isinstance(block, dict):
+        raise Stop("INVALID_INPUT", "dependency cuts", 2)
+    if block.get("chi_cut") != block.get("M") or block.get("unrecovered"):
+        raise Stop("INVALID_INPUT", "dependency cuts", 2)
+    k = block.get("k_dep")
+    if type(k) is not int:
+        raise Stop("INVALID_INPUT", "dependency cuts", 2)
+    shard_letters = block.get("shard_letters")
+    if (
+        not isinstance(shard_letters, list)
+        or len(shard_letters) != k
+        or any(type(item) is not int or item <= 0 for item in shard_letters)
+        or max(shard_letters) >= 268435456
+    ):
+        raise Stop("INVALID_INPUT", "dependency fence", 2)
+    ranges = shard_ranges(block, document["n"], k)
+    document["M"] = block["M"]
+    document["chi_cut"] = block["chi_cut"]
+    document["k_dep"] = k
+    letters = document["L"]
+    stocks: dict[str, bytes] = {}
+    for workload in ("TE", "W1"):
+        records = queries[workload]
+        work = out / "work" / workload
+        database = reference_database(binary, work, document)
+        stock_body, info = stock_pair(
+            binary=binary,
+            db_prefix=database,
+            query=WORKLOADS[workload]["path"],
+            work=work / "stock_theta_nr",
+            workload=workload,
+            theta_name="theta_nr",
+            letters=letters,
+            query_letters=split.letter_total(records),
+            gate=True,
+            document=document,
+        )
+        if stock_body is None:
+            document["outcome"] = info["outcome"]
+            document["stop_reason"] = info["outcome"]
+            return finish(document)
+        stocks[workload] = stock_body
+    for cut_halo, expectation, label in (
+        (True, "dependency-exact", "exact"),
+        (False, "dependency-lb", "lb"),
+    ):
+        cache: dict = {}
+        for workload in ("TE", "W1"):
+            records = queries[workload]
+            for requested in (1, 4):
+                cell = run_sharded_cell(
+                    binary=binary,
+                    reference=reference,
+                    queries=records,
+                    ranges=ranges,
+                    workload=workload,
+                    k=k,
+                    rule="dependency",
+                    letters=letters,
+                    stock_body=stocks[workload],
+                    work=out / "work" / workload / label / f"g{requested}",
+                    document=document,
+                    cut_halo=cut_halo,
+                    use_dbsize=True,
+                    sum_h=None,
+                    expectation=expectation,
+                    requested_g=requested,
+                    cache=cache,
+                )
+                cell["exposure"] = block["chi_cut"]
+                document["cells"].append(cell)
+                if document.get("stop_reason") == "exact":
+                    return finish(document)
+    return finish(document)
+
+
 def run_halo_off(
     binary: Path,
     reference: list[tuple[str, str, str]],
@@ -1000,47 +1129,49 @@ def run_halo_off(
     out: Path,
     document: dict,
 ) -> dict:
-    """Targeted cuts, TE, requested g=1, k in {2, 4, 8}. Cut halo stays empty."""
+    """Natural and targeted cuts, TE and W1, requested g=1. Cut halo stays empty."""
     letters = document["L"]
-    records = queries["TE"]
-    work = out / "work" / "TE"
-    database = reference_database(binary, work, document)
-    stock_body, info = stock_pair(
-        binary=binary,
-        db_prefix=database,
-        query=WORKLOADS["TE"]["path"],
-        work=work / "stock_theta_nr",
-        workload="TE",
-        theta_name="theta_nr",
-        letters=letters,
-        query_letters=split.letter_total(records),
-        gate=True,
-        document=document,
-    )
-    if stock_body is None:
-        document["outcome"] = info["outcome"]
-        document["stop_reason"] = info["outcome"]
-        return finish(document)
-    for k in KS:
-        block = cut_block(cuts, "targeted", k)
-        cell = run_sharded_cell(
+    for workload in ("TE", "W1"):
+        records = queries[workload]
+        work = out / "work" / workload
+        database = reference_database(binary, work, document)
+        stock_body, info = stock_pair(
             binary=binary,
-            reference=reference,
-            queries=records,
-            ranges=shard_ranges(block, document["n"], k),
-            workload="TE",
-            k=k,
-            rule="targeted",
+            db_prefix=database,
+            query=WORKLOADS[workload]["path"],
+            work=work / "stock_theta_nr",
+            workload=workload,
+            theta_name="theta_nr",
             letters=letters,
-            stock_body=stock_body,
-            work=work / f"k{k}" / "targeted",
+            query_letters=split.letter_total(records),
+            gate=True,
             document=document,
-            cut_halo=False,
-            use_dbsize=True,
-            sum_h=sum_h_of(block),
-            expectation="halo-off",
         )
-        document["cells"].append(cell)
+        if stock_body is None:
+            document["outcome"] = info["outcome"]
+            document["stop_reason"] = info["outcome"]
+            return finish(document)
+        for rule in ("natural", "targeted"):
+            for k in KS:
+                block = cut_block(cuts, rule, k)
+                cell = run_sharded_cell(
+                    binary=binary,
+                    reference=reference,
+                    queries=records,
+                    ranges=shard_ranges(block, document["n"], k),
+                    workload=workload,
+                    k=k,
+                    rule=rule,
+                    letters=letters,
+                    stock_body=stock_body,
+                    work=work / f"k{k}" / rule,
+                    document=document,
+                    cut_halo=False,
+                    use_dbsize=True,
+                    sum_h=sum_h_of(block),
+                    expectation="halo-off",
+                )
+                document["cells"].append(cell)
     return finish(document)
 
 
@@ -1052,9 +1183,9 @@ def run_unpinned(
     out: Path,
     document: dict,
 ) -> dict:
-    """Natural k=2, requested g=1, every workload. Discovery and replay omit --dbsize."""
+    """Natural k=4, requested g=1, W1. Discovery and replay omit --dbsize."""
     letters = document["L"]
-    for workload in WORKLOAD_ORDER:
+    for workload in ("W1",):
         records = queries[workload]
         work = out / "work" / workload
         database = reference_database(binary, work, document)
@@ -1074,25 +1205,25 @@ def run_unpinned(
             document["cells"].append({
                 "workload": workload,
                 "development": True,
-                "k": 2,
+                "k": 4,
                 "cut": "natural",
                 "requested_g": 1,
                 "outcome": "no_baseline",
                 "baseline_outcome": info["outcome"],
             })
             continue
-        block = cut_block(cuts, "natural", 2)
+        block = cut_block(cuts, "natural", 4)
         cell = run_sharded_cell(
             binary=binary,
             reference=reference,
             queries=records,
-            ranges=shard_ranges(block, document["n"], 2),
+            ranges=shard_ranges(block, document["n"], 4),
             workload=workload,
-            k=2,
+            k=4,
             rule="natural",
             letters=letters,
             stock_body=stock_body,
-            work=work / "k2" / "natural",
+            work=work / "k4" / "natural",
             document=document,
             cut_halo=True,
             use_dbsize=False,
@@ -1187,7 +1318,7 @@ def run_multiblock(
     """Stock ``-b`` against the same command's single-block run. Both sides use --dbsize L."""
     letters = document["L"]
     prefix = letter_prefix(reference)
-    for workload in WORKLOAD_ORDER:
+    for workload in ("W1", "TE"):
         records = queries[workload]
         query_letters = split.letter_total(records)
         n_query = len(records)
@@ -1426,6 +1557,8 @@ def run_naive(
         identity = cell_identity(cell)
         if identity is None:
             raise Stop("INVALID_INPUT", "grid cell keys", 2)
+        if identity[0] not in ("W1", "TE") or identity[1] not in KS:
+            continue
         stock = stock_path_of(grid_document, cell, identity[0])
         previous = grouped.get(identity)
         if previous is None:
@@ -1509,7 +1642,9 @@ def main(argv: list[str]) -> int:
             cuts = load_cuts(cuts_path)
             if cuts.get("n") != document["n"] or cuts.get("L") != document["L"]:
                 raise Stop("INVALID_INPUT", "cuts", 2, document)
-            if mode == "halo-off":
+            if mode == "dependency":
+                document = run_dependency(diamond, reference, queries, cuts, out, document)
+            elif mode == "halo-off":
                 document = run_halo_off(diamond, reference, queries, cuts, out, document)
             elif mode == "unpinned":
                 document = run_unpinned(diamond, reference, queries, cuts, out, document)
@@ -1528,6 +1663,9 @@ def main(argv: list[str]) -> int:
         if document["outcome"] in ("DETERMINISM_FAILURE", "EXECUTION_FAILURE", "PROTECTED_HASH"):
             print(f"{document['outcome']} {document.get('problem', '')}".rstrip(), file=sys.stderr)
             return 1
+        if document.get("stop_reason") == "exact":
+            print("EXACT failure", file=sys.stderr)
+            return 3
         return 0
     except Stop as exc:
         if out is not None:

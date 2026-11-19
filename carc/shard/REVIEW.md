@@ -27,3 +27,25 @@ Discovery `check_preconditions` (lines 866–877) and `check_log` (lines 883–8
 Blocking count: 0
 
 Registration may proceed. The coordinator assigns the registration.
+
+## Review of the dependency diff
+
+I read the uncommitted diff on `s2-shard` in `split.py`, `controls.py`, `controls.sbatch`, `PROTOCOL.md`, `cuts.json`, and `test_output_dir.py`, and the frozen readers those changes call.
+
+`git diff 553934f -- carc/shard/execute.py carc/shard/compare.py` is empty. `execute.load_cuts` still reads only `natural` and `targeted`. The new `dependency` object, and the `h` and `sum_h` fields added on natural cuts, sit outside that read. The 36-cell grid paths are the bytes at `553934f`.
+
+`git diff` on `halo/update.py`, `halo/contract.py`, `nrec/nrec.py`, and `engineering/fast_update.py` is empty.
+
+`dependency_cut` calls `load_reference`, `_m8_pairs`, `_header_ids`, and `_dependency_index`. Those callees do not call `halo`. The `split.py` diff deletes no line. The existing cut functions are unchanged. The module docstring and the dependency writer are additions, and `__main__` dispatches `dependency` before the existing `main`.
+
+`prepare_output_dir` (lines 168–173) raises `Stop` with problem `output directory exists` when the path already exists. The two calls are line 780 in `replay_at_g` and line 885 in the discovery loop, each immediately before `write_fasta`. `write_fasta` is `Path.write_text`. `test_output_dir.py` passes.
+
+The `dependency` object in `cuts.json` has 18 boundaries, `k_dep` 19, `M` 11, `chi_cut` 11, and `unrecovered` `[]`. Those 18 boundaries are the indices the `sides` place. The 19 ranges partition `[0, 575748)` and match the boundaries. Shard letters run from 96 to 59949214 and sum to `L` 209017843. Natural `sum_h` is 0 at `k` 2, 4, and 8. Targeted `sum_h` is unchanged at 6, 16, and 37. Natural and targeted boundaries, ranges, and shard letters are unchanged.
+
+Halo-off (lines 1134–1173) is natural and targeted, TE and W1, `k` in `{2, 4, 8}`, requested `g = 1`, cut halo empty, and `--dbsize` `L`. A measured cell with `d = 0` is labeled `UNEXERCISED` (lines 1003–1005). Unpinned (lines 1186–1231) is natural `k = 4`, W1, requested `g = 1`, and omits `--dbsize`. Multi-block (line 1321) is W1 and TE, both thetas, `B` in `{2, 4, 8}`. Naive (lines 1560–1561) keeps W1 and TE with `k` in `{2, 4, 8}` and both cut rules, and reports `d`, `phi`, and the multiset counts. Dependency EXACT (lines 1008–1012) sets `stop_reason` to `exact` when `ordered_equal` is false. `main` returns 3 (lines 1666–1668). `controls.sbatch` then skips halo-off, unpinned, and multi-block. LB (lines 1013–1017) records `d = 0` as the finding `d=0 with chi_cut equal to |M|` and does not move the cuts.
+
+Importing `compare` or `controls` does not load `execute`. `controls.py` does not import `execute.py`. `compare.py` does not import `execute.py`.
+
+Blocking count: 0
+
+Registration may proceed. The coordinator assigns the registration.
