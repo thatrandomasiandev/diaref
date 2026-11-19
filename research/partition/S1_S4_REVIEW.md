@@ -186,3 +186,147 @@ The three blocking citations are accepted. `output.cpp:56–59` opens the remain
 The chain needs (e) and (f). (e) fails and (f) is not obtained, so the chain is not obtained.
 
 O1 stays open. O8 stays open. The undischarged global-dependency part of O6 stays open.
+
+## Re-opened S4 primaries
+
+Commit `6dc57174369ba131d35a21db9735a48ac01e6610`. No binary was built or run. The sections above were not rewritten. This section does not assign `K_S4`. O1 stays open. O8 stays open. The global-dependency part of O6 stays undischarged. No shard run is started. The coordinator assigns the label.
+
+Each quotation below was read from the primary named in the row. A curl of the ScalaBLAST 2006 file URL returned HTTP 403; a fetch of that same URL then returned the article text, and that text is what was read. A later refetch of the HAMOND page timed out after an earlier fetch of the same URL had already returned the article.
+
+### 1. PASTIS
+
+Selvitopi, Ekanayake, Guidi, Awan, Pavlopoulos, Azad, Kyrpides, Oliker, Yelick, and Buluç, *Extreme-scale many-against-many protein similarity search.* The arXiv abstract page’s journal reference is `SC'22: Proceedings of the International Conference on High Performance Computing, Networking, Storage and Analysis, 2022`. The PDF is https://arxiv.org/pdf/2303.01845.pdf.
+
+The quoted sentence is on PDF page 2, in the column under “IV. Current State of the Art.” It reads “this [block size] parameter affects the algorithm and results will not be completely identical for different values of the block size” and then “the PASTIS algorithm give identical results irrespective of the amount of parallelism utilized and the blocking size chosen.” That page has no printed proceedings page number.
+
+The PDF does print `PASITS`, once, on that same page: “With our search tool PASITS (Protein Alignment via Sparse Matrices).” The identity sentence, and the other 25 occurrences, spell PASTIS. No mismatch in the quoted sentence.
+
+The row does not claim byte-identical output of unmodified DIAMOND under a database partition. The identity sentence is about the PASTIS algorithm.
+
+### 2. mpiBLAST
+
+Darling, Carey, and Feng, *The Design, Implementation, and Evaluation of mpiBLAST.* PDF page 1 prints “ClusterWorld Conference & Expo and the 4th International Conference on Linux Clusters: The HPC Revolution 2003” and “LA-UR 03-2862.”
+
+The conclusion sentence is on PDF page 13, Section 7: “mpiBLAST directly interfaces with the NCBI development library to provide BLAST users with interface and output formats identical to NCBI-BLAST.” Section 3.3, on PDF page 3, says independent segments “are searched on each processor or node, and results are collated into a single output file.” The string `e-value` occurs once, as the name of the random-match measure. No mismatch in those sentences. The acknowledgements on PDF page 13 also print `LA-UR-03-2486`; the row cites the page-1 identifier, which is the one printed there.
+
+The row does not claim byte-identical output of unmodified DIAMOND under a database partition. The system is mpiBLAST, and the identity sentence is about NCBI-BLAST output formats.
+
+### 3. ScalaBLAST (2006)
+
+Oehmen and Nieplocha, *ScalaBLAST: A Scalable Implementation of BLAST for High-Performance Data-Intensive Bioinformatics Analysis.* The opened text of https://zenodo.org/records/1232261/files/article.pdf?download=1 prints “published online 26 June 2006” and the IEEECS log number `TPDSSI-0321-0705`. The running header and the printed page numbers are not in that text, so pages 742, 743, and 746 are unchecked. They are not contradicted.
+
+The sentences are in the named sections. Section 2: “However, Piers relies on a heuristic to parse the database and does not give identical results to BLAST.” Section 4: “Database sharing (rather than prepartitioning) ensures that, even though each process may only handle half of a single query, they all see the same entire database,” followed by the E-value sentence about ScalaBLAST and early MPI-BLAST. Section 4.3 locates the “midpoint” residue and splits the subject list at the center sequence. Section 4.4: the partial results “are merged into a single results list and dispatched to the normal BLAST reporting routine.” Section 5: “The runtimes of ScalaBLAST using prefetching on MPP2 were nearly identical to those on the ALTIX, as illustrated in Fig. 5.”
+
+The row does not claim byte-identical output of unmodified DIAMOND under a database partition. The “identical results” sentence says Piers does not match BLAST. “Nearly identical” compares runtimes on two machines. The system is ScalaBLAST over NCBI BLAST.
+
+### 4. ScalaBLAST 2.0
+
+Oehmen and Baxter, *ScalaBLAST 2.0: rapid and robust BLAST calculations on multiprocessor systems.* The PMC HTML at https://pmc.ncbi.nlm.nih.gov/articles/PMC3597145/ was re-opened. Its header prints “Bioinformatics. 2013 Jan 29;29(6):797–798.” The PDF was left unopened. Unopened is not absent.
+
+The abstract contains “a portable, robust, fault-resilient design that introduces little to no overhead with respect to serial BLAST.” Section 2, Methods, contains “ScalaBLAST 2.0 is implemented using the NCBI BLAST C toolkit distribution version 2.2.13” and “Each query is considered to be an independent task and is processed by a single compute core. Each task contains the query sequence and the whole target database.” No mismatch.
+
+The row does not claim byte-identical output of unmodified DIAMOND under a database partition. The overhead sentence is about runtime. Each task holds the whole target database. The toolkit is NCBI BLAST 2.2.13.
+
+### 5. DIAMOND source, `--multiprocessing`
+
+Buchfink and Reuter, tree `pilots/pilot1_halo/inputs/diamond-src`, commit `6dc57174369ba131d35a21db9735a48ac01e6610`, subject `v2.2.5`.
+
+The quoted lines are the lines named. `src/basic/basic.cpp:35` is `Const::version_string = "2.2.5"`. `src/basic/config.cpp:444–446` registers `--multiprocessing`, `--mp-init`, and `--mp-recover` with the help strings in the note. `src/basic/config.cpp:918–919` throws `--multiprocessing requires setting --parallel-tmpdir`. `src/run/double_indexed.cpp:637–639` calls `init` on `config.parallel_tmpdir` and `create_partition_balanced((size_t)(config.chunk_size*1e9))`. `src/util/parallel/multiprocessing.h:22` is the comment “various tools related to the multiprocessing parallelization, to be moved elsewhere.” A search of `src/` and `README.md` found no comment that multiprocessing output matches a single process. No mismatch.
+
+The row does not claim byte-identical output of unmodified DIAMOND under a database partition. The flag builds DIAMOND’s own balanced partition. This tree does not show a byte comparison with a single-process run.
+
+### 6. DIAMOND command-line options
+
+The wiki page https://github.com/bbuchfink/diamond/wiki/3.-Command-line-options, under “Memory & performance options,” prints: “Note that this parameter affects the algorithm and results will not be completely identical for different values of the block size.” The rendered page and its markdown source both contain that sentence and neither contains the string `multiprocessing`. No page number is printed. No mismatch.
+
+The row does not claim byte-identical output of unmodified DIAMOND under a database partition. The sentence says different block sizes do not leave results completely identical.
+
+### 7. DIAMOND distributed-computing page
+
+The wiki page https://github.com/bbuchfink/diamond/wiki/6.-Distributed-computing prints both quoted sentences. Under “Usage”: “multiple DIAMOND processes on different compute nodes work on chunks of the query and the reference database to perform alignments and joins.” Under “Parallel run”: “For the output not a single stream is used but rather multiple files are created, one for each query chunk.” No mismatch.
+
+The row does not claim byte-identical output of unmodified DIAMOND under a database partition. The page does not say those files match a single-process run.
+
+### 8. DIAMOND FAQ item 8
+
+https://github.com/bbuchfink/diamond/wiki/4.-Support-&-FAQ is dated May 28, 2026. Item 8, “Are results consistent for multiple calls of the program?”, prints the quoted guarantee and, after the sentence about the CTest unit tests, “Beyond that, no guarantees of consistency can be made.” The note’s ellipsis marks that omitted sentence. No mismatch.
+
+The row does not claim byte-identical output of unmodified DIAMOND under a database partition. The guarantee is the same version, the same input, and the same parameters, across hardware and CPU threads. The next sentence withholds any further guarantee.
+
+### 9. DIAMOND issue #913
+
+Benjamin Buchfink, 2025-11-28T11:15:08Z, on https://github.com/bbuchfink/diamond/issues/913. The issue title names DIAMOND v2.1.13. The comment is the sentence in the note, including “This will not produce identical results unless the block sizes are exactly the same as the aligner produces” and the `--dbsize` clause. No mismatch.
+
+The row does not claim byte-identical output of unmodified DIAMOND under a database partition. The database-split sentence says the merged results are not identical unless the blocks are the aligner’s own. That statement is the opposite of the kill. The comment reports no byte comparison.
+
+### 10. HAMOND
+
+Yu, Blom, Sczyrba, and Goesmann, *Rapid protein alignment in the cloud: HAMOND combines fast DIAMOND alignments with Hadoop parallelism.* The ScienceDirect page https://www.sciencedirect.com/science/article/pii/S0168165617300834 prints “Journal of Biotechnology, Volume 257, 10 September 2017, Pages 58-60” and DOI 10.1016/j.jbiotec.2017.02.020. The body has no page breaks.
+
+Section 2 prints “we designed the map function to split only the query sequence file into chunks and distribute them across the cluster” and “This guarantees that HAMOND produces the same results as standalone DIAMOND and in the most optimized way.” Section 3 prints “For all tests we used DIAMOND version 0.8.10,” “HAMOND will automatically adjust the DIAMOND alignment settings,” and “found all results to be identical” after the comparison with standalone DIAMOND and an undisturbed HAMOND run. No mismatch in those sentences.
+
+The row does not claim byte-identical output of unmodified DIAMOND under a database partition. The split is the query file. “Identical” is not stated as a byte criterion.
+
+### 11. Yi, Yu, Yang, Xia, and Chen
+
+The opened file is https://www.cse.ust.hk/~yike/topk/icde03.pdf. It is not the 2003 ICDE paper as a printed object. The title is *Efficient Maintenance of Materialized Top-k Views.* The title page names the Duke authors and prints no ICDE banner. The word `ICDE` does not occur. The word `partition` does not occur. Reference [25] cites this title as “Technical report, Department of Computer Science, Duke University, June 2002.” The PDF’s creation date is 17 March 2004. No top-k-under-partition theorem appears. The requested partitioning result was not obtained from this file. That is a statement about this file. It is not a claim that a DIAMOND system is absent.
+
+The abstract sentence is on printed page 1. Theorem 1 is on printed page 5, in Section 4, and its inequality is the one printed under the theorem heading. The note’s reconstruction of the exponent \(N^{1/2+\varepsilon}\) matches the split numerator on that page. The locator “immediately before subsection 4.6” does not. On printed page 5, Theorem 1 is in the left column, before subsection 4.4. Subsection 4.6 is in the right column, after subsection 4.5. The theorem sentence is unchanged.
+
+The row does not claim byte-identical output of unmodified DIAMOND under a database partition. Theorem 1 bounds the refill interval of a materialized top-k view.
+
+### 12. Ding and He
+
+Ding and He, *A Ghost Cell Expansion Method for Reducing Communications in Solving PDE Problems.* The OSTI file https://www.osti.gov/servlets/purl/783746. The title page prints no year.
+
+“Ghost cells contain most recent values of the corresponding active cells on neighboring processors” is on printed page 2, continuing Section 1. The identical-results sentence is in Section 1.1 and on printed page 3, whose footer is 3: “One can easily see that this will produce identical results for different expansion level e, because the active domain is reduced successively and and the field values are always updated using the most recent L layer ghost cells.” The doubled “and and” is printed. The note’s “different” and “field” are the ligatures that the text extractor splits. The page given for that second sentence is wrong: the note says printed page 2.
+
+The row does not claim byte-identical output of unmodified DIAMOND under a database partition. The identity sentence is about the PDE field across ghost-cell expansion levels.
+
+### 13. Ghost Cell Pattern
+
+Kjolstad and Snir, *Ghost Cell Pattern.* PDF page 1 prints “ParaPLoP ’10, March 30–31st, 2010, Carefree, AZ” and “ACM 978-1-4503-0127-5.” The PDF has no printed page numbers. Footnote markers are not page numbers.
+
+The quoted sentence is on PDF page 3, Section 4, “Solution”: “The ghost cells form a halo around each chunk that contains replicates of the borders of all immediate neighbors.” No mismatch.
+
+The row does not claim byte-identical output of unmodified DIAMOND under a database partition. The sentence defines a grid-stencil halo.
+
+### Re-opened
+
+- PASTIS, arXiv PDF https://arxiv.org/pdf/2303.01845.pdf, and the abstract page https://arxiv.org/abs/2303.01845.
+- mpiBLAST, https://people.cs.vt.edu/~feng/pubs/papers/darling-cwce2002-mpiblast.pdf.
+- ScalaBLAST 2006, the article text returned from https://zenodo.org/records/1232261/files/article.pdf?download=1. A direct download of the PDF bytes returned HTTP 403.
+- ScalaBLAST 2.0, PMC HTML https://pmc.ncbi.nlm.nih.gov/articles/PMC3597145/.
+- DIAMOND `v2.2.5` source at the commit above: `src/basic/basic.cpp`, `src/basic/config.cpp`, `src/run/double_indexed.cpp`, `src/util/parallel/multiprocessing.h`, plus a search of `src/` and `README.md`.
+- DIAMOND wiki “3. Command line options,” the rendered page and its markdown source.
+- DIAMOND wiki “6. Distributed computing,” the rendered page and its markdown source.
+- DIAMOND wiki “4. Support & FAQ.”
+- DIAMOND issue #913, including the comment of 2025-11-28T11:15:08Z.
+- HAMOND, ScienceDirect HTML https://www.sciencedirect.com/science/article/pii/S0168165617300834.
+- Yi et al., https://www.cse.ust.hk/~yike/topk/icde03.pdf.
+- Ding and He, https://www.osti.gov/servlets/purl/783746.
+- Kjolstad and Snir, https://fredrikbk.com/publications/ghost_cell_pattern.pdf.
+
+### Not re-opened
+
+- ScalaBLAST 2.0 PDF, https://europepmc.org/backend/ptpmcrender.fcgi?accid=PMC3597145&blobtype=pdf. Left unopened. Unopened is not absent.
+
+No re-opened text claims and evidences `bytes(Out_part) = bytes(Out_stock)` for unmodified DIAMOND under a database partition. A query-file split, a new aligner, NCBI BLAST, a top-k view, and a stencil are not that claim. “Identical results” without a byte criterion is not the kill. Buchfink’s 2025-11-28 sentence, that a manual database split is not identical unless the blocks are the aligner’s own, is the opposite of the kill.
+
+Blocking citation defects: **2**. Ding and He’s identical-results sentence is on printed page 3, and the note says printed page 2. Yi et al.’s Theorem 1 is on printed page 5 before subsection 4.4, and the note says it stands immediately before subsection 4.6. Neither changes the scientific sentence, and neither changes the recommended label.
+
+Blocking count: **2**. The label to recommend is **PASS**. The coordinator assigns it. O1 stays open. O8 stays open. The global-dependency part of O6 stays undischarged. No shard run is started.
+
+## Assigned label, S4
+
+\(K_{S4}=\mathrm{PASS}\). This is a source label. It is not a measurement.
+
+The two blocking citation defects are accepted. Ding and He’s identical-results sentence is on printed page 3, Section 1.1. Theorem 1 in the opened Yi file is on printed page 5 before subsection 4.4. Neither sentence is a claim about unmodified DIAMOND. The locators in `S4_PRIOR_ART.md` are corrected to those pages.
+
+The opened Yi file is not identified as the 2003 ICDE paper. It has no ICDE banner, the word partition does not occur, and its reference [25] cites the title as a Duke technical report of June 2002. The requested top-k-under-partition result was not obtained from this file. That is not evidence that no such DIAMOND system exists, and it does not fire the kill.
+
+The ScalaBLAST 2.0 PDF stayed unopened after HTTP 403. The PMC HTML of that article was opened. Unopened is not absent.
+
+No re-opened text claims and evidences byte-identical output of unmodified DIAMOND under a database partition. PASTIS claims that identity for PASTIS. HAMOND’s sentence is a query-file split of DIAMOND 0.8.10. mpiBLAST and both ScalaBLAST texts are NCBI BLAST. The DIAMOND manual says block size changes results. The 2025-11-28 maintainer comment says a manual database split is not identical unless the blocks are the aligner’s own. `--multiprocessing` in `6dc5717` builds DIAMOND’s own balanced partition and does not claim equality with a single-process run. Ding and He, and Kjolstad and Snir, are stencil papers.
+
+O1 stays open. O8 stays open. The undischarged global-dependency part of O6 stays open. No shard run is started.
