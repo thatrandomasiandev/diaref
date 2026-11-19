@@ -1,0 +1,75 @@
+{
+  "label": "REGISTERED_SHARD",
+  "parent": "6cb8996cf5991e5a6f5f4ebe3f6d476351960f3d",
+  "n": 575748,
+  "L": null,
+  "database": {
+    "path": "/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_03.fasta.gz",
+    "md5": "bc9d398533e6df582b563c6c03093bd0"
+  },
+  "workloads": {
+    "W1": {
+      "path": "/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa",
+      "md5": "73885735a402007a416ddcc7ef8b694a",
+      "sha256": "b8b053fac41849b65542804de4d1ae45396211498300c42e01d9140a11ef8643"
+    },
+    "TE": {
+      "path": "/scratch1/jjt_373/halo-carc/inputs/s0_te_q300_20261119.faa",
+      "md5": "a703200e3967517b57f8f7469bb1bd8c",
+      "sha256": "93b09356b1cf4df692c028c4cd979657631bd107078e7726054828d0b41661f8",
+      "bytes": 114470
+    },
+    "TQ": {
+      "path": "/scratch1/jjt_373/halo-carc/inputs/s0_qt_20261119.faa",
+      "md5": "32d2d414cc393336a9f1d05aff3f51c9",
+      "sha256": "e3f8bed805c2de85e20a8b380d909be6a7da37d2b50598087bcac289a4e71847"
+    }
+  },
+  "pairs": {
+    "path": "/scratch1/jjt_373/halo-carc/exploratory/ablation-14370248/TE/stock_F1/out.m8",
+    "sha256": "6dd9e70b12c33409acd8c90a8a31791cb9ff428de2436c9d02ec99086adbf48a"
+  },
+  "binary_sha256": "598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e",
+  "frozen": {
+    "halo/contract.py": "9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab",
+    "halo/update.py": "b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d",
+    "nrec/nrec.py": "ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2",
+    "engineering/fast_update.py": "1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627"
+  },
+  "theta": "contract.THETA_NR",
+  "dbsize": "L",
+  "k": [2, 4, 8],
+  "cuts_rules": ["natural", "targeted"],
+  "g": [1, 4],
+  "cuts": null,
+  "review_blocking": 0,
+  "sha256": {
+    "carc/shard/PROTOCOL.md": "b3ade2a6387c56090b075f5c239b069c9b797b21c5ff0e7757be9c33a6d82b06",
+    "carc/shard/split.py": "58fad5c63fac837f94f48bc6adaea3a381499bd3005b605ae90708b8de2a6459",
+    "carc/shard/execute.py": "803e0e6986d3b49bbc9a65f39dc96bf266ae5217179d6b2483f4a400ffd61c35",
+    "carc/shard/controls.py": "67c8ae137b23f1b140afec126d830b46605f3b0ad124fe996c5d0c613564fbd9",
+    "carc/shard/compare.py": "290023dbc046c5ace03a724b26bc9b4bea72674e652a27ff0ee4c5bf347a6206",
+    "carc/shard/REVIEW.md": "666b8c2896521af0b2599ca1f7312ab9236b7670655411e0fa75a17a32cee2ae",
+    "carc/shard/cuts.sbatch": "3729d0990274b59633dc2b628192045180630de84b75b9bfdfbd4516f1ed9e53",
+    "carc/shard/grid.sbatch": "65e4874bea3bcc90e63617237a8294afca618b738dab63a0c5617eb04b3f503b",
+    "carc/shard/controls.sbatch": "0d44d5ef0752d2acc7d6eed4a88e5d7359ffe3dd1b82461464591dc9ae5c5d15"
+  },
+  "files": [
+    "carc/shard/PROTOCOL.md",
+    "carc/shard/split.py",
+    "carc/shard/execute.py",
+    "carc/shard/controls.py",
+    "carc/shard/compare.py",
+    "carc/shard/REVIEW.md",
+    "carc/shard/cuts.sbatch",
+    "carc/shard/grid.sbatch",
+    "carc/shard/controls.sbatch"
+  ],
+  "open": {
+    "O1": "open",
+    "O8": "open",
+    "O6": "global-dependency undischarged"
+  },
+  "development_data": true,
+  "not_a_speedup": true
+}
