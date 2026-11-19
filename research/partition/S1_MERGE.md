@@ -129,3 +129,71 @@ A separate process per shard does not enter this join. Each shard that fits in o
 Q2’s comparison fails on the unmodified binary. The printed columns plus a `score` column determine κ′, and κ is not κ′, because the internal E-value retains a subject-length residual. The sentence that this makes exact multi-shard assembly impossible is withdrawn. The resolution is in `research/partition/S1_S4_REVIEW.md`: a merger that recomputes the double from the raw score, both lengths, and a pinned `--dbsize` is not ruled out, and it is not shown to match the binary. No runtime result is claimed.
 
 O1 stays open. The undischarged global-dependency part of O6 stays open. This note does not close either. In particular it does not discharge automatic `--algo` selection, which reads `db->letters()` (`src/run/double_indexed.cpp:878`, then `:283–291`) and does not read `--dbsize`, and it does not discharge the untraced seed-index and hit-buffer capacity item above.
+
+## One-run replay
+
+The rule under test: for every query \(q\), the rows of \(q\) in the final output come from exactly one replay. Reference shards discover pair identities. The final rows come from query-group replays, and each replay is a single reference block. No binary was built or run. The Q2 section above is unchanged. The E-value formula and the κ/κ′ comparison are not re-derived here.
+
+### κ on the twelve-column path
+
+One reference block leaves `blocked_processing` false (`src/run/double_indexed.cpp:439–441`). `align_worker` then calls `generate_output` (`src/align/align.cpp:184`). That function walks the `Match` vector and, inside each match, the HSP list (`src/align/output.cpp:56–93`). It does not sort. The vector’s order is the sort at the end of `extend` (`src/align/extend.cpp:351`), `culling` on matches (`src/align/culling.cpp:199–201`). `--top` is unset, so the comparator is `Match::cmp_evalue` (`src/align/extend.h:70–75`):
+
+```
+κ(r) = (e(r), −s(r), p(r))
+```
+
+lexicographic, ascending.
+
+| Component | Field | Order | Where it is written |
+|---|---|---|---|
+| `e(r)` | `filter_evalue` | ascending | `hsp.front().evalue` after `Match::inner_culling` (`src/align/culling.cpp:79–85`) |
+| `s(r)` | `filter_score` | descending | `hsp.front().score`, same assignment |
+| `p(r)` | `target_block_id` | ascending | push index in the loaded block (`src/data/block/block.cpp:75`) |
+
+`e` is the double `ScoreMatrix::evalue` computed in the second swipe and stored on that HSP (`src/dp/swipe/banded_swipe.h:339–343`). The call is `evalue(score, qlen, true_target_len)` with `score` multiplied by `cbs_matrix_scale` when the target has no adjusted matrix (`:339–341`). The definition is `src/stats/score_matrix.cpp:218–223`. The traceback copies that double onto `Hsp.evalue` and sets `Hsp.score` from the same lane score, with the same scale factor on the stats traceback (`src/dp/swipe/banded_swipe.h:93–96`). `bit_score` is computed beside them (`:97`) and is not a component of κ. The twelve-column printer writes `r.evalue()` (`src/output/blast_tab_format.cpp:282`). The sort has already used the double.
+
+The swipe loop emits one HSP per target (`src/dp/swipe/banded_swipe.h:336–344`). `add_hit` splices that HSP onto the match (`src/align/gapped_final.cpp:140–142`). `inner_culling` returns before `hsps.sort()` when the list length is at most one (`src/align/culling.cpp:39–41`), then still copies the front HSP into `filter_evalue` and `filter_score`. `Hsp::operator<` (`src/basic/match.h:199–201`) is that sort: higher `score`, then smaller `d_begin`, then smaller `query_source_range.begin_`. `std::list::sort` is stable, so a tie on those three fields would keep the list order, and `--max-hsps 1` (`src/basic/config.cpp:298`) would then keep the front HSP (`src/align/culling.cpp:43–44`). This emission does not give the sort a second HSP. `recompute_alt_hsps` returns immediately when `max_hsps == 1` (`src/align/alt_hsp.cpp:126–127`). `Hsp::cmp_evalue` (`src/basic/match.h:204–206`) has no caller.
+
+`load_hits` sorts the query’s hits with `Hit::CmpSubject` before it groups them (`src/align/load_hits.h:45`, `src/search/hit.h:113–118`). The subject is the primary key, so one target is one contiguous group and is pushed once. Distinct targets in the block receive distinct `target_block_id` values. κ is a total order on those matches. `std::sort` is unstable, and that instability has no equivalent pair left. `CmpSubject`’s remaining fields, query and `seed_offset_`, regroup seed hits. They are not components of κ. `--add-self-aln` is off under θ_nr (`src/basic/config.cpp:630`, `src/align/extend.cpp:170–171`), so `self_match` does not insert another row with a repeated index.
+
+There is no fourth between-target component. The comparator does not read a reference-block number, an oid, or `bit_score`.
+
+### (a) Cross-run rows
+
+No cross-run row merge remains on this path. The rows of one query are one `TextBuffer`, produced by one `extend` against the one loaded reference block, already ordered by κ.
+
+The reorder queue is `ReorderQueue` (`src/util/data_structures/reorder_queue.h:25`). `align_queries` constructs it with `OutputWriter` and the first query index of the current seed-hit bin (`src/align/align.cpp:245–246`). `align_worker` pushes `(h->query, buf)` (`src/align/align.cpp:192`). A query with no hits pushes `nullptr` (`src/align/align.cpp:174–176`, `src/align/align.cpp:97–110`). `push` writes the buffer immediately when its index is `next_`, and otherwise stores it in `backlog_` (`src/util/data_structures/reorder_queue.h:51–63`). `flush` writes that buffer and every following buffered index (`:67–94`). A null buffer is skipped (`:82–83`). `OutputWriter` appends the buffer bytes to the run’s file (`src/output/output.h:103–109`).
+
+θ_nr’s tabular format sets `query_separator` to `'\0'` (`src/output/blast_tab_format.cpp:644`). The writer inserts a separator only when that byte is not `'\0'` (`src/output/output.h:104–107`), so nothing is written between query buffers. `--header` is absent, so `header_format` returns `Header::NONE` (`src/output/blast_tab_format.cpp:631–632`) and `print_header` writes no header (`:804–822`). `report_unaligned()` is false for this format: the option stays −1 and the twelve columns do not set `DEFAULT_REPORT_UNALIGNED` (`src/output/output_format.h:140–141`, `src/output/blast_tab_format.cpp:643–688`). An empty query adds no line. The file of one queue is the concatenation of the non-empty per-query buffers in query-index order.
+
+Default sensitivity uses 16 query bins. θ_nr does not pass `--bin`, and `--threads 2` gives `max(round(2/8), 16) = 16` (`src/search/setup.cpp:127`, `:563–566`). `SequenceSet::partition` cuts the loaded query block into contiguous index intervals (`src/data/sequence_set.cpp:57–74`). `HitBuffer::load` takes one bin: `end` starts at `bins_processed_ + 1`, so the condition `end - bins_processed_ == 0` is false and the loop that would add another bin does not run (`src/search/hit_buffer.cpp:186–203`). The next iteration of `align_queries` builds a new queue for the next interval and appends to the same file (`src/align/align.cpp:219–262`). The intervals increase. Inside one run, that append is still query order. It is concatenation of per-query buffers. It does not interleave rows of one query.
+
+The source does not show concatenation of separate replay runs. The queue is a map from a query index in this process to a buffer pointer. It does not open another run’s output. `join_blocks` is the within-process merge of reference-block intermediate files, and `run_query_chunk` enters it when `blocked_processing` is set (`src/run/double_indexed.cpp:514`). One reference block leaves that flag false and does not join. A second process does not enter this queue.
+
+If several group replays must become one file, that splice is outside this source. Under the rule it is concatenation, by query order, of intact per-query buffers, each buffer coming from the one replay that owns that query. The queue’s index is `h->query` in the query file of that replay, not an index in a parent file.
+
+### (b) Group size
+
+Let \(L\) be the letter count of \(U_G \cup\) the reference halo of \(U_G\). That union is the reference of the group’s replay. `check_preconditions` accepts it only when both of these hold (`halo/contract.py:68–79`):
+
+- single-block fence: \(0 < L \le 2\,000\,000\,000\), with `BLOCK_LETTERS = 2_000_000_000` (`halo/contract.py:20`, `:73–74`);
+- 256 MiB fence: \(L < 256 \times (1 \ll 20) = 268\,435\,456\), because `db_letters >= QUERY_INDEXED_MIN_DB` is refused (`halo/contract.py:21`, `:77–79`).
+
+The 256 MiB fence is the one that cuts. Every \(L\) it accepts also satisfies the single-block upper bound. The source of the single-block test is `load_seqs`, which keeps reading while `letters < max_letters` (`src/data/sequence_file.cpp:222–224`). `max_letters` is `block_size()`, `chunk_size * 1e9` (`src/basic/config.h:447–448`). After the first reference load, `blocked_processing` is set when the database is not at EOF (`src/run/double_indexed.cpp:439–441`). The source of the 256 MiB test is `MIN_QUERY_INDEXED_DB_SIZE = 256 * MEGABYTES` (`src/run/double_indexed.cpp:65`, `src/util/io/file.h:32`). The selector compares `db->letters()` when that optional is set, otherwise the file’s disk size (`src/run/double_indexed.cpp:878`, `:283–286`). It does not read `--dbsize`.
+
+The same function also requires \(0 < Q < 2\,000\,000\,000\) for the query-letter argument (`halo/contract.py:75–76`). \(Q\) is the letter count of the replay’s query file. It is not \(L\).
+
+### (c) Does unresolved \(K_{Q2}\) still block?
+
+No. The unresolved pair is that κ is not \((-\mathrm{raw\_score}, \mathrm{position})\), and that a double recomputed from the raw score, both lengths, and a pinned `--dbsize` is not shown to equal the binary’s double. That pair blocks a merger which reorders rows. This rule does not reorder the rows of \(q\). They are the lines one replay wrote after `Match::cmp_evalue`, and the reorder queue concatenates those lines with the lines of other queries. The printed `evalue` text and the absent block index are not read again. The recomputed double is not consulted.
+
+The pair still blocks a thesis that rebuilds κ from the twelve columns, or from a recomputed double. This note does not run that comparison. O1 stays open. The undischarged global-dependency part of O6 stays open. No shard run is started.
+
+### Recommended labels
+
+The coordinator assigns these. They are not a shard result.
+
+- \(K_{Q2}\) merge = **KILL**. A cross-run row merge does not remain. The one-block path prints each query from one `extend`, and `ReorderQueue` concatenates those buffers inside that process. The source does not show the queue concatenating separate runs. This label does not say that a recomputed double mismatches the binary. That comparison is not the operation.
+- \(K_{Q2}\) one-run = **PASS**. On one reference block, the rows of \(q\) are one buffer ordered by κ = `(e, −s, p)`, and the queue emits buffers in query-index order. The unresolved double does not enter. This pass does not say that the replay’s bytes equal an unpartitioned stock run.
+
+O1 stays open. The undischarged global-dependency part of O6 stays open.

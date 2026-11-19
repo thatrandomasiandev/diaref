@@ -142,3 +142,128 @@ The identity needs a total order κ, no pruning before the final top-`K`, and a 
 ## Kill
 
 `-k K` reaches a capacity before the final truncation under `--no-ranking`. The sites are `src/align/extend.cpp:341` with `src/align/culling.cpp:109` (filters absent) and `src/align/gapped_final.cpp:104–110` (filters present). Q1 fails. Only `-k 0` partitions. O1 stays open.
+
+## Two-pass under θ_nr
+
+θ_nr here is `THETA_NR` (`halo/contract.py:13–18`) with `-k` set to a finite `K`. The other flags stay: `--min-score 40`, `--motif-masking 0`, `-b 2.0`, `--comp-based-stats 1`, `--threads 2`, the twelve-column `--outfmt 6`, and `--no-ranking`. No binary was built or run. The section above left `--min-score` unset. This section does not replace it.
+
+### Pipeline
+
+For one query, the per-query path is
+
+seeded targets —first swipe, report cutoff→ scored targets —π→ `Top_K(π, ·)` —second alignment→ —P→ print.
+
+`--no-ranking` makes the ranking chunk the whole target list (`src/align/extend.cpp:117–118`), so the score sort at `:383–386` does not run. `have_filters` does not read `min_bit_score` (`src/align/extend.cpp:131–132`). With the identity and coverage filters unset and `--top` absent, `first_round_culling` is true (`:286`). The cut before the second alignment is `culling(aligned_targets, sort_only=false)` (`:341`). That sorts by `Target::comp_evalue` and erases from `output_range` (`src/align/culling.cpp:92–93`, `:187–191`, `:108–112`). The second alignment is the call at `:344`.
+
+π is `Target::comp_evalue` (`src/align/target.h:124–130`):
+
+1. `filter_evalue` ascending
+2. `filter_score` descending
+3. `block_id` ascending
+
+The two fields are written by `Target::add_hit` from the first swipe (`src/align/gapped_score.cpp:233`, `src/align/target.h:105–112`). The update keeps the HSP with the strictly greater score. `filter_score` starts at 0 (`target.h:87`). The swipe emits an HSP only when `score > 0` and `report_cutoff` holds (`src/dp/swipe/banded_swipe.h:337–344`). Under `--min-score 40`, `report_cutoff` is `bitscore(score) >= 40` (`src/stats/score_matrix.cpp:238–241`, `:254–258`). A target that receives no HSP keeps `filter_evalue == DBL_MAX` and is removed before the sort (`src/align/gapped_score.cpp:238–239`). `Target::inner_culling` does not rewrite the two fields (`src/align/culling.cpp:58–67`). The diagonal-filter shortcut is off: `with_diag_filter` needs `hamming_ext` or a present `diag-filter-*` option (`src/align/ungapped.cpp:71`), and θ_nr sets neither. The default gapped-filter threshold is 0 (`src/search/setup.cpp:125`), so the test at `extend.cpp:238` does not run.
+
+The e-value stored with that score is `ScoreMatrix::evalue(score, qlen, true_target_len)` (`banded_swipe.h:339–341`), which is `evaluer.evalue(...) * db_letters_ / subject_len` (`score_matrix.cpp:218–223`). `symmetrize_evalue` is false (`src/basic/config.cpp:319`; absent from `THETA_NR`). On one target the query length and the subject length are the same for every HSP, so equal scores give equal e-values. Emission order among tied scores does not change `(filter_evalue, filter_score)`. Distinct `block_id`s make π a total order. π has no unnamed residue.
+
+P is that same `report_cutoff`, applied to the score the second swipe computes (`src/align/gapped_final.cpp:140`, `banded_swipe.h:342`). A target with no second-round HSP keeps `filter_evalue == DBL_MAX` (`src/align/extend.h:59–65`). `Match::add_hit` only splices the list (`:67–68`). `Match::inner_culling` writes the two fields only when the HSP list is non-empty (`src/align/culling.cpp:79–85`). `output_range` then drops the `DBL_MAX` tail (`culling.cpp:109–111`), from `culling(r)` at `gapped_final.cpp:149` and again at `extend.cpp:351`. `apply_filters` is not called. Its guard is an identity, coverage, self-hit, or cluster threshold (`culling.cpp:193–197`), and θ_nr sets none of those. `generate_output` prints the remaining vector and does not test the score (`src/align/output.cpp:56–93`).
+
+`first_round_culling` makes the second alignment take the whole already-cut vector in one step (`gapped_final.cpp:108–110`). That vector has length at most `K`. The later `K` prefix does not remove a target whose second-round e-value is finite. The targets removed after the second alignment are the ones the second swipe did not emit.
+
+### (a)
+
+Yes, on a fixed reference, with the database letter count among the pinned globals. Given the windows that form the band, `filter_score` is the score of that band on `(q, e)`. `--comp-based-stats 1` is Hauser and does not adjust a target matrix (`src/stats/cbs.h:108–138`). The Hauser vector is built from the query sequence (`src/align/extend.cpp:84–88`). `filter_evalue` adds the two lengths and `db_letters_` (`score_matrix.cpp:223`). `block_id` is that target's index in the reference block (`target.h:129`, `:135`). The comparator does not read another target's sequence. In one search `db_letters_` is a common positive factor, so it cancels in every e-value comparison. The numeric value still uses the pin.
+
+### (b)
+
+Not obtained. An order-preserving reindexing preserves the `block_id` comparison, because the new indices keep the old relative order. This source does not show that `filter_score` and `filter_evalue` stay fixed when the reference is replaced by that subset. Both are the DP score on the windows, and equality of those windows is O1. This section does not decide O1.
+
+### (c)
+
+Yes. Membership in `Top_K(π, E)` is decided by the first-round score. The second swipe computes another score, on the band taken from the first HSP (`gapped_final.cpp:64–76`), and applies `report_cutoff` to that score (`banded_swipe.h:342`). A failure leaves `filter_evalue == DBL_MAX`, and `output_range` erases the target. The second alignment does not copy the first-round score forward. The target is then absent from the vector `generate_output` prints.
+
+### (d)
+
+No. `--min-score` is not a print-only switch. `report_cutoff` admits targets in the first swipe (`gapped_score.cpp:231–239`) and emits them in the second (`gapped_final.cpp:140`). Lowering it admits targets whose first-round bitscore was below 40. Those targets enter the list π sorts, so the input of the `K` cut changes. While `--min-score` is set, `report_cutoff` ignores `max_evalue` (`score_matrix.cpp:239–240`), so widening `--evalue` does not relax P. No later stage applies a separate score gate (`output.cpp:56–93`). No configuration keeps this π and this `K` cut and prints every target the second alignment was given.
+
+### The condition
+
+(a) holds on the reading above. (b) is not obtained. (d) does not hold. The two-pass condition is not obtained.
+
+Beyond halo containment (L) and the pinned globals, the condition needs three premises that this source does not supply.
+
+1. A θ↓ that changes only P, keeps π and the `K` cut, and returns every target that was handed to the second alignment. `--min-score` moves the first-round admission set. No other flag is a second-pass-only gate.
+2. Equality of the windows, and therefore of `filter_score`, when π is recomputed on an order-preserving subset. That equality is O1.
+3. For the second arrow, the second-round HSP of each recovered target has to be the HSP computed on `E`. That is the same window premise. The print order would then be `Match::cmp_evalue` (`src/align/extend.h:70–75`), whose last component is `target_block_id`. The block-id comparison is the part this source does show an order-preserving reindexing preserves.
+
+The set identity that would have been available, had (b) and (d) held, is the ordinary one. If `C ⊆ E`, π is the same total order on both, and `Top_K(π, E) ⊆ C`, then `Top_K(π, C) = Top_K(π, E)`. A global top-`K` target that sits in a subset cannot be pushed out of that subset's top `K`: every target ranked ahead of it there is ranked ahead of it in `E`, and there are fewer than `K` of those. That identity is not reached. θ↓ is not in the source, and the recomputed scores are not shown to be the scores on `E`.
+
+### Labels
+
+`K_Q1` direct = KILL. `K_Q1` two-pass = KILL. O1 stays open. No shard was run.
+
+## Discovery under θ^0
+
+θ here is `THETA_NR` (`halo/contract.py:13–18`). That list already passes `-k 0`. θ^0 is the same list. `--min-score` stays 40. This route leaves P where it is and changes the cut. No binary was built or run. The sections above were not rewritten.
+
+`Adm(q, E')` is the set of targets that receive a first-round HSP for which `report_cutoff` holds. `Pr_θ(q, E')` is the set `generate_output` prints. `Out_θ(q, E') = P(align_2(Top_K(π, Adm(q, E'))))`. Under `-k 0`, `cfg.max_target_seqs` is `INT64_MAX` (`src/output/output_format.cpp:243–244`), and the prefix at `src/align/culling.cpp:109` is the whole range. `Top_K` is that prefix.
+
+### (e)
+
+No. `Pr` under θ^0 is not `Adm` for every `E'`. An admitted target can fail the second-round cutoff.
+
+The twelve columns set `QUERY_START | QUERY_END | TARGET_START | TARGET_END | IDENT | LENGTH | MISMATCHES | GAP_OPENINGS` (`src/output/blast_tab_format.cpp:47–66`). That is not `HspValues::COORDS` alone, so `flag_only` at `src/align/extend.cpp:283–285` is false and the first round is `HspValues::NONE`. `flag_all(NONE, hsp_values)` is false (`src/util/enum.h:77–81`), so `copy_all` is false (`src/align/gapped_final.cpp:86`). The first-round HSP is not returned in place of the second swipe.
+
+The second swipe is the call at `src/align/gapped_final.cpp:140`. Its band is `hsp.d_begin`, `hsp.d_end` (`src/align/gapped_final.cpp:69–75`). `report_cutoff` is applied to the score that swipe has just computed (`src/dp/swipe/banded_swipe.h:338–342`), which is `bitscore(score) >= 40` while `--min-score` is set (`src/stats/score_matrix.cpp:238–241`). The test does not read `Target::filter_score`. A miss leaves the `Match` at `filter_evalue == DBL_MAX` (`src/align/extend.h:59–65`). `Match::add_hit` only splices the list (`:67–68`). `Match::inner_culling` writes the two fields only when the HSP list is non-empty (`src/align/culling.cpp:79–85`). `output_range` then erases the `DBL_MAX` tail (`src/align/culling.cpp:109–111`), from `culling(r)` at `src/align/gapped_final.cpp:149` and again at `src/align/extend.cpp:351`. `generate_output` prints what remains (`src/align/output.cpp:56–59`).
+
+The same cutoff is reached on a different DP when the band’s cell count exceeds `max_swipe_dp`, whose default is `1000000` (`src/basic/config.cpp:608`). The twelve-column value set equals `NO_TRACEBACK` (`src/dp/swipe/swipe_wrapper.cpp:73`). `bin` then adds `SCORE_BINS` (`:90–94`). Those HSPs are collected in `out_tmp` and are not returned from the forward pass (`:460–468`). `recompute_reversed` builds a target cut at `subject_range.end_` and a reversed band (`:377–387`) and calls `swipe` again. That call applies `report_cutoff` to the reverse score. `-k 0` does not skip either call. The cutoff does not read `K`.
+
+The target that misses is still in `Adm`. Under θ^0 the first-round prefix is the whole admitted range, so `align` at `src/align/extend.cpp:344` receives it. It occupies a place in `Top_K(π, Adm)`. It is not in `Pr`. There is no scarce seat inside θ^0 and no backfill to perform: the prefix was already everyone. The place it occupies is membership of the set the sandwich’s `Top_K` is applied to.
+
+That membership is what the sandwich uses. The first sentence sets `C_q` equal to `Adm(q, E)`, and defines `C_q` as the union of `Pr` under θ^0. The missed target is on the right-hand side and on neither side of any shard’s `Pr`. The equality is false for any reference on which the second swipe emits nothing. The middle sentence then takes `Top_K` of `Adm` on `C_q` union the halo of `C_q`. Under θ^0 that `Top_K` is the admitted set of the replay reference. The missed target is not in `C_q`, and the halo named there is the halo of the printed set. `Adm(q, E)` contains the target. The two prefixes differ by that target. The last sentence, equality of the two `Out`s, is not reached.
+
+### (f)
+
+π is `Target::comp_evalue` (`src/align/target.h:124–130`):
+
+1. `filter_evalue` ascending
+2. `filter_score` descending
+3. `block_id` ascending
+
+That is the whole tie-break. `Target::add_hit` replaces the stored pair only when `score > filter_score` (`src/align/target.h:105–112`), and `filter_score` starts at 0 (`:87`). `Target::inner_culling` does not write either field (`src/align/culling.cpp:58–67`). On one target the query length and the subject length are fixed, so equal scores give equal e-values (`src/stats/score_matrix.cpp:218–223`, `symmetrize_evalue` off). The stable residue after `Hsp::operator<` (`src/basic/match.h:199–202`) does not move this key. Distinct `block_id`s make π a total order on the targets it is given.
+
+For an order-preserving subset `C` of `E`, the equivalence
+
+`e ≺_{π,E} e'  iff  e ≺_{π,C} e'` for all `e, e'` in `C`
+
+is not obtained.
+
+An order-preserving reindex preserves the `block_id` comparison. Inside one search `db_letters_` is a common positive factor (`src/stats/score_matrix.cpp:223`) and cancels in every e-value comparison, so a different letter count on `C` does not by itself change the inequality. The comparison that remains is the comparison of the two scores. Those scores are the DP scores on the windows. This source does not show that the windows, and therefore `filter_score` and `filter_evalue`, are the values computed on `E`.
+
+That window equality is what was missing when (b) was not obtained. The comparator was already fully named. This source still does not show the windows. The equality stays O1.
+
+### (g)
+
+No other per-query cap removes an admitted target under θ^0.
+
+The frequent-seed mask drops seeds whose count exceeds `mean + freq_sd * sd` (`src/data/frequent_seeds.cpp:105`). Default sensitivity uses `freq_sd` 50 (`src/search/setup.cpp:121`, installed at `:558`). The ungapped gate returns a score cutoff from `ungapped_evalue` (`src/search/stage2.h:43–54`); the same sensitivity sets that value to `10000` (`src/search/setup.cpp:123`). The gapped filter stays off: its threshold is 0 (`src/search/setup.cpp:125`) and the test at `src/align/extend.cpp:238` does not run. Each of these acts before a first-round HSP exists. A target they remove is not in `Adm`. None of them deletes a target that already has a passing first-round HSP.
+
+`--max-hsps` defaults to 1 (`src/basic/config.cpp:298`). `Target::inner_culling` keeps one HSP on `best_context` and clears the other frames (`src/align/culling.cpp:58–67`). The target stays in the admitted vector.
+
+`--no-ranking` makes `ranking_chunk_size` return `target_count` at `src/align/extend.cpp:117–118`, before the read of `ext_chunk_size` at `:119` and before the `K`-sized formula at `:127`. θ^0 does not pass `--ext-chunk-size`. The chunk end is `cend`. The `while` at `:280` is not entered. `ranking_terminate`, which is where `target_hard_cap` is read (`:149`), is not called, because the next-chunk test is `i0 < cend` (`:336`) and `i0` is already `cend`. The outer guard at `:346` compares against the raw option, which is 0, so `matches.size() < 0` is false. One pass covers every target score. Extension chunking does not remove an admitted target, and `--ext-chunk-size` is not a cap on this path.
+
+### The chain
+
+(a) stands as already read: on one fixed reference, with the database letter count among the pinned globals. (e) does not hold. (f) is not obtained. (g) holds. The hypothesis that all four hold is false. The chain is not obtained.
+
+Beyond halo containment (L) and the pinned globals, the chain needs four further premises.
+
+1. `Pr` under θ^0 of `(q, E_s ∪ halo(E_s))` equals `Adm` of that same reference, for each shard, so the union of the printed sets can equal `Adm(q, E)`. The second cutoff removes admitted targets. This premise is not in the source.
+2. The precedence equivalence in (f): the windows, and therefore `filter_score` and `filter_evalue`, stay the values computed on `E` when π is evaluated on an order-preserving subset. This premise is O1. It is not in the source.
+3. `Top_K(π, Adm(q, E))` is contained in the admitted set of `C_q` union the halo of `C_q`. The unprinted target is a member of the left-hand side and is not a member of `C_q`. The halo in the formula is the halo of the printed set. (L) does not put the unprinted target back. This premise is not in the source.
+4. For each target that both sides print, the second-round HSP on the replay reference is the HSP computed on `E`. That is the same window premise. The assigned `K_Q2` one-run pass says that one run prints the rows of `q` from one `extend`, in `Match::cmp_evalue` order, and it withholds byte equality with an unpartitioned stock run. It does not supply this premise.
+
+(g) is the premise that is in the source. It does not supply (1)–(4). The replay of the final rows stays one run per query group, under that one-run pass. No shard was run.
+
+### Label
+
+`K_Q1^{k0}` = KILL. θ^0 prints `Pr`, and `Pr` is the admitted set after a second cutoff the first cutoff does not decide. The sandwich’s identification of that printed union with `Adm(q, E)` is false, and the unprinted target remains inside `Top_K(π, Adm)`. This is a reading of the source. It is not a measurement. O1 stays open. O8 stays open. The undischarged global-dependency part of O6 stays open.
