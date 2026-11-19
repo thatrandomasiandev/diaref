@@ -44,3 +44,31 @@ O1 stays open. O8 stays open: this protocol has no second DIAMOND seed and does 
 Registration is not blocked by this directory.
 
 Blocking findings: 0
+
+## Diff review of the TE re-pin.
+
+Reviewed the uncommitted diff of `carc/distance/PROTOCOL.md`, `carc/distance/qualify.py`, and `carc/distance/REGISTERED.json` against HEAD `95fac2a`. The driver was not executed.
+
+TE is `/scratch1/jjt_373/halo-carc/inputs/s0_te_q300_20261119.faa`. `m_TE` is `a703200e3967517b57f8f7469bb1bd8c`. `h_TE` is `93b09356b1cf4df692c028c4cd979657631bd107078e7726054828d0b41661f8`. The byte count is 114470. `PROTOCOL.md`, `qualify.py`, and the `workloads.TE` string in `REGISTERED.json` carry those four values.
+
+`pin_te` reads `TE_QUERY` once. `FileNotFoundError` sets `missing`. Any other `OSError` sets `unreadable`. On the same buffer, a different md5 sets `md5`, a different sha256 sets `sha256`, and a different byte count sets `bytes`. Any of those writes `result.json` with outcome `INVALID_INPUT` and returns 2. `measure_workload`, which runs `makedb` and `blastp`, is after that return. `registration` and `identity` return earlier and hash files only. `qualify.py` has no `os.walk` and no second TE path. When the three equalities hold, the result records `h_TE` and `te_bytes`.
+
+W1 stays `/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa` with md5 `73885735a402007a416ddcc7ef8b694a`. Those two lines are outside this diff. This driver has no TQ path. This diff contains no arm table and no kill rule.
+
+`distance.sbatch` is byte-identical to `95fac2a`. It requests account `biyik_1165`, partition `main`, constraint `epyc-7513`, 8 CPUs, and 16G. These three files contain none of the four frozen hashes.
+
+`shasum -a 256` of each current file equals the `sha256` object.
+
+| Path | Registered | `shasum -a 256` |
+|---|---|---|
+| `carc/distance/PROTOCOL.md` | `97ec4b2d6e20d392becc4d763a055ba9f677d40623f25dc3cbe098aa19d69042` | `97ec4b2d6e20d392becc4d763a055ba9f677d40623f25dc3cbe098aa19d69042` |
+| `carc/distance/qualify.py` | `306621a872d9d9c2ae63172cd78a083d8d8f2d04e4e528aa0d1572bfccd39696` | `306621a872d9d9c2ae63172cd78a083d8d8f2d04e4e528aa0d1572bfccd39696` |
+| `carc/distance/distance.sbatch` | `911bfe98142630b1fd5c041914925b0cb90a46cd9fa398a6f124d5341e2ae4be` | `911bfe98142630b1fd5c041914925b0cb90a46cd9fa398a6f124d5341e2ae4be` |
+
+Changed lines are the added and removed lines in `git diff 95fac2a`. This directory has 39: `PROTOCOL.md` 4, `REGISTERED.json` 6, `qualify.py` 29. Four replace the `sha256` entries of `PROTOCOL.md` and `qualify.py`, the two files this diff itself changed. The other 35 are the TE path, `m_TE`, `h_TE`, the byte count, the `INVALID_INPUT` refusal of a miss on that file, or the single read and result fields of that pin.
+
+O1 stays open. O8 stays open. The undischarged global-dependency part of O6 stays open.
+
+Outside-TE line count: 0
+
+Blocking count: 0

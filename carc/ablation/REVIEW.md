@@ -107,3 +107,34 @@ Each value in the `sha256` object equals `git cat-file blob c49a3ef:path | shasu
 Blocking count: 0
 
 O1 stays open. O8 stays open. The undischarged global-dependency part of O6 stays open.
+
+## Diff review of the TE re-pin.
+
+Reviewed the uncommitted diff of `carc/ablation/PROTOCOL.md`, `carc/ablation/qualify.py`, and `carc/ablation/REGISTERED.json` against HEAD `95fac2a`. The driver was not executed.
+
+TE is `/scratch1/jjt_373/halo-carc/inputs/s0_te_q300_20261119.faa`. The required md5 is `a703200e3967517b57f8f7469bb1bd8c`. The required sha256 is `93b09356b1cf4df692c028c4cd979657631bd107078e7726054828d0b41661f8`. The required byte count is 114470. `PROTOCOL.md`, `qualify.py`, and `REGISTERED.json` carry those four values.
+
+`bind_targeted(TE_QUERY, TE_MD5, TE_SHA256, TE_BYTES)` runs after the W1 bind and before `prepare_w1_cache`. The TE call reads that one path. A path that is not a file, a read that raises `OSError`, or a mismatch on md5, sha256, or byte count raises `Stop` with outcome `INVALID_INPUT`. The handler writes that outcome and returns. `prepare_w1_cache` and `run_stock` sit later in the same `try`. `qualify.py` has no `os.walk` and no second TE path.
+
+TQ stays `/scratch1/jjt_373/halo-carc/inputs/s0_qt_20261119.faa`, md5 `32d2d414cc393336a9f1d05aff3f51c9`, sha256 `e3f8bed805c2de85e20a8b380d909be6a7da37d2b50598087bcac289a4e71847`, in `qualify.py`, `PROTOCOL.md`, and `REGISTERED.json`. The TQ call remains `bind_targeted(TQ_QUERY, TQ_MD5, TQ_SHA256)`. The W1 call remains `bind_targeted(W1_QUERY, W1_MD5)`. `W1_QUERY` and `W1_MD5` are outside this diff. When `nbytes` is omitted, the function still uses `md5_file` and `sha256_file`, and it compares sha256 only when a sha256 argument is passed. The docstring says a named sha256 or byte count is required; the comparisons run for the arguments the caller passes.
+
+`ARM_OFF` is U with every call on, U-E off on call 3, U-Q off on call 2, U-EQ off on calls 2 and 3, and U-D off on call 1. The `arms` object matches that table. `kill_outcome` still sets `kill` from `d` of U-EQ on TE equal to 0 and `d` of U-EQ on TQ equal to 0. `tq_construction` still records UNEXERCISED by construction when `chi < 100`, and that branch still leaves the arms running. `caveat` still attaches the unexercised-TQ note and leaves the predicate in place. The protocol KILL equation and the \(\chi_Q < 100\) sentence are outside this diff.
+
+`ablation.sbatch` is byte-identical to `95fac2a`. It requests account `biyik_1165`, partition `main`, constraint `epyc-7513`, 8 CPUs, and 16G. The four frozen hashes are unchanged in `FROZEN` and in `frozen_sha256`: `halo/contract.py` `9573f2239873796c68d15b1fc2d0d31372af8c058508cb55c5b66788d234a8ab`, `halo/update.py` `b5629e2115b3e5f9b2f7afd283c4ad642299447d27db7488f713ec29be1f109d`, `nrec/nrec.py` `ccb376c626399e20d2de24a30b6f7d8420d45aa35ac1751b06865200494e70a2`, `engineering/fast_update.py` `1f67af0ec408da0660ff3a914dcf6734928291f1abbf359a292958c0ed573627`.
+
+`shasum -a 256` of each current file equals the `sha256` object.
+
+| Path | Registered | `shasum -a 256` |
+|---|---|---|
+| `carc/ablation/PROTOCOL.md` | `3f18819e7eff24daf944feb87cadbfe9a29a071215886973a6baf117cdf3b390` | `3f18819e7eff24daf944feb87cadbfe9a29a071215886973a6baf117cdf3b390` |
+| `carc/ablation/qualify.py` | `597b7a72cc9024b6b01c3b75f857a4ef5ad4bfaab922890503bc5cf1db90310f` | `597b7a72cc9024b6b01c3b75f857a4ef5ad4bfaab922890503bc5cf1db90310f` |
+| `carc/ablation/ablation.sbatch` | `e40699e6f73c4a292266f31c8b348c042b3d63b95da3f525311b42431b907c72` | `e40699e6f73c4a292266f31c8b348c042b3d63b95da3f525311b42431b907c72` |
+| `carc/ablation/construct_tq.py` | `7622b2bfc3ed720d78d031f1b5bab1adb63e1094eb64ffb5d5e499bcb90406af` | `7622b2bfc3ed720d78d031f1b5bab1adb63e1094eb64ffb5d5e499bcb90406af` |
+
+Changed lines are the added and removed lines in `git diff 95fac2a`. This directory has 44: `PROTOCOL.md` 6, `REGISTERED.json` 9, `qualify.py` 29. Four replace the `sha256` entries of `PROTOCOL.md` and `qualify.py`, the two files this diff itself changed. The other 40 are the TE path, the md5, the sha256, the byte count, the `INVALID_INPUT` refusal of a miss on that file, or the single read that feeds that refusal. The retained `nbytes is None` branch is the other branch of that same function: W1 and TQ still omit the byte count. The two protocol lines that also name W1, TQ, or KILL differ by the TE sha256 and the TE byte count. Their W1, TQ, and KILL sentences are the text at `95fac2a`.
+
+O1 stays open. O8 stays open. The undischarged global-dependency part of O6 stays open.
+
+Outside-TE line count: 0
+
+Blocking count: 0
