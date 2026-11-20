@@ -720,33 +720,44 @@ def main_cells(
     out: Path, engine: Engine, verified: dict, inputs: VerifyInputs,
     subjects: list[Record], l_total: int,
 ) -> dict:
-    q0 = inputs.q0
+    """Run full and without-N cells for each kept edit.
+
+    Forward: Q0 = W1, Q1 = edited. Reverse (direction=reverse): Q0 = edited,
+    Q1 = W1, so the appearing lines from verification are the ones the rule must
+    reproduce.
+    """
+    w1 = inputs.q0
+    reverse = verified.get("direction") == "reverse"
     db = out / "db" / "e"
     (out / "db").mkdir(parents=True, exist_ok=True)
     efa = out / "db" / "e.faa"
     s2b.write_fasta(subjects, list(range(len(subjects))), efa)
     engine.makedb(efa, db, "e")
-    q0_path = out / "q0.faa"
-    put_text(q0_path, serialize(q0))
-    out0 = targets_by_query(engine.blastp(
-        db, q0_path, out / "out_q0.m8", dbsize=None, db_letters=l_total,
-        query_letters=s2b.letter_total(q0), tag="stock-q0",
-    ))
-    i = [r[0] for r in q0].index(QUERY_ID)
+    i = [r[0] for r in w1].index(QUERY_ID)
     cells = []
     for row in kept_edits(verified):
-        q1 = apply_edit(
-            q0, i, row["kind"], row["content"],
+        edited = apply_edit(
+            w1, i, row["kind"], row["content"],
             inputs.subjects[SUBJECT_ID], verified["hsp"]["delta"],
         )
-        text = serialize(q1)
+        text = serialize(edited)
         if sha256_text(text) != row["q1_sha256"]:
             raise Stop(f"{row['kind']}:{row['content']} Q1 does not match verification")
+        if reverse:
+            q0, q1 = edited, w1
+        else:
+            q0, q1 = w1, edited
         work = out / f"cell_{row['kind']}_{row['content']}"
-        q1_path = work / "q1.faa"
         work.mkdir(parents=True, exist_ok=True)
-        put_text(q1_path, text)
+        q0_path = work / "q0.faa"
+        q1_path = work / "q1.faa"
+        put_text(q0_path, serialize(q0))
+        put_text(q1_path, serialize(q1))
         engine.work = work
+        out0 = targets_by_query(engine.blastp(
+            db, q0_path, work / "out_q0.m8", dbsize=None, db_letters=l_total,
+            query_letters=s2b.letter_total(q0), tag="stock-q0",
+        ))
         stock1 = engine.blastp(
             db, q1_path, work / "stock_q1.m8", dbsize=None, db_letters=l_total,
             query_letters=s2b.letter_total(q1), tag="stock-q1",
@@ -762,10 +773,18 @@ def main_cells(
                 radii=inputs.radii, subjects=subjects, l_total=l_total,
                 with_neighborhood=with_nbhd,
             )
-            cell.update(kind=row["kind"], content=row["content"], cell=name,
-                        n_plus=len(plus_idx), n_sites=len(sites), n_neighborhood=len(nbhd))
+            cell.update(
+                kind=row["kind"], content=row["content"], cell=name,
+                direction="reverse" if reverse else "forward",
+                n_plus=len(plus_idx), n_sites=len(sites), n_neighborhood=len(nbhd),
+            )
             cells.append(cell)
-    return {"cells": cells, "prediction": judge(cells)}
+    return {
+        "cells": cells,
+        "prediction": judge(cells),
+        "direction": "reverse" if reverse else "forward",
+        "verified_survivors": list(verified.get("survivors") or []),
+    }
 
 
 def judge(cells: list[dict]) -> list[dict]:

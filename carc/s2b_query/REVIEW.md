@@ -102,3 +102,17 @@ s2b_query_blocking_total: 3
 s2b_query_blocking_total: 1
 s2b_query_blocking_total: 0
 s2b_query_blocking_total: 0
+
+## Registration after reverse verification
+
+Job 14396210: outcome EDITS_REMAIN, direction=reverse, survivors modify:match, modify:mismatch, delete:none. Inserts did not appear. blastp_count=12. Main cells were not run.
+
+`main_cells` now treats direction=reverse as Q0=edited, Q1=W1. Predictions remain d_full=0 and d without N_Q1(ΔQ)>0. Self-check passed.
+
+Registration of the main cells may proceed with HALO_S2B_QUERY_VERIFIED pointing at that result.json.
+
+s2b_query_blocking_total: 3
+s2b_query_blocking_total: 1
+s2b_query_blocking_total: 0
+s2b_query_blocking_total: 0
+s2b_query_blocking_total: 0
