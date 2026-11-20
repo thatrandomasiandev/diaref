@@ -1,15 +1,13 @@
-# BLAST+ array runtime
+# BLAST+ array runtime (gcc fix)
 
 | Item | Value |
 |---|---|
-| Registration parent | `e633d89a5d6e3b167fc20d021c2bab3ec075468f` |
-| Array commit | `cf8ad37c9554a79194d23beda52c9035799ebc4c` |
-| driver.py | `86fc3dcb62d6b87e43278ffd81b2f3e531f7521743cf7bed44a195f6c1bd4b8c` |
-| blast_array.sbatch | `5e4d0f9e79f29b5b2f205a97abb0582f13dfc39326cffa9b42bd29950cde2efb` |
-| CELLS.md | `d91332681aa2939776c842ed916a60c4509147d5f0c3d29669f06a58dadaf56f` |
+| Array commit | `feae0be433ad49c7186f4814fe9147d465f1df90` |
+| blast_array.sbatch | `98dace1e052d8ab7184d73941f76b8582d3e0e9c7fd12f68547f04b69fbd4635` |
 | Array | 0–25 (26 cells) |
-| Resources | 2 CPUs, 4G, 1h per task |
+| Resources | 2 CPUs, 4G, 1h; load gcc/13.3.0 before blast-plus/2.14.1 |
+| Prior array | 14396211 FAILED: module blast-plus unavailable without gcc |
 | blast_array_blocking_total | 0 |
 | Shared checkout | `054358295926d25abcc8b1da680a65a32298d805` |
 
-Predictions unchanged. Old monolithic job 14380067 is cancelled at submit time. Development data. Not O1. Not a speed claim.
+Predictions unchanged. Development data. Not O1. Not a speed claim.
