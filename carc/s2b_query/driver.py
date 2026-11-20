@@ -8,10 +8,11 @@ Verification (--verify) builds the edited Q1 files and checks, with at most
 12 blastp, which edits change the ATP6 pair line. It does not run the main cells.
 
 Reverse verification (--verify-reverse) swaps direction after a forward
-UNCONSTRUCTIBLE: each former Q1^tgt is Q0 and stock W1 is Q1. An edit is kept
-only when some line appears for a query present in both files:
-  exists (q,e): q in Q0 ∩ Q1, (q,e) not in Out(Q0,E), (q,e) in Out(Q1,E).
-Budget remains 12. Untargeted is not built in either verification job.
+UNCONSTRUCTIBLE: each former Q1^tgt is Q0 and stock W1 is Q1. A modified
+query is in both Delta Q- and Delta Q+. Keep modify when a line appears for
+the modified query (modified-query rule). Keep delete/insert when a line
+appears for q notin Delta Q+ cup Delta Q^mod (neighbor clause). Budget
+remains 12. Untargeted is not built in either verification job.
 
 The main cells (--verified RESULT) run only on edits that survived with
 outcome EDITS_REMAIN.
@@ -75,7 +76,8 @@ UNTARGETED_SEED = 20261127
 UNTARGETED_COUNTS = {"delete": 10, "insert": 10, "modify": 10}
 PREDICTION_LINES = (
     "Targeted surviving edit: d_full = 0.",
-    "Targeted surviving edit without N_Q1(Delta Q): d > 0.",
+    "Targeted surviving modify without the modified-query rule: d >= 3.",
+    "Targeted surviving delete without N_Q1(Delta Q): d >= 1.",
     "Untargeted file (unbuilt): d_full = 0 only.",
 )
 OPEN_ITEMS = ("O1", "O8", "O6 global-dependency part")
@@ -326,11 +328,23 @@ def build_u_q(
     nbhd: set[int],
     out0_targets: dict[str, set[str]],
     discovery_targets: dict[str, set[str]],
+    *,
+    reuse_out0: set[int] | None = None,
 ) -> dict[str, set[str]]:
-    """Out(Q0, E) outside Delta Q+ and N_Q1; a discovery search inside."""
+    """Out(Q0, E) outside Delta Q+ and N_Q1; a discovery search inside.
+
+    reuse_out0 forces those Q1 indices to keep Out(Q0, E) even if they sit in
+    Delta Q+ (the without_mod control for modified queries).
+    """
+    forced = reuse_out0 or set()
     built: dict[str, set[str]] = {}
     for j, record in enumerate(q1):
-        source = discovery_targets if (j in plus_idx or j in nbhd) else out0_targets
+        if j in forced:
+            source = out0_targets
+        elif j in plus_idx or j in nbhd:
+            source = discovery_targets
+        else:
+            source = out0_targets
         built[record[0]] = set(source.get(record[0], set()))
     return built
 
@@ -573,33 +587,41 @@ def kept_edits(result: dict) -> list[dict]:
     return kept
 
 
-def appearing_pairs(baseline: bytes, later: bytes, shared_queries: set[str]) -> list[str]:
-    """Lines present in later and absent from baseline whose query is shared."""
+def appearing_pairs(baseline: bytes, later: bytes, allowed_queries: set[str]) -> list[str]:
+    """Lines present in later and absent from baseline whose query is allowed."""
     from carc.shard import compare as shard_compare
     base_lines = set(shard_compare.lines_of(baseline))
     later_lines = set(shard_compare.lines_of(later))
     found: list[str] = []
     for line in sorted(later_lines - base_lines):
         query, _subject = shard_compare.pair_of(line)
-        if query in shared_queries:
+        if query in allowed_queries:
             found.append(line)
     return found
+
+
+def modified_ids(q0: list[Record], q1: list[Record]) -> set[str]:
+    """Identifiers in both Delta Q- and Delta Q+ (sequence changed, id kept)."""
+    minus, plus = delta_q(q0, q1)
+    return minus & plus
 
 
 def verify_reverse(inputs: VerifyInputs, engine, db: Path, db_letters: int) -> dict:
     """Swap direction: each former Q1^tgt is Q0; stock W1 is Q1.
 
-    Keep an edit when a line appears for a query in both files. Budget ≤ 12.
+    modify: keep on appearing lines for the modified query (modified-query rule).
+    delete/insert: keep on appearing lines for q notin DeltaQ+ cup DeltaQ^mod.
+    Budget ≤ 12.
     """
-    q0, work = inputs.q0, inputs.work
-    ids = [r[0] for r in q0]
+    w1, work = inputs.q0, inputs.work
+    ids = [r[0] for r in w1]
     if ids.count(QUERY_ID) != 1:
         raise Invalid(f"{QUERY_ID} is not exactly once in Q0")
     i = ids.index(QUERY_ID)
     if SUBJECT_ID not in inputs.subjects:
         raise Invalid(f"{SUBJECT_ID} is not in E")
     subject = inputs.subjects[SUBJECT_ID]
-    require_seed_geometry(len(q0[i][2]))
+    require_seed_geometry(len(w1[i][2]))
 
     def search(path: Path, records: list[Record], tag: str) -> bytes:
         letters = sum(len(r[2]) for r in records)
@@ -613,15 +635,19 @@ def verify_reverse(inputs: VerifyInputs, engine, db: Path, db_letters: int) -> d
 
     # Need a diagonal for building the same edit files as forward verification.
     w1_path = work / "q0.faa"
-    put_text(w1_path, serialize(q0))
-    w1_body = search(w1_path, q0, "w1")
+    put_text(w1_path, serialize(w1))
+    w1_body = search(w1_path, w1, "w1")
     w1_lines = pair_lines(w1_body, QUERY_ID, SUBJECT_ID)
     result: dict = {
         "direction": "reverse",
         "w1_pair_lines": list(w1_lines),
         "edits": [],
         "survivors": [],
-        "appearing_rule": "q in Q0∩Q1 and line in Out(W1,E)\\Out(Q1_tgt,E)",
+        "appearing_rule": (
+            "modify: q in DeltaQ^mod; "
+            "delete/insert: q notin DeltaQ+ cup DeltaQ^mod; "
+            "line in Out(W1,E)\\Out(edited,E)"
+        ),
     }
     hsp = carrying_hsp(w1_lines)
     if hsp is None:
@@ -635,21 +661,31 @@ def verify_reverse(inputs: VerifyInputs, engine, db: Path, db_letters: int) -> d
         "delta": delta, "delta_at_start": s_start - q_start,
     }
 
-    w1_ids = {r[0] for r in q0}
     for kind, content in EDITS:
-        q1 = apply_edit(q0, i, kind, content, subject, delta)
-        q1_text = serialize(q1)
+        edited = apply_edit(w1, i, kind, content, subject, delta)
+        # Reverse: Q0 = edited, Q1 = W1.
+        q0_rev, q1_rev = edited, w1
+        minus, plus = delta_q(q0_rev, q1_rev)
+        mod = minus & plus
+        q1_text = serialize(edited)
         full = work / f"q1_{kind}_{content}.faa"
         put_text(full, q1_text)
-        # Reverse: baseline is the edited file; later is stock W1.
-        edit_body = search(full, q1, f"{kind}-{content}")
-        shared = w1_ids & {r[0] for r in q1}
-        appearing = appearing_pairs(edit_body, w1_body, shared)
+        edit_body = search(full, edited, f"{kind}-{content}")
+        if kind == "modify":
+            allowed = mod
+            clause = "modified_query"
+        else:
+            allowed = {r[0] for r in q1_rev} - plus - mod
+            clause = "neighbor_N_Q1"
+        appearing = appearing_pairs(edit_body, w1_body, allowed)
         changed = bool(appearing)
         row = {
             "kind": kind, "content": content,
             "q1_file": full.name, "q1_sha256": sha256_text(q1_text),
-            "n_queries": len(q1), "changed": changed,
+            "n_queries": len(edited), "changed": changed,
+            "clause": clause,
+            "n_delta_plus": len(plus),
+            "n_delta_mod": len(mod),
             "appearing_n": len(appearing),
             "appearing_sample": appearing[:5],
             "pair_lines": list(pair_lines(edit_body, QUERY_ID, SUBJECT_ID)),
@@ -659,7 +695,7 @@ def verify_reverse(inputs: VerifyInputs, engine, db: Path, db_letters: int) -> d
             result["survivors"].append(f"{kind}:{content}")
     result["outcome"] = "EDITS_REMAIN" if result["survivors"] else "UNCONSTRUCTIBLE"
     if not result["survivors"]:
-        result["reason"] = "no reverse edit made a line appear for an unchanged query"
+        result["reason"] = "no reverse edit exercised its registered clause"
     return result
 
 
@@ -672,11 +708,17 @@ def run_cell(
     *, engine, db: Path, work: Path, q1: list[Record], q1_path: Path,
     stock1: bytes, out0: dict[str, set[str]], plus_idx: set[int],
     nbhd: set[int], radii: Radii, subjects: list[Record], l_total: int,
-    with_neighborhood: bool,
+    with_neighborhood: bool, blind_modified: bool = False,
+    mod_idx: set[int] | None = None,
 ) -> dict:
-    """One cell. Without the neighborhood, N_Q1 queries keep Out(Q0, E)."""
+    """One cell.
+
+    without_N: N_Q1 queries keep Out(Q0, E).
+    without_mod: modified queries keep Out(Q0, E) (reuse old U_q).
+    """
     nbhd_used = nbhd if with_neighborhood else set()
-    discover = sorted(plus_idx | nbhd_used)
+    reuse = (mod_idx or set()) if blind_modified else set()
+    discover = sorted((plus_idx | nbhd_used) - reuse)
     discovery: dict[str, set[str]] = {}
     if discover:
         dq = work / "disc_q.faa"
@@ -686,7 +728,7 @@ def run_cell(
             query_letters=sum(len(q1[j][2]) for j in discover), tag="disc",
         )
         discovery = targets_by_query(body)
-    u_q = build_u_q(q1, plus_idx, nbhd_used, out0, discovery)
+    u_q = build_u_q(q1, plus_idx, nbhd_used, out0, discovery, reuse_out0=reuse)
     groups = s2b.group_ranges(len(q1), s2b.G)
     subject_index = {r[0]: j for j, r in enumerate(subjects)}
     bodies = []
@@ -708,6 +750,7 @@ def run_cell(
     delta = compare.multiset_delta(stock1, publication)
     return {
         "with_neighborhood": with_neighborhood,
+        "blind_modified": blind_modified,
         "discovery_queries": len(discover),
         "n_groups": len(groups),
         "d": delta["d"],
@@ -763,7 +806,20 @@ def main_cells(
             query_letters=s2b.letter_total(q1), tag="stock-q1",
         )
         plus_idx, sites, nbhd = query_neighborhood(q0, q1, inputs.radii)
-        for with_nbhd, name in ((True, "full"), (False, "without_N")):
+        mod = modified_ids(q0, q1)
+        mod_idx = {j for j, r in enumerate(q1) if r[0] in mod}
+        # Matching control: modify → without_mod; delete/insert → without_N.
+        if row["kind"] == "modify":
+            plans = (
+                (True, False, "full"),
+                (True, True, "without_mod"),
+            )
+        else:
+            plans = (
+                (True, False, "full"),
+                (False, False, "without_N"),
+            )
+        for with_nbhd, blind_mod, name in plans:
             cdir = work / name
             cdir.mkdir(parents=True, exist_ok=True)
             engine.work = cdir
@@ -771,12 +827,14 @@ def main_cells(
                 engine=engine, db=db, work=cdir, q1=q1, q1_path=q1_path,
                 stock1=stock1, out0=out0, plus_idx=plus_idx, nbhd=nbhd,
                 radii=inputs.radii, subjects=subjects, l_total=l_total,
-                with_neighborhood=with_nbhd,
+                with_neighborhood=with_nbhd, blind_modified=blind_mod,
+                mod_idx=mod_idx,
             )
             cell.update(
                 kind=row["kind"], content=row["content"], cell=name,
                 direction="reverse" if reverse else "forward",
                 n_plus=len(plus_idx), n_sites=len(sites), n_neighborhood=len(nbhd),
+                n_modified=len(mod_idx),
             )
             cells.append(cell)
     return {
@@ -788,18 +846,28 @@ def main_cells(
 
 
 def judge(cells: list[dict]) -> list[dict]:
-    """d_full = 0 is registered. d without N > 0 is registered. d = 0 in the
-    control is UNEXERCISED, not a pass."""
+    """d_full = 0. Matching control: without_mod for modify, without_N otherwise.
+
+    d = 0 in the control is UNEXERCISED, not a pass.
+    """
     verdicts = []
     for kind_content in sorted({(c["kind"], c["content"]) for c in cells}):
+        kind, content = kind_content
         full = next(c for c in cells if (c["kind"], c["content"]) == kind_content and c["cell"] == "full")
-        ctrl = next(c for c in cells if (c["kind"], c["content"]) == kind_content and c["cell"] == "without_N")
+        ctrl_name = "without_mod" if kind == "modify" else "without_N"
+        ctrl = next(c for c in cells if (c["kind"], c["content"]) == kind_content and c["cell"] == ctrl_name)
+        threshold = 3 if kind == "modify" else 1
         verdicts.append({
-            "kind": kind_content[0], "content": kind_content[1],
+            "kind": kind, "content": content,
             "d_full": full["d"],
             "d_full_is_zero": full["d"] == 0,
-            "d_without_N": ctrl["d"],
-            "control": "UNEXERCISED" if ctrl["d"] == 0 else "EXERCISED",
+            "control_cell": ctrl_name,
+            "d_control": ctrl["d"],
+            "control_threshold": threshold,
+            "control": (
+                "UNEXERCISED" if ctrl["d"] == 0
+                else ("EXERCISED" if ctrl["d"] >= threshold else "BELOW_THRESHOLD")
+            ),
         })
     return verdicts
 
@@ -1002,9 +1070,18 @@ def self_check() -> None:
 
     # U_q source selection.
     q1 = mod
-    u = build_u_q(q1, {2}, {1, 3}, {"a": {"x"}, "u": {"y"}, "q": {"stale"}},
+    u = build_u_q(q1, {2}, {1, 3}, {"a": {"x"}, "u": {"y"}, "q": {"stale"}, "s": {"old"}},
                   {"s": {"d1"}, "q": {"d2"}, "t": {"d3"}})
     assert u == {"a": {"x"}, "q": {"d2"}, "s": {"d1"}, "t": {"d3"}, "u": {"y"}}
+    # without_mod: modified index reuses Out(Q0, E).
+    u_blind = build_u_q(
+        q1, {2}, {1, 3},
+        {"a": {"x"}, "u": {"y"}, "q": {"stale"}, "s": {"old"}},
+        {"s": {"d1"}, "q": {"d2"}, "t": {"d3"}},
+        reuse_out0={2},
+    )
+    assert u_blind["s"] == {"old"} and u_blind["q"] == {"d2"}
+    assert modified_ids(q0, mod) == {"s"}
 
     # Boundary file: public keys only, by name, no neighbor sequence read.
     def cell(name, **extra):
@@ -1179,12 +1256,24 @@ def self_check() -> None:
     else:
         raise AssertionError("an eleven-field pair line was accepted")
 
-    # judge: d = 0 in the control is UNEXERCISED.
+    # judge: matching control; d = 0 is UNEXERCISED.
     cells = [{"kind": "insert", "content": "match", "cell": "full", "d": 0},
              {"kind": "insert", "content": "match", "cell": "without_N", "d": 0}]
     assert judge(cells)[0]["control"] == "UNEXERCISED"
     cells[1]["d"] = 4
     assert judge(cells)[0]["control"] == "EXERCISED"
+    mod_cells = [
+        {"kind": "modify", "content": "match", "cell": "full", "d": 0},
+        {"kind": "modify", "content": "match", "cell": "without_mod", "d": 2},
+    ]
+    assert judge(mod_cells)[0]["control"] == "BELOW_THRESHOLD"
+    mod_cells[1]["d"] = 3
+    assert judge(mod_cells)[0]["control"] == "EXERCISED"
+    del_cells = [
+        {"kind": "delete", "content": "none", "cell": "full", "d": 0},
+        {"kind": "delete", "content": "none", "cell": "without_N", "d": 1},
+    ]
+    assert judge(del_cells)[0]["control"] == "EXERCISED"
 
     # Untargeted file stays unbuilt.
     assert untargeted_plan(1000)["counts"] == {"delete": 10, "insert": 10, "modify": 10}

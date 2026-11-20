@@ -48,11 +48,25 @@ If none survive, the outcome is UNCONSTRUCTIBLE and nothing further is built. So
 
 ## Reverse verification
 
-After a forward UNCONSTRUCTIBLE, `--verify-reverse` (env `HALO_S2B_QUERY_VERIFY_REVERSE=1`) rebuilds the same five Q1 files and swaps direction: each former Q1 is the baseline and stock W1 is the later file. An edit is kept only when some line appears for a query present in both files. The budget remains 12 `blastp`. Main cells stay gated on `EDITS_REMAIN`. Untargeted stays unbuilt in the verification job.
+After a forward UNCONSTRUCTIBLE, `--verify-reverse` (env `HALO_S2B_QUERY_VERIFY_REVERSE=1`) rebuilds the same five Q1 files and swaps direction: each former Q1 is the baseline and stock W1 is the later file (\(Q_0\) = edited, \(Q_1 = W_1\)). A modified query keeps its identifier, changes its sequence, and is in both \(\Delta Q^-\) and \(\Delta Q^+\) (so an ID-only set difference of size 0 is not the driver's \(\lvert\Delta Q^+\rvert\)). Keep criteria by clause:
+
+- `modify:*`: keep when a line appears for the modified query itself (\(q \in \Delta Q^{\mathrm{mod}}\)). That exercises the modified-query rule, not the neighbor clause \(q \notin \Delta Q^+ \cup \Delta Q^{\mathrm{mod}}\).
+- `delete:none` (an insertion once reversed): keep when a line appears for an unchanged query (\(q \notin \Delta Q^+ \cup \Delta Q^{\mathrm{mod}}\)). That exercises \(N_{Q_1}(\Delta Q)\).
+- `insert:*`: same unchanged-query appearing rule as delete (a deletion once reversed).
+
+The budget remains 12 `blastp`. Main cells stay gated on `EDITS_REMAIN`. Untargeted stays unbuilt in the verification job.
 
 ## Main cells (`--verified RESULT`)
 
-Run only on the first surviving content per kind from an EDITS_REMAIN verification result. Q1 is rebuilt and its sha256 must match the verification. Per kind there are two cells: full, and without N_Q1(Delta Q) (neighborhood queries keep Out(Q0, E)). A control with d = 0 is UNEXERCISED, not a pass.
+Run only on the first surviving content per kind from an EDITS_REMAIN verification result. Q1 is rebuilt and its sha256 must match the verification. Matching controls:
+
+| Edit (reversed) | Clause | Control cell |
+|---|---|---|
+| `modify:*` | modified-query rule | `without_mod`: treat the modified query as unchanged and reuse its old \(U_q\) |
+| `delete:none` | \(N_{Q_1}(\Delta Q)\) | `without_N`: neighborhood queries keep Out(Q0, E) |
+| `insert:*` | \(N_{Q_1}(\Delta Q)\) | `without_N` |
+
+Every kind also runs the full rule. A control with d = 0 is UNEXERCISED, not a pass.
 
 ## Known limits, stated before any run
 

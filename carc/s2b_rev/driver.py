@@ -245,6 +245,8 @@ class Engine:
         tmp = self.out / "tmp" / f"makedb-{tag}"
         log = self.out / "logs" / f"makedb-{tag}.log"
         create_tmpdir(tmp)
+        # diamond writes db.dmnd; the parent of --db must exist (14396278).
+        db.parent.mkdir(parents=True, exist_ok=True)
         run_diamond(
             self.binary,
             ["makedb", "--in", str(fasta), "--db", str(db), "--threads", "2", "--tmpdir", str(tmp)],

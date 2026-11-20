@@ -7,9 +7,15 @@ d is `multiset_delta` from `carc/shard/compare.py` on the full output lines of t
 If an edit survives verification, the registered prediction is:
 
 Targeted surviving edit: d_full = 0.
-Targeted surviving edit without N_Q1(Delta Q): d > 0.
+Targeted surviving modify without the modified-query rule: d >= 3.
+Targeted surviving delete without N_Q1(Delta Q): d >= 1.
 
 A control with d = 0 is UNEXERCISED. It is not a pass.
+
+Reversed-direction clauses (Q0 = edited, Q1 = W1): modify exercises the
+modified-query rule (control reuses old U_q for the modified query);
+delete:none is an insertion once reversed and exercises N_Q1(Delta Q)
+(control omits the neighborhood).
 
 If no edit survives, the targeted outcome is UNCONSTRUCTIBLE and the driver does not build the untargeted file.
 
