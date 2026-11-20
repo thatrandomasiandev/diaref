@@ -38,7 +38,7 @@ Per-record masking is discharged for this configuration by the existing source a
 
 **Hypotheses.** \(Q_0 = Q_1\) or, more generally, \(q \notin \Delta Q^{+} \cup N_{Q_1}(\Delta Q)\); \(E_1\) is the later reference; \(U_q\) is built by the full rule (reuse of \(\mathrm{targets}_q(\mathrm{Out}(Q_0,E_0))\) outside the discovery neighborhood, discovery on \(\Delta^{+}\) and \(N(\Delta)\)); discovery and replay use θ_nr with `--dbsize` equal to the counted \(L\) of the release they search; O8 holds for the compared runs.
 
-**Claim.** For such a \(q\), every target in \(\mathrm{targets}_q(\mathrm{Out}(Q_0,E_0)) \cap E_1\) is in \(U_q\). Therefore a line that vanishes or changes for an unchanged query is handled by replay of already-known targets. The discovery clauses are needed only for appearing targets
+**Claim.** Given the proposition's hypotheses, for such a \(q\), every target in \(\mathrm{targets}_q(\mathrm{Out}(Q_0,E_0)) \cap E_1\) is in \(U_q\). Therefore a line that vanishes or changes for an unchanged query is handled by replay of already-known targets. The discovery clauses are needed only for appearing targets
 
 \[
 A_q = \mathrm{targets}_q\bigl(\mathrm{Out}(Q_1,E_1)\bigr) \setminus \mathrm{targets}_q\bigl(\mathrm{Out}(Q_0,E_0)\bigr).
@@ -61,8 +61,8 @@ Multi-block and chunked `--multiprocessing` are exact under θ_nr on Swiss-Prot 
 | S2 sharding grid 36/36 EXACT; dependency cuts EXACT^dep 4/4; halo-off hit 8/11 of \(M\); unpinned \(d=208416\); naive-merge extras on \(T_E\) targeted \(=6,16,37=\sum h\). | `5a31816`; controls `24d7858` (14375515, 14375516) | registered | development |
 | S2 stock multi-block under θ_nr: \(d=0\) at \(B\in\{2,4,8\}\). | 14375516 | registered | development |
 | Chunked `--multiprocessing`: 12/12 cells under θ_nr with 3, 5, and 9 chunks. | 14384991 | registered | development |
-| Two-axis window test: 255 contexts; \(P_{\mathrm{win2}}\) held (1062 runs). Phase (c) minimal windows are not sufficiency. | 14387477 | registered | development |
-| Boundary factorial: \(H_{\mathrm{win}}\) survives; \(H_{\mathrm{end}}\) and \(H_{\mathrm{align}}\) rejected; 16 disagree cells. | 14387494 | registered | development |
+| Two-axis window test: 255 contexts; \(P_{\mathrm{win2}}\) held (1062 runs). Phase (c) minimal windows are not sufficiency. | 14387477 | exploratory (predictions committed, `39b1693`) | development |
+| Boundary factorial: \(H_{\mathrm{win}}\) survives; \(H_{\mathrm{end}}\) and \(H_{\mathrm{align}}\) rejected; 16 disagree cells. | 14387494 | exploratory (predictions committed, `356b2e1`) | development |
 | S4 prior art: PASS. | `b6b07a8` | registered | development |
 | 11716 of 575748 reference records in the (16, 32) gap; query-stream gap count 2 on W1, TE, and Q. | 14393023 | exploratory | development |
 | Grid exactness record 36/36 in `carc/shard/RESULT_GRID.md`. | 14373825 | registered | development |
