@@ -329,3 +329,57 @@ Re-opened the corrected `verify_hit` paragraph in “Counted distance around one
 The counted maxima stay 16, 31, 48, and 36. Both items from the block above are gone. The attribution job may be submitted.
 
 attrib_blocking_total: 0
+
+## Stages that set the radii
+
+Re-opened “Stages that set the radii” in `research/phase2/CONTEXT_SOURCE.md` against `pilots/pilot1_halo/inputs/diamond-src`. `git rev-parse HEAD` there is `6dc57174369ba131d35a21db9735a48ac01e6610`. Re-opened the `MIN_SEQ_LENGTH` path in `research/phase2/BLAST_MINSEQ.md`. Neither note was edited. Job 14380067 was not opened. No job was submitted. The earlier `rho_blocking_total` lines are unchanged.
+
+`config.ungapped_window` is 48 (`src/basic/config.cpp:572`). On the protein path `ungapped_window()` returns it (`src/search/stage2.h:58–62`). `clip(query - 48, 96, 48)` (`stage2.h:94–95`) leaves `window_left` at 48 when no delimiter sits in that prefix (`stage2.h:96`, `src/util/sequence/sequence.h:30–39`). The subject pointer is the subject seed minus `window_left` (`stage2.h:111`). `enum_seeds` starts the index at 0 (`src/search/seed_array/enum_seeds.h:76`); the iterator begins at `begin` (`src/search/seed_array/seed_iterator.h:31`); `position(i, j)` is `limits_[i] + j` (`src/data/string_set.h:169–170`). A subject seed at that index has no residue before it. The scored window is 96 letters when the clip returns `[seed - 48, seed + 48)` (`sequence.h:35`). Those letters reach `score_matrix` while `n < window` (`src/dp/ungapped_align.cpp:246–248`) and `match` while `query < query_end` (`src/dp/ungapped_simd.cpp:46–54`). Under `ARCH_ID == 2`, `CHANNELS` is 32 (`src/dp/score_vector_int8.h:210`, `:403`), so 96 is three full tiles and the first 48 letters are inside the scored span. An unscored lane is not in the difference. \(\rho_{\mathrm{before},E} = 48 - 0 = 48\), and only when the query seed has no delimiter in that prefix and the subject seed is at index 0.
+
+The same window on the span-12 seed starts at index `length - 12`. The default shapes are `111101110111` and `111011010010111` (`src/search/setup.cpp:298–300`); `length_` is that span (`src/basic/shape.h:50–65`), 12 and 15; the iterator end is `end - length_ + 1` (`seed_iterator.h:32`). Twelve of the 48 letters from that seed are inside the record, so \(48 - 12 = 36\). The span-15 difference is \(48 - 15 = 33\). Both are scored letters, not an extra SIMD lane. \(\rho_{\mathrm{after},E} = 36\).
+
+`verify_hit` loads `[q - 16, q + 32)` (`src/search/hamming/finger_print.h:71–72`, and the unmasked copy at `:76`). `match` compares those bytes (`:88–93`). `clip` ends the left-most window on the delimiter and omits that byte (`sequence.h:33–37`, `src/search/left_most.h:80–81`). The right-hand region runs through the last letter of that window (`left_most.h:101`, `:109`), and `verify_hits` can place the pointer there (`:53–54`). When that pointer is the last residue, one letter of `[q, q + 32)` is inside the record, so \(32 - 1 = 31\). Stage 1 calls the same load on the query seed (`src/search/hamming/kernel.h:64`). At the span-12 seed that difference is \(32 - 12 = 20\). The ungapped query argument is the clipped query (`stage2.h:95–96`, passed at `:113`), so those query letters stay inside the record. The span-15 difference 33 and the `verify_hit` difference 31 are smaller than 36, and 20 is smaller than 31. \(\rho_{\mathrm{after},Q} = 31\).
+
+`BLAST_MINSEQ.md` reaches `cutoff_score`. With `sbp->gbp` set, `BlastSeqSrcGetMinSeqLen` is `min_subject_length` and the subject-length argument of `BlastHitSavingParametersNew` (`blast_setup.c:969–980`). The parameter is `avg_subj_length` (`blast_parameters.c:736`), forwarded at `:822–823`. On the filled Gumbel branch `BLAST_SpougeEtoS` takes that length (`:933–939`). `BLAST_SpougeStoE` names it `n_` (`blast_stat.c:5162`) and divides `gbp->db_length` by it (`:5169–5170`). The search at `:5218–5251` returns the score stored as `cutoff_score` (`blast_parameters.c:943`). `BLAST_Cutoffs` (`blast_stat.c:4073–4078`, called at `blast_parameters.c:941`) takes `S`, `E`, `kbp`, `searchsp`, `dodecay`, and `gap_decay_rate`. It does not take this length. The unpinned alias is the `DBLIST` line alone (`carc/blast_shard/driver.py:145`). A minimum passed with statistics off raises (`:152–153`).
+
+The three stages may be used: the ungapped subject window for \(\rho_{\mathrm{before},E}\) and \(\rho_{\mathrm{after},E}\), and `verify_hit` for \(\rho_{\mathrm{after},Q}\).
+
+stage_blocking_total: 0
+
+## Gap test
+
+Opened `carc/gap/test/driver.py`, `PREDICTION.md`, `PROTOCOL.md`, and `gap.sbatch`. No job was submitted. Jobs 14387477, 14380067, 14392854, 14393023, and 14393507 were not opened. The gap-test files and `engineering/fast_update.py` were not edited. The driver’s gate is the last line in this file that begins with the rho blocking token, and that line is the zero line in the reverse-walk correction (`driver.py:291–293`, `:314–318`).
+
+P is the W1 and TE stock rows kept by `candidates_of` (`driver.py:544–592`). The subject is in `G_E`, and `reaches` holds: `sstart <=` the parsed reference-before radius or `send >= |e|` minus the parsed reference-after radius (`driver.py:483–484`). Those fields are the stock integers. `|e|` is the length of the reference FASTA sequence (`driver.py:568`). The parsed radii are 48 and 36, so the cut is `sstart <= 48` or `send >= |e| - 36`. A key whose row count is not one is excluded before that test and is not padded (`driver.py:557–559`).
+
+`G_E` is coverage from `engineering/fast_update.py` `halo` at 16 and 32 (`driver.py:346–357`; `engineering/fast_update.py:75–84`). Coverage sums `len(sequence)+1` over the neighbors that call returns. The seed is excluded. The record is in `G_E` when the before sum is strictly below the reference-before radius or the after sum is strictly below the reference-after radius (`driver.py:360–361`, `:379`). An equal sum is outside `G_E`.
+
+One `random.Random(20261125)` draws the pairs (`driver.py:973`). `draw_exact` pops 30 from the gap population, then the same generator pops 30 controls (`driver.py:491–502`, `:974–975`). It does not reseed. Fewer than 30 raises before a short list is returned (`driver.py:493–494`), and `execute` exits 2 (`driver.py:1114–1116`).
+
+The gap half embeds the query window at the query radii and the reference window at the reference radii (`driver.py:430–439`). The replaced records are the reference-rho neighbor set minus the `(16, 32)` neighbor set (`driver.py:401–409`). `materialize` changes a sequence only at those indices (`driver.py:462–480`).
+
+Proteins come from one `random.Random(20261126)`, used for the gap half and then the rho half (`driver.py:1042`, `:1045–1069`). The alphabet is `ARNDCQEGHILKMFPSTWYV`, and each draw has the FASTA length of the replaced record (`driver.py:43`, `:449–458`). `two_reps` writes the FASTA once. Both replicates read those bytes (`driver.py:696–710`).
+
+A raw m8 difference raises inside `two_reps` before `lines_of` (`driver.py:712–714`, `:779`). In the gap half that raise is written and sent on before the rho half (`driver.py:1049–1053`).
+
+A control-pair change returns from the gap half (`driver.py:810–820`). `run_test` writes the result and raises before the rho `run_half` (`driver.py:1059–1065`). `rho_allowed` does not consult the gap-change count (`driver.py:505–510`). When no control changed and no gap pair changed, `finish` returns the outcome `gap not exercised`, with `passed` false and `rho_ran` true (`driver.py:517–518`).
+
+P_rho is a rho-half changed-line count of 0 (`driver.py:516`, `:1076–1080`). A positive count leaves `passed` false, both when some gap pair changed (`driver.py:521`) and when the outcome is `gap not exercised` (`driver.py:517–518`).
+
+`first_beyond` returns the predecessor of the reference-rho window whenever that window does not start at index 0, and the successor only when the window starts at 0 (`driver.py:412–419`). That is the first record beyond rho_E. The window is the contiguous span of `halo` at the reference radii plus the seed (`engineering/fast_update.py:78–83`). The before-walk adds a record only while the accumulated `len+1` is still below the before radius, so a window that starts after index 0 has refused its predecessor. That refused record is the first record outside the halo, and it stands before the after-walk’s refusal. A window that starts at index 0 has included the start of the file, so the first record beyond is the after-walk’s refusal. Checked against that walk on a 20-record stream: a window that starts after 0 returns the before-walk’s refusal, and a window that starts at 0 returns the after-walk’s refusal.
+
+The comparator for a changed line is the unreplaced embedding of that same half. It is `materialize` with an empty protein map, searched before the draws, and the twelve-field list for the pair is what is compared (`driver.py:764–779`, `:805–806`). The query bytes in the replacement search are that same unreplaced query (`driver.py:785–801`). The driver loads `engineering/fast_update.py` and does not write it.
+
+The plan is `30 * 2 * 20 * 2 = 2400` blastp runs in a half (`driver.py:42`, `:976–978`). Each half has its own budget of 2400 (`driver.py:1047`, `:1069`). `reserve` runs before the process (`driver.py:687–692`). The unreplaced searches sit on a budget with no cap.
+
+Phase (c) of job 14387477 is not a sufficiency result. `phase_c_sufficiency` is false (`driver.py:47`, `:912`). A path that contains that job id is refused (`driver.py:197–204`). `gap.sbatch` echoes the id and does not open the job.
+
+`create_tmpdir` runs before every DIAMOND subprocess. `run_diamond` creates the directory, checks that it is a directory, and then calls `subprocess.run` (`driver.py:615–632`). `makedb` and both replicates go through `run_diamond` (`driver.py:701–710`).
+
+Stock is read from the pinned m8 files (`driver.py:1018–1025`). This driver does not search them. The stock command is `halo/update.py` `stock`: its `blastp` argv is `theta` and does not pass `--dbsize` (`halo/update.py:47–58`). Every `blastp` this driver launches appends `--dbsize 209017843` (`driver.py:639–649`). Its `makedb` argv does not carry `--dbsize` (`driver.py:662–673`).
+
+The four integers are read from the Radii sentence. `radii_from_text` accepts a sentence only when each of the four names occurs once, and it returns a table only when exactly one sentence does (`driver.py:258–280`). `CONTEXT_SOURCE.md` contains one such sentence, the counted-maxima sentence, parsed to 16, 31, 48, and 36. Two sentences fail the parse, and `execute` exits 2. The search body, the source before the self-check marker, does not contain the literal `(16, 31, 48, 36)` or the four named assignments. `require_expected_rho` is after that marker (`driver.py:1120–1127`). `reaches`, the windows, and `G_E` use the parsed fields.
+
+The driver may be submitted. A self-check is not a pass. A finished rho half is not a pass.
+
+gap_test_blocking_total: 0
