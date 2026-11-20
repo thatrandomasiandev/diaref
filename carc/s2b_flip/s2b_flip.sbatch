@@ -1,12 +1,12 @@
 #!/bin/bash
-# S2b flip pilot. The registered replay rule on Swiss-Prot 2026_03
-# edited at the reference neighbors that flipped in boundary job 14387494.
+# S2b flip releases. Two Swiss-Prot releases of the VHUA_METVO neighbor
+# that job 14392854 left standing. E1_del deletes that preceding neighbor.
+# E1_mod keeps the accession and writes the flipping content.
 # Not O1. Not S3. Not a speed claim. Durations are not divided.
-# Not registered. The coordinator submits only after a blocking review
-# and after verification has left at least one edit.
+# Not registered. This script does not submit a job and does not start S3.
 # Submitter exports HALO_S2B_FLIP as the isolated clone.
-# Verification is a separate invocation. This script does not pass
-# --verify unless HALO_S2B_FLIP_VERIFY=1.
+# Verification is HALO_S2B_FLIP_VERIFY=1. This script does not pass
+# --verify unless that variable is 1.
 #SBATCH --job-name=halo_s2b_flip
 #SBATCH --account=biyik_1165
 #SBATCH --partition=main

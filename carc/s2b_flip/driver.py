@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""S2b flip pilot.
+"""Two S2b flip releases.
 
-The 16 layout cells are the draws that disagree in boundary job 14387494.
-E1_flip is Swiss-Prot 2026_03 edited at those reference neighbors.
-The replay is the registered rule in carc/s2b/PROTOCOL.md.
+Job 14392854 left VHUA_METVO. The preceding neighbor is deleted in E1_del
+and modified in E1_mod. Those edits share one slot, so they are not one file.
+Halo calls read the Radii sentence. This file does not open that job.
+
 Not O1, not S3, and not a speed claim. This directory is not registered.
 
 Usage:
@@ -16,10 +17,11 @@ import hashlib
 import inspect
 import json
 import random
+import re
 import subprocess
 import sys
 import time
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -34,6 +36,8 @@ SHARED = Path("/scratch1/jjt_373/halo-carc/checkout")
 BOUNDARY_RESULT = Path(
     "/scratch1/jjt_373/halo-carc/exploratory/boundary-14387494/result.json"
 )
+CONTEXT_RELATIVE = Path("research/phase2/CONTEXT_SOURCE.md")
+REVIEW_RELATIVE = Path("research/phase2/REVIEW_CONTEXT.md")
 LAYOUTS = (
     ("only", True, True),
     ("after", True, False),
@@ -42,12 +46,24 @@ LAYOUTS = (
 )
 SIDES = ("before", "after")
 FAMILIES = ("delete", "modify")
+RELEASES = (
+    ("E1_del", "delete", "no_deletion"),
+    ("E1_mod", "modify", "no_modified"),
+)
 SENTENCES = (
-    "The full rule gives d = 0, where d is multiset_delta from carc/shard/compare.py on the full output lines.",
-    "The control that omits N_E1(delta-minus) gives d > 0, where d is multiset_delta from carc/shard/compare.py.",
-    "The control that treats modified accessions as retained gives d > 0, where d is multiset_delta from carc/shard/compare.py.",
+    "The deletion release has d_full = 0, where d is multiset_delta from carc/shard/compare.py on the full output lines.",
+    "The deletion release without N_E1(delta-minus) gives d > 0, where d is multiset_delta from carc/shard/compare.py on the full output lines.",
+    "The modification release has d_full = 0, where d is multiset_delta from carc/shard/compare.py on the full output lines.",
+    "The modification release without the modified-record rule gives d > 0, where d is multiset_delta from carc/shard/compare.py on the full output lines.",
     "A control with d = 0 is UNEXERCISED, not a pass.",
     "The driver does not edit the command and does not rerun the cell.",
+)
+RHO_BLOCK_LINE = "rho_blocking_total: 0"
+_RHO_NAMES = (
+    ("before_q", r"(?:rho_before_Q|\\rho_\{\\mathrm\{before\},Q\})"),
+    ("after_q", r"(?:rho_after_Q|\\rho_\{\\mathrm\{after\},Q\})"),
+    ("before_e", r"(?:rho_before_E|\\rho_\{\\mathrm\{before\},E\})"),
+    ("after_e", r"(?:rho_after_E|\\rho_\{\\mathrm\{after\},E\})"),
 )
 
 # Present bits, query layout outer, reference layout inner, layout order
@@ -83,6 +99,7 @@ PAIRS = (
 )
 
 # Four proteins per draw, length 100, from the same result file.
+# CH10 and ATP6 stay here so the drop can be checked. They are not edits.
 PROTEINS = {
     "CH10_WOLTR": {
         0: {
@@ -159,16 +176,25 @@ class Edit:
     flip_accession: str
     removing: int | None
     cells: tuple
+    release: str
     neighbor_accession: str = ""
 
 
 @dataclass(frozen=True)
 class Plan:
     cells: tuple
-    configs: tuple
     query_only: tuple
-    measurement: tuple
-    families: tuple
+    deletes: tuple
+    modifies: tuple
+
+
+@dataclass(frozen=True)
+class Radii:
+    before_q: int
+    after_q: int
+    before_e: int
+    after_e: int
+    sentence_sha256: str
 
 
 def refuse_checkout(path: Path) -> None:
@@ -183,6 +209,94 @@ def require_prediction(path: Path) -> None:
     missing = [sentence for sentence in SENTENCES if sentence not in text]
     if missing:
         raise s2b.Invalid("PREDICTION.md is missing a committed sentence: " + missing[0])
+
+
+def context_path() -> Path:
+    return ROOT / CONTEXT_RELATIVE
+
+
+def review_path() -> Path:
+    return ROOT / REVIEW_RELATIVE
+
+
+def _named_radius(sentence: str, name: str) -> int | None:
+    found = re.findall(name + r"(?![A-Za-z0-9_])\s*=\s*([1-9][0-9]*)", sentence)
+    if len(found) != 1:
+        return None
+    return int(found[0])
+
+
+def radii_from_text(text: str) -> Radii | None:
+    """Four integers from the one sentence that names all four radii."""
+    matches: list[dict[str, int]] = []
+    sentences: list[str] = []
+    for sentence in re.split(r"(?<=\.)\s+", text.strip()):
+        values: dict[str, int] = {}
+        for key, pattern in _RHO_NAMES:
+            value = _named_radius(sentence, pattern)
+            if value is None:
+                break
+            values[key] = value
+        if len(values) == len(_RHO_NAMES):
+            matches.append(values)
+            sentences.append(sentence)
+    if len(matches) != 1:
+        return None
+    values = matches[0]
+    return Radii(
+        before_q=values["before_q"],
+        after_q=values["after_q"],
+        before_e=values["before_e"],
+        after_e=values["after_e"],
+        sentence_sha256=hashlib.sha256(sentences[0].encode("utf-8")).hexdigest(),
+    )
+
+
+def review_lines(text: str) -> list[str]:
+    return [
+        line.strip()
+        for line in text.splitlines()
+        if line.strip().startswith("rho_blocking_total:")
+    ]
+
+
+def review_accepts(text: str) -> bool:
+    """True when the last rho_blocking_total line is exactly zero."""
+    lines = review_lines(text)
+    return bool(lines) and lines[-1] == RHO_BLOCK_LINE
+
+
+def require_radii() -> Radii:
+    """Read the Radii sentence and require the last rho_blocking_total line to be 0."""
+    context = context_path()
+    review = review_path()
+    if not context.is_file():
+        raise s2b.Invalid(f"Radii sentence file is missing: {context}")
+    if not review.is_file():
+        raise s2b.Invalid(f"review file is missing: {review}")
+    radii = radii_from_text(context.read_text(encoding="utf-8"))
+    if radii is None:
+        raise s2b.Invalid(
+            "research/phase2/CONTEXT_SOURCE.md does not contain one Radii sentence "
+            "naming rho_before_Q, rho_after_Q, rho_before_E, and rho_after_E"
+        )
+    if not review_accepts(review.read_text(encoding="utf-8")):
+        raise s2b.Invalid(
+            "research/phase2/REVIEW_CONTEXT.md last rho_blocking_total line is not "
+            "rho_blocking_total: 0"
+        )
+    return radii
+
+
+def radii_fields(radii: Radii) -> dict[str, int | str]:
+    return {
+        "before_q": radii.before_q,
+        "after_q": radii.after_q,
+        "before_e": radii.before_e,
+        "after_e": radii.after_e,
+        "source": "research/phase2/CONTEXT_SOURCE.md Radii sentence",
+        "sentence_sha256": radii.sentence_sha256,
+    }
 
 
 def create_tmpdir(path: Path) -> None:
@@ -336,7 +450,7 @@ def necessary_slots(grids: tuple, qi: int, ei: int, axis: str) -> tuple[str, ...
 
 
 def flipping_cells() -> tuple[dict, ...]:
-    """Layout cells whose two r draws disagree. No extra pairs."""
+    """Layout cells whose two r draws disagree. The releases keep VHUA only."""
     cells = []
     for pair in PAIRS:
         grids = tuple(_bits(GRIDS[pair["name"]][draw]) for draw in (0, 1))
@@ -404,6 +518,13 @@ def configurations(cells: tuple[dict, ...]) -> tuple[tuple[dict, ...], tuple[dic
     return tuple(frozen), tuple(held)
 
 
+def vhua_cells() -> tuple[dict, ...]:
+    cells = tuple(cell for cell in flipping_cells() if cell["name"] == "VHUA_METVO")
+    if len(cells) != 8:
+        raise s2b.Invalid("VHUA cell count is not 8")
+    return cells
+
+
 def neighbor_index(e_index: int, side: str) -> int:
     if side not in SIDES:
         raise s2b.Invalid(f"side {side} is not before or after")
@@ -420,6 +541,7 @@ def make_edit(config: dict, kind: str) -> Edit:
         f"{cell['name']}|{cell['q_layout']}|{cell['e_layout']}"
         for cell in config["cells"]
     )
+    release = "E1_del" if kind == "delete" else "E1_mod"
     return Edit(
         kind=kind,
         name=config["name"],
@@ -433,6 +555,7 @@ def make_edit(config: dict, kind: str) -> Edit:
         flip_accession=f"syn|{SEED}|{config['name']}|{config['side']}",
         removing=config.get("removing"),
         cells=cells,
+        release=release,
     )
 
 
@@ -444,7 +567,7 @@ def _require_text(item: dict, key: str) -> str:
 
 
 def load_extra(path: Path | None, rng: random.Random) -> tuple[tuple[dict, ...], tuple[dict, ...]]:
-    """Reference rows become configurations. Query rows are held. Absent means none."""
+    """One reference flip joins the release of its kind. Absent means none."""
     if path is None:
         return (), ()
     if not path.is_file():
@@ -481,11 +604,13 @@ def load_extra(path: Path | None, rng: random.Random) -> tuple[tuple[dict, ...],
                 "e_placed": (),
                 "q_necessary": ("query",),
                 "e_necessary": (),
-                "content": item.get("content") or "",
             })
             continue
         if axis != "reference":
             raise s2b.Invalid(f"{name} axis is not reference or query")
+        kind = item.get("kind")
+        if kind not in FAMILIES:
+            raise s2b.Invalid(f"{name} kind is not delete or modify")
         content = _require_text(item, "content")
         if any(letter not in ALPHABET for letter in content):
             raise s2b.Invalid(f"{name} content is not the amino-acid alphabet")
@@ -509,6 +634,7 @@ def load_extra(path: Path | None, rng: random.Random) -> tuple[tuple[dict, ...],
             "side": side,
             "removing": None,
             "content": content,
+            "kind": kind,
             "cells": ({
                 "name": name,
                 "q_layout": "extra",
@@ -518,30 +644,101 @@ def load_extra(path: Path | None, rng: random.Random) -> tuple[tuple[dict, ...],
     return tuple(configs), tuple(held)
 
 
+def _refuse_shared_slot(edits: list[Edit], label: str) -> None:
+    neighbors = [edit.neighbor_index for edit in edits]
+    if len(neighbors) != len(set(neighbors)):
+        raise s2b.Invalid(f"{label} has two edits on one neighbor")
+    if any(edit.neighbor_index == edit.e_index for edit in edits):
+        raise s2b.Invalid(f"{label} targets e")
+
+
 def build_plan(extra: Path | None, rng: random.Random | None = None) -> Plan:
-    """16 cells, plus an extra file when one is passed. The generator is drawn last."""
+    """VHUA in both releases. An extra flip joins only the release of its kind."""
     if rng is None:
         rng = random.Random(SEED)
     if type(rng) is not random.Random:
         raise TypeError("the generator must be random.Random")
-    cells = flipping_cells()
+    started = rng.getstate()
+    cells = vhua_cells()
     configs, held = configurations(cells)
+    if held or len(configs) != 1 or configs[0]["side"] != "before":
+        raise s2b.Invalid("VHUA is not the preceding-neighbor configuration")
     extra_configs, extra_held = load_extra(extra, rng)
-    configs = configs + extra_configs
-    held = held + extra_held
-    measurement = tuple(make_edit(config, rng.choice(FAMILIES)) for config in configs)
-    families = tuple(
-        edit
-        for config in configs
-        for edit in (make_edit(config, "delete"), make_edit(config, "modify"))
-    )
-    neighbors = [edit.neighbor_index for edit in measurement]
-    if len(neighbors) != len(set(neighbors)):
-        raise s2b.Invalid("two measurement edits share a neighbor index")
-    e_indices = {edit.e_index for edit in measurement}
-    if e_indices & set(neighbors):
-        raise s2b.Invalid("a measurement edit targets e")
-    return Plan(cells, configs, held, measurement, families)
+    if extra is None and rng.getstate() != started:
+        raise s2b.Invalid("the VHUA releases drew the generator")
+    deletes = [make_edit(configs[0], "delete")]
+    modifies = [make_edit(configs[0], "modify")]
+    for config in extra_configs:
+        edit = make_edit(config, config["kind"])
+        if edit.kind == "delete":
+            deletes.append(edit)
+        else:
+            modifies.append(edit)
+    _refuse_shared_slot(deletes, "E1_del")
+    _refuse_shared_slot(modifies, "E1_mod")
+    return Plan(cells, extra_held, tuple(deletes), tuple(modifies))
+
+
+def release_edits(plan: Plan, release: str) -> tuple[Edit, ...]:
+    if release == "E1_del":
+        return plan.deletes
+    if release == "E1_mod":
+        return plan.modifies
+    raise s2b.Invalid(f"release {release} is not E1_del or E1_mod")
+
+
+def letter_halo(entries, seeds: set[int], before: int, after: int) -> set[int]:
+    """fast_update.halo at the radii that were passed in. Empty seeds are not a call."""
+    if not seeds:
+        return set()
+    return set(fast_update.halo(entries, set(seeds), before, after))
+
+
+def deletion_neighborhood(partition: s2b.Partition, radii: Radii) -> set[int]:
+    """Reference halo around each deletion site's nearest preceding retained record."""
+    mapped = {
+        s2b.map_site(partition.old, site, partition.retained, partition.index_new)
+        for site in partition.delta_minus
+    }
+    return letter_halo(partition.new, mapped, radii.before_e, radii.after_e)
+
+
+def discovery_set(partition: s2b.Partition, mode: str, radii: Radii) -> set[int]:
+    """Delta-plus, its reference halo, and, unless omitted, the deletion neighborhood."""
+    if mode not in {"main", "no_deletion"}:
+        raise s2b.Execution(f"discovery mode {mode} is not main or no_deletion")
+    plus = set(partition.delta_plus)
+    found = set(plus)
+    found |= letter_halo(partition.new, plus, radii.before_e, radii.after_e)
+    if mode != "no_deletion":
+        found |= deletion_neighborhood(partition, radii)
+    return found
+
+
+def delta_q(old: list[Record], new: list[Record], radii: Radii) -> set[int]:
+    """Changed queries, plus unchanged queries in the query-radius halo."""
+    if len({record[0] for record in old}) != len(old):
+        raise s2b.Invalid("duplicate accession in Q0")
+    if len({record[0] for record in new}) != len(new):
+        raise s2b.Invalid("duplicate accession in Q1")
+    hash_old = {record[0]: s2b.identity_of(record)[1] for record in old}
+    added: set[int] = set()
+    modified: set[int] = set()
+    unchanged: set[int] = set()
+    for index, record in enumerate(new):
+        accession, digest = s2b.identity_of(record)
+        previous = hash_old.get(accession)
+        if previous is None:
+            added.add(index)
+        elif previous != digest:
+            modified.add(index)
+        else:
+            unchanged.add(index)
+    changed = added | modified
+    if not changed:
+        return set()
+    nearby = letter_halo(new, changed, radii.before_q, radii.after_q) & unchanged
+    return changed | nearby
 
 
 def bind_edit(reference: list[Record], edit: Edit) -> Edit:
@@ -560,11 +757,26 @@ def bind_edit(reference: list[Record], edit: Edit) -> Edit:
         raise s2b.Invalid(f"{edit.name} neighbor sequence is already the flipping content")
     if any(record[0] == edit.flip_accession for record in reference):
         raise s2b.Invalid(f"{edit.flip_accession} is already in E0")
-    return replace(edit, neighbor_accession=accession)
+    return Edit(
+        kind=edit.kind,
+        name=edit.name,
+        workload=edit.workload,
+        q=edit.q,
+        e=edit.e,
+        e_index=edit.e_index,
+        side=edit.side,
+        neighbor_index=edit.neighbor_index,
+        content=edit.content,
+        flip_accession=edit.flip_accession,
+        removing=edit.removing,
+        cells=edit.cells,
+        release=edit.release,
+        neighbor_accession=accession,
+    )
 
 
 def apply_edits(reference: list[Record], edits: tuple[Edit, ...] | list[Edit]) -> list[Record]:
-    """Replace each neighbor slot. A deletion puts the flipping record there."""
+    """One release. A deletion writes the flipping record. A modification keeps the accession."""
     by_index: dict[int, Edit] = {}
     for edit in edits:
         if edit.neighbor_index in by_index:
@@ -598,14 +810,39 @@ def query_proteins() -> set[str]:
     return found
 
 
-def render_manifest(plan: Plan, bound: list[Edit], measurement: tuple[Edit, ...]) -> str:
-    chosen = {(edit.name, edit.side, edit.kind) for edit in measurement}
+def validate_release(reference: list[Record], edited: list[Record], bound: list[Edit]) -> None:
+    forbidden = query_proteins()
+    present = {record[0] for record in edited}
+    if len(edited) != len(reference):
+        raise s2b.Execution("an edit changed n")
+    for edit in bound:
+        slot = edited[edit.neighbor_index]
+        if edit.kind == "modify":
+            if slot[0] != edit.neighbor_accession or slot[1] != reference[edit.neighbor_index][1]:
+                raise s2b.Execution(f"{edit.name} did not keep the neighbor accession")
+            if slot[2] != edit.content:
+                raise s2b.Execution(f"{edit.name} sequence is not the flipping content")
+        else:
+            if slot[0] != edit.flip_accession or slot[2] != edit.content:
+                raise s2b.Execution(f"{edit.name} did not put the flipping record at the neighbor")
+            if edit.neighbor_accession in present:
+                raise s2b.Execution(f"{edit.name} deleted accession is still in E1")
+        if edited[edit.e_index] != reference[edit.e_index]:
+            raise s2b.Execution(f"{edit.name} changed e")
+        if abs(edit.e_index - edit.neighbor_index) != 1:
+            raise s2b.Execution(f"{edit.name} neighbor is not adjacent to e")
+        if edit.content in forbidden:
+            raise s2b.Execution("a query protein was written next to e")
+
+
+def render_manifest(plan: Plan, bound: list[Edit]) -> str:
     lines = [
-        "# E1_flip edits",
+        "# E1_del and E1_mod",
         "",
         f"Boundary cells read from {BOUNDARY_RESULT}.",
-        "Extra pairs are included only when a file was passed.",
-        f"Seed {SEED}. The measurement file holds one family per neighbor slot.",
+        "CH10_WOLTR and ATP6_CERS5 are not in either release.",
+        "Extra pairs are included only when a file was passed, each in the release of its kind.",
+        f"Seed {SEED}. One release does not hold both VHUA edits.",
         "",
         "name\tq_layout\te_layout\tremoving_draw\treference_placed\tquery_placed\tflipping_reference\tflipping_query",
     ]
@@ -635,11 +872,10 @@ def render_manifest(plan: Plan, bound: list[Edit], measurement: tuple[Edit, ...]
                 "query",
             ])
         )
-    lines.extend(["", "index\taccession\tkind\ttarget\tside\tin_measurement"])
+    lines.extend(["", "index\taccession\tkind\ttarget\tside\trelease"])
     for edit in bound:
-        flag = "yes" if (edit.name, edit.side, edit.kind) in chosen else "no"
         lines.append(
-            f"{edit.neighbor_index}\t{edit.neighbor_accession}\t{edit.kind}\t{edit.name}\t{edit.side}\t{flag}"
+            f"{edit.neighbor_index}\t{edit.neighbor_accession}\t{edit.kind}\t{edit.name}\t{edit.side}\t{edit.release}"
         )
     lines.append("")
     return "\n".join(lines)
@@ -662,13 +898,14 @@ def pair_d(stock: bytes, candidate: bytes, query: str, subject: str) -> int:
 
 
 def score_verification(family_results: list[tuple[Edit, int]], query_only: tuple[dict, ...]) -> dict:
-    """Drop a family edit whose pair line did not change. Do not start the main cells."""
+    """Drop an edit whose pair line did not change. Do not start the main cells."""
     rows = []
     for cell in query_only:
         rows.append({
             "name": cell["name"],
             "kind": None,
             "side": None,
+            "release": None,
             "d": 0,
             "reason": "query_neighbor",
             "verified": False,
@@ -681,6 +918,7 @@ def score_verification(family_results: list[tuple[Edit, int]], query_only: tuple
             "name": edit.name,
             "kind": edit.kind,
             "side": edit.side,
+            "release": edit.release,
             "q": edit.q,
             "e": edit.e,
             "d": value,
@@ -769,6 +1007,7 @@ def one_cell(
     out: Path,
     workload: str,
     mode: str,
+    radii: Radii,
     e0: list[Record],
     e1: list[Record],
     queries: list[Record],
@@ -780,12 +1019,13 @@ def one_cell(
 ) -> dict:
     blinded = mode == "no_modified"
     partition = s2b.Partition(e0, e1, modifications_are_retained=blinded)
-    changed = s2b.delta_q(queries, queries)
+    changed = delta_q(queries, queries, radii)
     directory = out / workload / mode
     directory.mkdir(parents=True, exist_ok=True)
     e1_ids = {record[0] for record in e1}
     timings: list[dict] = []
-    disc_idx = sorted(s2b.discovery_indices(partition, mode))
+    disc_mode = "no_deletion" if mode == "no_deletion" else "main"
+    disc_idx = sorted(discovery_set(partition, disc_mode, radii))
     if l1 != s2b.letter_total(e1):
         raise s2b.Execution("discovery dbsize is not the counted L(E1)")
 
@@ -848,23 +1088,16 @@ def one_cell(
     replay_bodies: list[bytes] = []
     for group_index, (start, end) in enumerate(groups):
         members = set(range(start, end))
-        query_idx = sorted(members | s2b.hq(len(queries), members))
+        query_idx = sorted(members | letter_halo(queries, members, radii.before_q, radii.after_q))
         u_g: set[str] = set()
         for index in range(start, end):
             u_g |= u_q[queries[index][0]]
         unknown = u_g - e1_ids
         if unknown:
             raise s2b.Unresolved(sorted(unknown)[0])
+        ref_seeds = {partition.index_new[subject] for subject in u_g}
         ref_idx = sorted(
-            {partition.index_new[subject] for subject in u_g}
-            | set(
-                fast_update.halo(
-                    e1,
-                    {partition.index_new[subject] for subject in u_g},
-                    s2b.BEFORE,
-                    s2b.AFTER,
-                )
-            )
+            ref_seeds | letter_halo(e1, ref_seeds, radii.before_e, radii.after_e)
         ) if u_g else []
         group_dir = directory / f"g{group_index}"
         if not query_idx or not ref_idx:
@@ -929,18 +1162,25 @@ def write_dropped(path: Path, rows: list[dict]) -> None:
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
-def run_verify(out: Path, binary: Path, pairs: Path | None) -> int:
-    """Pair-line check. This does not start the main cells."""
+def _prepare(binary: Path, pairs: Path | None) -> tuple[Radii, Plan]:
     refuse_checkout(Path(__file__).resolve().parents[2])
     require_prediction(Path(__file__).resolve().parent / "PREDICTION.md")
+    radii = require_radii()
     pin_binary(binary)
-    plan = build_plan(pairs)
+    return radii, build_plan(pairs)
+
+
+def run_verify(out: Path, binary: Path, pairs: Path | None) -> int:
+    """One-edit re-verification. This does not start the main cells."""
+    radii, plan = _prepare(binary, pairs)
     out.mkdir(parents=True, exist_ok=True)
-    if not plan.families:
+    solo = list(plan.deletes) + list(plan.modifies)
+    if not solo:
         scored = score_verification([], plan.query_only)
         payload = base_payload(scored["outcome"])
         payload["run_main"] = False
         payload["verification"] = True
+        payload["radii"] = radii_fields(radii)
         payload["dropped"] = scored["dropped"]
         payload["survived"] = scored["survived"]
         write_result(out / "result.json", payload)
@@ -948,20 +1188,18 @@ def run_verify(out: Path, binary: Path, pairs: Path | None) -> int:
         print(f"outcome={scored['outcome']}")
         return 0
     reference, l0, _n0, workloads = load_inputs()
-    bound_families = [bind_edit(reference, edit) for edit in plan.families]
-    (out / "MANIFEST.md").write_text(
-        render_manifest(plan, bound_families, plan.measurement),
-        encoding="utf-8",
-    )
+    bound = [bind_edit(reference, edit) for edit in solo]
+    (out / "MANIFEST.md").write_text(render_manifest(plan, bound), encoding="utf-8")
     by_name = {name: records for name, _path, records in workloads}
     db_root = out / "verify"
     db_root.mkdir(parents=True, exist_ok=True)
     cache: dict[Path, float] = {}
     e0_db = db_root / "e0"
+    s2b.require_db_fence(l0, "verify E0")
     ensure_database(binary, s2b.E1_PATH, e0_db, db_root / "e0_tmp", db_root / "e0_makedb.log", cache)
     e0_body: dict[tuple[str, str], bytes] = {}
     results: list[tuple[Edit, int]] = []
-    for edit in bound_families:
+    for edit in bound:
         record = find_query(by_name[edit.workload], edit.q, edit.name)
         q_path = db_root / f"q_{edit.workload}_{edit.name}.faa"
         s2b.write_fasta([record], [0], q_path)
@@ -980,11 +1218,11 @@ def run_verify(out: Path, binary: Path, pairs: Path | None) -> int:
             )
             e0_body[key] = body
         edited = apply_edits(reference, [edit])
-        slot = db_root / f"{edit.name}_{edit.kind}_{edit.side}"
+        slot = db_root / f"{edit.release}_{edit.name}_{edit.side}"
         fasta = slot / "e1.faa"
         s2b.write_fasta(edited, list(range(len(edited))), fasta)
         e1_letters = s2b.letter_total(edited)
-        s2b.require_db_fence(e1_letters, f"verify {edit.name} {edit.kind}")
+        s2b.require_db_fence(e1_letters, f"verify {edit.release} {edit.name}")
         e1_db = slot / "e1"
         ensure_database(binary, fasta, e1_db, slot / "makedb_tmp", slot / "makedb.log", cache)
         body, _wall = search(
@@ -996,13 +1234,14 @@ def run_verify(out: Path, binary: Path, pairs: Path | None) -> int:
             dbsize=DBSIZE,
             db_letters=e1_letters,
             query_letters=len(record[2]),
-            tag=f"verify {edit.name} {edit.kind}",
+            tag=f"verify {edit.release} {edit.name}",
         )
         results.append((edit, pair_d(e0_body[key], body, edit.q, edit.e)))
     scored = score_verification(results, plan.query_only)
     payload = base_payload(scored["outcome"])
     payload["run_main"] = False
     payload["verification"] = True
+    payload["radii"] = radii_fields(radii)
     payload["dropped"] = scored["dropped"]
     payload["survived"] = scored["survived"]
     write_result(out / "result.json", payload)
@@ -1012,49 +1251,26 @@ def run_verify(out: Path, binary: Path, pairs: Path | None) -> int:
 
 
 def run_measurement(out: Path, binary: Path, pairs: Path | None) -> int:
-    refuse_checkout(Path(__file__).resolve().parents[2])
-    require_prediction(Path(__file__).resolve().parent / "PREDICTION.md")
-    pin_binary(binary)
-    plan = build_plan(pairs)
+    radii, plan = _prepare(binary, pairs)
     out.mkdir(parents=True, exist_ok=True)
-    if not plan.measurement:
+    if not plan.deletes or not plan.modifies:
         payload = base_payload("UNCONSTRUCTIBLE")
         payload["run_main"] = False
-        payload["reason"] = "no measurement edit"
+        payload["verification"] = False
+        payload["radii"] = radii_fields(radii)
+        payload["reason"] = "a release has no edit"
         write_result(out / "result.json", payload)
         print("outcome=UNCONSTRUCTIBLE")
         return 0
     reference, l0, n0, workloads = load_inputs()
-    bound = [bind_edit(reference, edit) for edit in plan.measurement]
-    families = [bind_edit(reference, edit) for edit in plan.families]
-    edited = apply_edits(reference, bound)
-    for edit in bound:
-        slot = edited[edit.neighbor_index]
-        if edit.kind == "modify":
-            if slot[0] != edit.neighbor_accession or slot[1] != reference[edit.neighbor_index][1]:
-                raise s2b.Execution(f"{edit.name} did not keep the neighbor accession")
-            if slot[2] != edit.content:
-                raise s2b.Execution(f"{edit.name} sequence is not the flipping content")
-        else:
-            if slot[0] != edit.flip_accession or slot[2] != edit.content:
-                raise s2b.Execution(f"{edit.name} did not put the flipping record at the neighbor")
-            if edit.neighbor_accession in {record[0] for record in edited}:
-                raise s2b.Execution(f"{edit.name} deleted accession is still in E1")
-        if edited[edit.e_index] != reference[edit.e_index]:
-            raise s2b.Execution(f"{edit.name} changed e")
-        if abs(edit.e_index - edit.neighbor_index) != 1:
-            raise s2b.Execution(f"{edit.name} neighbor is not adjacent to e")
-    forbidden = query_proteins()
-    if any(edit.content in forbidden for edit in bound):
-        raise s2b.Execution("a query protein was written next to e")
-    s2b.contract.check_records(edited, "E1", hashes=False)
-    l1 = s2b.letter_total(edited)
+    prepared: list[tuple[str, list[Edit]]] = []
+    manifest_edits: list[Edit] = []
+    for release_name, _kind, _control in RELEASES:
+        bound = [bind_edit(reference, edit) for edit in release_edits(plan, release_name)]
+        prepared.append((release_name, bound))
+        manifest_edits.extend(bound)
+    (out / "MANIFEST.md").write_text(render_manifest(plan, manifest_edits), encoding="utf-8")
     s2b.require_db_fence(l0, "E0")
-    s2b.require_db_fence(l1, "E1")
-    fasta = out / "e1_flip.faa"
-    s2b.write_fasta(edited, list(range(len(edited))), fasta)
-    (out / "MANIFEST.md").write_text(render_manifest(plan, families, tuple(bound)), encoding="utf-8")
-    true = s2b.Partition(reference, edited, modifications_are_retained=False)
     payload = base_payload("prediction_holds")
     payload.update({
         "run_main": True,
@@ -1062,107 +1278,141 @@ def run_measurement(out: Path, binary: Path, pairs: Path | None) -> int:
         "admission_reads_L": False,
         "identity": "(accession, sha256(sequence bytes with newline bytes removed))",
         "g": s2b.G,
-        "counts": {
-            "delta_minus": len(true.delta_minus),
-            "delta_plus": len(true.delta_plus),
-            "modified": len(true.modified),
-            "n_e0": n0,
-            "n_e1": len(edited),
-            "L_e0": l0,
-            "L_e1": l1,
-        },
-        "measurement": [
-            {"name": edit.name, "kind": edit.kind, "side": edit.side} for edit in bound
-        ],
-        "workloads": [],
-        "controls": {},
+        "radii": radii_fields(radii),
+        "n_e0": n0,
+        "L_e0": l0,
+        "releases": {},
     })
     db_root = out / "db"
     db_root.mkdir(parents=True, exist_ok=True)
     db_cache: dict[Path, float] = {}
     e0_db = db_root / "e0"
-    e1_db = db_root / "e1"
     ensure_database(binary, s2b.E1_PATH, e0_db, db_root / "e0_tmp", db_root / "e0_makedb.log", db_cache)
-    ensure_database(binary, fasta, e1_db, db_root / "e1_tmp", db_root / "e1_makedb.log", db_cache)
-    control_values: dict[str, list[int]] = {"no_deletion": [], "no_modified": []}
+    stock_e0: dict[str, tuple[bytes, float]] = {}
     outcome = "prediction_holds"
-    for name, query_path, queries in workloads:
-        q_letters = s2b.letter_total(queries)
-        stock_old, wall_old = search(
-            binary,
-            e0_db,
-            query_path,
-            out / name / "stock_e0.m8",
-            out / name / "stock_e0_tmp",
-            dbsize=None,
-            db_letters=l0,
-            query_letters=q_letters,
-            tag=f"{name} stock E0",
-        )
-        stock_new, wall_new = search(
-            binary,
-            e1_db,
-            query_path,
-            out / name / "stock_e1.m8",
-            out / name / "stock_e1_tmp",
-            dbsize=None,
-            db_letters=l1,
-            query_letters=q_letters,
-            tag=f"{name} stock E1",
-        )
-        workload_row: dict = {
-            "name": name,
-            "n_query": len(queries),
-            "stock_e0_wall_s": wall_old,
-            "stock_e1_wall_s": wall_new,
-            "cells": [],
+    for release_name, _kind, control_mode in RELEASES:
+        bound = dict(prepared)[release_name]
+        edited = apply_edits(reference, bound)
+        validate_release(reference, edited, bound)
+        s2b.contract.check_records(edited, release_name, hashes=False)
+        l1 = s2b.letter_total(edited)
+        s2b.require_db_fence(l1, release_name)
+        fasta = out / f"{release_name}.faa"
+        s2b.write_fasta(edited, list(range(len(edited))), fasta)
+        true = s2b.Partition(reference, edited, modifications_are_retained=False)
+        release_row: dict = {
+            "edits": [
+                {
+                    "name": edit.name,
+                    "kind": edit.kind,
+                    "side": edit.side,
+                    "index": edit.neighbor_index,
+                }
+                for edit in bound
+            ],
+            "counts": {
+                "delta_minus": len(true.delta_minus),
+                "delta_plus": len(true.delta_plus),
+                "modified": len(true.modified),
+                "n_e1": len(edited),
+                "L_e1": l1,
+            },
+            "workloads": [],
+            "control": None,
         }
-        main = one_cell(
-            binary=binary,
-            out=out,
-            workload=name,
-            mode="main",
-            e0=reference,
-            e1=edited,
-            queries=queries,
-            l1=l1,
-            e1_db=e1_db,
-            stock_old=stock_old,
-            stock_new=stock_new,
-            db_cache=db_cache,
+        payload["releases"][release_name] = release_row
+        e1_db = db_root / release_name
+        ensure_database(
+            binary,
+            fasta,
+            e1_db,
+            db_root / f"{release_name}_tmp",
+            db_root / f"{release_name}_makedb.log",
+            db_cache,
         )
-        main.pop("candidate")
-        workload_row["cells"].append(main)
-        workload_row["sum_q_abs_U"] = main["sum_q_abs_U"]
-        workload_row["abs_E1"] = main["abs_E1"]
-        payload["workloads"].append(workload_row)
-        print(
-            f"{name} |Delta-|={payload['counts']['delta_minus']} "
-            f"|Delta+|={payload['counts']['delta_plus']} "
-            f"modified={payload['counts']['modified']} "
-            f"sum_q_|U_q|={main['sum_q_abs_U']} |E1|={main['abs_E1']}"
-        )
-        print(f"{name} full d={main['d']}")
-        if not main["ordered_equal"]:
-            payload["outcome"] = "unexplained"
-            payload["stopped_before"] = f"{name} controls"
-            write_result(out / "result.json", payload)
-            print("outcome=unexplained")
-            return 0
-        if main["tau"] > 0:
-            payload["outcome"] = "tau"
-            payload["stopped_before"] = f"{name} controls"
-            write_result(out / "result.json", payload)
-            print("outcome=tau")
-            return 0
-        if main["d"] != 0:
-            raise s2b.Execution(f"{name}: ordered bytes match and d is {main['d']}")
-        for mode, key in (("no_deletion", "C_no_deletion"), ("no_modified", "C_no_modified")):
+        control_values: list[int] = []
+        for name, query_path, queries in workloads:
+            q_letters = s2b.letter_total(queries)
+            release_dir = out / release_name
+            if name not in stock_e0:
+                stock_e0[name] = search(
+                    binary,
+                    e0_db,
+                    query_path,
+                    out / "stock" / name / "e0.m8",
+                    out / "stock" / name / "e0_tmp",
+                    dbsize=None,
+                    db_letters=l0,
+                    query_letters=q_letters,
+                    tag=f"{name} stock E0",
+                )
+            stock_old, wall_old = stock_e0[name]
+            stock_new, wall_new = search(
+                binary,
+                e1_db,
+                query_path,
+                release_dir / name / "stock_e1.m8",
+                release_dir / name / "stock_e1_tmp",
+                dbsize=None,
+                db_letters=l1,
+                query_letters=q_letters,
+                tag=f"{release_name} {name} stock E1",
+            )
+            workload_row: dict = {
+                "name": name,
+                "n_query": len(queries),
+                "stock_e0_wall_s": wall_old,
+                "stock_e0_reused": release_name != "E1_del",
+                "stock_e1_wall_s": wall_new,
+                "cells": [],
+            }
+            main = one_cell(
+                binary=binary,
+                out=release_dir,
+                workload=name,
+                mode="main",
+                radii=radii,
+                e0=reference,
+                e1=edited,
+                queries=queries,
+                l1=l1,
+                e1_db=e1_db,
+                stock_old=stock_old,
+                stock_new=stock_new,
+                db_cache=db_cache,
+            )
+            main.pop("candidate")
+            workload_row["cells"].append(main)
+            workload_row["sum_q_abs_U"] = main["sum_q_abs_U"]
+            workload_row["abs_E1"] = main["abs_E1"]
+            release_row["workloads"].append(workload_row)
+            print(
+                f"{release_name} {name} |Delta-|={release_row['counts']['delta_minus']} "
+                f"|Delta+|={release_row['counts']['delta_plus']} "
+                f"modified={release_row['counts']['modified']} "
+                f"sum_q_|U_q|={main['sum_q_abs_U']} |E1|={main['abs_E1']}"
+            )
+            print(f"{release_name} {name} full d={main['d']}")
+            if not main["ordered_equal"]:
+                payload["outcome"] = "unexplained"
+                payload["stopped_before"] = f"{release_name} {name} control"
+                write_result(out / "result.json", payload)
+                print("outcome=unexplained")
+                return 0
+            if main["tau"] > 0:
+                payload["outcome"] = "tau"
+                payload["stopped_before"] = f"{release_name} {name} control"
+                write_result(out / "result.json", payload)
+                print("outcome=tau")
+                return 0
+            if main["d"] != 0:
+                raise s2b.Execution(f"{release_name} {name}: ordered bytes match and d is {main['d']}")
             cell = one_cell(
                 binary=binary,
-                out=out,
+                out=release_dir,
                 workload=name,
-                mode=mode,
+                mode=control_mode,
+                radii=radii,
                 e0=reference,
                 e1=edited,
                 queries=queries,
@@ -1174,15 +1424,14 @@ def run_measurement(out: Path, binary: Path, pairs: Path | None) -> int:
             )
             cell.pop("candidate")
             workload_row["cells"].append(cell)
-            control_values[mode].append(cell["d"])
-            print(f"{name} {key} d={cell['d']}")
-        write_result(out / "result.json", payload)
-    for mode, key in (("no_deletion", "C_no_deletion"), ("no_modified", "C_no_modified")):
-        verdict = control_outcome(control_values[mode])
-        payload["controls"][key] = {"outcome": verdict, "d": control_values[mode]}
+            control_values.append(cell["d"])
+            print(f"{release_name} {name} {control_mode} d={cell['d']}")
+            write_result(out / "result.json", payload)
+        verdict = control_outcome(control_values)
+        release_row["control"] = {"mode": control_mode, "outcome": verdict, "d": control_values}
         if verdict == "UNEXERCISED":
             outcome = "UNEXERCISED"
-        print(f"{key} outcome={verdict}")
+        print(f"{release_name} {control_mode} outcome={verdict}")
     payload["outcome"] = outcome
     write_result(out / "result.json", payload)
     print(f"outcome={outcome}")
@@ -1190,8 +1439,10 @@ def run_measurement(out: Path, binary: Path, pairs: Path | None) -> int:
 
 
 def _self_check_body() -> None:
-    if (s2b.BEFORE, s2b.AFTER) != (16, 32) or s2b.G != 4:
-        raise AssertionError("registered radii or g drifted")
+    if s2b.G != 4:
+        raise AssertionError("registered g drifted")
+    if (s2b.BEFORE, s2b.AFTER) != (16, 32):
+        raise AssertionError("registered halo constants drifted")
     if s2b.E1_N != 575748 or s2b.E1_L != DBSIZE or DBSIZE != 209017843:
         raise AssertionError("Swiss-Prot 2026_03 pin drifted")
     if tuple(row[0] for row in s2b.WORKLOADS) != ("TE", "W1"):
@@ -1202,8 +1453,7 @@ def _self_check_body() -> None:
         path = Path(__file__).resolve().parent / "PREDICTION.md"
         original = path.read_text(encoding="utf-8")
         try:
-            require_prediction_text = kept
-            missing = [item for item in SENTENCES if item not in require_prediction_text]
+            missing = [item for item in SENTENCES if item not in kept]
             if not missing:
                 raise AssertionError(f"a file missing {sentence} was accepted")
         finally:
@@ -1216,6 +1466,26 @@ def _self_check_body() -> None:
     else:
         raise AssertionError("the shared checkout was accepted")
 
+    radii = require_radii()
+    if (radii.before_q, radii.after_q, radii.before_e, radii.after_e) != (16, 31, 48, 36):
+        raise AssertionError("the Radii sentence did not parse to 16, 31, 48, 36")
+    if (radii.before_q, radii.after_q) == (s2b.BEFORE, s2b.AFTER):
+        raise AssertionError("query radii are the registered halo constants")
+    if (radii.before_e, radii.after_e) == (s2b.BEFORE, s2b.AFTER):
+        raise AssertionError("reference radii are the registered halo constants")
+    context_text = context_path().read_text(encoding="utf-8")
+    if radii_from_text(context_text + "\n" + context_text) is not None:
+        raise AssertionError("two Radii sentences were accepted")
+    if not review_accepts("rho_blocking_total: 1\nrho_blocking_total: 0\n"):
+        raise AssertionError("an earlier rho_blocking_total line closed the gate")
+    if review_accepts("rho_blocking_total: 0\nrho_blocking_total: 1\n"):
+        raise AssertionError("a later rho_blocking_total line was ignored")
+    if review_accepts("rho_blocking_total: 1\n"):
+        raise AssertionError("a nonzero rho_blocking_total was accepted")
+    if review_accepts("attrib_blocking_total: 0\n") or review_accepts("see rho_blocking_total: 0 in the note\n"):
+        raise AssertionError("another section's total was read as rho_blocking_total")
+    if review_accepts("rho_blocking_total: 0\nrho_blocking_total: 2\n"):
+        raise AssertionError("the last rho line was not required to be 0")
     for draws in PROTEINS.values():
         for key in ("e_before", "e_after", "q_before", "q_after"):
             if draws[0][key] == draws[1][key] or len(draws[0][key]) != 100:
@@ -1223,150 +1493,190 @@ def _self_check_body() -> None:
             if any(letter not in ALPHABET for letter in draws[0][key] + draws[1][key]):
                 raise AssertionError("a draw protein left the alphabet")
 
+    observed = flipping_cells()
+    names = [cell["name"] for cell in observed]
+    if len(observed) != 16 or names.count("CH10_WOLTR") != 4 or names.count("VHUA_METVO") != 8 or names.count("ATP6_CERS5") != 4:
+        raise AssertionError("the boundary cells are not 4, 8, and 4")
     plan = build_plan(None)
-    if len(plan.cells) != 16 or plan.query_only:
-        raise AssertionError(f"cell count {len(plan.cells)} query-only {len(plan.query_only)}")
-    names = [cell["name"] for cell in plan.cells]
-    if names.count("CH10_WOLTR") != 4 or names.count("VHUA_METVO") != 8 or names.count("ATP6_CERS5") != 4:
-        raise AssertionError("the 16 cells are not 4, 8, and 4")
-    for cell in plan.cells:
-        if cell["name"] == "VHUA_METVO":
-            if cell["e_necessary"] != ("before",) or cell["q_necessary"] or cell["removing"] != 0:
-                raise AssertionError("VHUA is not a reference-before flip on draw 0")
-        elif cell["name"] == "CH10_WOLTR":
-            if cell["e_necessary"] != ("after",) or cell["q_necessary"] != ("after",) or cell["removing"] != 1:
-                raise AssertionError("CH10 is not an after-neighbor flip on draw 1")
-        elif cell["e_necessary"] != ("after",) or cell["q_necessary"] != ("after",) or cell["removing"] != 0:
-            raise AssertionError("ATP6 is not an after-neighbor flip on draw 0")
-    if [edit.kind for edit in plan.measurement] != ["delete", "modify", "modify"]:
-        raise AssertionError("measurement families drifted")
-    if [edit.name for edit in plan.measurement] != ["CH10_WOLTR", "VHUA_METVO", "ATP6_CERS5"]:
-        raise AssertionError("measurement order drifted")
-    expected_content = {
-        "CH10_WOLTR": "fd041bf8967d8cf791eba379534868e8050ff2016c6b89f858bf6a76509c9ba3",
-        "VHUA_METVO": "0d69cf6dd3794f1e8fea6a0c15c9899f9a908781d934f93d1eb70e2798465a5f",
-        "ATP6_CERS5": "b978f561d36866b28edff4ed5a5fcb8603a35851f2cdef0b2bb78a3957565c56",
-    }
-    forbidden = query_proteins()
-    for edit in plan.measurement:
-        digest = hashlib.sha256(edit.content.encode()).hexdigest()
-        if digest != expected_content[edit.name] or edit.content in forbidden:
-            raise AssertionError(f"{edit.name} content is not the removing reference neighbor")
-        if edit.content == PROTEINS[edit.name][edit.removing]["q_" + edit.side]:
-            raise AssertionError(f"{edit.name} placed the query protein")
-    if [edit.neighbor_index for edit in plan.measurement] != [64317, 526586, 34511]:
-        raise AssertionError("neighbor indices drifted")
-    kinds: dict[str, set[str]] = {}
-    for edit in plan.families:
-        kinds.setdefault(edit.name, set()).add(edit.kind)
-        if edit.content in forbidden:
-            raise AssertionError("a family edit carries a query protein")
-    if any(kinds[name] != {"delete", "modify"} for name in expected_content):
-        raise AssertionError("a configuration is missing a family")
-    replay = random.Random(SEED)
-    if [replay.choice(FAMILIES) for _ in range(3)] != ["delete", "modify", "modify"]:
-        raise AssertionError("Random(20261125) family draws drifted")
+    if len(plan.cells) != 8 or plan.query_only:
+        raise AssertionError("the releases are not the eight VHUA cells")
+    if any(cell["name"] != "VHUA_METVO" for cell in plan.cells):
+        raise AssertionError("a dropped pair is in the VHUA cells")
+    if len(plan.deletes) != 1 or len(plan.modifies) != 1:
+        raise AssertionError("a release does not hold one VHUA edit")
+    deletion, modification = plan.deletes[0], plan.modifies[0]
+    if deletion.kind != "delete" or modification.kind != "modify":
+        raise AssertionError("E1_del and E1_mod swapped kinds")
+    if deletion.release != "E1_del" or modification.release != "E1_mod":
+        raise AssertionError("an edit is in the wrong release")
+    if deletion.name != "VHUA_METVO" or modification.name != "VHUA_METVO":
+        raise AssertionError("a release edit is not VHUA_METVO")
+    if {deletion.name, modification.name} & {"CH10_WOLTR", "ATP6_CERS5"}:
+        raise AssertionError("a dropped pair was edited")
+    if any(edit.name in {"CH10_WOLTR", "ATP6_CERS5"} for edit in plan.deletes + plan.modifies):
+        raise AssertionError("CH10 or ATP6 is in a release")
+    if deletion.side != "before" or modification.side != "before":
+        raise AssertionError("VHUA is not the preceding neighbor")
+    if deletion.neighbor_index != 526586 or modification.neighbor_index != 526586:
+        raise AssertionError("the shared neighbor index drifted")
+    if deletion.e_index != 526587 or modification.e_index != 526587:
+        raise AssertionError("the VHUA target index drifted")
+    if deletion.neighbor_index == deletion.e_index:
+        raise AssertionError("the edit targets e")
+    digest = hashlib.sha256(deletion.content.encode()).hexdigest()
+    if digest != "0d69cf6dd3794f1e8fea6a0c15c9899f9a908781d934f93d1eb70e2798465a5f":
+        raise AssertionError("VHUA content is not the removing reference neighbor")
+    if deletion.content != modification.content:
+        raise AssertionError("the two VHUA edits do not share the flipping content")
+    if deletion.content != PROTEINS["VHUA_METVO"][0]["e_before"]:
+        raise AssertionError("VHUA content is not draw 0 e_before")
+    if deletion.content in query_proteins():
+        raise AssertionError("VHUA placed a query protein")
+    if deletion.removing != 0:
+        raise AssertionError("VHUA is not the draw that removes the stock line")
+    fresh = random.Random(SEED)
+    used = random.Random(SEED)
+    build_plan(None, used)
+    if used.getstate() != fresh.getstate():
+        raise AssertionError("the VHUA releases drew the generator")
     again = build_plan(None)
-    if again.measurement != plan.measurement or again.families != plan.families:
-        raise AssertionError("the plan is not reproducible")
-
-    import tempfile
-    with tempfile.TemporaryDirectory() as tmp:
-        extra = Path(tmp) / "extra.json"
-        extra.write_text(json.dumps([{
-            "name": "GAP",
-            "workload": "W1",
-            "q": "WP_x",
-            "e": "sp|Z|GAP",
-            "i": 4,
-            "axis": "reference",
-            "content": "ACDE",
-            "sides": ["before", "after"],
-        }]), encoding="utf-8")
-        widened = build_plan(extra)
-        mirror = random.Random(SEED)
-        if mirror.choice(("before", "after")) != "before" or widened.configs[-1]["side"] != "before":
-            raise AssertionError("an undetermined extra side was not the first draw")
-        if [edit.kind for edit in widened.measurement] != [
-            mirror.choice(FAMILIES) for _ in range(4)
-        ]:
-            raise AssertionError("extra-pair draws shifted the measurement families")
-        query_file = Path(tmp) / "query.json"
-        query_file.write_text(json.dumps([{
-            "name": "QONLY",
-            "workload": "TE",
-            "q": "WP_q",
-            "e": "sp|Z|Q",
-            "i": 8,
-            "axis": "query",
-            "content": "QQQQQQ",
-        }]), encoding="utf-8")
-        held = build_plan(query_file)
-        if [edit.kind for edit in held.measurement] != ["delete", "modify", "modify"]:
-            raise AssertionError("a query pair changed the measurement")
-        if len(held.query_only) != 1 or held.query_only[0]["name"] != "QONLY":
-            raise AssertionError("a query pair was not held")
-        if any(edit.content == "QQQQQQ" for edit in held.families):
-            raise AssertionError("a query protein was placed next to e")
-        try:
-            build_plan(Path(tmp) / "missing.json")
-        except s2b.Invalid:
-            pass
-        else:
-            raise AssertionError("a missing extra file was treated as the 16 cells")
-        created = Path(tmp) / "nested" / "diamond-tmp"
-        create_tmpdir(created)
-        if not created.is_dir():
-            raise AssertionError("tmpdir was not created")
-
-    reference = [(f"r{i}", f"r{i} h", "A" * 40) for i in range(30)]
-    deletion = Edit(
-        "delete", "T", "TE", "q", "r10", 10, "after", 11, "FLIP",
-        "syn|20261125|T|after", 0, (), "",
-    )
-    modification = Edit(
-        "modify", "U", "W1", "q2", "r20", 20, "before", 19, "WWWW",
-        "syn|20261125|U|before", 0, (), "",
-    )
-    edited = apply_edits(reference, [deletion, modification])
-    if edited[10] != reference[10] or edited[11] != ("syn|20261125|T|after", "syn|20261125|T|after", "FLIP"):
-        raise AssertionError("the deletion did not put the flipping record on e")
-    if any(record[0] == "r11" for record in edited):
-        raise AssertionError("the deleted neighbor is still in E1")
-    if edited[19] != ("r19", "r19 h", "WWWW") or edited[20] != reference[20]:
-        raise AssertionError("the modification did not keep the accession and replace the sequence")
-    if len(edited) != len(reference):
-        raise AssertionError("n changed")
+    if again.deletes != plan.deletes or again.modifies != plan.modifies:
+        raise AssertionError("the releases are not reproducible")
     try:
-        apply_edits(reference, [deletion, replace(deletion, name="T2")])
+        apply_edits([("r0", "r0", "A")], [deletion, modification])
     except s2b.Execution:
         pass
     else:
-        raise AssertionError("two edits shared a neighbor")
+        raise AssertionError("the two VHUA edits were written into one file")
+
+    rules = (letter_halo, deletion_neighborhood, discovery_set, delta_q, one_cell)
+    forbidden = (
+        "s2b.BEFORE",
+        "s2b.AFTER",
+        "s2b.hq",
+        "s2b.n_e1",
+        "s2b.discovery_indices",
+        "s2b.delta_q",
+        "s2b.window_indices",
+        "i + 32",
+        "i - 16",
+    )
+    for function in rules:
+        source = inspect.getsource(function)
+        for needle in forbidden:
+            if needle in source:
+                raise AssertionError(f"{function.__name__} uses {needle}")
+    if "fast_update.halo" not in inspect.getsource(letter_halo):
+        raise AssertionError("the halo call is not fast_update.halo")
+    if "before_e" not in inspect.getsource(deletion_neighborhood) or "before_q" in inspect.getsource(deletion_neighborhood):
+        raise AssertionError("the deletion neighborhood does not use the reference radii")
+    if "before_q" not in inspect.getsource(delta_q) or "before_e" in inspect.getsource(delta_q):
+        raise AssertionError("the query neighborhood does not use the query radii")
+    cell_src = inspect.getsource(one_cell)
+    if "before_q" not in cell_src or "before_e" not in cell_src:
+        raise AssertionError("replay does not use both radius pairs")
+    measure_src = inspect.getsource(run_measurement)
+    verify_src = inspect.getsource(run_verify)
+    if "one_cell" in verify_src or "run_measurement" in verify_src:
+        raise AssertionError("verification starts the main cells")
+    if "deletes + " in measure_src or "modifies + " in measure_src:
+        raise AssertionError("the measurement applies both releases as one file")
+    if measure_src.index("UNCONSTRUCTIBLE") > measure_src.index("load_inputs"):
+        raise AssertionError("an empty release reads FASTA")
+    if "while" in measure_src:
+        raise AssertionError("the driver retries a cell")
+    if "dbsize=DBSIZE" not in verify_src:
+        raise AssertionError("verification does not pass --dbsize 209017843")
+    if "dbsize=None" not in measure_src:
+        raise AssertionError("a stock search passes --dbsize")
+    if "apply_edits(reference, [edit])" not in verify_src:
+        raise AssertionError("verification does not search a one-edit release")
+
+    reference = [(f"r{i}", f"r{i} h", "A" * 20) for i in range(12)]
+    synthetic_delete = Edit(
+        "delete", "T", "TE", "q", "r6", 6, "before", 5, "C" * 20,
+        "syn|20261125|T|before", 0, (), "E1_del",
+    )
+    synthetic_modify = Edit(
+        "modify", "U", "W1", "q2", "r9", 9, "before", 8, "W" * 20,
+        "syn|20261125|U|before", 0, (), "E1_mod",
+    )
+    edited = apply_edits(reference, [synthetic_delete])
+    if edited[6] != reference[6] or edited[5][0] != "syn|20261125|T|before" or edited[5][2] != "C" * 20:
+        raise AssertionError("E1_del did not delete the preceding neighbor")
+    if any(record[0] == "r5" for record in edited):
+        raise AssertionError("the deleted neighbor is still in E1")
+    modified = apply_edits(reference, [synthetic_modify])
+    if modified[8] != ("r8", "r8 h", "W" * 20) or modified[9] != reference[9]:
+        raise AssertionError("E1_mod did not keep the accession and write the flipping content")
+    if len(edited) != len(reference) or len(modified) != len(reference):
+        raise AssertionError("n changed")
     part = s2b.Partition(reference, edited, modifications_are_retained=False)
-    blind = s2b.Partition(reference, edited, modifications_are_retained=True)
-    if "r19" not in part.modified or 19 not in part.delta_minus:
+    blind_source = s2b.Partition(reference, modified, modifications_are_retained=False)
+    blind = s2b.Partition(reference, modified, modifications_are_retained=True)
+    if "r8" not in blind_source.modified or 8 not in blind_source.delta_minus or 8 not in blind_source.delta_plus:
         raise AssertionError("the modified neighbor is not in both delta sets")
-    if any(reference[index][0] == "r19" for index in blind.delta_minus):
-        raise AssertionError("C_no_modified left the modified accession in Delta-")
-    if 11 not in part.delta_minus or "r11" in {record[0] for record in edited}:
+    if 8 in blind.delta_minus or 8 in blind.delta_plus or "r8" not in blind.retained:
+        raise AssertionError("the modified-record rule was not removed")
+    if 5 not in part.delta_minus or "r5" in {record[0] for record in edited}:
         raise AssertionError("the deletion is not in Delta-")
+    neighborhood = deletion_neighborhood(part, radii)
+    mapped = {
+        s2b.map_site(part.old, site, part.retained, part.index_new)
+        for site in part.delta_minus
+    }
+    if neighborhood != letter_halo(edited, mapped, radii.before_e, radii.after_e):
+        raise AssertionError("the deletion neighborhood is not the reference halo")
+    if neighborhood == s2b.window_indices(len(edited), mapped) or neighborhood == s2b.n_e1(part):
+        raise AssertionError("the deletion neighborhood used the record interval")
+    omitted = discovery_set(part, "no_deletion", radii)
+    full = discovery_set(part, "main", radii)
     plus = set(part.delta_plus)
-    letter = set(fast_update.halo(edited, plus, 16, 32))
-    if s2b.discovery_indices(part, "no_deletion") != plus | letter:
-        raise AssertionError("C_no_deletion did not omit only N_E1")
-    if s2b.discovery_indices(part, "main") != plus | letter | s2b.n_e1(part):
-        raise AssertionError("the full rule dropped N_E1")
-    queries = [(f"q{i}", f"q{i}", "Q" * 20) for i in range(8)]
-    if s2b.delta_q(queries, queries) != set():
+    halo_plus = letter_halo(edited, plus, radii.before_e, radii.after_e)
+    if omitted != plus | halo_plus or full != omitted | neighborhood:
+        raise AssertionError("discovery did not add the deletion neighborhood only on the full rule")
+    if not (neighborhood - omitted):
+        raise AssertionError("omitting N_E1(delta-minus) removed nothing")
+    queries = [(f"q{i}", f"q{i}", "A" * 20) for i in range(12)]
+    if delta_q(queries, queries, radii) != set():
         raise AssertionError("Q0 = Q1 did not make DeltaQ empty")
+    changed_queries = list(queries)
+    changed_queries[5] = ("q5", "q5", "C" * 20)
+    nearby = delta_q(queries, changed_queries, radii) - {5}
+    if nearby != letter_halo(changed_queries, {5}, radii.before_q, radii.after_q):
+        raise AssertionError("the unchanged part of DeltaQ is not the query halo")
+    if nearby == s2b.hq(len(changed_queries), {5}):
+        raise AssertionError("the query halo used the record interval")
+    seen: list[tuple[int, int]] = []
+    real_halo = fast_update.halo
+
+    def spy(entries, keep, before, after):
+        seen.append((before, after))
+        return real_halo(entries, keep, before, after)
+
+    fast_update.halo = spy
+    try:
+        before = len(seen)
+        delta_q(queries, queries, radii)
+        if len(seen) != before:
+            raise AssertionError("an empty query change called halo")
+        deletion_neighborhood(part, radii)
+        discovery_set(part, "main", radii)
+        delta_q(queries, changed_queries, radii)
+    finally:
+        fast_update.halo = real_halo
+    if (s2b.BEFORE, s2b.AFTER) in seen:
+        raise AssertionError("a halo call used the registered s2b constants")
+    if set(seen) != {(radii.before_e, radii.after_e), (radii.before_q, radii.after_q)}:
+        raise AssertionError("a halo call did not use the Radii sentence")
+
     stock = s2b.blast_argv(Path("db"), Path("q"), Path("out"), Path("tmp"), dbsize=None)
     pinned = s2b.blast_argv(Path("db"), Path("q"), Path("out"), Path("tmp"), dbsize=DBSIZE)
-    counted = s2b.blast_argv(Path("db"), Path("q"), Path("out"), Path("tmp"), dbsize=s2b.letter_total(edited))
+    counted = s2b.blast_argv(Path("db"), Path("q"), Path("out"), Path("tmp"), dbsize=123)
     if "--dbsize" in stock or pinned[pinned.index("--dbsize") + 1] != "209017843":
         raise AssertionError("verification dbsize drifted")
-    if counted[counted.index("--dbsize") + 1] != str(s2b.letter_total(edited)):
-        raise AssertionError("discovery dbsize is not L(E1)")
+    if counted[counted.index("--dbsize") + 1] != "123":
+        raise AssertionError("discovery dbsize is not the counted L")
     if stock[stock.index("--threads") + 1] != "2" or stock.count("--tmpdir") != 1:
         raise AssertionError("blastp dropped --threads 2 or --tmpdir")
     if inspect.getsource(search).count("s2b.blast_argv") != 1:
@@ -1380,21 +1690,113 @@ def _self_check_body() -> None:
     for function in (run_verify, run_measurement, one_cell, makedb, ensure_database, search):
         if "s2b.makedb" in inspect.getsource(function) or "s2b.run_diamond" in inspect.getsource(function):
             raise AssertionError(f"{function.__name__} skips create_tmpdir")
-    verify_src = inspect.getsource(run_verify)
-    measure_src = inspect.getsource(run_measurement)
-    if "one_cell" in verify_src or "run_measurement" in verify_src:
-        raise AssertionError("verification starts the main cells")
-    if measure_src.index("UNCONSTRUCTIBLE") > measure_src.index("load_inputs"):
-        raise AssertionError("an empty measurement reads FASTA")
-    if "while" in measure_src:
-        raise AssertionError("the driver retries a cell")
-    empty = score_verification([(deletion, 0), (modification, 0)], ({"name": "QONLY"},))
+
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        extra = Path(tmp) / "extra.json"
+        extra.write_text(json.dumps([{
+            "name": "GAP",
+            "workload": "W1",
+            "q": "WP_x",
+            "e": "sp|Z|GAP",
+            "i": 4,
+            "axis": "reference",
+            "kind": "delete",
+            "content": "ACDE",
+            "sides": ["before", "after"],
+        }]), encoding="utf-8")
+        widened = build_plan(extra)
+        mirror = random.Random(SEED)
+        if mirror.choice(("before", "after")) != "before" or widened.deletes[-1].side != "before":
+            raise AssertionError("an undetermined extra side was not the first draw")
+        if [edit.name for edit in widened.deletes] != ["VHUA_METVO", "GAP"]:
+            raise AssertionError("a delete flip did not join E1_del")
+        if [edit.name for edit in widened.modifies] != ["VHUA_METVO"]:
+            raise AssertionError("a delete flip was also written into E1_mod")
+        other = Path(tmp) / "modify.json"
+        other.write_text(json.dumps([{
+            "name": "GAPM",
+            "workload": "TE",
+            "q": "WP_y",
+            "e": "sp|Z|GAPM",
+            "i": 9,
+            "axis": "reference",
+            "kind": "modify",
+            "content": "ACDE",
+            "side": "after",
+        }]), encoding="utf-8")
+        joined = build_plan(other)
+        if [edit.name for edit in joined.modifies] != ["VHUA_METVO", "GAPM"]:
+            raise AssertionError("a modify flip did not join E1_mod")
+        if [edit.name for edit in joined.deletes] != ["VHUA_METVO"]:
+            raise AssertionError("a modify flip was also written into E1_del")
+        unkind = Path(tmp) / "nokind.json"
+        unkind.write_text(json.dumps([{
+            "name": "GAP",
+            "workload": "W1",
+            "q": "WP_x",
+            "e": "sp|Z|GAP",
+            "i": 4,
+            "axis": "reference",
+            "content": "ACDE",
+            "side": "before",
+        }]), encoding="utf-8")
+        try:
+            build_plan(unkind)
+        except s2b.Invalid:
+            pass
+        else:
+            raise AssertionError("an extra pair without a kind was invented")
+        collide = Path(tmp) / "collide.json"
+        collide.write_text(json.dumps([{
+            "name": "SAME",
+            "workload": "TE",
+            "q": "WP_z",
+            "e": "sp|Q00407|VHUA_METVO",
+            "i": 526587,
+            "axis": "reference",
+            "kind": "delete",
+            "content": "ACDE",
+            "side": "before",
+        }]), encoding="utf-8")
+        try:
+            build_plan(collide)
+        except s2b.Invalid:
+            pass
+        else:
+            raise AssertionError("two deletes shared the VHUA neighbor")
+        query_file = Path(tmp) / "query.json"
+        query_file.write_text(json.dumps([{
+            "name": "QONLY",
+            "workload": "TE",
+            "q": "WP_q",
+            "e": "sp|Z|Q",
+            "i": 8,
+            "axis": "query",
+        }]), encoding="utf-8")
+        held = build_plan(query_file)
+        if [edit.kind for edit in held.deletes] != ["delete"] or [edit.kind for edit in held.modifies] != ["modify"]:
+            raise AssertionError("a query pair changed a release")
+        if len(held.query_only) != 1 or held.query_only[0]["name"] != "QONLY":
+            raise AssertionError("a query pair was not held")
+        try:
+            build_plan(Path(tmp) / "missing.json")
+        except s2b.Invalid:
+            pass
+        else:
+            raise AssertionError("a missing extra file was treated as VHUA only")
+        created = Path(tmp) / "nested" / "diamond-tmp"
+        create_tmpdir(created)
+        if not created.is_dir():
+            raise AssertionError("tmpdir was not created")
+
+    empty = score_verification([(synthetic_delete, 0), (synthetic_modify, 0)], ({"name": "QONLY"},))
     if empty["outcome"] != "UNCONSTRUCTIBLE" or empty["run_main"] or any(row["verified"] for row in empty["rows"]):
         raise AssertionError("a dropped set was not UNCONSTRUCTIBLE")
     query_rows = [row for row in empty["rows"] if row["reason"] == "query_neighbor"]
     if len(query_rows) != 1 or query_rows[0]["verified"]:
         raise AssertionError("a query neighbor was called verified")
-    mixed = score_verification([(deletion, 2), (modification, 0)], ())
+    mixed = score_verification([(synthetic_delete, 1), (synthetic_modify, 0)], ())
     if mixed["outcome"] != "edits_remain" or mixed["run_main"] or len(mixed["survived"]) != 1:
         raise AssertionError("a changed line was dropped or the main cells were started")
     if mixed["dropped"][0]["reason"] != "line_unchanged":
@@ -1403,16 +1805,19 @@ def _self_check_body() -> None:
         raise AssertionError("control outcome drifted")
     line = "q\te\t1\t1\t0\t0\t1\t1\t1\t1\t1\t40"
     same = (line + "\n").encode()
-    changed = (line[:-2] + "41\n").encode()
-    if pair_d(same, same, "q", "e") != 0 or pair_d(same, changed, "q", "e") == 0:
+    changed_line = (line[:-2] + "41\n").encode()
+    if pair_d(same, same, "q", "e") != 0 or pair_d(same, changed_line, "q", "e") == 0:
         raise AssertionError("pair d drifted")
-    if s2b.compare.multiset_delta(same, changed)["d"] == 0:
+    if s2b.compare.multiset_delta(same, changed_line)["d"] == 0:
         raise AssertionError("full-output d ignored a changed line")
 
     import tempfile as claim_tmp
     with claim_tmp.TemporaryDirectory() as tmp:
         dest = Path(tmp) / "result.json"
-        write_result(dest, base_payload("prediction_holds"))
+        body = base_payload("prediction_holds")
+        if body["o1"] != "open" or body["o8"] != "open" or body["o6_global"] != "open" or body["s3"] or body["speed_claim"]:
+            raise AssertionError("O1, O8, or the global part of O6 was closed, or S3 was started")
+        write_result(dest, body)
         try:
             write_result(dest, {"speed": 1.0})
         except s2b.Execution:
@@ -1428,6 +1833,7 @@ def _self_check_body() -> None:
         "/scratch1/jjt_373/halo-carc/checkout",
         "exploratory/s2b-flip-${SLURM_JOB_ID}/",
         "HALO_S2B_FLIP_VERIFY",
+        "s3=false",
     ):
         if needle not in sbatch:
             raise AssertionError(f"s2b_flip.sbatch is missing {needle}")
@@ -1441,13 +1847,13 @@ def _self_check_body() -> None:
     import tempfile as tmpmod
     with tmpmod.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        seen: list[list[str]] = []
+        seen_argv: list[list[str]] = []
 
         def fake_run(argv, stdout=None, stderr=None, check=False):
             flag = argv.index("--tmpdir")
             if not Path(argv[flag + 1]).is_dir():
                 raise AssertionError("tmpdir was missing when the process started")
-            seen.append(list(argv))
+            seen_argv.append(list(argv))
             return subprocess.CompletedProcess(argv, 0, b"", b"")
 
         blocked = subprocess.run
@@ -1455,7 +1861,7 @@ def _self_check_body() -> None:
         try:
             run_diamond(Path("diamond"), ["blastp", "--tmpdir", str(root / "stock_e0_tmp")], root / "blast.log")
             run_diamond(Path("diamond"), makedb_argv(Path("in.faa"), Path("db"), root / "makedb_tmp"), root / "makedb.log")
-            if len(seen) != 2 or seen[0][1] != "blastp" or seen[1][1] != "makedb":
+            if len(seen_argv) != 2 or seen_argv[0][1] != "blastp" or seen_argv[1][1] != "makedb":
                 raise AssertionError("a DIAMOND process started without a created --tmpdir")
         finally:
             subprocess.run = blocked

@@ -1,8 +1,13 @@
-# S2b flip pilot
+# S2b flip releases
 
-This applies the registered S2b replay rule in `carc/s2b/PROTOCOL.md` to one edited Swiss-Prot. The edits are the reference-neighbor changes that flipped a stock line between the two `r` draws in boundary job `14387494`. It is not a new update rule. It is not O1. It is not S3. It is not a speed claim. O1, O8, and the global-dependency part of O6 stay open.
+Job 14392854 verified only `VHUA_METVO`. Deleting its preceding neighbor gave pair \(d = 1\). Modifying that same neighbor gave pair \(d = 1\). `CH10_WOLTR` and `ATP6_CERS5` were dropped because the line did not change. This directory does not open that job's result and does not amend it.
 
-This directory is not registered. Registration waits for a blocking review and for a verification run in which every remaining edit changes its pair's line. This directory does not submit. `carc/s2b_flip/REVIEW.md` belongs to that reviewer. This file does not create it.
+The two VHUA edits share one slot, so they are two releases, not one file.
+
+- \(E_1^{\mathrm{del}}\) deletes that preceding neighbor.
+- \(E_1^{\mathrm{mod}}\) keeps the accession and writes the flipping content.
+
+One edit per release when no extra file is passed. This is not the registered S2b neighborhood. It is not O1. It is not S3. It is not a speed claim. O1, O8, and the global-dependency part of O6 stay open. This directory is not registered. This directory does not submit. `carc/s2b_flip/REVIEW.md` is the earlier one-file review. It is not a review of these two releases. This file does not create a new review.
 
 `python3 -I carc/s2b_flip/driver.py --self-check` builds no FASTA and does not call DIAMOND.
 
@@ -18,100 +23,91 @@ This directory is not registered. Registration waits for a blocking review and f
 
 \(E_0\) is Swiss-Prot 2026_03. The counted \(n\) is \(575748\). The counted \(L\) is \(209017843\). A mismatch exits 2. No `makedb` and no `blastp` has been started. \(574627\) is the 2026_01 count. This pair does not open that file.
 
-\(E_1^{\mathrm{flip}}\) is the edit of this \(E_0\) defined below. Its \(L\) is the sum of its sequence lengths, with no separators. Discovery and replay pass `--dbsize` of that counted \(L(E_1)\). Stock does not pass `--dbsize`.
+Each release is an edit of this \(E_0\). Its \(L\) is the sum of its sequence lengths, with no separators. Discovery and replay pass `--dbsize` of that counted \(L\). Stock does not pass `--dbsize`.
 
 The binary is `/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond`, SHA-256 `598df3d14a666ea947c57cb41f4bd255ae65e69aaef710d8d2c1ca2d58e67b8e`. The source commit of the admission line is `6dc57174369ba131d35a21db9735a48ac01e6610`. The driver does not compile DIAMOND.
 
-## The 16 cells
+## Radii
 
-The cells are the layout cells in `/scratch1/jjt_373/halo-carc/exploratory/boundary-14387494/result.json` whose two `r` draws disagree on whether the stock line is present. The driver carries those present-bits and the four proteins of each draw. It does not invent a later gap-test pair.
+The driver reads the four integers from the Radii sentence in `research/phase2/CONTEXT_SOURCE.md`, the one sentence that names `rho_before_Q`, `rho_after_Q`, `rho_before_E`, and `rho_after_E`. A missing sentence, or two such sentences, exits 2. Those integers are not stored as a second source.
 
-A layout cell is one `(pair, query layout, reference layout)`. The two draws disagree on 16 cells, all on three pairs:
+The review gate is the last line in `research/phase2/REVIEW_CONTEXT.md` that starts with `rho_blocking_total:`. That line must be `rho_blocking_total: 0`. An earlier line does not close the gate. Another section's `blocking_total` is not this line. A missing line, or a last line that is not zero, exits 2 before any FASTA is opened.
 
-| Pair | Workload | \(q\) | \(e\) | \(E_0\) index | Cells | Draw that removes the line | Necessary reference neighbor | Necessary query neighbor |
-|---|---|---|---|---:|---:|---:|---|---|
-| `CH10_WOLTR` | TE | `WP_001026276.1` | `sp\|Q5GST6\|CH10_WOLTR` | 64316 | 4 | 1 | `e_after` | `q_after` |
-| `VHUA_METVO` | TE | `WP_000107384.1` | `sp\|Q00407\|VHUA_METVO` | 526587 | 8 | 0 | `e_before` | none |
-| `ATP6_CERS5` | W1 | `WP_000135625.1` | `sp\|A4WNY6\|ATP6_CERS5` | 34510 | 4 | 0 | `e_after` | `q_after` |
+Every halo in this rule is one `fast_update.halo` call. Reference halos use \(\rho_{\mathrm{before},E}\) before and \(\rho_{\mathrm{after},E}\) after. Query halos use \(\rho_{\mathrm{before},Q}\) before and \(\rho_{\mathrm{after},Q}\) after. The deletion neighborhood is one of those reference calls. The driver does not call `s2b.BEFORE` or `s2b.AFTER`. It does not use the record interval \((i - 16, i + 32]\).
 
-The four CH10 cells are query layout in `{after, both}` and reference layout in `{after, both}`. The eight VHUA cells are every query layout and reference layout in `{before, both}`. The four ATP6 cells are query layout in `{after, both}` and reference layout in `{after, both}`.
+On the current sentence those four integers are 16, 31, 48, and 36. The call uses the parsed sentence. A later sentence that still names all four is what the call uses.
 
-A placed neighbor's sequence differs across the two draws, because the draws do not share a protein. A placed neighbor is necessary when removing that one slot makes the two draws agree. The flipping reference content is the necessary reference neighbor's sequence in the draw that removes the stock line. VHUA's eight cells have no necessary query neighbor. CH10 and ATP6 also have a necessary query neighbor. The edit is still the reference neighbor. The query protein is not written next to \(e\), and that placement is not called verified.
+## The VHUA releases
+
+The boundary cells are the layout cells in `/scratch1/jjt_373/halo-carc/exploratory/boundary-14387494/result.json`. The driver uses them to name the VHUA neighbor and the flipping sequence. It does not put `CH10_WOLTR` or `ATP6_CERS5` in either release.
+
+`VHUA_METVO` is TE query `WP_000107384.1`, subject `sp|Q00407|VHUA_METVO`, \(E_0\) index \(526587\). The necessary reference neighbor is the preceding record, index \(526586\). The flipping content is that neighbor's sequence in the draw that removes the stock line, draw 0. There is no necessary query neighbor. The target record is not edited.
+
+\(E_1^{\mathrm{del}}\) removes the preceding neighbor's accession and writes one record at that index. Its accession is `syn|20261125|VHUA_METVO|before`. Its sequence is the flipping content. \(n\) stays \(575748\).
+
+\(E_1^{\mathrm{mod}}\) keeps that neighbor's accession and header. It replaces the sequence with the flipping content. \(n\) stays \(575748\).
+
+The two edits are not applied to one file. A second edit on the same index inside one release stops the run before DIAMOND.
+
+Identity is the registered S2b identity: (accession, SHA-256 of the sequence bytes with newline bytes removed). A modified accession is in both \(\Delta^-\) and \(\Delta^+\). A deleted accession is in \(\Delta^-\) only. The new accession is in \(\Delta^+\) only. The target accession is retained.
 
 ## Extra pairs
 
-The driver accepts `--pairs FILE`. The file is a JSON list. Each object has `name`, `workload`, `q`, `e`, `i`, and `axis`. `axis` `query` is held for verification and is not written beside \(e\). `axis` `reference` also has `content` and either `side` or `sides`. A missing file is not read. The 16 cells are the whole plan. This pilot does not ship a gap-test file and does not invent those pairs.
+The driver accepts `--pairs FILE`. The file is a JSON list. Each object has `name`, `workload`, `q`, `e`, `i`, and `axis`. `axis` `query` is held for verification and is not written beside \(e\). `axis` `reference` also has `content`, `kind`, and either `side` or `sides`. `kind` is `delete` or `modify`. That edit is added to the release of its kind. A reference object with no kind is refused. The driver does not invent the other kind.
 
-`random.Random(20261125)` is constructed once. It is drawn only when a choice is not already fixed: an extra reference pair with more than one side, and, below, which of the two families occupies a neighbor slot in the measurement file. The 16 cells fix their sides. With no extra file the generator's first three draws are the measurement families.
+`random.Random(20261125)` is constructed once. It is drawn only when an extra reference pair has more than one side. The VHUA releases do not draw it. A missing file is not read. No file means VHUA only. This pilot does not ship a gap-test file.
 
-## Edit families
+## What each release runs
 
-Each reference configuration is one `(e, side, flipping content)`. The 16 cells collapse to three configurations, in first-seen order: CH10 `after`, VHUA `before`, ATP6 `after`.
+\(H_E\) is `fast_update.halo` at the reference radii. \(H_Q\) and the unchanged part of \(\Delta Q\) are `fast_update.halo` at the query radii. \(N_{E_1}(\Delta^-)\) is `fast_update.halo` at the reference radii, seeded by the nearest preceding retained index of each deletion site. The return excludes those seeds. \(Q_0 = Q_1\), so \(\Delta Q\) is empty and the full-discovery search of \(\Delta Q\) is not launched. The builder still passes `--dbsize` of the counted \(L\) on that search when \(\Delta Q\) is non-empty.
 
-Two families, each a separate file when verification runs:
+Discovery for the full cell is \(\Delta^+ \cup H_E(\Delta^+) \cup N_{E_1}(\Delta^-)\).
 
-- **Deletion.** Delete the \(E_0\) record adjacent to \(e\) on that side. Put a new record at that index. Its accession is `syn|20261125|{name}|{side}`. Its sequence is the flipping content. That record is \(e\)'s new neighbor.
-- **Modification.** Keep that neighbor's accession and header. Replace one residue-run, the whole sequence, with the flipping content. The neighbor's sequence becomes the flipping content.
+\(g = 4\). Groups are `carc.shard.split.group_ranges`. One replay per group. The replay query is \(G \cup H_Q(G)\). The replay reference is \(U_G \cup H_E(U_G)\). \(\theta_{nr}\) is `THETA_NR`. `makedb` uses `--threads 8`. Every `blastp` uses the `--threads 2` inside \(\theta_{nr}\). The driver calls `carc.s2b.driver.blast_argv` and does not add a flag to that list.
 
-One record cannot be both deleted and kept. The measurement file holds one family per configuration. Which family is not fixed by the cell. The generator chooses `delete` or `modify`, one call per configuration, after any extra-pair side draws, in configuration order. With no extra file the measurement families are delete, modify, modify: CH10 is the deletion, VHUA and ATP6 are the modifications. Both families are in the file. The other family of each configuration is still built and is what verification searches.
-
-The target record \(e\) is not edited. A neighbor index that is shared, or that is \(e\), stops the run before DIAMOND.
-
-Identity is the registered S2b identity: (accession, SHA-256 of the sequence bytes with newline bytes removed). A modified accession is in both \(\Delta^-\) and \(\Delta^+\). A deleted accession is in \(\Delta^-\) only. The new accession is in \(\Delta^+\) only. The target accessions are retained. \(n(E_1) = 575748\). \(L(E_1)\) is counted on the edited file.
-
-The job writes `MANIFEST.md` under the output directory before any DIAMOND process. Each cell is one row, then each family edit is one row:
-
-```text
-index	accession	kind	target	side	in_measurement
-```
-
-`index` is the \(E_0\) index of the neighbor. For a deletion, `accession` is the record that was removed. The new neighbor's accession is the `syn|20261125|...` accession above, at that same index.
-
-## Verification
-
-Verification is not the registered measurement. `s2b_flip.sbatch` passes `--verify` only when `HALO_S2B_FLIP_VERIFY=1`. Otherwise it does not pass that switch.
-
-Verification searches stock \(\mathrm{Out}(Q, E_0)\) and \(\mathrm{Out}(Q, E_1)\) for that pair only. The query file is the one record \(q\). Each family edit is applied alone. Both searches pass `--dbsize 209017843`. \(E_0\) for one pair is searched once and reused. The pair body is the full output lines whose `qseqid` and `sseqid` are that pair. `d` is `multiset_delta` on those two bodies. An edit with \(d = 0\) is dropped and listed, with reason `line_unchanged`. It is not verified.
-
-A cell whose necessary neighbor is a query neighbor, and not a reference neighbor, is not given an edit that places that query protein next to \(e\). Verification lists it as dropped, reason `query_neighbor`, and does not call it verified. The 16 cells have no such cell. The branch is there for an extra pair.
-
-If no edit survives, the outcome is `UNCONSTRUCTIBLE` and the main cells do not run. Surviving edits are listed. Verification still does not start the main cells. The measurement file is the separate invocation without `--verify`.
-
-## What the cell runs
-
-The full cell is the registered rule. \(H_E\) is one `fast_update.halo` call at radii 16 and 32. \(H_Q\), the unchanged part of \(\Delta Q\), and \(N_{E_1}\) use the record interval \((i - 16, i + 32]\). \(Q_0 = Q_1\), so \(\Delta Q\) is empty and the full-discovery search of \(\Delta Q\) is not launched. The builder still passes `--dbsize` \(L(E_1)\) on that search when \(\Delta Q\) is non-empty.
-
-\(g = 4\). Groups are `carc.shard.split.group_ranges`. One replay per group. \(\theta_{nr}\) is `THETA_NR`. `makedb` uses `--threads 8`. Every `blastp` uses the `--threads 2` inside \(\theta_{nr}\). The driver calls `carc.s2b.driver.blast_argv` and does not add a flag to that list.
-
-Stock \(\mathrm{Out}(Q_0, E_0)\) and stock \(\mathrm{Out}(Q_1, E_1)\) are `blastp` with no `--dbsize`. Subset discovery and every group replay pass `--dbsize` of the counted \(L(E_1)\). An empty query file or an empty reference writes an empty body and does not call DIAMOND.
+Stock searches are `blastp` with no `--dbsize`. Subset discovery and every group replay pass `--dbsize` of the counted \(L\) of that release. An empty query file or an empty reference writes an empty body and does not call DIAMOND.
 
 Before every `blastp` and every non-empty `makedb`, the single-block fence is \(0 < \mathrm{db\_letters} < 268435456\). `--dbsize` is not that letter count. `check_log` runs on every `blastp` log. A `ContractError` is an execution failure. It is not a scientific \(d\).
 
 `create_tmpdir` creates the `--tmpdir` directory, including its parents, and returns only after the path is a directory. `subprocess.run` is after that call, for every `makedb` and every `blastp`.
 
-The candidate is the concatenation, in group order, of \(\rho_G\) applied to that group's replay. No line from \(\mathrm{Out}(Q_0, E_0)\) is written into it. \(\tau\) is computed on the kept rows. `compare.ordered_equal` is the byte test against the stock file. `compare.multiset_delta` supplies \(d\).
+The candidate is the concatenation, in group order, of \(\rho_G\) applied to that group's replay. No line from \(\mathrm{Out}(Q_0, E_0)\) is written into it. \(\tau\) is computed on the kept rows. `compare.ordered_equal` is the byte test against the stock file. `compare.multiset_delta` supplies \(d\) on the full lines.
 
 The driver reports \(|\Delta^-|\), \(|\Delta^+|\), the modified-accession count, and, for each workload's full cell, \(\sum_q |U_q|\) and \(|E_1|\) as two integers.
 
+Inside a release the workloads run TE, then W1. \(E_1^{\mathrm{del}}\) runs before \(E_1^{\mathrm{mod}}\). Stock \(\mathrm{Out}(Q, E_0)\) is searched once per workload and reused.
+
 ## Controls
 
-The three cells are one command family. The argv builder, \(\theta_{nr}\), and the `--dbsize` rule do not change.
+The deletion release runs the full rule, then the same rule with \(N_{E_1}(\Delta^-)\) omitted. The modification release runs the full rule, then the same rule with each modified accession treated as retained, so that accession is in neither \(\Delta^-\) nor \(\Delta^+\). The other control is not scored on that release.
 
-| Cell | Reference set |
-|---|---|
-| full rule | \(\Delta^+ \cup H_E(\Delta^+) \cup N_{E_1}(\Delta^-)\) |
-| `C_no_deletion` | the same rule with \(N_{E_1}(\Delta^-)\) omitted |
-| `C_no_modified` | the same rule with each modified accession treated as retained, so that accession is in neither \(\Delta^-\) nor \(\Delta^+\) |
+The full cell's two stopping conditions still hold: ordered bytes equal the stock, and \(\tau = 0\). A byte difference, including a reorder whose multiset \(d\) is 0, has outcome `unexplained`. \(\tau > 0\) with equal bytes has outcome `tau`. Later cells do not start. The driver does not edit the command and does not rerun the cell.
 
-Inside a workload the full cell runs, then `C_no_deletion`, then `C_no_modified`. The full cell's two registered stopping conditions still hold: ordered bytes equal the stock, and \(\tau = 0\). A byte difference, including a reorder whose multiset \(d\) is 0, has outcome `unexplained`. \(\tau > 0\) with equal bytes has outcome `tau`. Later cells do not start. The driver does not edit the command and does not rerun the cell.
+When the full cell does not stop, the control's \(d\) is the full-output `multiset_delta`. The control outcome is `UNEXERCISED` when that \(d\) is 0 on a completed workload. That outcome is not a pass. The control outcome is `exercised` when every completed workload has \(d > 0\). The later release still runs.
 
-When the full cell does not stop, each control's \(d\) is the full-output `multiset_delta`. The control outcome is `UNEXERCISED` when that \(d\) is 0 on a workload. That outcome is not a pass. The control outcome is `exercised` when every completed workload has \(d > 0\). The other control and the later workload still run.
+The committed lines are the sentences in `PREDICTION.md`.
 
-The committed lines are the three sentences in `PREDICTION.md`.
+## Verification
+
+Verification is not the registered measurement. `s2b_flip.sbatch` passes `--verify` only when `HALO_S2B_FLIP_VERIFY=1`. Otherwise it does not pass that switch.
+
+Re-verification searches \(q\) alone against \(E_0\) and against that one-edit release. Both searches pass `--dbsize 209017843`. Each edit is applied alone. \(E_0\) for one query is searched once and reused. An edit that does not change the pair line is dropped, reason `line_unchanged`. The pair body is the full output lines whose `qseqid` and `sseqid` are that pair. That drop decision is `multiset_delta` on those two bodies. It is not the cell \(d\).
+
+A query-axis extra is stored with reason `query_neighbor` and is not called verified. If no edit survives, the outcome is `UNCONSTRUCTIBLE` and the main cells do not run. Surviving edits are listed. Verification does not start the main cells. The releases are the separate invocation without `--verify`.
+
+## Manifest
+
+The job writes `MANIFEST.md` under the output directory before any DIAMOND process. Each release edit is one row:
+
+```text
+index	accession	kind	target	side	release
+```
+
+`index` is the \(E_0\) index of the neighbor. For a deletion, `accession` is the record that was removed. The new neighbor's accession is `syn|20261125|{name}|{side}` at that same index. `release` is `E1_del` or `E1_mod`.
 
 ## Directory
 
-Account `biyik_1165`, partition `main`, constraint `epyc-7513`. The script sources `carc/env.sh`, which loads `python/3.11.9`, then sets `HALO_CHECKOUT` to the clone named by `HALO_S2B_FLIP`. It exits 2 when `realpath` of that clone is `/scratch1/jjt_373/halo-carc/checkout`. The job does not request the node exclusively.
+Account `biyik_1165`, partition `main`, constraint `epyc-7513`. The script sources `carc/env.sh`, which loads `python/3.11.9`, then sets `HALO_CHECKOUT` to the clone named by `HALO_S2B_FLIP`. It exits 2 when `realpath` of that clone is `/scratch1/jjt_373/halo-carc/checkout`. The job does not request the node exclusively. The script does not start S3.
 
 `cpus-per-task` is 8. `makedb --threads 8` uses that width. `blastp` stays at `--threads 2`. Memory is `32G`. The wall-clock request is `06:00:00`. `wall_s` is the monotonic duration of one invocation. The result records those durations. It does not divide one duration by another, and it has no speed field.
 
@@ -119,19 +115,21 @@ Output is `/scratch1/jjt_373/halo-carc/exploratory/s2b-flip-${SLURM_JOB_ID}/`.
 
 ## Inventory
 
-The count below is the upper count for the measurement invocation: \(\Delta Q\) empty, every discovery reference non-empty, every group replay non-empty, both controls reached on both workloads. A skipped empty search only shortens the run. Verification is not in this count.
+The count below is the upper count for the measurement invocation: \(\Delta Q\) empty, every discovery reference non-empty, every group replay non-empty, both releases reach their control on both workloads. A skipped empty search only shortens the run. Verification is not in this count. Stock \(\mathrm{Out}(Q, E_0)\) is once per workload.
 
 | Search | How many | `--dbsize` |
 |---|---:|---|
 | `makedb` of \(E_0\), once | 1 | |
-| `makedb` of \(E_1^{\mathrm{flip}}\), once | 1 | |
+| `makedb` of \(E_1^{\mathrm{del}}\), once | 1 | |
+| `makedb` of \(E_1^{\mathrm{mod}}\), once | 1 | |
 | stock `blastp` of TE and of W1 against \(E_0\) | 2 | absent |
-| stock `blastp` of TE and of W1 against \(E_1\) | 2 | absent |
-| discovery `makedb` + `blastp`, full rule, per workload | 2 | \(L(E_1)\) |
-| replay `makedb` + `blastp`, full rule, 4 groups, per workload | 8 | \(L(E_1)\) |
-| the same discovery and 4 replays for `C_no_deletion`, per workload | 10 | \(L(E_1)\) |
-| the same discovery and 4 replays for `C_no_modified`, per workload | 10 | \(L(E_1)\) |
+| stock `blastp` of TE and of W1 against \(E_1^{\mathrm{del}}\) | 2 | absent |
+| stock `blastp` of TE and of W1 against \(E_1^{\mathrm{mod}}\) | 2 | absent |
+| discovery `makedb` + `blastp`, full rule, both releases, both workloads | 8 | \(L\) of that release |
+| replay `makedb` + `blastp`, full rule, 4 groups, both releases, both workloads | 32 | \(L\) of that release |
+| the same discovery and 4 replays for the deletion control, both workloads | 20 | \(L(E_1^{\mathrm{del}})\) |
+| the same discovery and 4 replays for the modification control, both workloads | 20 | \(L(E_1^{\mathrm{mod}})\) |
 
-That is 32 `makedb` invocations and 34 `blastp` invocations. The \(\Delta Q\) search against \(E_1\) is implemented and is not in this count.
+That is 43 `makedb` invocations and 46 `blastp` invocations. The \(\Delta Q\) search against a release is implemented and is not in this count.
 
-Verification, when `HALO_S2B_FLIP_VERIFY=1` and no extra pairs are supplied, is one `makedb` of \(E_0\), six `makedb` of a one-edit \(E_1\), three `blastp` of a single query against \(E_0\), and six `blastp` of that query against its \(E_1\). Each of those passes `--dbsize 209017843`.
+Verification, when `HALO_S2B_FLIP_VERIFY=1` and no extra pairs are supplied, is one `makedb` of \(E_0\), two `makedb` of a one-edit release, one `blastp` of `q` against \(E_0\), and two `blastp` of that query against its one-edit release. Each of those passes `--dbsize 209017843`.

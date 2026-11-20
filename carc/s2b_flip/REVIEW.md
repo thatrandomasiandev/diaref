@@ -53,3 +53,29 @@ The result payload sets `o1`, `o8`, and `o6_global` to `open`, `speed_claim` to 
 The verification job may be submitted. Registration still waits for that job.
 
 s2b_flip_blocking_total: 0
+
+## Two releases
+
+This section reviews `carc/s2b_flip/driver.py` against the two-release rule. The section above is the one-file verification tree. Its blocking line stands. `python3 -I carc/s2b_flip/driver.py --self-check` printed `s2b_flip self-check ok` and exited 0. That run builds no FASTA and starts no DIAMOND process. No job was submitted, nothing was committed, and job 14392854 was not opened. The driver, protocol, prediction, and sbatch were not edited.
+
+With no extra-pairs file, `build_plan` keeps the eight `VHUA_METVO` cells and builds one delete and one modify (`driver.py:662-670`). `VHUA_METVO` is \(E_0\) index 526587 (`driver.py:86-91`). The side is `before`, so the neighbor index is 526586 (`driver.py:528-531`). `CH10_WOLTR` and `ATP6_CERS5` are absent from both releases. The shared sequence is draw 0 `e_before`, the draw in which the stock line is absent.
+
+`apply_edits` writes one release and keeps \(n\). A delete puts `syn|20261125|VHUA_METVO|before` and that sequence at index 526586 (`driver.py:798`). A modify keeps the neighbor accession and header and writes the same sequence (`driver.py:795-796`). The two edits share that index, so one call with both raises (`driver.py:782-783`). `run_measurement` applies each release to its own copy (`driver.py:1294-1300`). `run_verify` applies each edit alone (`driver.py:1220`).
+
+`letter_halo` is the halo call (`driver.py:690-694`). It calls `fast_update.halo` (`engineering/fast_update.py:75-84`), which returns `out - keep`, so the seeds are absent from the return. `deletion_neighborhood` seeds that call with `s2b.map_site` on each \(\Delta^-\) index, at `before_e` and `after_e` (`driver.py:697-703`). `map_site` walks to the nearest preceding retained accession (`carc/s2b/driver.py:193-201`). For this deletion the site is 526586, and the preceding record stays retained. `discovery_set` uses those reference radii for \(H_E(\Delta^+)\) and adds the deletion neighborhood on `main` only (`driver.py:706-715`). `delta_q` and the replay query use `before_q` and `after_q` (`driver.py:740`, `driver.py:1091`). The replay reference uses `before_e` and `after_e` (`driver.py:1098-1100`).
+
+The bodies of `letter_halo`, `deletion_neighborhood`, `discovery_set`, `delta_q`, and `one_cell` contain no call of `s2b.BEFORE`, `s2b.AFTER`, `s2b.window_indices`, `s2b.hq`, or `s2b.n_e1`, and they contain no record interval \((i - 16, i + 32]\). The self-check names those symbols in order to reject them (`driver.py:1552-1568`, `driver.py:1630`, `driver.py:1648`, `driver.py:1668-1670`).
+
+`radii_from_text` accepts a sentence only when that sentence assigns all four radii once (`driver.py:229-252`). Zero such sentences, or two, yield no radii. `require_radii` raises `Invalid`, and `main` exits 2 (`driver.py:269-288`, `driver.py:1927-1931`). On `research/phase2/CONTEXT_SOURCE.md` the parser returns one sentence, the counted-maxima sentence, with integers 16, 31, 48, and 36. Measurement and verification pass that object into the halo calls.
+
+`review_accepts` is true only when the last stripped line that starts with `rho_blocking_total:` is exactly `rho_blocking_total: 0` (`driver.py:255-266`). In `research/phase2/REVIEW_CONTEXT.md` those lines are an earlier `rho_blocking_total: 1` and a last `rho_blocking_total: 0`. The earlier 1 leaves the gate open. A later `rho_blocking_total: 1` makes `review_accepts` false, and the driver exits 2.
+
+\(E_1^{\mathrm{del}}\) runs `main`, then `no_deletion`, which leaves out \(N_{E_1}(\Delta^-)\) (`driver.py:49-52`, `driver.py:1020-1028`). \(E_1^{\mathrm{mod}}\) runs `main`, then `no_modified`, which sets `modifications_are_retained=True` (`driver.py:1020-1021`). The full cell continues only when the ordered bytes equal the stock, \(\tau = 0\), and \(d = 0\) (`driver.py:1396-1409`). `control_outcome` returns `UNEXERCISED` when any completed workload has \(d = 0\), and that outcome replaces `prediction_holds` (`driver.py:938-946`, `driver.py:1430-1436`). `delta_q` receives the same query list twice, so \(\Delta Q\) is empty (`driver.py:1022`). Stock `blastp` passes `dbsize=None` (`driver.py:1337-1359`); `blast_argv` then omits `--dbsize` (`carc/s2b/driver.py:304-307`). The subset discovery search and each group replay pass `--dbsize` of `letter_total` of that release (`driver.py:1298`, `driver.py:1075`, `driver.py:1128`). Re-verification passes `dbsize=DBSIZE`, the literal 209017843, on the \(E_0\) search and on each one-edit search (`driver.py:33`, `driver.py:1214`, `driver.py:1234`).
+
+`run_diamond` calls `create_tmpdir` and continues only after that path is a directory, then calls `subprocess.run` (`driver.py:302-321`). Every `makedb` and every `blastp` goes through `run_diamond`.
+
+`pair_d` is `multiset_delta` on the lines whose `qseqid` and `sseqid` are that edit's pair (`driver.py:884-897`, `driver.py:1239`). `score_verification` drops \(d = 0\) with reason `line_unchanged` (`driver.py:913-927`). When no row is verified, the outcome is `UNCONSTRUCTIBLE` and `run_main` is false (`driver.py:928-931`). `run_verify` does not call `one_cell` or `run_measurement`. The result payload sets `registered` false (`driver.py:956-959`).
+
+The driver may be submitted for verification only, not registration.
+
+s2b_flip_two_blocking_total: 0
