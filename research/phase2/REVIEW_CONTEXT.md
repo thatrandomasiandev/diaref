@@ -383,3 +383,37 @@ The four integers are read from the Radii sentence. `radii_from_text` accepts a 
 The driver may be submitted. A self-check is not a pass. A finished rho half is not a pass.
 
 gap_test_blocking_total: 0
+
+## Adversarial gap test
+
+Opened `carc/gap/adversarial/driver.py`, `PREDICTION.md`, `PROTOCOL.md`, and `adversarial.sbatch`. No job was submitted. Jobs 14394751 and 14387477 were not opened. The adversarial files and `engineering/fast_update.py` were not edited. The last `rho_blocking_total` line in this file is the zero line in the reverse-walk correction. `python3 -I carc/gap/adversarial/driver.py --self-check` exited 0 and printed `gap-adv: self-check passed` with `plan=480`, `redrawn=0`, `run_481=refused`, `phase_c_sufficiency=0`, and `random_content_passed=0`. That check starts no DIAMOND process. It is not a pass.
+
+The 30 gap ids and the 30 control ids are the `gap` and `control` arrays of `/scratch1/jjt_373/halo-carc/exploratory/gap-test-14394751/draws.json`, compared in array order with the bound copy (`driver.py:95–97`, `:387–416`). The search body contains no `random.Random` and no `randrange`. A missing stock row, query id, or subject id raises in `bind_pair` (`driver.py:810–816`) before `one_arm` (`driver.py:1333`). The inside arm and the gap arm keep the gap-array order (`driver.py:1301–1304`). The beyond arm is that array followed by the control array (`driver.py:1305–1307`).
+
+Before uses `delta = qstart - sstart`. After uses `delta = qend - send` (`driver.py:575–578`). The read positions are `range(-(rho_before_E - 1), 0)` and `range(|e| + 2, |e| + rho_after_E + 1)` (`driver.py:499–500`). With the parsed reference radii those intervals are [−47, −1] and [|e|+2, |e|+36]. A partner outside `1..|q|` is skipped (`driver.py:581–583`). Coordinates 0 and |e|+1 lie outside those ranges. `match` copies the letter of q at `i(p)` (`driver.py:584`). `mismatch` minimizes the BLOSUM62 row and keeps the earlier letter of `ARNDCQEGHILKMFPSTWYV` (`driver.py:541–553`). That 20 by 20 block is the same block in `blosum62.h` at `6dc57174369ba131d35a21db9735a48ac01e6610`, with columns B, J, Z, X, and `*` omitted. A replacement whose length differs from the record raises (`driver.py:627–628`, `:661–662`). A pair that reaches neither side raises (`driver.py:530–537`).
+
+The inside arm is the first `one_arm` call (`driver.py:1333`). It writes the adjacent record on each reaching side (`driver.py:595–605`, `:677–678`) into the full reference stream (`driver.py:749–751`). The query file is the one record q (`driver.py:750`, `:771–772`). The gap arm’s targets are the reference-rho neighbor set minus the halo at 16 and 32 (`driver.py:474–482`, `:674–676`), written inside the reference-rho window (`driver.py:752–758`). `first_beyond` returns the before-walk’s refusal when the window does not start at index 0, and the after-walk’s refusal when the window starts at index 0 (`driver.py:485–492`).
+
+The content plan is `(30 + 30 + 60) × 2 × 2 = 480` (`driver.py:41–46`). `reserve` runs before the cell directory and before DIAMOND (`driver.py:183–188`, `:947–952`). With 480 already reserved, the next reserve raises `run 481 aborts before that process starts`. Both replicates read the FASTA written once for that cell (`driver.py:956–978`). A difference in the raw m8 bytes raises before the line comparison (`driver.py:979–981`). A beyond-arm line change raises inside the content loop (`driver.py:1074–1084`). `finish` is reached only after the beyond arm returns (`driver.py:1346–1351`), so that raise leaves `finish` uncalled. An inside arm with zero changed lines sets `gap_informative` false and `passed` false (`driver.py:1103–1106`, `:1336`). The gap arm and the beyond arm still run (`driver.py:1340–1346`). Predictions (i), (ii), and `P_rho^adv` are the three sentences in `PREDICTION.md`.
+
+Rho is the one Radii sentence in `research/phase2/CONTEXT_SOURCE.md`, the counted-maxima sentence, parsed to 16, 31, 48, and 36 (`driver.py:300–322`). A second such sentence returns no table. The search body, the source before the self-check marker, does not contain `(16, 31, 48, 36)` or the four named assignments. `require_expected_rho` is after that marker (`driver.py:1394–1401`). `create_tmpdir` runs before `subprocess.run` in `run_diamond`, and that call is the only `subprocess.run` in the search body (`driver.py:872–882`). `blastp` passes `--dbsize 209017843` (`driver.py:49`, `:905`). `makedb` carries no `--dbsize` (`driver.py:921–932`). The result document has no speed field (`driver.py:1121–1129`, `:1184–1216`). `phase_c_sufficiency` is false and `random_content_passed` is false (`driver.py:51–54`). Phase (c) of job 14387477 is not a sufficiency result. Job 14394751 is not a pass.
+
+The edit is the map from a read position to one letter. The inside arm and the gap arm write that letter at that position (`driver.py:623–625`). The first record beyond reference rho contains none of those positions. On a 30-record stream, seed index 12 and seed length 80, with the other records length 20, `first_beyond` is index 8 and its coordinates are −83 through −64. The before read positions are −47 through −1. The map at those coordinates leaves record 8 unchanged. `shift_beyond` writes the letter defined at −1 onto coordinate −64, the letter defined at −2 onto −65, and the letter defined at −20 onto −83 (`driver.py:633–663`, called at `:681`). On a stream whose window starts at index 0, seed length 5 and the following records length 10, `first_beyond` is index 5 and its coordinates are 51 through 60. The after read positions begin at |e|+2, which is 7. The map at those coordinates leaves record 5 unchanged. `shift_beyond` writes the letter defined at 7 onto coordinate 51. `PROTOCOL.md:54` states this placement: the read position nearest e is written onto that record’s letter nearest e, then the next read position onto the next letter away from e. Those coordinates are outside the read positions. This placement is a different edit from the map applied to the first record beyond rho_E. No replacement placement is named.
+
+The self-check requires that shifted letter (`driver.py:1529–1530`). Its zero exit leaves the item in place.
+
+The driver may not be submitted. A self-check is not a pass.
+
+adversarial_blocking_total: 1
+
+## Adversarial beyond-arm resolution
+
+Coordinator resolution of the prior block (`adversarial_blocking_total: 1`). The earlier reading treated `shift_beyond` as the defined edit. That was a misreading of the claim.
+
+`P_ρ^adv` tests adversarial content written into the first record beyond `ρ_E`. Those letters lie outside the ρ_E read positions by design. The defined mapping is still `i(p)=p+δ`, with `p < -(ρ_before_E-1)` on the before side or `p > |e|+ρ_after_E` on the after side, wherever `1 ≤ i(p) ≤ |q|`. Remapping the ρ_E read letters onto the beyond record edge is a different edit and is not the test.
+
+Re-review of the beyond-arm placement only. `driver.py` now builds beyond content with `beyond_content_at` and applies it with `apply_natural` on `first_beyond`. `shift_beyond` is gone. `PROTOCOL.md` states the natural placement. `python3 -I carc/gap/adversarial/driver.py --self-check` exited 0. The inside and gap arms are unchanged. Predictions (i)–(iii) are unchanged. The 480 budget is unchanged.
+
+The driver may be submitted. A self-check is not a pass.
+
+adversarial_blocking_total: 0
