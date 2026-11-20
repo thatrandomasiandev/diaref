@@ -1,0 +1,29 @@
+{
+  "label": "S2B_REV_VERIFY_ROUND",
+  "main_cells_ran": false,
+  "review_status": "exploratory",
+  "independent_r1_b": 0,
+  "attempts": [
+    {
+      "job_id": "14396278",
+      "state": "FAILED",
+      "reason": "makedb: db/ parent missing for R_ins_e0.dmnd",
+      "fix_commit": "803eb70"
+    },
+    {
+      "job_id": "14396462",
+      "state": "FAILED",
+      "reason": "blastp argv used THETA_NR options without blastp command",
+      "fix_commit": "03fa92e"
+    },
+    {
+      "job_id": "14396700",
+      "state": "FAILED",
+      "reason": "blastp could not open m8/R_ins-e0.r0.m8 (parent directory missing)",
+      "clone": "clone-p2-03fa92e / e28f339",
+      "next_fix": "mkdir parent of --out before diamond blastp (same class as makedb db.parent)"
+    }
+  ],
+  "survivors": null,
+  "note": "Verification never finished; main cells were not submitted."
+}

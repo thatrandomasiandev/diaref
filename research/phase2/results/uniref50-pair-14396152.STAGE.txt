@@ -1,0 +1,29 @@
+label: exploratory
+registered: false
+s3_campaign: false
+speed_comparison: false
+o1: false
+prior_job: 14379136
+prior_job_directory_left_in_place: true
+this_script_deletes_14379136_files: false
+this_script_deletes_14379136_logs: false
+writes_into_14379136: false
+measure_driver_called: false
+measurement_started: false
+free_space_last_read: 8.229 TiB of 9.766 TiB
+free_space_last_read_is_not_a_df_from_this_job: true
+coordinator_recheck_recorded_in_script_comment: true
+pipeline: curl uniref2026_03.tar.gz | tar -xzO uniref50.tar | tar -xO <inner listing name> > uniref50_2026_03.fasta.gz
+current_bytes 9182717121
+current_bytes_match: true
+md5_current 0dd988dc772143255691f30c0fb9e396
+md5_current_match_download_digest: true
+outer_member_count: 1
+outer_tar_t_command: tar -tzf -
+outer_member: uniref50.tar
+outer_member_accepted: true
+inner_tar_t_command: tar -tf -
+inner_fasta_candidate_count: 0
+inner_member_accepted: false
+inner_member_refused: not one gzip FASTA whose name ends in uniref50.fasta.gz
+fatal: inner member is not one gzip FASTA whose name ends in uniref50.fasta.gz

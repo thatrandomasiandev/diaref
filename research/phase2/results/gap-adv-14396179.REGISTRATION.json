@@ -1,0 +1,11 @@
+{
+  "job_id": "14396179",
+  "registered": true,
+  "review_completed_after_submission": true,
+  "independent_review": "research/phase2/REVIEW_INDEPENDENT.md",
+  "independent_r3_blocking_total": 0,
+  "registration_commit": "63f04ce",
+  "ruling": 1,
+  "caveat": "Report beyond side per pair; P_rho^adv support separately when beyond edit is on an edited side.",
+  "recorded_at": "2026-11-20T05:27:55.203083+00:00"
+}

@@ -1,0 +1,13 @@
+diamond v2.2.5.185 (C) Max Planck Society for the Advancement of Science, Benjamin J. Buchfink, University of Tuebingen
+Documentation, support and updates available at http://www.diamondsearch.org
+Please cite: http://dx.doi.org/10.1038/s41592-021-01101-x Nature Methods (2021)
+
+#CPU threads: 2
+Scoring parameters: (Matrix=BLOSUM62 Lambda=0.267 K=0.041 Penalties=11/1)
+Temporary directory: /scratch1/jjt_373/halo-carc/exploratory/s2b-rev-14396700/tmp/blastp-R_ins-e0-r0/
+#Target sequences to report alignments for: unlimited
+Opening the database...  [0s]
+Database: /scratch1/jjt_373/halo-carc/exploratory/s2b-rev-14396700/db/R_ins_e0 (type: Diamond database, sequences: 575748, letters: 209017525, build version: 185)
+Block size = 2000000000
+Opening the input file...  [0s]
+Opening the output file... Error: Error opening file /scratch1/jjt_373/halo-carc/exploratory/s2b-rev-14396700/m8/R_ins-e0.r0.m8. No such file or directory

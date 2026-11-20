@@ -1,0 +1,731 @@
+{
+  "P_rho_adv": {
+    "global": true,
+    "note": "P_rho^adv support stated separately for pairs whose beyond edit is on an edited (alignment) side.",
+    "off_edited_side_pairs_n": 6,
+    "on_edited_side_beyond_changed": 0,
+    "on_edited_side_pairs_n": 24,
+    "unknown_n": 30
+  },
+  "beyond_changed_lines": 0,
+  "beyond_on_edited_side_counts": {
+    "False": 6,
+    "None": 30,
+    "True": 24
+  },
+  "beyond_side_counts": {
+    "before": 30,
+    "unknown": 30
+  },
+  "gap_changed_lines": 0,
+  "independent_r3_blocking_total": 0,
+  "inside_changed_lines": 0,
+  "job_id": "14396179",
+  "outcome": "inside_failed",
+  "p_rho_adv_field": "holds",
+  "pairs": [
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 458062,
+      "changed_contents": [],
+      "e_index": 458065,
+      "id": "W1 WP_000007283.1 sp|P0AGD5|SODF_ECO57"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 91612,
+      "changed_contents": [],
+      "e_index": 91615,
+      "id": "W1 WP_000034402.1 sp|Q54CN7|CYSK_DICDI"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 83982,
+      "changed_contents": [],
+      "e_index": 83985,
+      "id": "W1 WP_000066495.1 sp|O54310|CSP_THEMA"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 83523,
+      "changed_contents": [],
+      "e_index": 83526,
+      "id": "W1 WP_000066495.1 sp|Q01761|CSP7_STRCL"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 83526,
+      "changed_contents": [],
+      "e_index": 83529,
+      "id": "W1 WP_000066495.1 sp|Q81TW8|CSPA_BACAN"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 70264,
+      "changed_contents": [],
+      "e_index": 70267,
+      "id": "W1 WP_000122253.1 sp|P48254|CLPPL_CYAPA"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 52452,
+      "changed_contents": [],
+      "e_index": 52456,
+      "id": "W1 WP_000235261.1 sp|P43569|CAF16_YEAST"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 11601,
+      "changed_contents": [],
+      "e_index": 11604,
+      "id": "W1 WP_000774183.1 sp|O30009|ADHS1_ARCFU"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 68459,
+      "changed_contents": [],
+      "e_index": 68462,
+      "id": "W1 WP_000785834.1 sp|P14165|CISY_PSEAE"
+    },
+    {
+      "alignment_sides": [
+        "after"
+      ],
+      "beyond_on_edited_side": false,
+      "beyond_side": "before",
+      "beyond_target": 4290,
+      "changed_contents": [],
+      "e_index": 4293,
+      "id": "W1 WP_000939350.1 sp|Q8LPQ6|AB28B_ARATH"
+    },
+    {
+      "alignment_sides": [
+        "after"
+      ],
+      "beyond_on_edited_side": false,
+      "beyond_side": "before",
+      "beyond_target": 87211,
+      "changed_contents": [],
+      "e_index": 87214,
+      "id": "W1 WP_000985494.1 sp|P0DKX6|CYAB_BORP1"
+    },
+    {
+      "alignment_sides": [
+        "after"
+      ],
+      "beyond_on_edited_side": false,
+      "beyond_side": "before",
+      "beyond_target": 7557,
+      "changed_contents": [],
+      "e_index": 7560,
+      "id": "W1 WP_000985494.1 sp|Q2UPC0|ACLQ_ASPOR"
+    },
+    {
+      "alignment_sides": [
+        "before"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 117354,
+      "changed_contents": [],
+      "e_index": 117357,
+      "id": "W1 WP_001090387.1 sp|P32186|EF1A_PUCGR"
+    },
+    {
+      "alignment_sides": [
+        "after"
+      ],
+      "beyond_on_edited_side": false,
+      "beyond_side": "before",
+      "beyond_target": 87211,
+      "changed_contents": [],
+      "e_index": 87214,
+      "id": "W1 WP_001090514.1 sp|P0DKX6|CYAB_BORP1"
+    },
+    {
+      "alignment_sides": [
+        "before"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 237843,
+      "changed_contents": [],
+      "e_index": 237845,
+      "id": "W1 WP_001090514.1 sp|Q7N986|MALK_PHOLL"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 534960,
+      "changed_contents": [],
+      "e_index": 534963,
+      "id": "W1 WP_001118241.1 sp|O51039|Y006_BORBU"
+    },
+    {
+      "alignment_sides": [
+        "before"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 445627,
+      "changed_contents": [],
+      "e_index": 445631,
+      "id": "W1 WP_001175731.1 sp|P13866|SC5A1_HUMAN"
+    },
+    {
+      "alignment_sides": [
+        "before"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 52452,
+      "changed_contents": [],
+      "e_index": 52456,
+      "id": "W1 WP_001187810.1 sp|P43569|CAF16_YEAST"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 269843,
+      "changed_contents": [],
+      "e_index": 269846,
+      "id": "W1 WP_001272924.1 sp|A7FLX1|MUTS_YERP3"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 14705,
+      "changed_contents": [],
+      "e_index": 14708,
+      "id": "W1 WP_001296740.1 sp|P63938|ALDH_MYCBO"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 64893,
+      "changed_contents": [],
+      "e_index": 64896,
+      "id": "W1 WP_001365150.1 sp|P26821|CH60_CLOPE"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 190752,
+      "changed_contents": [],
+      "e_index": 190755,
+      "id": "W1 WP_001365150.1 sp|P50142|HSP60_AJECA"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 439917,
+      "changed_contents": [],
+      "e_index": 439920,
+      "id": "W1 WP_001365150.1 sp|Q43831|RUBB_SECCE"
+    },
+    {
+      "alignment_sides": [
+        "before"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 288523,
+      "changed_contents": [],
+      "e_index": 288526,
+      "id": "TE WP_000111229.1 sp|A0A455LLV4|NTNA_NECSZ"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 148035,
+      "changed_contents": [],
+      "e_index": 148038,
+      "id": "TE WP_000218480.1 sp|P00356|G3P_CHICK"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 560946,
+      "changed_contents": [],
+      "e_index": 560948,
+      "id": "TE WP_000233090.1 sp|A5A617|YDGU_ECOLI"
+    },
+    {
+      "alignment_sides": [
+        "after"
+      ],
+      "beyond_on_edited_side": false,
+      "beyond_side": "before",
+      "beyond_target": 289154,
+      "changed_contents": [],
+      "e_index": 289157,
+      "id": "TE WP_000462905.1 sp|P10577|NTRC_RHIME"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 568554,
+      "changed_contents": [],
+      "e_index": 568557,
+      "id": "TE WP_001216963.1 sp|B1X7L6|YOHO_ECODH"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": true,
+      "beyond_side": "before",
+      "beyond_target": 568573,
+      "changed_contents": [],
+      "e_index": 568576,
+      "id": "TE WP_001216963.1 sp|Q3Z077|YOHO_SHISS"
+    },
+    {
+      "alignment_sides": [
+        "after"
+      ],
+      "beyond_on_edited_side": false,
+      "beyond_side": "before",
+      "beyond_target": 289154,
+      "changed_contents": [],
+      "e_index": 289157,
+      "id": "TE WP_001297144.1 sp|P10577|NTRC_RHIME"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 575290,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_000029466.1 sp|Q322E8|ZNUC_SHIBS"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 105779,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_000059111.1 sp|Q7MXZ1|DNAA_PORGI"
+    },
+    {
+      "alignment_sides": [
+        "before"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 204719,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_000144602.1 sp|B0KPH6|ISCS_PSEPG"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 318193,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_000179165.1 sp|Q04CG8|PHNC_LACDB"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 186275,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_000255039.1 sp|Q8FCJ1|HMUV_ECOL6"
+    },
+    {
+      "alignment_sides": [
+        "before"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 575644,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_000255039.1 sp|Q926D8|ZURA_LISIN"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 27277,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_000439850.1 sp|Q8DYU5|AROB_STRA5"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 501677,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_000786911.1 sp|Q8FXT6|TRMB_BRUSU"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 29218,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_000818618.1 sp|B7LMJ7|AROL_ESCF3"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 229730,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_000939350.1 sp|Q92QN0|LOLD_RHIME"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 437822,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_000970479.1 sp|Q9JSY9|RSMH_NEIMA"
+    },
+    {
+      "alignment_sides": [
+        "before"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 326618,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_000985494.1 sp|Q9HY19|POTA2_PSEAE"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 317214,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_000985549.1 sp|A5ULS3|PGP_METS3"
+    },
+    {
+      "alignment_sides": [
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 242560,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_000994905.1 sp|P0CU83|MDR4_TRIRC"
+    },
+    {
+      "alignment_sides": [
+        "before"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 326756,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_000994905.1 sp|Q1J6Q6|POTA_STRPF"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 340394,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_001023123.1 sp|Q9KCQ4|PTGA_HALH5"
+    },
+    {
+      "alignment_sides": [
+        "before"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 324607,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_001247089.1 sp|A0RHH8|PNP_BACAH"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 470950,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_001258678.1 sp|B8H9C7|SYDND_PSECP"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 508525,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_001264352.1 sp|Q2LSP8|TSAD_SYNAS"
+    },
+    {
+      "alignment_sides": [
+        "before"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 489748,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_001287715.1 sp|Q6LXJ8|THI4_METMP"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 475960,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_001295074.1 sp|Q9X231|SYK_THEMA"
+    },
+    {
+      "alignment_sides": [
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 540944,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_063116755.1 sp|Q8UEZ6|Y1607_AGRFC"
+    },
+    {
+      "alignment_sides": [
+        "before"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 24239,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_101968813.1 sp|B7MMA1|ARGP_ECO45"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 548544,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "W1 WP_151308983.1 sp|Q8FDS2|Y3666_ECOL6"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 290067,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "TE WP_000062997.1 sp|B0FWD2|NU3M_AEDAE"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 159205,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "TE WP_000071134.1 sp|Q0AHC3|GLMM_NITEC"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 441811,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "TE WP_000568519.1 sp|P66758|RUVB_STAAN"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 106474,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "TE WP_001118464.1 sp|Q8L3D3|DNAJ_COLMA"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 37949,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "TE WP_001288587.1 sp|B8GRC1|ATPD_THISH"
+    },
+    {
+      "alignment_sides": [
+        "before",
+        "after"
+      ],
+      "beyond_on_edited_side": null,
+      "beyond_side": "unknown",
+      "beyond_target": 93459,
+      "changed_contents": [],
+      "e_index": null,
+      "id": "TE WP_001295469.1 sp|Q9AKQ3|DAPA_RICMO"
+    }
+  ],
+  "passed": false,
+  "registered": true,
+  "review_completed_after_submission": true
+}

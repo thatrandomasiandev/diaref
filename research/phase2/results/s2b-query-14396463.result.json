@@ -1,0 +1,121 @@
+{
+  "axis": "query",
+  "cells": [
+    {
+      "blind_modified": false,
+      "cell": "full",
+      "content": "match",
+      "d": 0,
+      "direction": "reverse",
+      "discovery_queries": 3,
+      "kind": "modify",
+      "n_groups": 4,
+      "n_modified": 1,
+      "n_neighborhood": 2,
+      "n_plus": 1,
+      "n_sites": 0,
+      "publication_equals_stock": true,
+      "tau": 0,
+      "with_neighborhood": true
+    },
+    {
+      "blind_modified": true,
+      "cell": "without_mod",
+      "content": "match",
+      "d": 1,
+      "direction": "reverse",
+      "discovery_queries": 2,
+      "kind": "modify",
+      "n_groups": 4,
+      "n_modified": 1,
+      "n_neighborhood": 2,
+      "n_plus": 1,
+      "n_sites": 0,
+      "publication_equals_stock": false,
+      "tau": 0,
+      "with_neighborhood": true
+    },
+    {
+      "blind_modified": false,
+      "cell": "full",
+      "content": "none",
+      "d": 0,
+      "direction": "reverse",
+      "discovery_queries": 3,
+      "kind": "delete",
+      "n_groups": 4,
+      "n_modified": 0,
+      "n_neighborhood": 2,
+      "n_plus": 1,
+      "n_sites": 0,
+      "publication_equals_stock": true,
+      "tau": 0,
+      "with_neighborhood": true
+    },
+    {
+      "blind_modified": false,
+      "cell": "without_N",
+      "content": "none",
+      "d": 1,
+      "direction": "reverse",
+      "discovery_queries": 1,
+      "kind": "delete",
+      "n_groups": 4,
+      "n_modified": 0,
+      "n_neighborhood": 2,
+      "n_plus": 1,
+      "n_sites": 0,
+      "publication_equals_stock": false,
+      "tau": 0,
+      "with_neighborhood": false
+    }
+  ],
+  "development_data": true,
+  "direction": "reverse",
+  "e0_equals_e1": true,
+  "independent_r1_blocking_total": 0,
+  "label": "S2B_QUERY",
+  "main_cells_ran": true,
+  "o1": false,
+  "open": [
+    "O1",
+    "O8",
+    "O6 global-dependency part"
+  ],
+  "phase_c_job_14387477_is_sufficiency": false,
+  "prediction": [
+    {
+      "content": "none",
+      "control": "EXERCISED",
+      "control_cell": "without_N",
+      "control_threshold": 1,
+      "d_control": 1,
+      "d_full": 0,
+      "d_full_is_zero": true,
+      "kind": "delete"
+    },
+    {
+      "content": "match",
+      "control": "BELOW_THRESHOLD",
+      "control_cell": "without_mod",
+      "control_threshold": 3,
+      "d_control": 1,
+      "d_full": 0,
+      "d_full_is_zero": true,
+      "kind": "modify"
+    }
+  ],
+  "q0": "W1",
+  "registered": true,
+  "registration_commit": "803eb705015cbbb7843787f093a83a9a7550d3f9",
+  "release": "Swiss-Prot 2026_03",
+  "review_completed_after_submission": false,
+  "run_main": true,
+  "s3": false,
+  "untargeted_built": false,
+  "verified_survivors": [
+    "modify:match",
+    "modify:mismatch",
+    "delete:none"
+  ]
+}

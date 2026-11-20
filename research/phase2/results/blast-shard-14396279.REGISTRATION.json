@@ -1,0 +1,12 @@
+{
+  "job_id": "14396279",
+  "registered": true,
+  "review_completed_after_submission": true,
+  "independent_review": "research/phase2/REVIEW_INDEPENDENT.md",
+  "independent_r1_blocking_total": 0,
+  "registration_commit": "5cfc9bc4c8443aaf78108eef1cc97ad6f564a976",
+  "ruling": 1,
+  "aggregation": "pending_task_completion",
+  "blast_minseq_commit": "d33ca77163cf0b28fdd196820e0aa1a561709021",
+  "recorded_at": "2026-11-20T05:27:55.201382+00:00"
+}

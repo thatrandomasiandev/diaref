@@ -40,7 +40,7 @@ def stock_digest(task: dict) -> dict[str, str]:
     for workload_dir in sorted(stock_root.iterdir()):
         if not workload_dir.is_dir():
             continue
-        # Prefer run0 if present; else any .m8 under the workload.
+        # Determinism writes stock/<W>/run1/out.m8 then run2; compare run1.
         run1 = workload_dir / "run1" / "out.m8"
         if run1.is_file():
             found[workload_dir.name] = sha256_bytes(run1.read_bytes())

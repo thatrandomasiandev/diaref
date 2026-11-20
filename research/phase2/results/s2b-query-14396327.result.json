@@ -1,0 +1,112 @@
+{
+  "axis": "query",
+  "cells": [
+    {
+      "cell": "full",
+      "content": "match",
+      "d": 0,
+      "direction": "reverse",
+      "discovery_queries": 3,
+      "kind": "modify",
+      "n_groups": 4,
+      "n_neighborhood": 2,
+      "n_plus": 1,
+      "n_sites": 0,
+      "publication_equals_stock": true,
+      "tau": 0,
+      "with_neighborhood": true
+    },
+    {
+      "cell": "without_N",
+      "content": "match",
+      "d": 0,
+      "direction": "reverse",
+      "discovery_queries": 1,
+      "kind": "modify",
+      "n_groups": 4,
+      "n_neighborhood": 2,
+      "n_plus": 1,
+      "n_sites": 0,
+      "publication_equals_stock": true,
+      "tau": 0,
+      "with_neighborhood": false
+    },
+    {
+      "cell": "full",
+      "content": "none",
+      "d": 0,
+      "direction": "reverse",
+      "discovery_queries": 3,
+      "kind": "delete",
+      "n_groups": 4,
+      "n_neighborhood": 2,
+      "n_plus": 1,
+      "n_sites": 0,
+      "publication_equals_stock": true,
+      "tau": 0,
+      "with_neighborhood": true
+    },
+    {
+      "cell": "without_N",
+      "content": "none",
+      "d": 1,
+      "direction": "reverse",
+      "discovery_queries": 1,
+      "kind": "delete",
+      "n_groups": 4,
+      "n_neighborhood": 2,
+      "n_plus": 1,
+      "n_sites": 0,
+      "publication_equals_stock": false,
+      "tau": 0,
+      "with_neighborhood": false
+    }
+  ],
+  "controls_match_reclassification_table": false,
+  "development_data": true,
+  "direction": "reverse",
+  "e0_equals_e1": true,
+  "label": "S2B_QUERY",
+  "main_cells_ran": true,
+  "o1": false,
+  "open": [
+    "O1",
+    "O8",
+    "O6 global-dependency part"
+  ],
+  "phase_c_job_14387477_is_sufficiency": false,
+  "prediction": [
+    {
+      "content": "none",
+      "control": "EXERCISED",
+      "d_full": 0,
+      "d_full_is_zero": true,
+      "d_without_N": 1,
+      "kind": "delete"
+    },
+    {
+      "content": "match",
+      "control": "UNEXERCISED",
+      "d_full": 0,
+      "d_full_is_zero": true,
+      "d_without_N": 0,
+      "kind": "modify"
+    }
+  ],
+  "q0": "W1",
+  "reclassification_note": "modify cells ran full+without_N only; without_mod absent. appearing queries were DeltaQ^mod (WP_000136192.1), not neighbor-clause. delete without_N d=1 matches neighbor clause; modify needs corrected registration.",
+  "registered": false,
+  "registration_note": "Ruling 2026-11-19: registered iff t(reg commit)<t(submit), commit unchanged, and independent blocking=0 against that commit. Independent R1 not yet cleared.",
+  "registration_status": "exploratory",
+  "release": "Swiss-Prot 2026_03",
+  "review_after_submission_recorded_at": "2026-11-20T05:21:07.937858+00:00",
+  "review_completed_after_submission": true,
+  "run_main": true,
+  "s3": false,
+  "untargeted_built": false,
+  "verified_survivors": [
+    "modify:match",
+    "modify:mismatch",
+    "delete:none"
+  ]
+}

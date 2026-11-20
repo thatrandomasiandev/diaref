@@ -1,0 +1,447 @@
+{
+  "job": "14396279",
+  "tasks": [
+    {
+      "index": 0,
+      "outcome": "completed",
+      "array_cell": {
+        "index": 0,
+        "kind": "determinism",
+        "workload": "TE",
+        "k": null,
+        "g": null
+      },
+      "d": 0,
+      "ordered_equal": true,
+      "mechanism": null,
+      "exact": "pass",
+      "nu": 0,
+      "slurm": "COMPLETED"
+    },
+    {
+      "index": 1,
+      "outcome": "in_progress",
+      "array_cell": {
+        "g": null,
+        "index": 1,
+        "k": null,
+        "kind": "determinism",
+        "workload": "W1"
+      },
+      "d": null,
+      "ordered_equal": null,
+      "mechanism": null,
+      "exact": null,
+      "nu": null,
+      "slurm": "TIMEOUT"
+    },
+    {
+      "index": 2,
+      "outcome": "completed",
+      "array_cell": {
+        "index": 2,
+        "kind": "halo_empty",
+        "workload": "TE",
+        "k": 2,
+        "g": 1
+      },
+      "d": 0,
+      "ordered_equal": true,
+      "mechanism": null,
+      "exact": "pass",
+      "nu": 0,
+      "slurm": "COMPLETED"
+    },
+    {
+      "index": 3,
+      "outcome": "in_progress",
+      "array_cell": {
+        "g": 1,
+        "index": 3,
+        "k": 2,
+        "kind": "halo_empty",
+        "workload": "W1"
+      },
+      "d": null,
+      "ordered_equal": null,
+      "mechanism": null,
+      "exact": null,
+      "nu": null,
+      "slurm": "TIMEOUT"
+    },
+    {
+      "index": 4,
+      "outcome": "completed",
+      "array_cell": {
+        "index": 4,
+        "kind": "halo_empty",
+        "workload": "TE",
+        "k": 4,
+        "g": 1
+      },
+      "d": 0,
+      "ordered_equal": true,
+      "mechanism": null,
+      "exact": "pass",
+      "nu": 0,
+      "slurm": "COMPLETED"
+    },
+    {
+      "index": 5,
+      "outcome": "in_progress",
+      "array_cell": {
+        "g": 1,
+        "index": 5,
+        "k": 4,
+        "kind": "halo_empty",
+        "workload": "W1"
+      },
+      "d": null,
+      "ordered_equal": null,
+      "mechanism": null,
+      "exact": null,
+      "nu": null,
+      "slurm": "TIMEOUT"
+    },
+    {
+      "index": 6,
+      "outcome": "completed",
+      "array_cell": {
+        "index": 6,
+        "kind": "halo_empty",
+        "workload": "TE",
+        "k": 8,
+        "g": 1
+      },
+      "d": 0,
+      "ordered_equal": true,
+      "mechanism": null,
+      "exact": "pass",
+      "nu": 0,
+      "slurm": "COMPLETED"
+    },
+    {
+      "index": 7,
+      "outcome": "in_progress",
+      "array_cell": {
+        "g": 1,
+        "index": 7,
+        "k": 8,
+        "kind": "halo_empty",
+        "workload": "W1"
+      },
+      "d": null,
+      "ordered_equal": null,
+      "mechanism": null,
+      "exact": null,
+      "nu": null,
+      "slurm": "TIMEOUT"
+    },
+    {
+      "index": 8,
+      "outcome": "completed",
+      "array_cell": {
+        "index": 8,
+        "kind": "unpinned",
+        "workload": "TE",
+        "k": 4,
+        "g": 1
+      },
+      "d": 165271,
+      "ordered_equal": false,
+      "mechanism": "unpinned",
+      "exact": "fail",
+      "nu": 300,
+      "slurm": "COMPLETED"
+    },
+    {
+      "index": 9,
+      "outcome": "in_progress",
+      "array_cell": {
+        "g": 1,
+        "index": 9,
+        "k": 4,
+        "kind": "unpinned",
+        "workload": "W1"
+      },
+      "d": null,
+      "ordered_equal": null,
+      "mechanism": null,
+      "exact": null,
+      "nu": null,
+      "slurm": "TIMEOUT"
+    },
+    {
+      "index": 10,
+      "outcome": "completed",
+      "array_cell": {
+        "index": 10,
+        "kind": "default_max_target_seqs",
+        "workload": "TE",
+        "k": null,
+        "g": null
+      },
+      "d": 34296,
+      "ordered_equal": false,
+      "mechanism": "default max_target_seqs heap cut",
+      "exact": "fail",
+      "nu": 47,
+      "slurm": "COMPLETED"
+    },
+    {
+      "index": 11,
+      "outcome": "in_progress",
+      "array_cell": {
+        "g": null,
+        "index": 11,
+        "k": null,
+        "kind": "default_max_target_seqs",
+        "workload": "W1"
+      },
+      "d": null,
+      "ordered_equal": null,
+      "mechanism": null,
+      "exact": null,
+      "nu": null,
+      "slurm": "TIMEOUT"
+    },
+    {
+      "index": 12,
+      "outcome": "completed",
+      "array_cell": {
+        "index": 12,
+        "kind": "multivolume",
+        "workload": "TE",
+        "k": null,
+        "g": null
+      },
+      "d": 0,
+      "ordered_equal": true,
+      "mechanism": null,
+      "exact": "pass",
+      "nu": 0,
+      "slurm": "COMPLETED"
+    },
+    {
+      "index": 13,
+      "outcome": "in_progress",
+      "array_cell": {
+        "g": null,
+        "index": 13,
+        "k": null,
+        "kind": "multivolume",
+        "workload": "W1"
+      },
+      "d": null,
+      "ordered_equal": null,
+      "mechanism": null,
+      "exact": null,
+      "nu": null,
+      "slurm": "TIMEOUT"
+    },
+    {
+      "index": 14,
+      "outcome": "completed",
+      "array_cell": {
+        "index": 14,
+        "kind": "grid",
+        "workload": "TE",
+        "k": 2,
+        "g": 1
+      },
+      "d": 0,
+      "ordered_equal": true,
+      "mechanism": null,
+      "exact": "pass",
+      "nu": 0,
+      "slurm": "COMPLETED"
+    },
+    {
+      "index": 15,
+      "outcome": "in_progress",
+      "array_cell": {
+        "g": 1,
+        "index": 15,
+        "k": 2,
+        "kind": "grid",
+        "workload": "W1"
+      },
+      "d": null,
+      "ordered_equal": null,
+      "mechanism": null,
+      "exact": null,
+      "nu": null,
+      "slurm": "TIMEOUT"
+    },
+    {
+      "index": 16,
+      "outcome": "completed",
+      "array_cell": {
+        "index": 16,
+        "kind": "grid",
+        "workload": "TE",
+        "k": 2,
+        "g": 4
+      },
+      "d": 0,
+      "ordered_equal": true,
+      "mechanism": null,
+      "exact": "pass",
+      "nu": 0,
+      "slurm": "COMPLETED"
+    },
+    {
+      "index": 17,
+      "outcome": "in_progress",
+      "array_cell": {
+        "g": 4,
+        "index": 17,
+        "k": 2,
+        "kind": "grid",
+        "workload": "W1"
+      },
+      "d": null,
+      "ordered_equal": null,
+      "mechanism": null,
+      "exact": null,
+      "nu": null,
+      "slurm": "TIMEOUT"
+    },
+    {
+      "index": 18,
+      "outcome": "completed",
+      "array_cell": {
+        "index": 18,
+        "kind": "grid",
+        "workload": "TE",
+        "k": 4,
+        "g": 1
+      },
+      "d": 0,
+      "ordered_equal": true,
+      "mechanism": null,
+      "exact": "pass",
+      "nu": 0,
+      "slurm": "COMPLETED"
+    },
+    {
+      "index": 19,
+      "outcome": "in_progress",
+      "array_cell": {
+        "g": 1,
+        "index": 19,
+        "k": 4,
+        "kind": "grid",
+        "workload": "W1"
+      },
+      "d": null,
+      "ordered_equal": null,
+      "mechanism": null,
+      "exact": null,
+      "nu": null,
+      "slurm": "TIMEOUT"
+    },
+    {
+      "index": 20,
+      "outcome": "completed",
+      "array_cell": {
+        "index": 20,
+        "kind": "grid",
+        "workload": "TE",
+        "k": 4,
+        "g": 4
+      },
+      "d": 0,
+      "ordered_equal": true,
+      "mechanism": null,
+      "exact": "pass",
+      "nu": 0,
+      "slurm": "COMPLETED"
+    },
+    {
+      "index": 21,
+      "outcome": "in_progress",
+      "array_cell": {
+        "g": 4,
+        "index": 21,
+        "k": 4,
+        "kind": "grid",
+        "workload": "W1"
+      },
+      "d": null,
+      "ordered_equal": null,
+      "mechanism": null,
+      "exact": null,
+      "nu": null,
+      "slurm": "TIMEOUT"
+    },
+    {
+      "index": 22,
+      "outcome": "completed",
+      "array_cell": {
+        "index": 22,
+        "kind": "grid",
+        "workload": "TE",
+        "k": 8,
+        "g": 1
+      },
+      "d": 0,
+      "ordered_equal": true,
+      "mechanism": null,
+      "exact": "pass",
+      "nu": 0,
+      "slurm": "COMPLETED"
+    },
+    {
+      "index": 23,
+      "outcome": "in_progress",
+      "array_cell": {
+        "g": 1,
+        "index": 23,
+        "k": 8,
+        "kind": "grid",
+        "workload": "W1"
+      },
+      "d": null,
+      "ordered_equal": null,
+      "mechanism": null,
+      "exact": null,
+      "nu": null,
+      "slurm": "TIMEOUT"
+    },
+    {
+      "index": 24,
+      "outcome": "completed",
+      "array_cell": {
+        "index": 24,
+        "kind": "grid",
+        "workload": "TE",
+        "k": 8,
+        "g": 4
+      },
+      "d": 0,
+      "ordered_equal": true,
+      "mechanism": null,
+      "exact": "pass",
+      "nu": 0,
+      "slurm": "COMPLETED"
+    },
+    {
+      "index": 25,
+      "outcome": "in_progress",
+      "array_cell": {
+        "g": 4,
+        "index": 25,
+        "k": 8,
+        "kind": "grid",
+        "workload": "W1"
+      },
+      "d": null,
+      "ordered_equal": null,
+      "mechanism": null,
+      "exact": null,
+      "nu": null,
+      "slurm": "TIMEOUT"
+    }
+  ]
+}
