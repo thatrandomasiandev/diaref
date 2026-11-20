@@ -40,6 +40,8 @@ if [[ -f /etc/profile.d/modules.sh ]]; then
   source /etc/profile.d/modules.sh
 fi
 module purge >/dev/null 2>&1 || true
+# blast-plus/2.14.1 is available only after gcc/13.3.0 (module spider).
+module load gcc/13.3.0
 module load python/3.11.9
 module load blast-plus/2.14.1
 command -v python3 >/dev/null
