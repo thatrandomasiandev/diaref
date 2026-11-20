@@ -388,7 +388,9 @@ def read_records(path: Path) -> list[Record]:
 def load_bound_draws(path: Path = DRAWS_LOCAL) -> tuple[list[str], list[str]]:
     if not path.is_file():
         raise Stop("the bound draw file is missing")
-    if str(path).startswith("/scratch1/"):
+    # Bound draws live in the clone next to this driver. Refuse only the job-14394751
+    # scratch file, which is the remote source compared later by load_remote_draws.
+    if path.resolve() == DRAWS_REMOTE.resolve():
         raise Stop("the bound draw file is the scratch path")
     payload = json.loads(path.read_text(encoding="utf-8"))
     gap = payload.get("gap")
