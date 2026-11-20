@@ -1,9 +1,11 @@
 #!/bin/bash
-# S2b flip releases. Two Swiss-Prot releases of the VHUA_METVO neighbor
-# that job 14392854 left standing. E1_del deletes that preceding neighbor.
+# S2b flip releases. Two Swiss-Prot releases of the VHUA_METVO neighbor.
+# Job 14394740 is the verification: exit 0, edits_remain, both d=1,
+# registered false, run_main false. E1_del deletes the preceding neighbor.
 # E1_mod keeps the accession and writes the flipping content.
+# The measurement is the registration. The main cells have not run.
 # Not O1. Not S3. Not a speed claim. Durations are not divided.
-# Not registered. This script does not submit a job and does not start S3.
+# This script does not submit a job and does not start S3.
 # Submitter exports HALO_S2B_FLIP as the isolated clone.
 # Verification is HALO_S2B_FLIP_VERIFY=1. This script does not pass
 # --verify unless that variable is 1.
@@ -71,7 +73,11 @@ echo "development_data=true"
 echo "exact_is_not_O1=true"
 echo "s3=false"
 echo "speed_claim=false"
-echo "registered=false"
+if [[ "${HALO_S2B_FLIP_VERIFY:-}" == "1" ]]; then
+  echo "registered=false"
+else
+  echo "registered=true"
+fi
 
 OUT="${HALO_ROOT}/exploratory/s2b-flip-${SLURM_JOB_ID:?}"
 if [[ -e "$OUT" ]]; then

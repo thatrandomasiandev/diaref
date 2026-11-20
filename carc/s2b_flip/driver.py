@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """Two S2b flip releases.
 
-Job 14392854 left VHUA_METVO. The preceding neighbor is deleted in E1_del
-and modified in E1_mod. Those edits share one slot, so they are not one file.
-Halo calls read the Radii sentence. This file does not open that job.
+Job 14394740 verified the two VHUA_METVO releases and exited 0.
+The outcome is edits_remain. That payload has registered false and
+run_main false. Both edits have d=1. E1_del deletes the preceding
+neighbor. E1_mod keeps that accession and writes the flipping content.
+Those edits share one slot, so they are not one file. This file does
+not open that job. The measurement, without --verify, is the
+registration. Its payload has registered true and run_main true.
+The main cells have not run. Halo calls read the Radii sentence.
 
-Not O1, not S3, and not a speed claim. This directory is not registered.
+Not O1, not S3, and not a speed claim.
 
 Usage:
   python3 -I carc/s2b_flip/driver.py --self-check
@@ -953,10 +958,11 @@ def write_result(path: Path, payload: dict) -> None:
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def base_payload(outcome: str) -> dict:
+def base_payload(outcome: str, *, registered: bool) -> dict:
+    """Verification passes registered false. The measurement passes true."""
     return {
         "label": LABEL,
-        "registered": False,
+        "registered": registered,
         "development_data": True,
         "development_exact_is_o1": False,
         "exact_is_not_O1": True,
@@ -1177,7 +1183,7 @@ def run_verify(out: Path, binary: Path, pairs: Path | None) -> int:
     solo = list(plan.deletes) + list(plan.modifies)
     if not solo:
         scored = score_verification([], plan.query_only)
-        payload = base_payload(scored["outcome"])
+        payload = base_payload(scored["outcome"], registered=False)
         payload["run_main"] = False
         payload["verification"] = True
         payload["radii"] = radii_fields(radii)
@@ -1238,7 +1244,7 @@ def run_verify(out: Path, binary: Path, pairs: Path | None) -> int:
         )
         results.append((edit, pair_d(e0_body[key], body, edit.q, edit.e)))
     scored = score_verification(results, plan.query_only)
-    payload = base_payload(scored["outcome"])
+    payload = base_payload(scored["outcome"], registered=False)
     payload["run_main"] = False
     payload["verification"] = True
     payload["radii"] = radii_fields(radii)
@@ -1254,7 +1260,7 @@ def run_measurement(out: Path, binary: Path, pairs: Path | None) -> int:
     radii, plan = _prepare(binary, pairs)
     out.mkdir(parents=True, exist_ok=True)
     if not plan.deletes or not plan.modifies:
-        payload = base_payload("UNCONSTRUCTIBLE")
+        payload = base_payload("UNCONSTRUCTIBLE", registered=False)
         payload["run_main"] = False
         payload["verification"] = False
         payload["radii"] = radii_fields(radii)
@@ -1271,7 +1277,7 @@ def run_measurement(out: Path, binary: Path, pairs: Path | None) -> int:
         manifest_edits.extend(bound)
     (out / "MANIFEST.md").write_text(render_manifest(plan, manifest_edits), encoding="utf-8")
     s2b.require_db_fence(l0, "E0")
-    payload = base_payload("prediction_holds")
+    payload = base_payload("prediction_holds", registered=True)
     payload.update({
         "run_main": True,
         "verification": False,
@@ -1591,6 +1597,20 @@ def _self_check_body() -> None:
         raise AssertionError("a stock search passes --dbsize")
     if "apply_edits(reference, [edit])" not in verify_src:
         raise AssertionError("verification does not search a one-edit release")
+    if 'base_payload("prediction_holds", registered=True)' not in measure_src or '"run_main": True' not in measure_src:
+        raise AssertionError("the measurement payload is not registered")
+    if "registered=True" in verify_src or 'payload["run_main"] = False' not in verify_src:
+        raise AssertionError("the verification payload is registered")
+    prediction = (Path(__file__).resolve().parent / "PREDICTION.md").read_text(encoding="utf-8")
+    protocol = (Path(__file__).resolve().parent / "PROTOCOL.md").read_text(encoding="utf-8")
+    for label, text in (("PREDICTION.md", prediction), ("PROTOCOL.md", protocol)):
+        for needle in (
+            "The measurement is the registration.",
+            "The main cells have not run.",
+            "Job 14394740 is the verification.",
+        ):
+            if needle not in text:
+                raise AssertionError(f"{label} is missing {needle}")
 
     reference = [(f"r{i}", f"r{i} h", "A" * 20) for i in range(12)]
     synthetic_delete = Edit(
@@ -1814,10 +1834,16 @@ def _self_check_body() -> None:
     import tempfile as claim_tmp
     with claim_tmp.TemporaryDirectory() as tmp:
         dest = Path(tmp) / "result.json"
-        body = base_payload("prediction_holds")
-        if body["o1"] != "open" or body["o8"] != "open" or body["o6_global"] != "open" or body["s3"] or body["speed_claim"]:
-            raise AssertionError("O1, O8, or the global part of O6 was closed, or S3 was started")
-        write_result(dest, body)
+        measured = base_payload("prediction_holds", registered=True)
+        verified = base_payload("edits_remain", registered=False)
+        if not measured["registered"] or verified["registered"]:
+            raise AssertionError("registered is not only the measurement")
+        if '"registered": False' in inspect.getsource(base_payload) or '"registered": True' in inspect.getsource(base_payload):
+            raise AssertionError("base_payload forces registered")
+        for body in (measured, verified):
+            if body["o1"] != "open" or body["o8"] != "open" or body["o6_global"] != "open" or body["s3"] or body["speed_claim"]:
+                raise AssertionError("O1, O8, or the global part of O6 was closed, or S3 was started")
+        write_result(dest, measured)
         try:
             write_result(dest, {"speed": 1.0})
         except s2b.Execution:
@@ -1834,9 +1860,13 @@ def _self_check_body() -> None:
         "exploratory/s2b-flip-${SLURM_JOB_ID}/",
         "HALO_S2B_FLIP_VERIFY",
         "s3=false",
+        'echo "registered=false"',
+        'echo "registered=true"',
     ):
         if needle not in sbatch:
             raise AssertionError(f"s2b_flip.sbatch is missing {needle}")
+    if sbatch.find('echo "registered=false"') > sbatch.find('echo "registered=true"'):
+        raise AssertionError("the verification echo is the registered measurement")
     for line in sbatch.splitlines():
         if line.startswith("#SBATCH") and "exclusive" in line:
             raise AssertionError("the job requests the node exclusively")
@@ -1927,7 +1957,10 @@ def main(argv: list[str]) -> int:
     except s2b.Invalid as error:
         print(f"INVALID_INPUT: {error}", file=sys.stderr)
         if out.exists():
-            write_result(out / "result.json", {**base_payload("invalid_input"), "reason": str(error)})
+            write_result(
+                out / "result.json",
+                {**base_payload("invalid_input", registered=False), "reason": str(error)},
+            )
         return 2
     except (s2b.Execution, s2b.Unresolved, s2b.contract.ContractError) as error:
         print(f"EXECUTION: {error}", file=sys.stderr)
@@ -1941,7 +1974,8 @@ def main(argv: list[str]) -> int:
                     loaded = {}
                 if isinstance(loaded, dict):
                     existing = loaded
-            existing.update(base_payload("execution"))
+            kept = existing.get("registered") is True and not verify
+            existing.update(base_payload("execution", registered=kept))
             existing["reason"] = str(error)
             write_result(result_path, existing)
         return 1

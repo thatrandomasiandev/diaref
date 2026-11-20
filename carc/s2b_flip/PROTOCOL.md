@@ -1,13 +1,13 @@
 # S2b flip releases
 
-Job 14392854 verified only `VHUA_METVO`. Deleting its preceding neighbor gave pair \(d = 1\). Modifying that same neighbor gave pair \(d = 1\). `CH10_WOLTR` and `ATP6_CERS5` were dropped because the line did not change. This directory does not open that job's result and does not amend it.
+Job 14394740 is the verification. It completed with exit 0. The outcome is `edits_remain`. That payload says `registered` false and `run_main` false. Both edits have pair \(d = 1\). \(E_1^{\mathrm{del}}\) deletes the preceding neighbor of `VHUA_METVO`. \(E_1^{\mathrm{mod}}\) keeps that accession and writes the flipping content. This directory does not open that job's result and does not amend it. Job 14392854 is the earlier verification. It is not amended here. The gap test did not exercise the gap. Neither release adds `CH10_WOLTR`, `ATP6_CERS5`, or a pair from that test.
 
 The two VHUA edits share one slot, so they are two releases, not one file.
 
 - \(E_1^{\mathrm{del}}\) deletes that preceding neighbor.
 - \(E_1^{\mathrm{mod}}\) keeps the accession and writes the flipping content.
 
-One edit per release when no extra file is passed. This is not the registered S2b neighborhood. It is not O1. It is not S3. It is not a speed claim. O1, O8, and the global-dependency part of O6 stay open. This directory is not registered. This directory does not submit. `carc/s2b_flip/REVIEW.md` is the earlier one-file review. It is not a review of these two releases. This file does not create a new review.
+One edit per release when no extra file is passed. The measurement is the registration. It is the invocation without `--verify`. That payload says `registered` true and `run_main` true. The main cells have not run. This is not the registered S2b neighborhood. It is not O1. It is not S3. It is not a speed claim. O1, O8, and the global-dependency part of O6 stay open. This directory does not submit. `carc/s2b_flip/REVIEW.md` is the earlier one-file review. It is not a review of these two releases. This file does not create a new review.
 
 `python3 -I carc/s2b_flip/driver.py --self-check` builds no FASTA and does not call DIAMOND.
 
@@ -21,7 +21,7 @@ One edit per release when no extra file is passed. This is not the registered S2
 | TE | `/scratch1/jjt_373/halo-carc/inputs/s0_te_q300_20261119.faa` | `a703200e3967517b57f8f7469bb1bd8c` |
 | W1 | `/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa` | `73885735a402007a416ddcc7ef8b694a` |
 
-\(E_0\) is Swiss-Prot 2026_03. The counted \(n\) is \(575748\). The counted \(L\) is \(209017843\). A mismatch exits 2. No `makedb` and no `blastp` has been started. \(574627\) is the 2026_01 count. This pair does not open that file.
+\(E_0\) is Swiss-Prot 2026_03. The counted \(n\) is \(575748\). The counted \(L\) is \(209017843\). A mismatch exits 2. Job 14394740 has run its verification searches. The main cells have not run. \(574627\) is the 2026_01 count. This pair does not open that file.
 
 Each release is an edit of this \(E_0\). Its \(L\) is the sum of its sequence lengths, with no separators. Discovery and replay pass `--dbsize` of that counted \(L\). Stock does not pass `--dbsize`.
 
@@ -89,11 +89,11 @@ The committed lines are the sentences in `PREDICTION.md`.
 
 ## Verification
 
-Verification is not the registered measurement. `s2b_flip.sbatch` passes `--verify` only when `HALO_S2B_FLIP_VERIFY=1`. Otherwise it does not pass that switch.
+Job 14394740 is the verification. It is done. Verification is not the registration. The measurement is the registration. The main cells have not run. The verification payload says `registered` false and `run_main` false. The measurement payload says `registered` true and `run_main` true. A release with no edit is not that payload: it says `registered` false and `run_main` false and does not search. `s2b_flip.sbatch` passes `--verify` only when `HALO_S2B_FLIP_VERIFY=1`. Otherwise it does not pass that switch.
 
 Re-verification searches \(q\) alone against \(E_0\) and against that one-edit release. Both searches pass `--dbsize 209017843`. Each edit is applied alone. \(E_0\) for one query is searched once and reused. An edit that does not change the pair line is dropped, reason `line_unchanged`. The pair body is the full output lines whose `qseqid` and `sseqid` are that pair. That drop decision is `multiset_delta` on those two bodies. It is not the cell \(d\).
 
-A query-axis extra is stored with reason `query_neighbor` and is not called verified. If no edit survives, the outcome is `UNCONSTRUCTIBLE` and the main cells do not run. Surviving edits are listed. Verification does not start the main cells. The releases are the separate invocation without `--verify`.
+A query-axis extra is stored with reason `query_neighbor` and is not called verified. If no edit survives, the outcome is `UNCONSTRUCTIBLE` and the main cells do not run. Surviving edits are listed. Verification does not start the main cells. The invocation without `--verify` is the registration. The main cells have not run.
 
 ## Manifest
 
