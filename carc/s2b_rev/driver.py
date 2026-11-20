@@ -259,9 +259,8 @@ class Engine:
         self.blastp_count += 1
         tmp = self.out / "tmp" / f"blastp-{tag}"
         log = self.out / "logs" / f"blastp-{tag}.log"
-        argv = list(s2b.THETA_NR) + ["--db", str(db), "--query", str(query), "--out", str(out), "--tmpdir", str(tmp)]
-        if dbsize is not None:
-            argv.extend(["--dbsize", str(dbsize)])
+        # s2b.THETA_NR is options only; blast_argv prepends the blastp command.
+        argv = s2b.blast_argv(db, query, out, tmp, dbsize=dbsize)
         run_diamond(self.binary, argv, log)
         return out.read_bytes()
 
