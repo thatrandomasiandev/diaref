@@ -3,8 +3,8 @@
 # Not O1. Not S3. Development equality only. No timing is recorded.
 # This script does not submit a job.
 # Submitter exports HALO_S2B_QUERY as an isolated clone, never the shared checkout.
-# Verification is HALO_S2B_QUERY_VERIFY=1. This script does not pass --verify
-# unless that variable is 1. Verification does not run the main cells.
+# Verification is HALO_S2B_QUERY_VERIFY=1 (--verify) or
+# HALO_S2B_QUERY_VERIFY_REVERSE=1 (--verify-reverse). Neither runs the main cells.
 # The main cells need HALO_S2B_QUERY_VERIFIED, the path of a verification
 # result.json whose outcome is EDITS_REMAIN.
 #SBATCH --job-name=halo_s2b_query
@@ -69,7 +69,7 @@ echo "label=exploratory"
 echo "development_data=true"
 echo "exact_is_not_O1=true"
 echo "s3=false"
-if [[ "${HALO_S2B_QUERY_VERIFY:-}" == "1" ]]; then
+if [[ "${HALO_S2B_QUERY_VERIFY:-}" == "1" || "${HALO_S2B_QUERY_VERIFY_REVERSE:-}" == "1" ]]; then
   echo "registered=false"
   echo "main_cells=not_run"
 else
@@ -83,7 +83,9 @@ if [[ -e "$OUT" ]]; then
 fi
 BIN="/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond"
 ARGS=("$OUT" "$BIN")
-if [[ "${HALO_S2B_QUERY_VERIFY:-}" == "1" ]]; then
+if [[ "${HALO_S2B_QUERY_VERIFY_REVERSE:-}" == "1" ]]; then
+  ARGS+=(--verify-reverse)
+elif [[ "${HALO_S2B_QUERY_VERIFY:-}" == "1" ]]; then
   ARGS+=(--verify)
 else
   if [[ -z "${HALO_S2B_QUERY_VERIFIED:-}" ]]; then

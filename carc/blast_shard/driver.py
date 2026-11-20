@@ -7,6 +7,7 @@ The procedure is carc/blast_shard/PROTOCOL.md.
 
 Usage:
   python3 -I carc/blast_shard/driver.py OUT
+  python3 -I carc/blast_shard/driver.py --array-task INDEX OUT
   python3 -I carc/blast_shard/driver.py --self-check
 """
 from __future__ import annotations
@@ -20,6 +21,37 @@ import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+
+
+# Frozen cell inventory. Order matches run() and CELLS.md. Do not reorder.
+REGISTERED_CELLS: tuple[dict, ...] = (
+    {"index": 0, "kind": "determinism", "workload": "TE", "k": None, "g": None},
+    {"index": 1, "kind": "determinism", "workload": "W1", "k": None, "g": None},
+    {"index": 2, "kind": "halo_empty", "workload": "TE", "k": 2, "g": 1},
+    {"index": 3, "kind": "halo_empty", "workload": "W1", "k": 2, "g": 1},
+    {"index": 4, "kind": "halo_empty", "workload": "TE", "k": 4, "g": 1},
+    {"index": 5, "kind": "halo_empty", "workload": "W1", "k": 4, "g": 1},
+    {"index": 6, "kind": "halo_empty", "workload": "TE", "k": 8, "g": 1},
+    {"index": 7, "kind": "halo_empty", "workload": "W1", "k": 8, "g": 1},
+    {"index": 8, "kind": "unpinned", "workload": "TE", "k": 4, "g": 1},
+    {"index": 9, "kind": "unpinned", "workload": "W1", "k": 4, "g": 1},
+    {"index": 10, "kind": "default_max_target_seqs", "workload": "TE", "k": None, "g": None},
+    {"index": 11, "kind": "default_max_target_seqs", "workload": "W1", "k": None, "g": None},
+    {"index": 12, "kind": "multivolume", "workload": "TE", "k": None, "g": None},
+    {"index": 13, "kind": "multivolume", "workload": "W1", "k": None, "g": None},
+    {"index": 14, "kind": "grid", "workload": "TE", "k": 2, "g": 1},
+    {"index": 15, "kind": "grid", "workload": "W1", "k": 2, "g": 1},
+    {"index": 16, "kind": "grid", "workload": "TE", "k": 2, "g": 4},
+    {"index": 17, "kind": "grid", "workload": "W1", "k": 2, "g": 4},
+    {"index": 18, "kind": "grid", "workload": "TE", "k": 4, "g": 1},
+    {"index": 19, "kind": "grid", "workload": "W1", "k": 4, "g": 1},
+    {"index": 20, "kind": "grid", "workload": "TE", "k": 4, "g": 4},
+    {"index": 21, "kind": "grid", "workload": "W1", "k": 4, "g": 4},
+    {"index": 22, "kind": "grid", "workload": "TE", "k": 8, "g": 1},
+    {"index": 23, "kind": "grid", "workload": "W1", "k": 8, "g": 1},
+    {"index": 24, "kind": "grid", "workload": "TE", "k": 8, "g": 4},
+    {"index": 25, "kind": "grid", "workload": "W1", "k": 8, "g": 4},
+)
 
 
 PARENT = "24d7858459338cd67475be91c34058f4cdc62b9e"
@@ -1038,6 +1070,191 @@ def run(out: Path) -> int:
     return 0
 
 
+def registered_cell_specs() -> list[dict]:
+    """The sequential run() cell order, used to prove the array set matches."""
+    specs: list[dict] = []
+    for workload in WORKLOADS:
+        specs.append({"kind": "determinism", "workload": workload["name"], "k": None, "g": None})
+    for k in (2, 4, 8):
+        for workload in WORKLOADS:
+            specs.append({"kind": "halo_empty", "workload": workload["name"], "k": k, "g": 1})
+    for workload in WORKLOADS:
+        specs.append({"kind": "unpinned", "workload": workload["name"], "k": 4, "g": 1})
+    for workload in WORKLOADS:
+        specs.append({"kind": "default_max_target_seqs", "workload": workload["name"], "k": None, "g": None})
+    for workload in WORKLOADS:
+        specs.append({"kind": "multivolume", "workload": workload["name"], "k": None, "g": None})
+    for k in (2, 4, 8):
+        for g in (1, 4):
+            for workload in WORKLOADS:
+                specs.append({"kind": "grid", "workload": workload["name"], "k": k, "g": g})
+    return specs
+
+
+def ensure_stock(world: dict, workload: dict) -> None:
+    """Build Out for one workload when an array task needs it and does not own determinism."""
+    if workload["name"] in world["stock_path"]:
+        return
+    _cell, reason = guard(lambda: run_determinism(world, workload))
+    if reason is not None:
+        raise Execution(f"stock setup failed: {reason}")
+    if workload["name"] not in world["stock_path"]:
+        raise Execution("stock setup produced no Out path")
+
+
+def run_array_task(out: Path, task: int) -> int:
+    """Run exactly one registered cell. Predictions and cell definitions are unchanged."""
+    if is_shared_checkout(ROOT):
+        print("checkout is the shared tree", flush=True)
+        return 2
+    if not 0 <= task < len(REGISTERED_CELLS):
+        print(f"array task {task} is outside 0..{len(REGISTERED_CELLS) - 1}", flush=True)
+        return 2
+    spec = REGISTERED_CELLS[task]
+    expected = registered_cell_specs()
+    if len(expected) != len(REGISTERED_CELLS):
+        print("REGISTERED_CELLS length drifted from run()", flush=True)
+        return 2
+    for index, (frozen, live) in enumerate(zip(REGISTERED_CELLS, expected)):
+        if (
+            frozen["kind"] != live["kind"]
+            or frozen["workload"] != live["workload"]
+            or frozen["k"] != live["k"]
+            or frozen["g"] != live["g"]
+            or frozen["index"] != index
+        ):
+            print(f"REGISTERED_CELLS[{index}] drifted from run()", flush=True)
+            return 2
+    out.mkdir(parents=True, exist_ok=True)
+    result: dict = {
+        "label": LABEL,
+        "parent": PARENT,
+        "branch": BRANCH,
+        "development_data": True,
+        "exact_is_not_O1": True,
+        "speed_claim": False,
+        "K_blast": "RESTRICTED",
+        "outcome": "in_progress",
+        "stop_reason": None,
+        "array_task": task,
+        "array_cell": dict(spec),
+        "n": NSEQ,
+        "L": LETTERS,
+        "dbsize": LETTERS,
+        "max_target_seqs": NSEQ,
+        "min_seq_length": None,
+        "min_seq_length_scope": "full E, not the subset",
+        "natural_boundaries": {str(k): list(v) for k, v in NATURAL_BOUNDARIES.items()},
+        "prediction_c0": PREDICTION_C0,
+        "registered_cell_count": len(REGISTERED_CELLS),
+        "cells": [],
+    }
+    write_result(out, result)
+    try:
+        result["blastp_version"] = tool_version("blastp")
+        result["makeblastdb_version"] = tool_version("makeblastdb")
+        reference, minimum = load_reference()
+        result["min_seq_length"] = minimum
+        ranges = load_natural(ROOT / "carc" / "shard" / "cuts.json", len(reference))
+        workloads = {row["name"]: load_workload(row) for row in WORKLOADS}
+    except Invalid as exc:
+        result["outcome"] = "invalid_input"
+        result["problem"] = str(exc)
+        write_result(out, result)
+        print(f"invalid_input {exc}", flush=True)
+        return 2
+    print(f"min_seq_length={minimum} scope=full_E array_task={task}", flush=True)
+    ref_fasta = out / "reference" / "E.faa"
+    write_fasta(reference, range(len(reference)), ref_fasta)
+    try:
+        stock_db = build_db(ref_fasta, out / "db" / "single", "E", SINGLE_CAP, True, minimum)
+        multi_db = build_db(ref_fasta, out / "db" / "multi", "E", MULTI_CAP, True, minimum)
+    except (Execution, OSError) as exc:
+        result["outcome"] = "stopped"
+        result["stop_reason"] = "execution"
+        result["problem"] = str(exc)
+        write_result(out, result)
+        print(f"execution {exc}", flush=True)
+        return 1
+    world = {
+        "out": out,
+        "result": result,
+        "reference": reference,
+        "ref_index": id_index(reference),
+        "min_length": minimum,
+        "ranges": ranges,
+        "neighbors": {k: neighbor_ids(reference, bounds) for k, bounds in NATURAL_BOUNDARIES.items()},
+        "stock_db": stock_db,
+        "multi_db": multi_db,
+        "multi_volumes": volume_names(multi_db),
+        "stock_path": {},
+        "cache": {},
+    }
+    result["multi_volumes"] = world["multi_volumes"]
+    result["stock_alias"] = (stock_db.parent / "E.pal").read_text(encoding="utf-8")
+    result["multi_alias"] = (multi_db.parent / "E.pal").read_text(encoding="utf-8")
+    write_result(out, result)
+    workload = workloads[spec["workload"]]
+
+    def step(producer) -> int | None:
+        cell, reason = guard(producer)
+        if emit(world, cell, reason):
+            return exit_for(reason)
+        return None
+
+    kind = spec["kind"]
+    if kind == "determinism":
+        code = step(lambda: run_determinism(world, workload))
+    else:
+        # Non-determinism cells need Out. Build it here; it is setup, not a reported cell.
+        try:
+            ensure_stock(world, workload)
+        except (Execution, OSError) as exc:
+            result["outcome"] = "stopped"
+            result["stop_reason"] = "execution"
+            result["problem"] = str(exc)
+            write_result(out, result)
+            print(f"execution {exc}", flush=True)
+            return 1
+        if kind == "halo_empty":
+            code = step(lambda: run_halo_empty(world, workload, spec["k"]))
+        elif kind == "unpinned":
+            code = step(lambda: run_unpinned(world, workload))
+        elif kind == "default_max_target_seqs":
+            code = step(lambda: run_default_heap(world, workload))
+        elif kind == "multivolume":
+            code = step(lambda: run_multivolume(world, workload))
+        elif kind == "grid":
+            # C0 naming needs the matching halo_empty finding in result["cells"].
+            prior, prior_reason = guard(lambda: run_halo_empty(world, workload, spec["k"]))
+            if prior_reason is not None:
+                if emit(world, prior, prior_reason):
+                    return exit_for(prior_reason)
+            result["cells"].append(prior)
+            write_result(out, result)
+            code = step(lambda: run_grid(world, result["cells"], workload, spec["k"], spec["g"]))
+            # Drop the prerequisite so this task reports one registered cell.
+            result["cells"] = [cell for cell in result["cells"] if cell.get("kind") == "grid"]
+            write_result(out, result)
+        else:
+            print(f"unknown kind {kind}", flush=True)
+            return 2
+    if code is not None:
+        return code
+    if len(result["cells"]) != 1:
+        result["outcome"] = "stopped"
+        result["stop_reason"] = "execution"
+        result["problem"] = f"array task reported {len(result['cells'])} cells"
+        write_result(out, result)
+        print(result["problem"], flush=True)
+        return 1
+    result["outcome"] = "completed"
+    result["stop_reason"] = None
+    write_result(out, result)
+    print(f"outcome=completed array_task={task} kind={kind}", flush=True)
+    return 0
+
+
 def self_check() -> None:
     cuts = load_natural(ROOT / "carc" / "shard" / "cuts.json", NSEQ)
     for k, bounds in NATURAL_BOUNDARIES.items():
@@ -1106,6 +1323,19 @@ def self_check() -> None:
     heap_expectation(mixed)
     if mixed.get("default_max_target_seqs_expectation_failed") is not False:
         raise AssertionError(mixed)
+    live = registered_cell_specs()
+    if len(REGISTERED_CELLS) != 26 or len(live) != 26:
+        raise AssertionError((len(REGISTERED_CELLS), len(live)))
+    for index, (frozen, row) in enumerate(zip(REGISTERED_CELLS, live)):
+        if frozen["index"] != index:
+            raise AssertionError(frozen)
+        if (
+            frozen["kind"] != row["kind"]
+            or frozen["workload"] != row["workload"]
+            or frozen["k"] != row["k"]
+            or frozen["g"] != row["g"]
+        ):
+            raise AssertionError((frozen, row))
     print("self-check ok", flush=True)
 
 
@@ -1113,8 +1343,18 @@ def main(argv: list[str]) -> int:
     if argv[1:] == ["--self-check"]:
         self_check()
         return 0
+    if len(argv) == 4 and argv[1] == "--array-task":
+        try:
+            task = int(argv[2])
+        except ValueError:
+            print("array task must be an integer", file=sys.stderr)
+            return 2
+        return run_array_task(Path(argv[3]).resolve(), task)
     if len(argv) != 2:
-        print("usage: driver.py OUT | driver.py --self-check", file=sys.stderr)
+        print(
+            "usage: driver.py OUT | driver.py --array-task INDEX OUT | driver.py --self-check",
+            file=sys.stderr,
+        )
         return 2
     return run(Path(argv[1]).resolve())
 

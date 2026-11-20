@@ -46,6 +46,10 @@ The blastp count is 2 (W1) + 5 edits x 2 = 12. A 13th is refused. A replicate di
 
 If none survive, the outcome is UNCONSTRUCTIBLE and nothing further is built. So it is if no W1 stock HSP holds the carrying seed. The untargeted file (10 deletions, 10 insertions, 10 modifications, `random.Random(20261127)`, prediction d_full = 0 only) is a separate path and stays unbuilt.
 
+## Reverse verification
+
+After a forward UNCONSTRUCTIBLE, `--verify-reverse` (env `HALO_S2B_QUERY_VERIFY_REVERSE=1`) rebuilds the same five Q1 files and swaps direction: each former Q1 is the baseline and stock W1 is the later file. An edit is kept only when some line appears for a query present in both files. The budget remains 12 `blastp`. Main cells stay gated on `EDITS_REMAIN`. Untargeted stays unbuilt in the verification job.
+
 ## Main cells (`--verified RESULT`)
 
 Run only on the first surviving content per kind from an EDITS_REMAIN verification result. Q1 is rebuilt and its sha256 must match the verification. Per kind there are two cells: full, and without N_Q1(Delta Q) (neighborhood queries keep Out(Q0, E)). A control with d = 0 is UNEXERCISED, not a pass.

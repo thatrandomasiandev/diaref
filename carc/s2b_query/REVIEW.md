@@ -89,3 +89,16 @@ The full-file comparison is still the search of `q0.faa` against the search of e
 The verification may be submitted. The main cells may not.
 
 s2b_query_blocking_total: 0
+
+## Reverse verification path
+
+Forward job 14395847: outcome UNCONSTRUCTIBLE, no edit changed the ATP6 pair line, blastp_count=12, untargeted_built=false.
+
+The driver now accepts `--verify-reverse`. Appearing lines are lines in Out(W1,E) absent from Out(Q1_tgt,E) whose query id is in both query files. Budget remains 12. Main cells still require EDITS_REMAIN. Untargeted is not built in verification.
+
+Self-check passed after the reverse path was added. This clearance is for reverse verification only. Registration of survivors or of the untargeted rule needs its own review.
+
+s2b_query_blocking_total: 3
+s2b_query_blocking_total: 1
+s2b_query_blocking_total: 0
+s2b_query_blocking_total: 0

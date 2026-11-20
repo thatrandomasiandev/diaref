@@ -55,3 +55,15 @@ Re-opened only the two predicates. The self-check passed. This review did not su
 Both predicates match the registered rule. This pilot's blocking count is 0. The multiprocessing pilot's count remains 0.
 
 blocking_total: 0
+
+## Array right-size
+
+Old job 14380067: 8 CPUs, 64G, 48h, monolithic, PENDING Priority.
+
+New path: `CELLS.md` and `REGISTERED_CELLS` list 26 cells matching sequential `run()` order (determinism×2, halo_empty×6, unpinned×2, default_heap×2, multivolume×2, grid×12). `blast_array.sbatch` requests `--array=0-25`, 2 CPUs, 4G, 1h. `--array-task INDEX` runs one cell. Predictions unchanged. Grid tasks compute halo_empty as C0 naming setup and report only the grid cell.
+
+`python3 -I carc/blast_shard/driver.py --self-check` includes the cell-set equality check and exited 0.
+
+`{array tasks} = {registered cells} = 26`.
+
+blast_array_blocking_total: 0

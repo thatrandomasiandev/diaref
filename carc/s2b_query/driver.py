@@ -5,8 +5,16 @@ Q0 is W1. Q1 is W1 with one edit next to the flipping query
 WP_000135625.1 (pair line against sp|A4WNY6|ATP6_CERS5).
 
 Verification (--verify) builds the edited Q1 files and checks, with at most
-12 blastp, which edits change the pair line. It does not run the main cells.
-The main cells (--verified RESULT) run only on edits that survived.
+12 blastp, which edits change the ATP6 pair line. It does not run the main cells.
+
+Reverse verification (--verify-reverse) swaps direction after a forward
+UNCONSTRUCTIBLE: each former Q1^tgt is Q0 and stock W1 is Q1. An edit is kept
+only when some line appears for a query present in both files:
+  exists (q,e): q in Q0 ∩ Q1, (q,e) not in Out(Q0,E), (q,e) in Out(Q1,E).
+Budget remains 12. Untargeted is not built in either verification job.
+
+The main cells (--verified RESULT) run only on edits that survived with
+outcome EDITS_REMAIN.
 
 Development equality is not O1. O1, O8 and the global-dependency part of O6
 stay open. Phase (c) of job 14387477 is not a sufficiency result. This file
@@ -15,6 +23,7 @@ records no timings.
 Usage:
   python3 -I carc/s2b_query/driver.py --self-check
   python3 -I carc/s2b_query/driver.py OUT DIAMOND --verify
+  python3 -I carc/s2b_query/driver.py OUT DIAMOND --verify-reverse
   python3 -I carc/s2b_query/driver.py OUT DIAMOND --verified OUT/result.json
 """
 from __future__ import annotations
@@ -564,6 +573,96 @@ def kept_edits(result: dict) -> list[dict]:
     return kept
 
 
+def appearing_pairs(baseline: bytes, later: bytes, shared_queries: set[str]) -> list[str]:
+    """Lines present in later and absent from baseline whose query is shared."""
+    from carc.shard import compare as shard_compare
+    base_lines = set(shard_compare.lines_of(baseline))
+    later_lines = set(shard_compare.lines_of(later))
+    found: list[str] = []
+    for line in sorted(later_lines - base_lines):
+        query, _subject = shard_compare.pair_of(line)
+        if query in shared_queries:
+            found.append(line)
+    return found
+
+
+def verify_reverse(inputs: VerifyInputs, engine, db: Path, db_letters: int) -> dict:
+    """Swap direction: each former Q1^tgt is Q0; stock W1 is Q1.
+
+    Keep an edit when a line appears for a query in both files. Budget ≤ 12.
+    """
+    q0, work = inputs.q0, inputs.work
+    ids = [r[0] for r in q0]
+    if ids.count(QUERY_ID) != 1:
+        raise Invalid(f"{QUERY_ID} is not exactly once in Q0")
+    i = ids.index(QUERY_ID)
+    if SUBJECT_ID not in inputs.subjects:
+        raise Invalid(f"{SUBJECT_ID} is not in E")
+    subject = inputs.subjects[SUBJECT_ID]
+    require_seed_geometry(len(q0[i][2]))
+
+    def search(path: Path, records: list[Record], tag: str) -> bytes:
+        letters = sum(len(r[2]) for r in records)
+        return replicated(
+            lambda out, t: engine.blastp(
+                db, path, out, dbsize=DBSIZE, db_letters=db_letters,
+                query_letters=letters, tag=f"{tag}-{t.rsplit('-', 1)[1]}",
+            ),
+            path, tag, work,
+        )
+
+    # Need a diagonal for building the same edit files as forward verification.
+    w1_path = work / "q0.faa"
+    put_text(w1_path, serialize(q0))
+    w1_body = search(w1_path, q0, "w1")
+    w1_lines = pair_lines(w1_body, QUERY_ID, SUBJECT_ID)
+    result: dict = {
+        "direction": "reverse",
+        "w1_pair_lines": list(w1_lines),
+        "edits": [],
+        "survivors": [],
+        "appearing_rule": "q in Q0∩Q1 and line in Out(W1,E)\\Out(Q1_tgt,E)",
+    }
+    hsp = carrying_hsp(w1_lines)
+    if hsp is None:
+        result["outcome"] = "UNCONSTRUCTIBLE"
+        result["reason"] = f"no stock HSP of the pair holds seed {SEED_INDEX}, so there is no diagonal"
+        return result
+    q_start, q_end, s_start, s_end = hsp
+    delta = s_end - q_end
+    result["hsp"] = {
+        "qstart": q_start, "qend": q_end, "sstart": s_start, "send": s_end,
+        "delta": delta, "delta_at_start": s_start - q_start,
+    }
+
+    w1_ids = {r[0] for r in q0}
+    for kind, content in EDITS:
+        q1 = apply_edit(q0, i, kind, content, subject, delta)
+        q1_text = serialize(q1)
+        full = work / f"q1_{kind}_{content}.faa"
+        put_text(full, q1_text)
+        # Reverse: baseline is the edited file; later is stock W1.
+        edit_body = search(full, q1, f"{kind}-{content}")
+        shared = w1_ids & {r[0] for r in q1}
+        appearing = appearing_pairs(edit_body, w1_body, shared)
+        changed = bool(appearing)
+        row = {
+            "kind": kind, "content": content,
+            "q1_file": full.name, "q1_sha256": sha256_text(q1_text),
+            "n_queries": len(q1), "changed": changed,
+            "appearing_n": len(appearing),
+            "appearing_sample": appearing[:5],
+            "pair_lines": list(pair_lines(edit_body, QUERY_ID, SUBJECT_ID)),
+        }
+        result["edits"].append(row)
+        if changed:
+            result["survivors"].append(f"{kind}:{content}")
+    result["outcome"] = "EDITS_REMAIN" if result["survivors"] else "UNCONSTRUCTIBLE"
+    if not result["survivors"]:
+        result["reason"] = "no reverse edit made a line appear for an unchanged query"
+    return result
+
+
 # ------------------------------------------------------------------ main cells
 def targets_by_query(body: bytes) -> dict[str, set[str]]:
     return s2b.targets_of(body, None)
@@ -746,21 +845,31 @@ def load_inputs(out: Path):
     return inputs, subjects, l_total
 
 
-def run(out: Path, binary: Path, verify_mode: bool, verified_path: Path | None) -> int:
+def run(
+    out: Path,
+    binary: Path,
+    verify_mode: bool,
+    verified_path: Path | None,
+    reverse: bool = False,
+) -> int:
     if out.exists():
         raise Invalid(f"output directory already exists: {out}")
     out.mkdir(parents=True)
     inputs, subjects, l_total = load_inputs(out)
-    payload = common_payload(verify_mode)
-    if verify_mode:
+    payload = common_payload(verify_mode or reverse)
+    if verify_mode or reverse:
         engine = Engine(binary, out, budget=SEARCH_BUDGET)
         efa = out / "e.faa"
         s2b.write_fasta(subjects, list(range(len(subjects))), efa)
         db = out / "e"
         engine.makedb(efa, db, "e")
-        payload.update(verify(inputs, engine, db, l_total))
+        if reverse:
+            payload.update(verify_reverse(inputs, engine, db, l_total))
+        else:
+            payload.update(verify(inputs, engine, db, l_total))
         payload["blastp_count"] = engine.blastp_count
         payload["search_budget"] = SEARCH_BUDGET
+        payload["untargeted_built"] = False
     else:
         assert verified_path is not None
         verified = json.loads(verified_path.read_text(encoding="utf-8"))
@@ -1088,17 +1197,21 @@ def main(argv: list[str]) -> int:
     verified_path = None
     args = list(argv)
     verify_mode = "--verify" in args
+    reverse = "--verify-reverse" in args
     if verify_mode:
         args.remove("--verify")
+    if reverse:
+        args.remove("--verify-reverse")
     if "--verified" in args:
         k = args.index("--verified")
         verified_path = Path(args[k + 1])
         del args[k:k + 2]
-    if len(args) != 2 or verify_mode == (verified_path is not None):
+    modes = sum(1 for flag in (verify_mode, reverse, verified_path is not None) if flag)
+    if len(args) != 2 or modes != 1:
         print(__doc__, file=sys.stderr)
         return 2
     try:
-        return run(Path(args[0]), Path(args[1]), verify_mode, verified_path)
+        return run(Path(args[0]), Path(args[1]), verify_mode, verified_path, reverse=reverse)
     except (Invalid, Execution, Stop) as error:
         print(f"s2b-query: {type(error).__name__}: {error}", file=sys.stderr)
         return 1
