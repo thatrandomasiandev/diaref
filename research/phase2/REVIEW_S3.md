@@ -2,30 +2,33 @@
 
 Reviewer: R5.
 
-Scope read: `research/phase2/S3_DESIGN.md` revision 2026-11-21, `carc/s3/PROTOCOL.md`, and every `carc/s3/*.sbatch`.
+Scope read: `carc/s3/PROTOCOL.md`, `research/phase2/S3_DESIGN.md`, and every `carc/s3/*.sbatch`.
 
-This review replaced only `research/phase2/REVIEW_S3.md`. It did not edit `S3_DESIGN.md`, `carc/s3`, `paper/`, or `halo/`. It did not submit a job and did not set `HALO_S3_SUBMIT`.
+This review replaced only `research/phase2/REVIEW_S3.md`. It did not edit `carc/s3/PROTOCOL.md`, `research/phase2/S3_DESIGN.md`, `carc/s3`, `paper/`, or `halo/`. It did not submit a job and did not set `HALO_S3_SUBMIT`.
 
 ## Blocking defects
 
-None found in the requested substance list.
+None found in this pass.
 
-The two previously reported defects are fixed:
+The three previously reported protocol defects are gone:
 
-1. **Q4's `E^(m)` numerator is now single-block stock.** The draft defines `R_m` with `CPUh(single-block stock theta_nr on E^(m))`, repeats that `--multiprocessing` is not the value baseline on `E^(m)`, and the protocol states the same.
-2. **The DIAMOND arithmetic is corrected.** The draft now computes `t_diamond(100000, 5.09e8)` as about `4650 s`, or about `1.29 h`, and about `2.6 CPU-hours` at 2 CPUs.
+1. `carc/s3/PROTOCOL.md` now says every DIAMOND S3 search uses \(\theta^{*}_{\mathrm{nr}}=\theta_{\mathrm{nr}}+\texttt{--algo 0}\), including stock, `--multiprocessing`, discovery, and replay. Q1, Q3, Q4, and Q7 use \(\theta^{*}_{\mathrm{nr}}\) where required, and every such log must contain `Algorithm: Double-indexed`.
+2. `carc/s3/PROTOCOL.md` now separates \(m_D\) and \(m_B\): arithmetic candidates are \(m_D=8\) and \(m_B=32\), both pending \(L^\star\) and Q0, with \(8\mid32\) and \(E^{(m_B)}\subseteq E^{(m_D)}\).
+3. `carc/s3/PROTOCOL.md` now splits Q7 into Q7a and Q7b: Q7a is random \(10^3\) edits on \(Q_{10^4}\), full rule only, prediction \(d=0\); Q7b is targeted edits with controls `without_N` and `without_mod`, prediction \(d\ge1\).
 
-## Checked substance
+## Required re-checks
 
-- **Each question is answerable by its cells.** Q1 and Q2 name the stock comparisons and scale moves; Q3 is an equal-CPU-hour cost comparison; Q4 names numerator, denominator, scales, and pass line; Q5 is refusal before search; Q6 is BLAST+ on `E^(m)`; Q7 names the query-churn construction and expected outcomes.
-- **Q4's `E^(m)` baseline is single-block stock.** `--multiprocessing` appears there only as the `A_mp` check against stock, not as the `E^(m)` value numerator.
-- **Full-UniRef50 exactness is explicitly conditional on `A_mp`.** The draft says failure of the `E^(m)` multiprocessing-vs-stock check removes the full-UniRef50 exactness claim, and that Swiss-Prot evidence alone does not establish `A_mp` on UniRef50.
-- **No unavailable stock run is required.** Runs that cannot fit in 8 h are moved to `E^(m)` or, for full UniRef50, use `--multiprocessing` only under the stated `A_mp` assumption. The draft says such stock runs are not split by query.
-- **No task exceeds 8 h.** The protocol caps `--time` at `08:00:00`; the design chooses `m` so the binding stock work fits within the 8 h wall cap.
-- **No query-split of stock is introduced.** Both the design and protocol say stock is never split by query.
-- **No invented UniRef sizing values were found.** UniRef `n`, `L`, `L*`, `m`, and `|Delta|` remain unknown; the 2026_04 release-note cluster count is explicitly not used as `n` or `L`, and arithmetic columns are labeled as calibration arithmetic rather than UniRef measurements.
-- **The `carc/s3` sbatch guard still passes.** `refusal_array.sbatch`, `incremental_value_array.sbatch`, and `exactness_cost_array.sbatch` each exit 2 before any search unless `HALO_S3_SUBMIT` is exactly `APPROVED`.
-- **W1 and `T_E` are calibration only.** The draft labels them as calibration workloads only, not S3 data or UniRef measurements.
+- No `2e9`-under-the-fence claim remains. `research/phase2/S3_DESIGN.md` says \(2\times10^9\) is not under the \(2^{28}\) automatic-algorithm fence and is about six times past it.
+- \(\theta^{*}_{\mathrm{nr}}\) is \(\theta_{\mathrm{nr}}+\texttt{--algo 0}\). The design and protocol say the driver appends `--algo 0`; `halo/contract.py` is not edited, and targeted git status did not show `halo/contract.py` modified.
+- \(m_D=8\) and \(m_B=32\) are arithmetic candidates pending \(L^\star\) and Q0, with \(8\mid32\). The arithmetic shown is \(L/8=1{,}590{,}923{,}310\) and \(L/32=397{,}730{,}827.5\).
+- Q6 is on \(E^{(m_B)}\). Q1-Q4 and Q7 are on \(E^{(m_D)}\).
+- Q7a is the full-rule \(d=0\) random-edit cell. Q7b is the targeted-control cell with \(d\ge1\).
+- Q4 waits on the second release and job `14432988`: if 2026_03 yields a usable FASTA, Q4 uses 2026_03 to 2026_04; otherwise it waits for 2026_04 to the next release.
+- \(C_{\mathrm{S3}}\) is not an integer yet. It waits on \(L^\star\), Q0, and measured components.
+- No task exceeds 8 h of wall time in the design, protocol, or current `carc/s3/*.sbatch` templates.
+- No stock run is split by query. Runs that cannot fit are moved by increasing \(m_D\) or \(m_B\), or use the stated conditional `--multiprocessing` path.
+- Every `carc/s3/*.sbatch` template exits 2 before any search unless `HALO_S3_SUBMIT` is exactly `APPROVED`; after approval the scaffold templates still contain no installed search command.
+- Q0 is not an S3 cell. It is a registered pilot / development calibration and not O1.
 
 s3_design_blocking_total: 0
 verdict: do not submit.
