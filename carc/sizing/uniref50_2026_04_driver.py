@@ -194,6 +194,88 @@ def prefix_records() -> int:
     return value
 
 
+def load_all_lengths() -> list[int]:
+    """Lengths of every 2026_04 record. Counts only; sequences are discarded."""
+    lengths: list[int] = []
+    for _ident, _header, seq in iter_fasta(CURRENT_FASTA):
+        lengths.append(len(seq))
+        if len(lengths) % 5_000_000 == 0:
+            print(f"lengths {len(lengths)}", file=sys.stderr, flush=True)
+    return lengths
+
+
+def window_cover(pref: list[int], i: int, n: int, before: int, after: int) -> tuple[int, int, int, int]:
+    """Neighbor cover using the same length+delimiter step as side_sum."""
+    import bisect
+    j = bisect.bisect_right(pref, pref[i] - before) - 1
+    if j < 0:
+        j = 0
+    bl = pref[i] - pref[j]
+    br = i - j
+    k = bisect.bisect_left(pref, pref[i + 1] + after)
+    if k > n:
+        k = n
+    al = pref[k] - pref[i + 1]
+    ar = k - (i + 1)
+    return br, ar, bl, al
+
+
+def task_full_census(out: Path) -> int:
+    """Gap census and halo-cost ratio on every 2026_04 record. No alignment."""
+    require_current()
+    lengths = load_all_lengths()
+    n = len(lengths)
+    pref = [0]
+    for length in lengths:
+        pref.append(pref[-1] + length + 1)
+    gap = {(16, 32): 0, (48, 36): 0}
+    totals = {
+        (16, 32): [0, 0],
+        (48, 36): [0, 0],
+    }
+    for i in range(n):
+        for radii in ((16, 32), (48, 36)):
+            br, ar, bl, al = window_cover(pref, i, n, radii[0], radii[1])
+            if bl < radii[0] or al < radii[1]:
+                gap[radii] += 1
+            totals[radii][0] += br + ar
+            totals[radii][1] += bl + al
+    rec_16, let_16 = totals[(16, 32)]
+    rec_48, let_48 = totals[(48, 36)]
+    write_lines(out / "B_gap_census.txt", [
+        *common_header("B_gap_census_full"),
+        "full_file_census: run",
+        "counts_are_prefix_only: false",
+        f"records_counted: {n}",
+        f"letters_counted: {sum(lengths)}",
+        "census_radii_1: before=16 after=32",
+        f"gap_records_16_32: {gap[(16, 32)]}",
+        "census_radii_2: before=48 after=36",
+        "rho_E: before=48 after=36",
+        f"gap_records_48_36: {gap[(48, 36)]}",
+        "alignment: none",
+    ])
+    write_lines(out / "C_halo_cost_ratio.txt", [
+        *common_header("C_halo_cost_ratio_full"),
+        "full_file_ratio: run",
+        f"records_counted: {n}",
+        "same_targets_for_both_halos: true",
+        f"halo_16_32_total_records: {rec_16}",
+        f"halo_48_36_total_records: {rec_48}",
+        f"halo_records_per_target_16_32: {rec_16 / n if n else 'undefined'}",
+        f"halo_records_per_target_48_36: {rec_48 / n if n else 'undefined'}",
+        f"halo_record_ratio_48_36_over_16_32: {rec_48 / rec_16 if rec_16 else 'undefined'}",
+        f"halo_16_32_total_letters: {let_16}",
+        f"halo_48_36_total_letters: {let_48}",
+        f"halo_letters_per_target_16_32: {let_16 / n if n else 'undefined'}",
+        f"halo_letters_per_target_48_36: {let_48 / n if n else 'undefined'}",
+        f"halo_letter_ratio_48_36_over_16_32: {let_48 / let_16 if let_16 else 'undefined'}",
+        "letter_unit: sequence letters plus one delimiter per walked neighbor, same as side_sum",
+        "alignment: none",
+    ])
+    return 0
+
+
 def task_gap(out: Path) -> int:
     require_current()
     limit = prefix_records()
@@ -427,8 +509,8 @@ def task_probe(out: Path, d_index: int) -> int:
         "b_rule: -b >= L'/1e9",
         "theta: theta_nr from halo.contract.THETA_NR with -b overwritten and all other flags kept",
         "dbsize_added: false",
-        "mem_request: 240G",
-        "mem_request_note: a request below 230400000000 bytes cannot observe L_star; 240G may queue",
+        f"mem_request: {os.environ.get('HALO_PROBE_MEM', '240G')}",
+        "mem_request_note: first rung is 64G; later rungs are 1.3 times the previous MaxRSS scaled by L'",
         "time_request: 08:00:00",
         "time_request_note: descriptive cap, not a speed claim, not O1, not S3",
         f"prefix_letters_written: {written}",
@@ -490,8 +572,34 @@ def task_probe(out: Path, d_index: int) -> int:
 
 
 def main(argv: list[str]) -> int:
+    if len(argv) == 2 and argv[1] == "full":
+        refuse_shared(ROOT)
+        refuse_shared(Path(__file__).resolve())
+        sizing = os.environ.get("HALO_SIZING", "")
+        if not sizing:
+            print("HALO_SIZING is unset", file=sys.stderr)
+            return 2
+        refuse_shared(sizing)
+        out = Path(argv[0])
+        out.mkdir(parents=True, exist_ok=True)
+        return task_full_census(out)
+    if len(argv) == 3 and argv[1] == "probe":
+        refuse_shared(ROOT)
+        refuse_shared(Path(__file__).resolve())
+        sizing = os.environ.get("HALO_SIZING", "")
+        if not sizing:
+            print("HALO_SIZING is unset", file=sys.stderr)
+            return 2
+        refuse_shared(sizing)
+        out = Path(argv[0])
+        out.mkdir(parents=True, exist_ok=True)
+        letters = int(argv[2])
+        if letters not in PREFIX_LETTERS:
+            print(f"probe letters not in the registered ladder: {letters}", file=sys.stderr)
+            return 2
+        return task_probe(out, PREFIX_LETTERS.index(letters))
     if len(argv) != 2:
-        print("usage: uniref50_2026_04_driver.py OUT TASK_INDEX", file=sys.stderr)
+        print("usage: uniref50_2026_04_driver.py OUT TASK_INDEX|full|probe LETTERS", file=sys.stderr)
         return 2
     refuse_shared(ROOT)
     refuse_shared(Path(__file__).resolve())
