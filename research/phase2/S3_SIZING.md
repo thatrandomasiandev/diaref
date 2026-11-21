@@ -68,6 +68,18 @@ completed; otherwise it is `unmeasured`. The memory request is `240G` because a
 request below `230400000000` bytes cannot observe that threshold. A `240G`
 request may queue.
 
+### Submitted 2026-11-20
+
+Runtime commit `d21b989f076d7a01e60c06b7eafe1089468bbea3`. Isolated clone `/scratch1/jjt_373/halo-carc/clones/sizing-d21b989f076d7a01e60c06b7eafe1089468bbea3`. Shared checkout left at `0543582`. The listing time cap was raised from 4 h to 8 h before submit. Count, census, and ratio tasks were given 16 GB and 2 CPUs so they do not wait on the 240 GB probe.
+
+| Job | What |
+|---|---|
+| `14432988` | Inner `uniref50.tar` listing only. No extract. |
+| `14432989` | Array 0–2: \(n\), \(L\), prefix census, prefix halo-cost ratio. 16 GB, 2 CPUs, 8 h. |
+| `14432990` | Array 3–7: single-block probes \(L'\in\{1,2,4,8,16\}\times10^9\). 240 GB, 8 CPUs, 8 h. |
+
+No \(n\), \(L\), census count, ratio, MaxRSS, or \(L^\star\) is filled in from these jobs yet.
+
 ### Unknown until jobs finish
 
 The following are pending until the array tasks run: \(n\), \(L\), the prefix
