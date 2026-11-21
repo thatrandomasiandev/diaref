@@ -391,15 +391,30 @@ def read_maxrss_kb(path: Path) -> int | None:
 
 
 def run_timed(argv: list[str], time_path: Path, log_path: Path) -> tuple[int, float, int | None]:
+    """Wall time and the child's VmHWM. Compute nodes have no /usr/bin/time."""
     start = time.monotonic()
+    peak_kb = 0
     with log_path.open("w") as log:
-        proc = subprocess.run(
-            ["/usr/bin/time", "-v", "-o", str(time_path), *argv],
-            stdout=subprocess.DEVNULL,
-            stderr=log,
-        )
+        proc = subprocess.Popen(argv, stdout=subprocess.DEVNULL, stderr=log)
+        while True:
+            status = Path(f"/proc/{proc.pid}/status")
+            try:
+                text = status.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                text = ""
+            for line in text.splitlines():
+                if line.startswith("VmHWM:"):
+                    peak_kb = max(peak_kb, int(line.split()[1]))
+                    break
+            if proc.poll() is not None:
+                break
+            time.sleep(0.2)
     wall_s = time.monotonic() - start
-    return proc.returncode, wall_s, read_maxrss_kb(time_path)
+    time_path.write_text(
+        f"Maximum resident set size (kbytes): {peak_kb}\n",
+        encoding="utf-8",
+    )
+    return proc.returncode, wall_s, peak_kb or None
 
 
 def queue_wait_lines() -> list[str]:
