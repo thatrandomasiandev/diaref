@@ -117,9 +117,11 @@ The comparator extra is `delta.extra` in that result: the multiset excess of the
 
 `extra_naive` equals the comparator extra on every cell, including TE targeted `k = 2, 4, 8` (`6, 16, 37`) and W1 targeted `k = 2, 4, 8` (`22, 55, 116`).
 
+The naive-merge identity check is closed because `extra_naive` already equals the comparator extra, including TE targeted 6, 16, 37.
+
 The reorder-only cells are the five with `d = 0`: W1 natural `k = 2` (`ν = 48`) and `k = 4` (`ν = 49`); TE natural `k = 2, 4, 8` (`ν = 13` each). Rebuilding the naive merge — printed e-value ascending, printed bit score descending, shard index, line index — moves that many queries. Along the stock, adjacent printed e-values are non-decreasing as floats. Every adjacent inversion between the naive order and the stock has the same printed e-value text.
 
-`κ = (filter_evalue, -filter_score, block_id)` is `comp_evalue` then `comp_score` (`target.h:124–129`). The m8 does not contain the unrounded `filter_evalue` or the raw `filter_score`. That is why a printed-text sort does not reproduce the stock order. On `WP_000007283.1` in the W1 stock, `SODM_CALJA` is printed `1.06e-45` and bit score 152, and `SODM_MOUSE` is printed `1.06e-45` and bit score 153, with `CALJA` first. The printed bit score places `MOUSE` first. Other adjacent inversions share both printed fields, so those two columns do not separate the rows `κ` still orders.
+`κ = (filter_evalue, -filter_score, target_block_id)` is the order of the returned matches: `cmp_evalue` then `cmp_score` (`src/align/extend.h:70–75`), applied by `culling` at `src/align/extend.cpp:351`. An earlier sort of the `Target` vector uses the field `block_id` (`src/align/target.h:124–129`, called at `extend.cpp:341`). That vector is not the printed order. The m8 does not contain the unrounded `filter_evalue` or the raw `filter_score`. That is why a printed-text sort does not reproduce the stock order. On `WP_000007283.1` in the W1 stock, `SODM_CALJA` is printed `1.06e-45` and bit score 152, and `SODM_MOUSE` is printed `1.06e-45` and bit score 153, with `CALJA` first. The printed bit score places `MOUSE` first. Other adjacent inversions share both printed fields, so those two columns do not separate the rows `κ` still orders.
 
 ## (d) `MIN_SEQ_LENGTH`
 

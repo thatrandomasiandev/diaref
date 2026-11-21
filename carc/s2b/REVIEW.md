@@ -68,3 +68,21 @@ The insertion creates the directory named by the existing `--tmpdir` value. It d
 No command, prediction, or retry changed.
 
 s2b_fix_blocking_total: 0
+
+## Result of job 14385224
+
+Read `/scratch1/jjt_373/halo-carc/exploratory/s2b-14385224/result.json` on discovery. The registration commit is `8227cdde770f5afbc26aa0ea1dca0c9589bd04a1`. The runtime commit is `c26ea7e69c962464753053c97f717f261db7b7d5`. `dbb62860a593200d93622188ed9c3583ff998537` still has parent `8227cdde` and was not amended. The JSON field `source_commit` is `6dc57174369ba131d35a21db9735a48ac01e6610`.
+
+The registration runs TE, then W1, and inside each workload the main cell, then `C_no_deletion`, then `C_no_modified`. That is 6 cells. The JSON reports 6 cells: TE `main`, `no_deletion`, `no_modified`, then the same three for W1. The two integers are equal.
+
+`outcome` is `finding`. Both main cells have `ordered_equal` true, `d` 0, and `tau` 0. `missing`, `extra`, and `value_changed` are 0 on both. A main-cell byte difference is KILL_S2b. That difference did not happen.
+
+`predictions` is `C_no_deletion: no` and `C_no_modified: yes`, the two lines in `PREDICTION.md`. On both workloads, `no_deletion` has `d` 0, `predicted_d_gt_0` false, and `prediction_holds` true. On both workloads, `no_modified` has `d` 0, `predicted_d_gt_0` true, and `prediction_holds` false. The failed `C_no_modified` sign is the finding. It is not a blocking defect in this audit.
+
+`counts` is `delta_minus` 3372, `delta_plus` 4493, `modified` 263, `n_e0` 574627, `n_e1` 575748, and `L_e1` 209017843. `sum_q_abs_U` is 31377 on TE and 107092 on W1, on the workload and on each of its cells. `development_exact_is_o1` is false and `o1` is `open`. This ordered equality is not O1. This audit is not a speed result.
+
+s2b_result_cells_reported: 6
+s2b_result_cells_registered: 6
+s2b_result_blocking_total: 0
+
+The deletion-context control in job 14385224 is mode `no_deletion`, which omits \(N_{E_1}(\Delta^-)\): on TE, `d` is 0 and `prediction_holds` is true, and on W1, `d` is 0 and `prediction_holds` is true.

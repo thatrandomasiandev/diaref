@@ -39,3 +39,17 @@ The chunk gate counts nonempty lines inside each six-digit `align_todo` file (`3
 None.
 
 blocking_total: 0
+
+## Result of job 14384991
+
+Read `/scratch1/jjt_373/halo-carc/exploratory/mp-chunked-14384991/result.json` on discovery. `outcome` is `measured`. `closes_o1` is false. This equality is not O1. This audit is not a speed result.
+
+`PROTOCOL.md` registers the cells as `theta_nr` then `theta_def`, inside each command `W1` then `TE`, and inside each workload `P` of 2, then 4, then 8. That is 12 cells. `PREDICTION.md` registers the three distances for those cells and does not add a cell. The JSON `cells` array has 12 objects, and `cell_count` is 12. The integers are equal.
+
+Every run stored one `reference_chunk_lines` row, query chunk 0. The line count is `c(b)` on both runs of every cell: 3 at `b = 0.1`, 5 at `b = 0.05`, and 9 at `b = 0.025`. `observed_reference_chunks` equals `c_b` on each of those runs, and `workers_started` is true. No line count differs from `c(b)`.
+
+Under `theta_nr`, all six cells have `d` 0 against single, `d` 0 against multi, and `d` 0 from run 1 to run 2. `prediction_holds` is true. Under `theta_def`, `d` against multi is 0 on all six cells, and the run-to-run `d` is 0 and is not predicted. `d` against single is 0 for W1 at `P = 2`, 12 for W1 at `P = 4` and `P = 8`, and 2 for TE at each `P`. The 0 agrees with `may be >0`. The positive values agree with the same sentence. `prediction_holds` is true on each of those cells. `finding_count` is 0.
+
+mp_chunked_cells_reported: 12
+mp_chunked_cells_registered: 12
+mp_chunked_result_blocking_total: 0
