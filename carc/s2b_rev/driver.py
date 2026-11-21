@@ -16,6 +16,7 @@ import random
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -145,6 +146,27 @@ def create_tmpdir(path: Path) -> None:
         raise s2b.Execution(f"tmpdir is not a directory: {path}")
 
 
+def create_parent(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.parent.is_dir():
+        raise s2b.Execution(f"parent is not a directory: {path.parent}")
+
+
+def create_work_root(out: Path) -> None:
+    work = out / "work"
+    work.mkdir(parents=True, exist_ok=True)
+    if not work.is_dir():
+        raise s2b.Execution(f"work root is not a directory: {work}")
+
+
+def create_writer_roots(out: Path) -> None:
+    create_parent(out / "db" / "probe")
+    create_parent(out / "m8" / "probe.m8")
+    create_parent(out / "logs" / "probe.log")
+    create_tmpdir(out / "tmp" / "probe")
+    create_work_root(out)
+
+
 def run_diamond(binary: Path, argv: list[str], log: Path) -> None:
     create_tmpdir(Path(argv[argv.index("--tmpdir") + 1]))
     log.parent.mkdir(parents=True, exist_ok=True)
@@ -261,6 +283,7 @@ class Engine:
         log = self.out / "logs" / f"blastp-{tag}.log"
         # s2b.THETA_NR is options only; blast_argv prepends the blastp command.
         argv = s2b.blast_argv(db, query, out, tmp, dbsize=dbsize)
+        create_parent(out)
         run_diamond(self.binary, argv, log)
         return out.read_bytes()
 
@@ -277,6 +300,25 @@ def write_faa(path: Path, records: list[Record]) -> None:
     s2b.write_fasta(records, list(range(len(records))), path)
 
 
+def search(
+    binary: Path,
+    database: Path,
+    query: Path,
+    out: Path,
+    tmp: Path,
+    *,
+    dbsize: int | None,
+    db_letters: int,
+    query_letters: int,
+    tag: str,
+) -> tuple[bytes, float]:
+    create_parent(out)
+    return flip.search(
+        binary, database, query, out, tmp,
+        dbsize=dbsize, db_letters=db_letters, query_letters=query_letters, tag=tag,
+    )
+
+
 def verify(out: Path, binary: Path) -> int:
     refuse_shared(ROOT)
     require_prediction(Path(__file__).resolve().parent / "PREDICTION.md")
@@ -284,6 +326,7 @@ def verify(out: Path, binary: Path) -> int:
     stock = load_stock()
     releases = release_pairs(stock)
     out.mkdir(parents=True, exist_ok=True)
+    create_work_root(out)
     engine = Engine(binary, out, VERIFY_BLASTP_CAP)
     # TE query file for VHUA.
     te_path = Path(s2b.WORKLOADS[0][1])
@@ -391,7 +434,7 @@ def one_cell_rev(
     if changed:
         full_query = directory / "deltaq.faa"
         s2b.write_fasta(queries, sorted(changed), full_query)
-        body, _wall = flip.search(
+        body, _wall = search(
             binary, e1_db, full_query, directory / "deltaq.m8", directory / "deltaq_tmp",
             dbsize=l1, db_letters=s2b.letter_total(e1),
             query_letters=s2b.letter_total(queries, sorted(changed)),
@@ -414,7 +457,7 @@ def one_cell_rev(
         )
         query_fa = directory / "disc_q.faa"
         s2b.write_fasta(queries, rest, query_fa)
-        body, _wall = flip.search(
+        body, _wall = search(
             binary, disc_db, query_fa, directory / "disc.m8", directory / "disc_tmp",
             dbsize=l1, db_letters=disc_letters,
             query_letters=s2b.letter_total(queries, rest),
@@ -455,7 +498,7 @@ def one_cell_rev(
         flip.ensure_database(
             binary, rfa, rdb, group_dir / "makedb_tmp", group_dir / "makedb.log", db_cache,
         )
-        body, _wall = flip.search(
+        body, _wall = search(
             binary, rdb, qfa, group_dir / "out.m8", group_dir / "tmp",
             dbsize=l1, db_letters=ref_letters,
             query_letters=s2b.letter_total(queries, query_idx),
@@ -493,6 +536,7 @@ def run_measurement(out: Path, binary: Path, verified: Path) -> int:
     stock = load_stock()
     releases = [r for r in release_pairs(stock) if r["name"] in survivors]
     out.mkdir(parents=True, exist_ok=True)
+    create_work_root(out)
     workloads = []
     for name, path, md5 in s2b.WORKLOADS:
         records = fast_update.read_fasta_fast(path)
@@ -553,14 +597,14 @@ def run_measurement(out: Path, binary: Path, verified: Path) -> int:
         control_values: list[int] = []
         for wname, wpath, queries in workloads:
             q_letters = s2b.letter_total(queries)
-            stock_old, _ = flip.search(
+            stock_old, _ = search(
                 binary, e0_db, wpath, out / name / wname / "stock_e0.m8",
                 out / name / wname / "stock_e0_tmp",
                 dbsize=None, db_letters=s2b.letter_total(e0), query_letters=q_letters,
                 tag=f"{name} {wname} stock E0",
             )
             if wname not in stock_new_cache:
-                body, _ = flip.search(
+                body, _ = search(
                     binary, e1_db, wpath, out / "stock" / wname / "e1.m8",
                     out / "stock" / wname / "e1_tmp",
                     dbsize=None, db_letters=l1, query_letters=q_letters,
@@ -642,6 +686,14 @@ def self_check() -> None:
     assert set(part.delta_plus) <= main
     no_del = discovery_set(part, "no_deletion", radii)
     assert set(part.delta_plus) <= no_del
+    with tempfile.TemporaryDirectory() as tmp_name:
+        out = Path(tmp_name)
+        create_writer_roots(out)
+        assert (out / "db").is_dir()
+        assert (out / "m8").is_dir()
+        assert (out / "logs").is_dir()
+        assert (out / "tmp" / "probe").is_dir()
+        assert (out / "work").is_dir()
     source = Path(__file__).read_text(encoding="utf-8")
     assert "s2b." + "BEFORE" not in source and "s2b." + "AFTER" not in source
     print("s2b-rev: self-check passed")
