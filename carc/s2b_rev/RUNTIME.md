@@ -14,3 +14,15 @@
 | Shared checkout | `054358295926d25abcc8b1da680a65a32298d805` |
 
 Verification only. Main cells are not registered. Development data. Not O1.
+
+## Path-parent resubmit
+
+| Item | Value |
+|---|---|
+| Runtime commit | `441df3db040cce35a70fe05aed7e32988af5d866` |
+| Review | `s2b_rev_path_blocking_total: 0` |
+| Mode | `--verify` (`HALO_S2B_REV_VERIFY=1`) |
+| Job | `14432706` |
+| Isolated clone | `/scratch1/jjt_373/halo-carc/clones/s2b-rev-441df3db040cce35a70fe05aed7e32988af5d866` |
+| Shared checkout | left at `0543582` |
+| Main cells | not submitted |
