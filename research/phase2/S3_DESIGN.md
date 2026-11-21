@@ -71,24 +71,35 @@ Sharded \(\theta_{\mathrm{nr}}\) against DIAMOND `--multiprocessing` at equal CP
 
 ## Q4. Incremental value
 
+Value on a scale iff that scale's ratio is at least 1.5. The denominator is the same on both scales: discovery, halo, replay, and bookkeeping.
+
 \[
-R=\frac{\mathrm{CPUh}\bigl(\text{full rerun: }\texttt{--multiprocessing}\ \theta_{\mathrm{nr}}\bigr)}{\mathrm{CPUh}\bigl(\text{discovery}+\text{halo}+\text{replay}+\text{bookkeeping}\bigr)},\qquad \textbf{value}\iff R\ge 1.5 .
+R_{m}=\frac{\mathrm{CPUh}\bigl(\text{single-block stock }\theta_{\mathrm{nr}}\text{ on }E^{(m)}\bigr)}{\mathrm{CPUh}\bigl(\text{discovery}+\text{halo}+\text{replay}+\text{bookkeeping}\bigr)},
+\]
+\[
+R_{\mathrm{full}}=\frac{\mathrm{CPUh}\bigl(\texttt{--multiprocessing}\ \theta_{\mathrm{nr}}\text{ on full UniRef50}\bigr)}{\mathrm{CPUh}\bigl(\text{discovery}+\text{halo}+\text{replay}+\text{bookkeeping}\bigr)}.
 \]
 
-Two scales:
+On \(E^{(m)}\) the numerator is the single-block stock. That run fits in the 8 h cap by the choice of \(m\), and it is the exact full rerun. `--multiprocessing` is not the value baseline there. It is only the \(A_{\mathrm{mp}}\) check against that stock.
 
 | Scale | Numerator | Ground truth | Exactness claim |
 |---|---|---|---|
-| \(E^{(m)}\) | `--multiprocessing` \(\theta_{\mathrm{nr}}\) | true single-block stock | unconditional on that subset if both are run |
+| \(E^{(m)}\) | single-block stock \(\theta_{\mathrm{nr}}\) | that same stock | the value cell and the exactness cell are the same run |
 | full UniRef50 | `--multiprocessing` \(\theta_{\mathrm{nr}}\) | none, if single-block stock does not fit in 8 h | conditional on \(A_{\mathrm{mp}}\) |
 
 **\(A_{\mathrm{mp}}\):** `--multiprocessing` under \(\theta_{\mathrm{nr}}\) equals single-block stock. Evidence already in hand is job 14384991: six Swiss-Prot \(\theta_{\mathrm{nr}}\) cells, \(d=0\) against single and against multi (`carc/mp_chunked/REVIEW.md`). The new check is the same comparison on \(E^{(m)}\). Prediction of that check: \(d=0\). If it fails, full-UniRef50 exactness is not claimed. The Swiss-Prot result does not by itself establish \(A_{\mathrm{mp}}\) on UniRef50.
 
 Context, not the numerator: CPU-hours of a full rerun under \(\theta_{\mathrm{def}}\), the command users run. PATH_FORWARD records that under \(\theta_{\mathrm{def}}\), `--multiprocessing` matches multi-block and can differ from single-block. That context is not used as \(R\).
 
-Failing \(R\ge 1.5\) on the scale that was actually run triggers F3: "Keep the paper and change its claim: exactness and reproducibility at scale with measured cost, not speed."
+Failing \(R_m\ge 1.5\), or \(R_{\mathrm{full}}\ge 1.5\) if that scale is run, triggers F3: "Keep the paper and change its claim: exactness and reproducibility at scale with measured cost, not speed."
 
-Arithmetic at the BLAST 8 h letter cap \(L=5.09\times10^8\), \(Q\) of \(10^5\) queries, DIAMOND search only, 2 CPUs: \(t_{\mathrm{diamond}}\approx 46.5\,\mathrm{s}\), so about 0.026 CPU-hours for one search. makedb, discovery, halo, replay, and bookkeeping are not in that figure. Their UniRef CPU-hours are unknown until the \(10^9\) probe returns. The value ratio is therefore not numeric yet.
+Arithmetic at the BLAST 8 h letter cap \(L=5.09\times10^8\), \(Q\) of \(10^5\) queries, DIAMOND search only:
+
+\[
+t_{\mathrm{diamond}}=19.1\,\mathrm{s}\times 100\times\frac{5.09\times10^8}{209017843}\approx 4650\,\mathrm{s}\approx 1.29\,\mathrm{h}.
+\]
+
+At 2 CPUs that is about 2.6 CPU-hours for the search. makedb, discovery, halo, replay, and bookkeeping are not in that figure. Their UniRef CPU-hours are unknown until the \(10^9\) probe returns. Neither \(R_m\) nor \(R_{\mathrm{full}}\) is numeric yet.
 
 ## Q5. Refusal
 
@@ -118,8 +129,8 @@ No task exceeds 8 h of wall time. A stock run that cannot is moved, as specified
 |---|---|---|---|
 | \(n\), \(L\), \(L^\star\), \(m\), \(\|\Delta\|\) | unknown (jobs 14432988, 14432989_0, and the resized probe and census) | — | unchosen |
 | One BLAST+ \(Q_{10^3}\) stock on \(E^{(m)}\) at \(L=5.09\times10^8\) | none | \(t_{\mathrm{blast}}=8\,\mathrm{h}\) by the ceiling; CPUh \(=16\) at 2 CPUs | fits in one task only at or below this \(L\) |
-| One DIAMOND search of \(Q\) on that same \(L\) | none | \(\approx 46.5\,\mathrm{s}\) search, \(\approx 0.026\) CPU-hours at 2 CPUs | makedb unknown |
-| Q4 ratio | none | not numeric | \(R\ge 1.5\) is the pass line, not a result |
+| One DIAMOND search of \(Q\) on that same \(L\) | none | \(19.1\,\mathrm{s}\times 100\times(5.09\times10^8/209017843)\approx 4650\,\mathrm{s}\); about 2.6 CPU-hours at 2 CPUs | makedb unknown |
+| Q4 ratio | none | not numeric | \(R_m\ge 1.5\) and, if run, \(R_{\mathrm{full}}\ge 1.5\) are pass lines, not results |
 | Q5 | none | \(\le 3\) CPU-hours, no search | refusal |
 | Total \(C_{\mathrm{S3}}\) | none | \(C_{Q1}+\cdots+C_{Q7}\), each a sum of allocated CPUs times wall, each wall \(\le 8\,\mathrm{h}\) | the largest single task is the BLAST+ \(Q_{10^3}\) stock on \(E^{(m)}\), sized to 8 h by \(m\) |
 

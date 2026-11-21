@@ -1,21 +1,31 @@
-# R5 independent S3 review
+# R5 review of revised unregistered S3 design
 
-Reviewer: R5
-Scope: `research/phase2/S3_DESIGN.md`, `carc/s3/PROTOCOL.md`, every `carc/s3/*.sbatch`, the F3 sentence in `research/PATH_FORWARD.md`, and `HANDOFF_P2.md` only for the rule that S3 is not started.
+Reviewer: R5.
 
-## Blocking checks
+Scope read: `research/phase2/S3_DESIGN.md` revision 2026-11-21, `carc/s3/PROTOCOL.md`, and every `carc/s3/*.sbatch`.
 
-1. **Sbatch approval guard:** PASS. All three sbatch files check `[[ "${HALO_S3_SUBMIT:-}" != "APPROVED" ]]` immediately after `set -euo pipefail` and exit 2 before any installed search. With `HALO_S3_SUBMIT` unset, empty, or any value other than exactly `APPROVED`, the templates refuse before search. Even with approval, the current templates only print scaffold messages and exit 3.
-2. **No development W1 or TE as S3 data:** PASS. The design restricts S3 evidence to the fresh workload lists `Q`, `Q_1e4`, and `Q_1e3`, and explicitly says W1 and `T_E` may inform mechanics only, not S3 evidence.
-3. **No invented sizing or release-pair values:** PASS. The draft keeps `n`, `L`, `L*`, `|Delta|`, `|Delta^+_rec|`, and the halo-cost ratio unknown until sizing. The UniRef50 2026_04 release-note cluster count is explicitly not treated as `n` or `L`; 2026_03 remains unresolved.
-4. **No speed result claimed:** PASS. Q3 says no speedup prediction, and Q4 is framed as a conditional prediction on `|Delta|`, candidate-set size, and equal CPU-hours, not as an observed result.
-5. **Q4 failure trigger matches F3:** PASS. The design quotes the F3 action from `research/PATH_FORWARD.md`: "Keep the paper and change its claim: exactness and reproducibility at scale with measured cost, not speed."
-6. **Not already registered:** PASS. Both the design and protocol state that S3 is a draft/unsubmitted/unregistered scaffold and must not be submitted until approval and R5 blocking 0. `HANDOFF_P2.md` also says S3 was not started.
+This review replaced only `research/phase2/REVIEW_S3.md`. It did not edit `S3_DESIGN.md`, `carc/s3`, `paper/`, or `halo/`. It did not submit a job and did not set `HALO_S3_SUBMIT`.
 
-## Non-blocking observations
+## Blocking defects
 
-- CPU-hour totals remain symbolic because sizing has not landed. This is acceptable under the requested review standard.
-- UniRef50 2026_03 is not extracted. This is acceptable as a blocker to running release-pair cells, not a blocker to leaving the draft unsubmitted.
+None found in the requested substance list.
+
+The two previously reported defects are fixed:
+
+1. **Q4's `E^(m)` numerator is now single-block stock.** The draft defines `R_m` with `CPUh(single-block stock theta_nr on E^(m))`, repeats that `--multiprocessing` is not the value baseline on `E^(m)`, and the protocol states the same.
+2. **The DIAMOND arithmetic is corrected.** The draft now computes `t_diamond(100000, 5.09e8)` as about `4650 s`, or about `1.29 h`, and about `2.6 CPU-hours` at 2 CPUs.
+
+## Checked substance
+
+- **Each question is answerable by its cells.** Q1 and Q2 name the stock comparisons and scale moves; Q3 is an equal-CPU-hour cost comparison; Q4 names numerator, denominator, scales, and pass line; Q5 is refusal before search; Q6 is BLAST+ on `E^(m)`; Q7 names the query-churn construction and expected outcomes.
+- **Q4's `E^(m)` baseline is single-block stock.** `--multiprocessing` appears there only as the `A_mp` check against stock, not as the `E^(m)` value numerator.
+- **Full-UniRef50 exactness is explicitly conditional on `A_mp`.** The draft says failure of the `E^(m)` multiprocessing-vs-stock check removes the full-UniRef50 exactness claim, and that Swiss-Prot evidence alone does not establish `A_mp` on UniRef50.
+- **No unavailable stock run is required.** Runs that cannot fit in 8 h are moved to `E^(m)` or, for full UniRef50, use `--multiprocessing` only under the stated `A_mp` assumption. The draft says such stock runs are not split by query.
+- **No task exceeds 8 h.** The protocol caps `--time` at `08:00:00`; the design chooses `m` so the binding stock work fits within the 8 h wall cap.
+- **No query-split of stock is introduced.** Both the design and protocol say stock is never split by query.
+- **No invented UniRef sizing values were found.** UniRef `n`, `L`, `L*`, `m`, and `|Delta|` remain unknown; the 2026_04 release-note cluster count is explicitly not used as `n` or `L`, and arithmetic columns are labeled as calibration arithmetic rather than UniRef measurements.
+- **The `carc/s3` sbatch guard still passes.** `refusal_array.sbatch`, `incremental_value_array.sbatch`, and `exactness_cost_array.sbatch` each exit 2 before any search unless `HALO_S3_SUBMIT` is exactly `APPROVED`.
+- **W1 and `T_E` are calibration only.** The draft labels them as calibration workloads only, not S3 data or UniRef measurements.
 
 s3_design_blocking_total: 0
-Verdict: do not submit.
+verdict: do not submit.
