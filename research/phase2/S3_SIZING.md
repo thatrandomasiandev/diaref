@@ -78,6 +78,8 @@ Runtime commit `d21b989f076d7a01e60c06b7eafe1089468bbea3`. Isolated clone `/scra
 | `14432989` | Array 0–2: \(n\), \(L\), prefix census, prefix halo-cost ratio. 16 GB, 2 CPUs, 8 h. |
 | `14432990` | Array 3–7: single-block probes. **Cancelled before start** on 2026-11-21. Replaced by one rung at a time, beginning at \(10^9\) letters and 64 GB. |
 | `14432989_1`, `14432989_2` | Prefix census and ratio. **Cancelled before start.** The full-file count replaces them. |
+| `14433098` | First probe only: \(L'=10^9\), 64 GB, 2 CPUs, 8 h. Later rungs are not submitted. |
+| `14433099` | Full-file gap census and halo-cost ratio. Counts only. 16 GB, 2 CPUs, 8 h. |
 
 No \(n\), \(L\), census count, ratio, MaxRSS, or \(L^\star\) is filled in from these jobs yet.
 
