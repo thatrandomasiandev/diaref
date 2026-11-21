@@ -1,8 +1,8 @@
 # S3 design draft, unregistered
 
-Revision 2026-11-21. This file supersedes the question list in commit `3401bc7` where they differ. It is not registered and must not be submitted until the user approves it and the second R5 review reports blocking 0. It does not start S3. O1, the global-dependency part of O6, O8, and O9 stay open. Development EXACT is not O1.
+Revision 2026-11-21, amended the same night for the fence, the two moduli, and Q0. This file supersedes the question list in commit `3401bc7` and the single-modulus text in `fedfc3c` where they differ. It is not registered and must not be submitted until the user approves it and R5 reports blocking 0 on this amendment. It does not start S3. O1, the global-dependency part of O6, O8, and O9 stay open. Development EXACT is not O1.
 
-Sizing is still running. UniRef \(n\), \(L\), \(L^\star\), and \(|\Delta|\) are unknown. Every CPU-hour below that uses those symbols, or a Swiss-Prot calibration labeled **arithmetic**. Nothing in the arithmetic column is a UniRef measurement.
+Job `14432989_0` measured UniRef50 2026_04: \(n=41243524\), \(L=12727386480\). \(L^\star\) is unknown (probe `14433098` has not finished). \(m_D\) and \(m_B\) below are arithmetic from that \(L\) and are confirmed only after \(L^\star\) and Q0. Every other CPU-hour is labeled arithmetic. Nothing in the arithmetic column is a UniRef timing.
 
 ## Fresh inputs
 
@@ -10,7 +10,23 @@ S3 uses only the lists from commit `f64577f`: \(Q\) (100000), \(Q_{10^4}\) (1000
 
 UniRef50 2026_04 is the staged file, md5 `0dd988dc772143255691f30c0fb9e396`. The release-note cluster count 41,243,524 is not \(n\) and not \(L\). 2026_03 is not extracted (job 14396152).
 
-## Hash sample \(E^{(m)}\)
+## Two samples, and the fence
+
+`halo/contract.py` keeps two different limits, and this draft previously collapsed them.
+
+\[
+\texttt{BLOCK\_LETTERS}=2\times10^9,\qquad \texttt{QUERY\_INDEXED\_MIN\_DB}=256\times2^{20}=2^{28}=268{,}435{,}456.
+\]
+
+`BLOCK_LETTERS` is the `-b 2.0` single-block budget (`contract.py:20`). `QUERY_INDEXED_MIN_DB` is the automatic-algorithm fence (`contract.py:21`, `double_indexed.cpp:65`). `check_preconditions` refuses any database at or above \(2^{28}\) letters (`contract.py:77`). \(2\times10^9\) letters is not under that fence. It is about six times past it. An \(E^{(m)}\) with \(L\ge 2^{28}\) is outside the maintained contract: stock and replay can choose different automatic algorithms. This draft does not edit `halo/contract.py`.
+
+Every S3 DIAMOND command, stock, `--multiprocessing`, discovery, and replay, uses
+
+\[
+\theta^{*}_{\mathrm{nr}}=\theta_{\mathrm{nr}}+\texttt{--algo 0}.
+\]
+
+`Algo::DOUBLE_INDEXED` is 0 (`config.h:402`). Every log must contain `Algorithm: Double-indexed`. Q0 qualifies this configuration on Swiss-Prot before any S3 DIAMOND search. S3 drivers build the argv themselves.
 
 For a modulus \(m\) and the SHA-256 of the accession, in stream order,
 
@@ -18,27 +34,34 @@ For a modulus \(m\) and the SHA-256 of the accession, in stream order,
 E^{(m)}=\bigl[\,e\in E:\ \mathrm{SHA256}(\mathrm{acc}(e))\bmod m=0\,\bigr],\qquad L\bigl(E^{(m)}\bigr)\approx L/m .
 \]
 
-The same \(m\) is applied to 2026_03 and 2026_04. Churn on \(E^{(m)}\) is the real release churn restricted to that fixed subset. The check is \(|\Delta|/n\) on \(E^{(m)}\) against the full-release rate. Both rates are unmeasured until 2026_03 exists. A mismatch is reported; it does not by itself kill exactness.
-
-\(m\) is the smallest integer such that
+DIAMOND and BLAST+ use different moduli, with \(m_D\mid m_B\), so the BLAST+ sample is a subset of the DIAMOND sample:
 
 \[
-L/m \le \min\bigl(L^\star,\ 2\times10^9,\ L_{8\mathrm{h}}\bigr).
+E^{(m_B)}\subseteq E^{(m_D)},\qquad L/m_D\le\min(L^\star,\,2\times10^9,\,L^{D}_{8\mathrm{h}}),\qquad L/m_B\le L^{B}_{8\mathrm{h}}.
 \]
 
-\(2\times10^9\) letters is one block under the 256 MiB fence Halo already enforces (the automatic algorithm follows the actual database size). \(L_{8\mathrm{h}}\) is the largest letter count whose calibrated stock wall is at most 8 h. It is arithmetic, from the heaviest completed BLAST+ \(T_E\) cell:
+The same pair \((m_D, m_B)\) is applied to 2026_03 and to 2026_04. Churn on each sample is the real release churn on that fixed subset. The check is \(|\Delta|/n\) on the sample against the full-release rate. Both rates wait on a 2026_03 FASTA. A mismatch is reported and does not by itself kill exactness.
+
+With the measured \(L=12727386480\), the arithmetic candidates are \(m_D=8\) and \(m_B=32\):
+
+| Modulus | \(L/m\) | Against the caps |
+|---|---|---|
+| \(m_D=8\) | \(1{,}590{,}923{,}310\) | under \(2\times10^9\); above \(2^{28}\), so only legal under \(\theta^{*}_{\mathrm{nr}}\); still subject to \(L^\star\) and to the Q0 thread result |
+| \(m_B=32\) | \(397{,}730{,}827.5\) | under the BLAST+ ceiling \(5.09\times10^8\); \(8\mid 32\) |
+
+\(L^{B}_{8\mathrm{h}}=5.09\times10^8\) is the letter count at which \(t_{\mathrm{blast}}(1000, L)=8\,\mathrm{h}\), from the ceiling below. \(L^{D}_{8\mathrm{h}}\) is not fixed until Q0 reports the wall at the thread count S3 will use. The 19.1 s figure is 2 threads. If Q0 finds a nonzero thread distance, stock stays at `--threads 2` and \(m_D\) is increased until that 2-thread arithmetic fits in 8 h. If \(L^\star<1.59\times10^9\), \(m_D\) is increased the same way, and \(m_B\) stays a multiple of the new \(m_D\).
+
+Q1–Q4 and Q7 use \(E^{(m_D)}\). Q6 uses \(E^{(m_B)}\).
 
 | Calibration | Source | Value | What it is not |
 |---|---|---|---|
 | BLAST+ ceiling | job 14396279, task 14, `sacct` elapsed `00:59:09` | 0.9858 h for 300 queries on Swiss-Prot \(L=209017843\), 2 CPUs, `-num_threads 1` | not a mean, not UniRef |
-| DIAMOND search | `carc/bench/RESULT.md` W1 cache fill | 19.1 s search for 1000 queries, 2 threads, same \(L\) | not makedb, not UniRef |
+| DIAMOND search | `carc/bench/RESULT.md` W1 cache fill | 19.1 s search for 1000 queries, 2 threads, same \(L\) | not makedb, not UniRef, not 8 or 24 threads |
 
 \[
 t_{\mathrm{blast}}(n_Q,L)=0.9858\,\mathrm{h}\times\frac{n_Q}{300}\times\frac{L}{209017843},\qquad
 t_{\mathrm{diamond}}(n_Q,L)=19.1\,\mathrm{s}\times\frac{n_Q}{1000}\times\frac{L}{209017843}.
 \]
-
-For \(n_Q=1000\), \(t_{\mathrm{blast}}\le 8\,\mathrm{h}\) gives \(L\le 5.09\times10^8\). That ceiling, not the 2-billion-letter fence, binds Q6 until a UniRef probe says otherwise. \(m\) stays unchosen until \(L\) is measured. No cell is given a fake \(m\).
 
 ## Node size
 
@@ -57,49 +80,64 @@ The node list's largest memory is **1536000 MB** (`largemem`, epyc-9354). The la
 
 The 240 GB probe array **14432990** was cancelled before it started. The replacement starts at \(L'=10^9\) with **64 GB**. The next rung is submitted only after that MaxRSS exists, with memory at most \(1.3\times\mathrm{MaxRSS}\times L'_{\mathrm{next}}/L'_{\mathrm{prev}}\). The ladder stops at the first projection that exceeds 1536000 MB.
 
+## Q0. Qualification of \(\theta^{*}_{\mathrm{nr}}\)
+
+Registered pilot, Swiss-Prot, development calibration. Not an S3 cell and not O1. The driver is `carc/q0/`. It does not edit `halo/contract.py`. It appends `--algo 0` itself. Independent R1 must report blocking 0 before the job is submitted.
+
+On \(W_1\) and on \(T_E\), each arm run twice, ordered bytes:
+
+\[
+d\bigl(\mathrm{Out}_{\theta^{*}_{\mathrm{nr}}},\ \mathrm{Out}_{\theta_{\mathrm{nr}}}\bigr)=0,\qquad
+d\bigl(\mathrm{Out}_{\theta_{\mathrm{nr}},\,t},\ \mathrm{Out}_{\theta_{\mathrm{nr}},\,2}\bigr)=0\quad t\in\{8,24\}.
+\]
+
+A nonzero distance on the `--algo 0` arm kills \(\theta^{*}_{\mathrm{nr}}\) for S3. A nonzero thread distance is a finding, not a rerun: stock stays at `--threads 2`, and \(m_D\) is resized so the 2-thread arithmetic fits in 8 h. Wall times are recorded and are not a speed claim.
+
 ## Q1. Exactness
 
-Partitioned and incremental \(\theta_{\mathrm{nr}}\) against single-block stock, byte for byte, on \(E^{(m)}\) (ground truth) and on a \(10^9\)-letter prefix when \(L^\star\) allows it. Prediction: \(d=0\). Kill: \(d>0\) with no named mechanism. A full-release stock search that does not fit in 8 h is not split by query. It moves to \(E^{(m)}\), or to `--multiprocessing` only under assumption \(A_{\mathrm{mp}}\) below, and the cell says which.
+Partitioned and incremental \(\theta^{*}_{\mathrm{nr}}\) against single-block \(\theta^{*}_{\mathrm{nr}}\) stock, byte for byte, on \(E^{(m_D)}\). Prediction: \(d=0\). Kill: \(d>0\) with no named mechanism. Every log must read `Algorithm: Double-indexed`. A full-release stock search that does not fit in 8 h is not split by query. It stays on \(E^{(m_D)}\) after \(m_D\) is increased, or it uses `--multiprocessing` under \(\theta^{*}_{\mathrm{nr}}\) only with \(A_{\mathrm{mp}}\). The cell says which.
 
 ## Q2. Cut-dependence of stock
 
-\(\theta_{\mathrm{def}}\) multi-block against \(\theta_{\mathrm{def}}\) single-block. Report \(d\) and \(\phi\). A nonzero \(d\) is the measurement, not a Halo failure. If single-block \(\theta_{\mathrm{def}}\) does not fit in 8 h, the cell is run on \(E^{(m)}\) and is not called a full-UniRef50 cut measurement.
+\(\theta_{\mathrm{def}}\) multi-block against \(\theta_{\mathrm{def}}\) single-block on \(E^{(m_D)}\). Report \(d\) and \(\phi\). A nonzero \(d\) is the measurement, not a Halo failure. This question does not use \(\theta^{*}_{\mathrm{nr}}\). If single-block \(\theta_{\mathrm{def}}\) does not fit in 8 h, \(m_D\) is increased for this cell as well. It is not called a full-UniRef50 cut measurement. Q2 needs only 2026_04.
 
 ## Q3. Cost of exactness
 
-Sharded \(\theta_{\mathrm{nr}}\) against DIAMOND `--multiprocessing` at equal CPU-hours. No speedup prediction. Unequal CPU-hours voids the comparison.
+Sharded \(\theta^{*}_{\mathrm{nr}}\) against DIAMOND `--multiprocessing` under the same \(\theta^{*}_{\mathrm{nr}}\), at equal CPU-hours, on \(E^{(m_D)}\). No speedup prediction. Unequal CPU-hours voids the comparison. Needs only 2026_04.
 
 ## Q4. Incremental value
 
 Value on a scale iff that scale's ratio is at least 1.5. The denominator is the same on both scales: discovery, halo, replay, and bookkeeping.
 
 \[
-R_{m}=\frac{\mathrm{CPUh}\bigl(\text{single-block stock }\theta_{\mathrm{nr}}\text{ on }E^{(m)}\bigr)}{\mathrm{CPUh}\bigl(\text{discovery}+\text{halo}+\text{replay}+\text{bookkeeping}\bigr)},
+R_{m}=\frac{\mathrm{CPUh}\bigl(\text{single-block stock }\theta^{*}_{\mathrm{nr}}\text{ on }E^{(m_D)},\text{ including every makedb}\bigr)}{\mathrm{CPUh}\bigl(\text{discovery}+\text{halo}+\text{replay}+\text{bookkeeping},\text{ including every makedb}\bigr)},
 \]
 \[
-R_{\mathrm{full}}=\frac{\mathrm{CPUh}\bigl(\texttt{--multiprocessing}\ \theta_{\mathrm{nr}}\text{ on full UniRef50}\bigr)}{\mathrm{CPUh}\bigl(\text{discovery}+\text{halo}+\text{replay}+\text{bookkeeping}\bigr)}.
+R_{\mathrm{full}}=\frac{\mathrm{CPUh}\bigl(\texttt{--multiprocessing}\ \theta^{*}_{\mathrm{nr}}\text{ on the release pair},\text{ including every makedb}\bigr)}{\mathrm{CPUh}\bigl(\text{discovery}+\text{halo}+\text{replay}+\text{bookkeeping},\text{ including every makedb}\bigr)}.
 \]
 
-On \(E^{(m)}\) the numerator is the single-block stock. That run fits in the 8 h cap by the choice of \(m\), and it is the exact full rerun. `--multiprocessing` is not the value baseline there. It is only the \(A_{\mathrm{mp}}\) check against that stock.
+On \(E^{(m_D)}\) the numerator is the single-block stock under \(\theta^{*}_{\mathrm{nr}}\). `--multiprocessing` is not that numerator. It is the \(A_{\mathrm{mp}}\) check against that stock, also under \(\theta^{*}_{\mathrm{nr}}\).
 
 | Scale | Numerator | Ground truth | Exactness claim |
 |---|---|---|---|
-| \(E^{(m)}\) | single-block stock \(\theta_{\mathrm{nr}}\) | that same stock | the value cell and the exactness cell are the same run |
-| full UniRef50 | `--multiprocessing` \(\theta_{\mathrm{nr}}\) | none, if single-block stock does not fit in 8 h | conditional on \(A_{\mathrm{mp}}\) |
+| \(E^{(m_D)}\) | single-block stock \(\theta^{*}_{\mathrm{nr}}\) | that same stock | the value cell and the exactness cell are the same run |
+| release pair | `--multiprocessing` \(\theta^{*}_{\mathrm{nr}}\) | none, if single-block stock of the full new release does not fit in 8 h | conditional on \(A_{\mathrm{mp}}\) |
 
-**\(A_{\mathrm{mp}}\):** `--multiprocessing` under \(\theta_{\mathrm{nr}}\) equals single-block stock. Evidence already in hand is job 14384991: six Swiss-Prot \(\theta_{\mathrm{nr}}\) cells, \(d=0\) against single and against multi (`carc/mp_chunked/REVIEW.md`). The new check is the same comparison on \(E^{(m)}\). Prediction of that check: \(d=0\). If it fails, full-UniRef50 exactness is not claimed. The Swiss-Prot result does not by itself establish \(A_{\mathrm{mp}}\) on UniRef50.
+**Q4 depends on a second release.** The denominator's discovery set is the churn between 2026_03 and 2026_04 on \(E^{(m_D)}\). Job `14432988` is listing the inner `uniref50.tar` from `uniref2026_03.tar.gz` and has not finished. If that listing has a usable FASTA member, the pair is 2026_03 → 2026_04. If it does not, Q4 uses 2026_04 → the next UniProt release. The local release notes record 2026_03 on 02-Sep-2026 and 2026_04 on 04-Nov-2026. They do not name the next release or its date. The gap between those two notes is 63 days. Repeating that gap is an extrapolation, not an announcement: early January 2027. The EuroSys date in `research/PATH_FORWARD.md` is an extrapolation to about mid-May 2027. An early-January release leaves about four months before that submission. A release after the submission date means this cycle's Q4 cannot use the new pair. Q1, Q2, Q3, Q5, Q6, and Q7 need only 2026_04 and do not wait.
+
+**\(A_{\mathrm{mp}}\):** `--multiprocessing` under \(\theta^{*}_{\mathrm{nr}}\) equals single-block \(\theta^{*}_{\mathrm{nr}}\) stock. The Swiss-Prot evidence is job 14384991 under \(\theta_{\mathrm{nr}}\) without `--algo 0`: six cells, \(d=0\) against single and against multi. That is not \(A_{\mathrm{mp}}\) for \(\theta^{*}_{\mathrm{nr}}\) and not for UniRef50. The new check is multiprocessing against single-block stock on \(E^{(m_D)}\), both under \(\theta^{*}_{\mathrm{nr}}\). Prediction: \(d=0\). If it fails, the release-pair exactness claim is not made.
 
 Context, not the numerator: CPU-hours of a full rerun under \(\theta_{\mathrm{def}}\), the command users run. PATH_FORWARD records that under \(\theta_{\mathrm{def}}\), `--multiprocessing` matches multi-block and can differ from single-block. That context is not used as \(R\).
 
 Failing \(R_m\ge 1.5\), or \(R_{\mathrm{full}}\ge 1.5\) if that scale is run, triggers F3: "Keep the paper and change its claim: exactness and reproducibility at scale with measured cost, not speed."
 
-Arithmetic at the BLAST 8 h letter cap \(L=5.09\times10^8\), \(Q\) of \(10^5\) queries, DIAMOND search only:
+Arithmetic for the Q4 search of \(Q\) at \(L/m_D=1590923310\), 2 threads, search only:
 
 \[
-t_{\mathrm{diamond}}=19.1\,\mathrm{s}\times 100\times\frac{5.09\times10^8}{209017843}\approx 4650\,\mathrm{s}\approx 1.29\,\mathrm{h}.
+t_{\mathrm{diamond}}=19.1\,\mathrm{s}\times 100\times\frac{1590923310}{209017843}\approx 14540\,\mathrm{s}\approx 4.0\,\mathrm{h},
 \]
 
-At 2 CPUs that is about 2.6 CPU-hours for the search. makedb, discovery, halo, replay, and bookkeeping are not in that figure. Their UniRef CPU-hours are unknown until the \(10^9\) probe returns. Neither \(R_m\) nor \(R_{\mathrm{full}}\) is numeric yet.
+about 8.1 CPU-hours at 2 CPUs. makedb is not in that figure. The ratio is not numeric until makedb and the incremental side are measured. The \(4650\,\mathrm{s}\) figure is \(t_{\mathrm{diamond}}(10^5, 5.09\times10^8)\) and is not the \(m_D=8\) sample.
 
 ## Q5. Refusal
 
@@ -107,34 +145,32 @@ Every partition-unsafe command is refused before search. Prediction: exit before
 
 ## Q6. BLAST+ at scale
 
-On \(E^{(m)}\), with \(Q_{10^3}\), under \(\theta^{\mathrm{blast}}_{\mathrm{safe}}\): the C0 cells (halo empty at \(k\in\{2,4,8\}\)) and the grid. Prediction: \(d=0\), the same C0 statement as the Swiss-Prot pilot. Kill: \(d>0\) with no named mechanism. This cell is why \(L(E^{(m)})\) is held to the 8 h BLAST ceiling above. It is not split into query pieces.
+On \(E^{(m_B)}\), with \(Q_{10^3}\), under \(\theta^{\mathrm{blast}}_{\mathrm{safe}}\): the C0 cells (halo empty at \(k\in\{2,4,8\}\)) and the grid. Prediction: \(d=0\). Kill: \(d>0\) with no named mechanism. At \(L/m_B\approx 3.98\times10^8\), \(t_{\mathrm{blast}}(1000, L/m_B)\approx 6.3\,\mathrm{h}\) by the ceiling above. That is arithmetic. The cell is not split into query pieces. Needs only 2026_04.
 
 ## Q7. Changing query set at scale
 
-\(Q_{10^4}\) to \(Q'_{10^4}\) with 10% churn: \(10^3\) deletions, insertions, and modifications in total, drawn by `random.Random(20261201)`, against \(E^{(m)}\). The edits are built so lines appear, as in the construction checked by job 14396463.
+Needs only 2026_04 and \(E^{(m_D)}\).
 
-| Cell | Prediction |
-|---|---|
-| Full rule | \(d=0\) |
-| `without_N` | \(d\ge 1\) |
-| `without_mod` | \(d\ge 1\) |
+**Q7a.** Random 10% churn of \(Q_{10^4}\): \(10^3\) deletions, insertions, and modifications in total, from `random.Random(20261201)`. Full rule only. Prediction: \(d=0\). Kill: \(d>0\) with no named mechanism.
 
-Job 14396463 got \(d=1\) for `without_mod` against a prediction of \(\ge 3\). That stronger threshold is not reused. A control with \(d=0\) is UNEXERCISED, not a pass. Kill of the full rule: \(d>0\) with no named mechanism.
+**Q7b.** A few targeted edits, each verified to make a line appear for an unchanged query, as in job 14396463. Controls `without_N` and `without_mod`. Prediction: \(d\ge 1\) on each control. A control with \(d=0\) is UNEXERCISED. The \(\ge 3\) prediction that failed on 14396463 is not reused.
 
 ## CPU-hours
 
-No task exceeds 8 h of wall time. A stock run that cannot is moved, as specified above. It is never split by query.
+No task exceeds 8 h of wall time. A stock run that cannot is moved by increasing \(m_D\) or \(m_B\), as specified above. It is never split by query. Both the numerator and the denominator of \(R_m\) and of \(R_{\mathrm{full}}\) include every `makedb` they need.
 
-| Piece | Measured on UniRef | Arithmetic | Prediction |
+\(L^\star\) and Q0 are not in. \(C_{\mathrm{S3}}\) is therefore not an integer yet.
+
+| Piece | Measured | Arithmetic | Prediction |
 |---|---|---|---|
-| \(n\), \(L\), \(L^\star\), \(m\), \(\|\Delta\|\) | unknown (jobs 14432988, 14432989_0, and the resized probe and census) | — | unchosen |
-| One BLAST+ \(Q_{10^3}\) stock on \(E^{(m)}\) at \(L=5.09\times10^8\) | none | \(t_{\mathrm{blast}}=8\,\mathrm{h}\) by the ceiling; CPUh \(=16\) at 2 CPUs | fits in one task only at or below this \(L\) |
-| One DIAMOND search of \(Q\) on that same \(L\) | none | \(19.1\,\mathrm{s}\times 100\times(5.09\times10^8/209017843)\approx 4650\,\mathrm{s}\); about 2.6 CPU-hours at 2 CPUs | makedb unknown |
-| Q4 ratio | none | not numeric | \(R_m\ge 1.5\) and, if run, \(R_{\mathrm{full}}\ge 1.5\) are pass lines, not results |
+| \(n\), \(L\) | job `14432989_0`: \(n=41243524\), \(L=12727386480\) | — | — |
+| \(L^\star\), confirmed \(m_D\), \(m_B\) | probe and Q0 not finished | candidates \(m_D=8\), \(m_B=32\) | unconfirmed |
+| Q6 BLAST+ stock, \(Q_{10^3}\), \(L/32\) | none | \(\approx 6.3\,\mathrm{h}\) wall, 12.5 CPU-hours at 2 CPUs | fits in one 8 h task if the ceiling holds |
+| Q4 numerator search of \(Q\) on \(L/8\), 2 threads, no makedb | none | \(\approx 4.0\,\mathrm{h}\) wall, 8.1 CPU-hours at 2 CPUs | makedb unknown; threads other than 2 unknown until Q0 |
 | Q5 | none | \(\le 3\) CPU-hours, no search | refusal |
-| Total \(C_{\mathrm{S3}}\) | none | \(C_{Q1}+\cdots+C_{Q7}\), each a sum of allocated CPUs times wall, each wall \(\le 8\,\mathrm{h}\) | the largest single task is the BLAST+ \(Q_{10^3}\) stock on \(E^{(m)}\), sized to 8 h by \(m\) |
+| Total \(C_{\mathrm{S3}}\) | none | not an integer | largest single task, on this arithmetic, is the Q6 BLAST+ stock; a \(E^{(m_D)}\) `makedb` could exceed it and is unmeasured |
 
-\(C_{\mathrm{S3}}\) gets a single integer only after \(L\) and the probe wall exist. Until then the total is that sum, and the largest task is the one the modulus is chosen to keep inside 8 h.
+The integer total is filled after \(L^\star\) and Q0, and only then. Calibrations stay labeled arithmetic.
 
 ## What this revision does not do
 

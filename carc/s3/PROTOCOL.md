@@ -20,7 +20,7 @@ Every result table must keep separate columns for measured values, arithmetic, a
 1. Q1 exactness: partitioned and incremental \(\theta_{nr}\) against stock where stock is computable. Prediction \(d=0\).
 2. Q2 stock cut-dependence: \(\theta_{def}\) multi-block against single-block, reporting \(d\) and \(\phi\). No numeric prediction until sizing.
 3. Q3 cost of exactness: sharded \(\theta_{nr}\) against DIAMOND `--multiprocessing` at equal CPU-hours. No speedup claim.
-4. Q4 incremental value. On \(E^{(m)}\) the numerator is single-block stock \(\theta_{\mathrm{nr}}\). On full UniRef50 the numerator is `--multiprocessing` \(\theta_{\mathrm{nr}}\), and exactness is conditional on \(A_{\mathrm{mp}}\). The denominator on both scales is discovery, halo, replay, and bookkeeping. Value iff that scale's ratio is at least 1.5. Failing it triggers F3.
+4. Q4. On \(E^{(m_D)}\) the numerator is single-block stock \(\theta^{*}_{\mathrm{nr}}\), including every `makedb`. On the release pair the numerator is `--multiprocessing` \(\theta^{*}_{\mathrm{nr}}\), including every `makedb`, and exactness is conditional on \(A_{\mathrm{mp}}\). Q4 waits on a second release: 2026_03 if job `14432988` lists a usable FASTA, otherwise 2026_04 to the next release. The local notes do not date that release. The denominator is discovery, halo, replay, and bookkeeping, including every `makedb`. Value iff that scale's ratio is at least 1.5. Failing it triggers F3.
 5. Q5 refusal: partition-unsafe commands refuse before search.
 6. Q6 BLAST+ C0 and grid on \(E^{(m)}\) with \(Q_{10^3}\).
 7. Q7 query churn of \(10^3\) edits from `random.Random(20261201)` on \(Q_{10^4}\), against \(E^{(m)}\). Full rule \(d=0\); `without_N` and `without_mod` have \(d\ge 1\).
