@@ -67,3 +67,19 @@ New path: `CELLS.md` and `REGISTERED_CELLS` list 26 cells matching sequential `r
 `{array tasks} = {registered cells} = 26`.
 
 blast_array_blocking_total: 0
+
+## R1 W1 resubmission review
+
+Reviewed only untracked `carc/blast_shard/blast_array_w1.sbatch` against frozen `blast_array.sbatch`, `CELLS.md`, and `driver.py --array-task`. I did not submit a job and did not run `blastp`.
+
+Behavioral differences from `blast_array.sbatch` are limited to the W1 resubmission surface: `--mem=8G`, `--time=08:00:00`, `--array=1,3,5,7,9,11,13,15,17,19,21,23,25`, distinct job name `blast_shard_w1`, distinct log paths `blast-shard-w1-%A_%a`, distinct OUT root `exploratory/blast-shard-w1-${SLURM_ARRAY_JOB_ID}`, and comments. `--cpus-per-task=2` is unchanged. There is no `#SBATCH --exclusive`; the only `--exclusive` text is the unchanged comment saying not to pass it. `blastp` remains invoked only through `python3 -I carc/blast_shard/driver.py --array-task "$SLURM_ARRAY_TASK_ID" "$OUT"`.
+
+Each requested array index is a W1 registered cell in `CELLS.md`: index 1 line 8, 3 line 10, 5 line 12, 7 line 14, 9 line 16, 11 line 18, 13 line 20, 15 line 22, 17 line 24, 19 line 26, 21 line 28, 23 line 30, and 25 line 32. The driver can run an index alone: `main()` accepts `--array-task INDEX OUT` at `driver.py` line 1346, `run_array_task` starts at line 1105, selects `REGISTERED_CELLS[task]` at line 1113, and dispatches the selected single cell through the per-kind branches.
+
+The header comment saying `{array tasks} = {registered cells}` is false for this file: the W1 resubmission has 13 array tasks while the registry has 26 cells. I treat this as non-blocking because the executable `#SBATCH --array` is exactly the 13 timed-out W1 indices and the comment does not alter Slurm behavior. The submit check is: array ids are exactly the timed-out W1 indices.
+
+Shared-checkout refusal is unchanged: the script still rejects `BLAST_SHARD` when it resolves to `/scratch1/jjt_373/halo-carc/checkout`. Module order is unchanged as `gcc/13.3.0`, then `python/3.11.9`, then `blast-plus/2.14.1`.
+
+OUT does not overwrite `exploratory/blast-shard-14396279`: the W1 script writes under `exploratory/blast-shard-w1-${SLURM_ARRAY_JOB_ID}/${SLURM_ARRAY_TASK_ID}`.
+
+w1_resubmit_blocking_total: 0
