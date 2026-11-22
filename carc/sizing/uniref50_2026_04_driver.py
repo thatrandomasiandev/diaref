@@ -524,8 +524,10 @@ def task_probe(out: Path, d_index: int) -> int:
         f"L_prime: {target}",
         f"b_value: {b_value}",
         "b_rule: -b >= L'/1e9",
-        "theta: theta_nr from halo.contract.THETA_NR with -b overwritten and all other flags kept",
+        "theta: theta*_nr = theta_nr from halo.contract.THETA_NR with -b overwritten, plus --algo 0",
         "dbsize_added: false",
+        "algo_0_added: true",
+        "algo_0_reason: S3 gate L* must measure double-indexed RSS; query-indexed is not theta*_nr",
         f"mem_request: {os.environ.get('HALO_PROBE_MEM', '240G')}",
         "mem_request_note: first rung is 64G; later rungs are 1.3 times the previous MaxRSS scaled by L'",
         "time_request: 08:00:00",
@@ -557,6 +559,7 @@ def task_probe(out: Path, d_index: int) -> int:
         "--query", str(W1),
         "--out", str(hits),
         *theta_nr_with_block(b_value),
+        "--algo", "0",
     ]
     if make_rc == 0:
         blast_rc, blast_wall, blast_kb = run_timed(argv, rung / "blastp.time", rung / "blastp.log")

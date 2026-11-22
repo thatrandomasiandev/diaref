@@ -14,12 +14,14 @@ From 2026-11-21 onward, the S3 gate is exactly that list and nothing else. Submi
 
 | Gate item | Status |
 |---|---|
-| \(L^\star\) measured at \(2\times10^9\) | missing (\(10^9\) probe not completed; \(2\times10^9\) not started) |
+| \(L^\star\) measured at \(2\times10^9\) | missing (\(10^9\) MaxRSS known but was Query-indexed, not \(\theta^{*}_{\mathrm{nr}}\); \(2\times10^9\) \(\theta^{*}_{\mathrm{nr}}\) probe submitted) |
 | \(m_D\) fixed | missing (waits on \(L^\star\)); arithmetic candidate remains \(m_D=8\), \(m_B=32\) |
 | integer \(C_{\mathrm{S3}}\le 3000\) CPU-hours | missing (not an integer until \(L^\star\) and the planned task table are fixed) |
 | every task \(\le 8\) h | design constraint holds; not confirmed on measured UniRef walls |
 | R5 blocking 0 | holds on the current draft (`research/phase2/REVIEW_S3.md`: `s3_design_blocking_total: 0`) |
 | `HALO_S3_SUBMIT=APPROVED` | not set; no S3 submit |
+
+**Q4 release pair (not on the S3 gate).** Job `14432988` listed `uniref50.tar` from 2026_03: members are `README`, `uniref50.release_note`, `uniref50.xml.gz`, `uniref.xsd`. **No usable FASTA.** Pair 2026_03→2026_04 is not available from that archive; Q4 waits for another release source.
 
 Job `14432989_0` measured UniRef50 2026_04: \(n=41243524\), \(L=12727386480\). \(L^\star\) is unknown (probe `14433098` FAILED for missing `/usr/bin/time`; resubmit `14433390` was pending when CARC became unreachable). \(m_D\) and \(m_B\) below are arithmetic from that \(L\) and are confirmed only after \(L^\star\). Every other CPU-hour is labeled arithmetic. Nothing in the arithmetic column is a UniRef timing. Q0 job `14433386` reported `outcome=pass` on Swiss-Prot under \(\theta^{*}_{\mathrm{nr}}\).
 
