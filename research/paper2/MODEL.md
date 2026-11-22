@@ -50,7 +50,7 @@ A control that omits a discovery clause is exercised only when some \(A_q \neq \
 
 ### Restricted command versus DIAMOND’s distributed mode
 
-Multi-block and chunked `--multiprocessing` are exact under θ_nr on Swiss-Prot (jobs 14375516 and 14384991), so the executor’s claim is the checked guarantee and both axes, not sharding alone. R^del full cell \(d=1\), 14455793, registered failure; diagnosis reviewed (`rdel_diagnosis_blocking_total: 0`). The incremental claim stays suspended until the window-differs retest is approved and run.
+Multi-block and chunked `--multiprocessing` are exact under θ_nr on Swiss-Prot (jobs 14375516 and 14384991), so the executor’s claim is the checked guarantee and both axes, not sharding alone. Job 14455793 is a registered failure: \(R^{\mathrm{del}}\) \(T_E\) full \(d=1\), cause H_side, diagnosis `research/phase2/RDEL_DIAGNOSIS.md` (D3 `rdel_diagnosis_blocking_total: 0`). The incremental claim stays suspended until `--verify` and the main cells of the window-differs path pass.
 
 ## Evidence
 
