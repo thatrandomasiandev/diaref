@@ -38,6 +38,8 @@ Per-record masking is discharged for this configuration by the existing source a
 
 **Hypotheses.** \(Q_0 = Q_1\) or, more generally, \(q \notin \Delta Q^{+} \cup N_{Q_1}(\Delta Q)\); \(E_1\) is the later reference; \(U_q\) is built by the full rule (reuse of \(\mathrm{targets}_q(\mathrm{Out}(Q_0,E_0))\) outside the discovery neighborhood, discovery on \(\Delta^{+}\) and \(N(\Delta)\)); discovery and replay use θ_nr with `--dbsize` equal to the counted \(L\) of the release they search; O8 holds for the compared runs.
 
+**\(N(\Delta^-)\).** Records of \(E_1\) whose \(\rho_E\) letter window differs from their window on \(E_0\) (same accession, retained sequence). This replaces the mapped-site letter-halo used in job 14455793. See `research/phase2/RDEL_DIAGNOSIS.md`.
+
 **Claim.** Given the proposition's hypotheses, for such a \(q\), every target in \(\mathrm{targets}_q(\mathrm{Out}(Q_0,E_0)) \cap E_1\) is in \(U_q\). Therefore a line that vanishes or changes for an unchanged query is handled by replay of already-known targets. The discovery clauses are needed only for appearing targets
 
 \[
@@ -48,7 +50,7 @@ A control that omits a discovery clause is exercised only when some \(A_q \neq \
 
 ### Restricted command versus DIAMOND’s distributed mode
 
-Multi-block and chunked `--multiprocessing` are exact under θ_nr on Swiss-Prot (jobs 14375516 and 14384991), so the executor’s claim is the checked guarantee, both axes, and incremental updates, not sharding alone.
+Multi-block and chunked `--multiprocessing` are exact under θ_nr on Swiss-Prot (jobs 14375516 and 14384991), so the executor’s claim is the checked guarantee and both axes, not sharding alone. R^del full cell \(d=1\), 14455793, registered failure; diagnosis reviewed (`rdel_diagnosis_blocking_total: 0`). The incremental claim stays suspended until the window-differs retest is approved and run.
 
 ## Evidence
 
@@ -75,6 +77,7 @@ Multi-block and chunked `--multiprocessing` are exact under θ_nr on Swiss-Prot 
 | BLAST+ C0 on \(T_E\) and \(W_1\): `halo_empty` \(d=0\) at \(k\in\{2,4,8\}\); grids EXACT. R1-A conditions met at aggregation; heap \(d=34296\) (TE) / \(156185\) (W1) on tasks 10∪11 merged. | 14396279 ∪ 14432682 | registered (ruling 1; `review_completed_after_submission: true`) | development |
 | Q0: \(\theta^{*}_{\mathrm{nr}}=\theta_{\mathrm{nr}}+\texttt{--algo 0}\) on \(W_1\) and \(T_E\); `outcome=pass`, ordered \(d=0\) on the recorded arms. Not an S3 cell and not O1. | 14433386 | registered | development |
 | Reversed S2b verify: `outcome=edits_remain`, `verification=true`, survivors \(R^{\mathrm{ins}}\), \(R^{\mathrm{mod}}\), \(R^{\mathrm{del}}\); main cells not run in that job. | 14432706 | exploratory | development |
+| Reversed S2b main: \(R^{\mathrm{del}}\) \(T_E\) full \(d=1\) (missing VHUA line); `outcome=unexplained`. Registered failure under diagnosis (H_side). Incremental claim suspended. | 14455793 | registered failure | development |
 | Cut-Invariant qualify 14434127: false refusal by the guard (`--dbsize` full \(L\) compared to shard letters). Fix reviewed in `cutinv/REVIEW_DBSIZE.md`; resubmit 14455567. | 14434127 / 14455567 | exploratory | development |
 
 Excluded from this table with reason: PATH_FORWARD §0.1 already lists every registered gate above; no further §0.1 row is omitted. BLAST+ job 14380067 has no finished audit row. UniRef extract 14384883/14396152 failed; 2026_04 sizing and listing are tracked separately. The adversarial gap test finished exploratory/registered under ruling 1 with `inside_failed` (not a pass).
