@@ -50,7 +50,7 @@ A control that omits a discovery clause is exercised only when some \(A_q \neq \
 
 ### Restricted command versus DIAMOND’s distributed mode
 
-Multi-block and chunked `--multiprocessing` are exact under θ_nr on Swiss-Prot (jobs 14375516 and 14384991), so the executor’s claim is the checked guarantee and both axes, not sharding alone. Job 14455793 is a registered failure: \(R^{\mathrm{del}}\) \(T_E\) full \(d=1\), cause H_side, diagnosis `research/phase2/RDEL_DIAGNOSIS.md` (D3 `rdel_diagnosis_blocking_total: 0`). The incremental claim stays suspended until `--verify` and the main cells of the window-differs path pass.
+Multi-block and chunked `--multiprocessing` are exact under θ_nr on Swiss-Prot (jobs 14375516 and 14384991), so the executor’s claim is the checked guarantee, both axes, and incremental updates under the scoped rule below, not sharding alone. Incremental rule \(W \cup H_{\rho_E}(W)\) (maintained updater's selection) exact on three single-edit synthetic releases of Swiss-Prot 2026_03, and development-exact on real Swiss-Prot pair 2026_03→2026_04 (\(T_E\), W1; job 14458824). Job 14455793 remains a registered failure: \(R^{\mathrm{del}}\) \(T_E\) full \(d=1\), cause H_side (driver-only), diagnosis `research/phase2/RDEL_DIAGNOSIS.md`. O1, O6, O8, and O9 stay open.
 
 ## Evidence
 
@@ -77,8 +77,10 @@ Multi-block and chunked `--multiprocessing` are exact under θ_nr on Swiss-Prot 
 | BLAST+ C0 on \(T_E\) and \(W_1\): `halo_empty` \(d=0\) at \(k\in\{2,4,8\}\); grids EXACT. R1-A conditions met at aggregation; heap \(d=34296\) (TE) / \(156185\) (W1) on tasks 10∪11 merged. | 14396279 ∪ 14432682 | registered (ruling 1; `review_completed_after_submission: true`) | development |
 | Q0: \(\theta^{*}_{\mathrm{nr}}=\theta_{\mathrm{nr}}+\texttt{--algo 0}\) on \(W_1\) and \(T_E\); `outcome=pass`, ordered \(d=0\) on the recorded arms. Not an S3 cell and not O1. | 14433386 | registered | development |
 | Reversed S2b verify: `outcome=edits_remain`, `verification=true`, survivors \(R^{\mathrm{ins}}\), \(R^{\mathrm{mod}}\), \(R^{\mathrm{del}}\); main cells not run in that job. | 14432706 | exploratory | development |
-| Reversed S2b main: \(R^{\mathrm{del}}\) \(T_E\) full \(d=1\) (missing VHUA line); `outcome=unexplained`. Registered failure under diagnosis (H_side). Incremental claim suspended. | 14455793 | registered failure | development |
-| Cut-Invariant qualify 14434127: false refusal by the guard (`--dbsize` full \(L\) compared to shard letters). Fix reviewed in `cutinv/REVIEW_DBSIZE.md`; resubmit 14455567. | 14434127 / 14455567 | exploratory | development |
+| Reversed S2b main: \(R^{\mathrm{del}}\) \(T_E\) full \(d=1\) (missing VHUA line); `outcome=unexplained`. Registered failure, cause H_side (experiment driver only; maintained updater already used E₁ window-differs). Diagnosis `research/phase2/RDEL_DIAGNOSIS.md`. | 14455793 | registered failure | development |
+| Reversed S2b nwindow mains (`a78fc47`): full cells EXACT 6/6 (\(R^{\mathrm{ins}}\), \(R^{\mathrm{mod}}\), \(R^{\mathrm{del}}\) × \(T_E\), W1); controls EXERCISED on \(T_E\) (\(d=1\) each), UNEXERCISED on W1; VHUA cell from 14455793 has \(d=0\) under amended \(W \cup H_{\rho_E}(W)\). `outcome=prediction_holds`. | 14457639 | registered | development |
+| Cut-Invariant qualify 14434127: false refusal by the guard (`--dbsize` full \(L\) compared to shard letters). Fix reviewed in `cutinv/REVIEW_DBSIZE.md`; resubmit 14455567 `cutinv-qualify: PASS`. | 14434127 / 14455567 | exploratory | development |
+| Real-release incremental Swiss-Prot 2026_03→2026_04: development exact on \(T_E\), W1; reuse_only EXERCISED (\(d=82\), \(277\)); no_halo \(d=0\) exploratory, does not show \(H(W)\) unnecessary. `outcome=prediction_holds`. | 14458824 | registered | development |
 
 Excluded from this table with reason: PATH_FORWARD §0.1 already lists every registered gate above; no further §0.1 row is omitted. BLAST+ job 14380067 has no finished audit row. UniRef extract 14384883/14396152 failed; 2026_04 sizing and listing are tracked separately. The adversarial gap test finished exploratory/registered under ruling 1 with `inside_failed` (not a pass).
 
