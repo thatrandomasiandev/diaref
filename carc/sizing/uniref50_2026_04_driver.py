@@ -249,10 +249,11 @@ def task_full_census(out: Path) -> int:
         f"records_counted: {n}",
         f"letters_counted: {sum(lengths)}",
         "census_radii_1: before=16 after=32",
-        f"gap_records_16_32: {gap[(16, 32)]}",
+        # Reporting rename 2026-11-21: was gap_records_*; not G_E. See research/phase2/GAP_COUNTS.md.
+        f"stream_short_of_radius_16_32: {gap[(16, 32)]}",
         "census_radii_2: before=48 after=36",
         "rho_E: before=48 after=36",
-        f"gap_records_48_36: {gap[(48, 36)]}",
+        f"stream_short_of_radius_48_36: {gap[(48, 36)]}",
         "alignment: none",
     ])
     write_lines(out / "C_halo_cost_ratio.txt", [
@@ -299,10 +300,11 @@ def task_gap(out: Path) -> int:
         f"prefix_records_counted: {len(lengths)}",
         f"prefix_letters: {sum(lengths)}",
         "census_radii_1: before=16 after=32",
-        f"gap_records_16_32: {gap_16_32}",
+        # Reporting rename 2026-11-21: was gap_records_*; not G_E. See research/phase2/GAP_COUNTS.md.
+        f"stream_short_of_radius_16_32: {gap_16_32}",
         "census_radii_2: before=48 after=36",
         "rho_E: before=48 after=36",
-        f"gap_records_48_36: {gap_48_36}",
+        f"stream_short_of_radius_48_36: {gap_48_36}",
         "counts_are_prefix_only: true",
     ])
     return 0

@@ -2,7 +2,26 @@
 
 Revision 2026-11-21, amended the same night for the fence, the two moduli, and Q0. This file supersedes the question list in commit `3401bc7` and the single-modulus text in `fedfc3c` where they differ. It is not registered and must not be submitted until the user approves it and R5 reports blocking 0 on this amendment. It does not start S3. O1, the global-dependency part of O6, O8, and O9 stay open. Development EXACT is not O1.
 
-Job `14432989_0` measured UniRef50 2026_04: \(n=41243524\), \(L=12727386480\). \(L^\star\) is unknown (probe `14433098` has not finished). \(m_D\) and \(m_B\) below are arithmetic from that \(L\) and are confirmed only after \(L^\star\) and Q0. Every other CPU-hour is labeled arithmetic. Nothing in the arithmetic column is a UniRef timing.
+## §0. Planner ruling (2026-11-21): D1.5 decided
+
+Planner ruling of 2026-11-21. This supersedes PATH_FORWARD §0.6 on CARC. The CARC copy of PATH_FORWARD lacks §0.6a. That section reads, verbatim:
+
+> S3 is no longer gated on D1.5. It is gated only on the conditional approval: \(L^\star\) measured at \(2\times10^9\), \(m_D\) fixed, an integer \(C_{\mathrm{S3}} \le 3000\) CPU-hours, every task \(\le 8\) h, and R5 blocking 0. Q4 waits for a usable release pair.
+
+From 2026-11-21 onward, the S3 gate is exactly that list and nothing else. Submission still requires `HALO_S3_SUBMIT=APPROVED` in the environment. Q4 is not on the S3 gate.
+
+**Gate status (collection round 3, 2026-11-21):**
+
+| Gate item | Status |
+|---|---|
+| \(L^\star\) measured at \(2\times10^9\) | missing (\(10^9\) probe not completed; \(2\times10^9\) not started) |
+| \(m_D\) fixed | missing (waits on \(L^\star\)); arithmetic candidate remains \(m_D=8\), \(m_B=32\) |
+| integer \(C_{\mathrm{S3}}\le 3000\) CPU-hours | missing (not an integer until \(L^\star\) and the planned task table are fixed) |
+| every task \(\le 8\) h | design constraint holds; not confirmed on measured UniRef walls |
+| R5 blocking 0 | holds on the current draft (`research/phase2/REVIEW_S3.md`: `s3_design_blocking_total: 0`) |
+| `HALO_S3_SUBMIT=APPROVED` | not set; no S3 submit |
+
+Job `14432989_0` measured UniRef50 2026_04: \(n=41243524\), \(L=12727386480\). \(L^\star\) is unknown (probe `14433098` FAILED for missing `/usr/bin/time`; resubmit `14433390` was pending when CARC became unreachable). \(m_D\) and \(m_B\) below are arithmetic from that \(L\) and are confirmed only after \(L^\star\). Every other CPU-hour is labeled arithmetic. Nothing in the arithmetic column is a UniRef timing. Q0 job `14433386` reported `outcome=pass` on Swiss-Prot under \(\theta^{*}_{\mathrm{nr}}\).
 
 ## Fresh inputs
 
@@ -159,18 +178,19 @@ Needs only 2026_04 and \(E^{(m_D)}\).
 
 No task exceeds 8 h of wall time. A stock run that cannot is moved by increasing \(m_D\) or \(m_B\), as specified above. It is never split by query. Both the numerator and the denominator of \(R_m\) and of \(R_{\mathrm{full}}\) include every `makedb` they need.
 
-\(L^\star\) and Q0 are not in. \(C_{\mathrm{S3}}\) is therefore not an integer yet.
+Q0 is in (`14433386`, `outcome=pass`). \(L^\star\) is not. \(C_{\mathrm{S3}}\) is therefore not an integer yet: the gate requires one integer equal to \(\sum (\mathrm{CPUs}\times\mathrm{requested\ hours})\) over the planned tasks, \(\le 3000\), after \(m_D\) is fixed.
 
 | Piece | Measured | Arithmetic | Prediction |
 |---|---|---|---|
 | \(n\), \(L\) | job `14432989_0`: \(n=41243524\), \(L=12727386480\) | — | — |
-| \(L^\star\), confirmed \(m_D\), \(m_B\) | probe and Q0 not finished | candidates \(m_D=8\), \(m_B=32\) | unconfirmed |
+| Q0 \(\theta^{*}_{\mathrm{nr}}\) | job `14433386`: `outcome=pass` | — | configuration admitted for design arithmetic |
+| \(L^\star\), confirmed \(m_D\), \(m_B\) | probe not finished | candidates \(m_D=8\), \(m_B=32\) | unconfirmed |
 | Q6 BLAST+ stock, \(Q_{10^3}\), \(L/32\) | none | \(\approx 6.3\,\mathrm{h}\) wall, 12.5 CPU-hours at 2 CPUs | fits in one 8 h task if the ceiling holds |
-| Q4 numerator search of \(Q\) on \(L/8\), 2 threads, no makedb | none | \(\approx 4.0\,\mathrm{h}\) wall, 8.1 CPU-hours at 2 CPUs | makedb unknown; threads other than 2 unknown until Q0 |
+| Q4 numerator search of \(Q\) on \(L/8\), 2 threads, no makedb | none | \(\approx 4.0\,\mathrm{h}\) wall, 8.1 CPU-hours at 2 CPUs | makedb unknown |
 | Q5 | none | \(\le 3\) CPU-hours, no search | refusal |
 | Total \(C_{\mathrm{S3}}\) | none | not an integer | largest single task, on this arithmetic, is the Q6 BLAST+ stock; a \(E^{(m_D)}\) `makedb` could exceed it and is unmeasured |
 
-The integer total is filled after \(L^\star\) and Q0, and only then. Calibrations stay labeled arithmetic.
+The integer total is filled after \(L^\star\) fixes \(m_D\), and only then. Calibrations stay labeled arithmetic.
 
 ## What this revision does not do
 

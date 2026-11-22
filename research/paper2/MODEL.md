@@ -72,8 +72,10 @@ Multi-block and chunked `--multiprocessing` are exact under θ_nr on Swiss-Prot 
 | Seed cover: `covered` true; no stage named. | 14393507 | exploratory | development |
 | Stage ties for CH10, VHUA, ATP6 between stage-1 and `verify_hit`; separating searches not run. | `carc/attrib/STAGES.md` | exploratory | development |
 | S2b flip registration: \(d=0\) on all 8 cells; outcome UNEXERCISED. \(A_q=\varnothing\) by construction (vanishing-line edits); design error in the predictions. \(L(E_1)=209017525\), \(\lvert\Delta^\pm\rvert=1\), \(\sum_q\lvert U_q\rvert\) is 31377 on TE and 107092 on W1. | 14395472 | registered | development |
+| BLAST+ \(T_E\) C0: `halo_empty` \(d=0\) at \(k\in\{2,4,8\}\); grid \(d=0\) at those \(k\) for \(g\in\{1,4\}\); unpinned and default-heap controls nonzero with named mechanisms. Registered under ruling 1; R1-A conditions 1–4 apply at aggregation. | 14396279 (TE half) | registered (ruling 1; `review_completed_after_submission: true`) | development |
+| Q0: \(\theta^{*}_{\mathrm{nr}}=\theta_{\mathrm{nr}}+\texttt{--algo 0}\) on \(W_1\) and \(T_E\); `outcome=pass`, ordered \(d=0\) on the recorded arms. Not an S3 cell and not O1. | 14433386 | registered | development |
 
-Excluded from this table with reason: PATH_FORWARD §0.1 already lists every registered gate above; no further §0.1 row is omitted. BLAST+ job 14380067 and UniRef extract 14384883/14396152 have no finished audit row yet. The adversarial gap test and reversed S2b have no finished result row yet.
+Excluded from this table with reason: PATH_FORWARD §0.1 already lists every registered gate above; no further §0.1 row is omitted. BLAST+ job 14380067 has no finished audit row. UniRef extract 14384883/14396152 failed; 2026_04 sizing and listing are tracked separately. The adversarial gap test finished exploratory/registered under ruling 1 with `inside_failed` (not a pass). Reversed S2b verify was still pending when this row was written. BLAST+ \(W_1\) C0 waits on array 14432682 aggregation under R1-A; that row is added only after §2 of collection round 3.
 
 ## Refusal, and what an executor checks
 
@@ -81,4 +83,4 @@ DIAMOND is restricted to θ_nr (`-k 0`). Another command is refused before disco
 
 On each admitted DIAMOND run the executor checks: record identity before any identifier map; `--dbsize` equal to \(L\) of the full reference on discovery and replay; letter bounds \(0 < L_{\mathrm{run}} \le 2000000000\), \(0 < Q < 2000000000\), \(L_{\mathrm{run}} < 268435456\); log progress, one query block, reference block \(1/1\), algorithm `Double-indexed`, block size \(2000000000\), target limit `unlimited`; one search per query group; \(\tau = 0\) on kept rows.
 
-BLAST+ 2.14.1 is restricted (`-dbsize L`, `-max_target_seqs \ge n`, alias `STATS_NSEQ`, `MIN_SEQ_LENGTH`). The shard pilot is pending (array right-size in flight). MMseqs2 tag 18-8cc5c is refused: no parameter replaces the target residue count in the E-value.
+BLAST+ 2.14.1 is restricted (`-dbsize L`, `-max_target_seqs \ge n`, alias `STATS_NSEQ`, `MIN_SEQ_LENGTH`). On \(T_E\), C0 holds under that contract for job 14396279 (see evidence table). The \(W_1\) half of the same array timed out and was resubmitted as 14432682; its C0 row is written only after R1-A aggregation. MMseqs2 tag 18-8cc5c is refused: no parameter replaces the target residue count in the E-value.
