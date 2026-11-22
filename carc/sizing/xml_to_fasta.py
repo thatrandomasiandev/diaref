@@ -69,6 +69,9 @@ def entry_to_record(elem: ET.Element) -> tuple[str, str] | None:
         tag = local(child.tag)
         if tag == "name" and child.text:
             name = child.text.strip()
+            # Official UniRef FASTA omits the XML "Cluster: " prefix on <name>.
+            if name.startswith("Cluster: "):
+                name = name[len("Cluster: ") :]
         elif tag == "property":
             ptype = child.attrib.get("type", "")
             value = child.attrib.get("value", "")
@@ -149,7 +152,7 @@ def self_check() -> int:
     sample = """<?xml version="1.0"?>
 <UniRef xmlns="http://uniprot.org/uniref">
 <entry id="UniRef50_P00001" updated="2026-01-01">
-  <name>Test protein</name>
+  <name>Cluster: Test protein</name>
   <property type="member count" value="2"/>
   <property type="common taxon" value="Homo sapiens"/>
   <property type="common taxon ID" value="9606"/>
@@ -157,6 +160,17 @@ def self_check() -> int:
     <dbReference type="UniProtKB ID" id="TEST_HUMAN"/>
     <property type="UniProtKB accession" value="P00001"/>
     <sequence length="5" checksum="X">ACDEF</sequence>
+  </representativeMember>
+</entry>
+<entry id="UniRef50_P00002" updated="2026-01-01">
+  <name>Already plain</name>
+  <property type="member count" value="1"/>
+  <property type="common taxon" value="Mus musculus"/>
+  <property type="common taxon ID" value="10090"/>
+  <representativeMember>
+    <dbReference type="UniProtKB ID" id="TEST_MOUSE"/>
+    <property type="UniProtKB accession" value="P00002"/>
+    <sequence length="3" checksum="Y">GGG</sequence>
   </representativeMember>
 </entry>
 </UniRef>
@@ -169,12 +183,14 @@ def self_check() -> int:
     expect = (
         ">UniRef50_P00001 Test protein n=2 Tax=Homo sapiens TaxID=9606 RepID=P00001\n"
         "ACDEF\n"
+        ">UniRef50_P00002 Already plain n=1 Tax=Mus musculus TaxID=10090 RepID=P00002\n"
+        "GGG\n"
     )
     if body != expect:
         print("self-check body mismatch", file=sys.stderr)
         print(repr(body), file=sys.stderr)
         return 2
-    if result["records"] != 1 or result["letters"] != 5:
+    if result["records"] != 2 or result["letters"] != 8:
         print(f"self-check counts mismatch: {result}", file=sys.stderr)
         return 2
     print("xml_to_fasta: self-check passed")
