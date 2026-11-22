@@ -1,27 +1,31 @@
-# Swiss-Prot Q4 fallback inventory (addendum 3)
+# Swiss-Prot Q4 fallback (addenda 3–4)
 
 Exploratory. Download only. Do not submit any job that uses this pair until the UniRef XML converter verdict is in.
 
-## FTP `previous_releases/`
+## Fallback pair (explicit)
 
-Index: `https://ftp.uniprot.org/pub/databases/uniprot/previous_releases/`
+**2026_03 → 2026_04** (old → new).
 
-Present through **release-2026_03** (2026_04 is current, not under `previous_releases/`).
+- Old side is our existing reference: \(n=575748\), \(L=209017843\), md5 `bc9d398533e6df582b563c6c03093bd0`.
+- New side is current UniProtKB/Swiss-Prot from FTP `current_release/knowledgebase/complete/uniprot_sprot.fasta.gz` (release note: UniProtKB Release **2026_04**, 04-Nov-2026).
 
-Bare paths `knowledgebase/uniprot_sprot.fasta.gz` and `knowledgebase/complete/uniprot_sprot.fasta.gz` return **404** on previous releases. Swiss-Prot FASTA ships inside:
+| Side | Release | md5 | \(n\) | \(L\) |
+|---|---|---|---:|---:|
+| old | 2026_03 | `bc9d398533e6df582b563c6c03093bd0` | 575748 | 209017843 |
+| new | 2026_04 | `1be1a2a9a44d67f799bac78caa005a10` | 576073 | 209202719 |
 
-`knowledgebase/uniprot_sprot-only{YYYY_MM}.tar.gz` as member `uniprot_sprot.fasta.gz`.
+Churn vs 2026_03 (accession identity; modified = same accession, different sequence):
 
-## Chosen prior
+| added | removed | modified |
+|---:|---:|---:|
+| 332 | 7 | 25 |
 
-**2026_03** — newest previous release whose sprot-only tar contains `uniprot_sprot.fasta.gz`.
+**Usable: true** (not all counts zero). Artifact: `/scratch1/jjt_373/halo-carc/exploratory/swissprot-fallback-list/PAIR.txt`.
 
-Download target (CARC):
+## FTP inventory (addendum 3)
 
-`/scratch1/jjt_373/halo-carc/exploratory/swissprot-fallback-list/uniprot_sprot_2026_03.fasta.gz`
+`previous_releases/` present through release-2026_03. Bare `uniprot_sprot.fasta.gz` URLs are 404 there; the file ships inside `uniprot_sprot-only{YYYY_MM}.tar.gz`. 2026_02 also contains that member (not needed once current 2026_04 is the new side).
 
-Listing artifact: `…/swissprot-fallback-list/LISTING.txt`.
+## Job note
 
-## Pair note
-
-A Swiss-Prot-scale Q4 pair still needs a second, older release (e.g. 2026_02, which also ships the same tar layout). That older file is **not** downloaded in this addendum; only the chosen latest prior is. Nothing that uses this download is submitted until the converter verdict lands.
+**14455798 → 14455855:** cancelled because it started without a same-release check; 14455855 requires release-note/md5 identity before byte compare.
