@@ -2,7 +2,7 @@
 
 Written before the cells. Development data. Not O1. Not S3. Not a speed claim. O1, O8, and the global-dependency part of O6 stay open.
 
-Job 14455793 is a registered failure under the mapped-site letter-halo \(N(\Delta^-)\). This registration uses the window-differs rule: \(N(\Delta^-):=\) records of \(E_1\) whose \(\rho_E\) letter window differs from their \(E_0\) window. The 14455793 tree is not edited and is not the output of this driver.
+Job 14455793 is a registered failure under the mapped-site letter-halo \(N(\Delta^-)\). This registration uses maintained \(W \cup H_{\rho_E}(W)\) discovery (see PROTOCOL amendment). Predictions below are unchanged. The 14455793 tree is not edited and is not the output of this driver.
 
 Every surviving release predicts, on \(T_E\) and \(W_1\) with \(Q_0 = Q_1\), \(\rho_Q = (16, 31)\) and \(\rho_E = (48, 36)\):
 

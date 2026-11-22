@@ -74,3 +74,7 @@ H_side is supported, so the exploratory full-\(E_1\) stock search under θ_nr wi
 ## Verdict
 
 Registered failure. Leading cause: wrong \(N(\Delta^-)\) (H_side). Proposed rule: \(N(\Delta^-):=\) records of \(E_1\) whose \(\rho_E\) letter window differs from their \(E_0\) window. Implementation and re-prediction are under `carc/s2b_rev_nwindow/` (new path; 14455793 untouched). Not explained until D3 reviews this note and the new registration is approved for submit.
+
+## Scope of the bug
+
+The bug was in the **experiment driver only** (`carc/s2b_flip/driver.py:702–708` mapped-site letter halo, used by `carc/s2b_rev`). The **maintained updater already uses the E₁ window-differs rule**: `nrec/nrec.py:90–100` (`n_rec`) joined as `delta ∪ n_rec` in `halo/update.py:87–95`, with letter halo `engineering/fast_update.py:75–84` around that set. Amendment: `s2b_rev_nwindow` calls those maintained functions for \(W \cup H_{\rho_E}(W)\) and keeps subjects in \(W\).

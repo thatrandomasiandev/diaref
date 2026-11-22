@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Reversed S2b with window-differs N(Delta-). New path after 14455793.
+"""Reversed S2b with maintained W cup H_rhoE(W) discovery. Path after 14455793.
 
-Job 14455793 failed on R_del TE full (d=1) under the mapped-site letter-halo
-N(Delta-). This driver keeps the same releases and replaces only
-deletion_neighborhood: N(Delta-) is E1 records whose rho_E letter window
-differs from E0. The 14455793 tree is not reused.
+Job 14455793 failed on R_del TE full (d=1) under the experiment driver's
+mapped-site letter-halo N(Delta-). Discovery here is W cup H_rhoE(W) in E1
+coordinates, with kept subjects restricted to W. W and the halo are taken
+from the maintained selectors (nrec.selection / fast_update.halo), not
+reimplemented. The 14455793 tree is not reused.
 
 Usage:
   python3 -I carc/s2b_rev_nwindow/driver.py --self-check
@@ -58,7 +59,7 @@ _RHO_NAMES = (
 
 def install_path() -> Path:
     root = Path(__file__).resolve().parents[2]
-    entries = [str(root), str(root / "engineering"), str(root / "halo")]
+    entries = [str(root), str(root / "engineering"), str(root / "halo"), str(root / "nrec")]
     for entry in entries:
         while entry in sys.path:
             sys.path.remove(entry)
@@ -69,6 +70,7 @@ def install_path() -> Path:
 ROOT = install_path()
 
 import fast_update  # noqa: E402
+import nrec as maintained_nrec  # noqa: E402
 from carc.s2b import driver as s2b  # noqa: E402
 from carc.s2b_flip import driver as flip  # noqa: E402
 
@@ -129,47 +131,90 @@ def letter_halo(entries, seeds: set[int], before: int, after: int) -> set[int]:
     return set(fast_update.halo(entries, set(seeds), before, after))
 
 
-def deletion_neighborhood(partition: s2b.Partition, radii: flip.Radii) -> set[int]:
-    """E1 indices whose rho_E letter window differs from E0 (retained only).
+def maintained_W(e0: list[Record], e1: list[Record], radii: flip.Radii) -> set[int]:
+    """E1 indices whose bytes or rho_E window differ: delta cup n_rec.
 
-    Replaces flip.deletion_neighborhood (mapped-site letter halo). Same
-    accession and sequence on both sides; compare contexts_fast at
-    (before_e, after_e). Pure additions are not in this set; they enter
-    discovery through delta_plus.
+    Calls nrec.selection at (before_e, after_e), the same join halo/update.py
+    uses at lines 87-95 (there with B,A = 16,32; here with source rho_E).
     """
-    if not partition.delta_minus:
+    sel = maintained_nrec.selection(e0, e1, radii.before_e, radii.after_e)
+    return set(sel["delta"]) | set(sel["n_rec"])
+
+
+def maintained_discovery_db(e1: list[Record], w: set[int], radii: flip.Radii) -> set[int]:
+    """W cup H_rhoE(W) via fast_update.halo (engineering/fast_update.py:75-84)."""
+    if not w:
         return set()
-    old_ctx = fast_update.contexts_fast(
-        partition.old, radii.before_e, radii.after_e
-    )
-    new_ctx = fast_update.contexts_fast(
-        partition.new, radii.before_e, radii.after_e
-    )
-    index_old = {record[0]: index for index, record in enumerate(partition.old)}
-    found: set[int] = set()
-    for index, record in enumerate(partition.new):
-        accession = record[0]
-        if accession not in partition.retained:
-            continue
-        previous = index_old.get(accession)
-        if previous is None:
-            continue
-        if old_ctx[previous] != new_ctx[index]:
-            found.add(index)
-    return found
+    return set(w) | letter_halo(e1, w, radii.before_e, radii.after_e)
 
 
-def discovery_set(partition: s2b.Partition, mode: str, radii: flip.Radii) -> set[int]:
-    """main | no_deletion | no_halo_plus."""
-    plus = set(partition.delta_plus)
-    if mode == "no_halo_plus":
-        return set(plus)
-    found = set(plus) | letter_halo(partition.new, plus, radii.before_e, radii.after_e)
-    if mode == "main":
-        found |= deletion_neighborhood(partition, radii)
-    elif mode != "no_deletion":
+def w_and_discovery(
+    e0: list[Record],
+    e1: list[Record],
+    radii: flip.Radii,
+    mode: str,
+    *,
+    blind_modified: bool,
+) -> tuple[set[int], set[int]]:
+    """Return (W_keep, discovery_db_indices) for the named mode.
+
+    main: W = maintained delta cup n_rec; discovery = W cup H(W).
+    no_halo_plus: discovery = delta only (omit H and n_rec).
+    no_deletion: discovery = delta cup H(delta) (omit n_rec).
+    no_modified / blind_modified: omit the modified-record rule (empty when
+    the only change is a modification), matching the exercised control.
+    """
+    if mode not in {"main", "no_halo_plus", "no_deletion", "no_modified"}:
         raise s2b.Execution(f"unknown discovery mode {mode}")
-    return found
+    if blind_modified or mode == "no_modified":
+        return set(), set()
+    sel = maintained_nrec.selection(e0, e1, radii.before_e, radii.after_e)
+    delta = set(sel["delta"])
+    n_rec = set(sel["n_rec"])
+    if mode == "no_halo_plus":
+        return set(delta), set(delta)
+    if mode == "no_deletion":
+        return set(delta), maintained_discovery_db(e1, delta, radii)
+    w = delta | n_rec
+    return w, maintained_discovery_db(e1, w, radii)
+
+
+def discovery_set(
+    e0: list[Record],
+    e1: list[Record],
+    mode: str,
+    radii: flip.Radii,
+    *,
+    blind_modified: bool = False,
+) -> set[int]:
+    """Discovery DB indices (W cup H(W) on main)."""
+    _w, disc = w_and_discovery(e0, e1, radii, mode, blind_modified=blind_modified)
+    return disc
+
+
+def require_maintained_equality(radii: flip.Radii) -> None:
+    """Refuse if driver W / discovery DB differ from the maintained updater on the three releases."""
+    stock = load_stock()
+    for release in release_pairs(stock):
+        e0, e1 = release["e0"], release["e1"]
+        name = release["name"]
+        w_driver, disc_driver = w_and_discovery(
+            e0, e1, radii, "main", blind_modified=False
+        )
+        w_maint = maintained_W(e0, e1, radii)
+        disc_maint = maintained_discovery_db(e1, w_maint, radii)
+        if w_driver != w_maint:
+            raise s2b.Invalid(
+                f"{name}: driver W != maintained W "
+                f"(only_driver={sorted(w_driver - w_maint)} "
+                f"only_maint={sorted(w_maint - w_driver)})"
+            )
+        if disc_driver != disc_maint:
+            raise s2b.Invalid(
+                f"{name}: driver discovery DB != maintained W cup H(W) "
+                f"(only_driver={sorted(disc_driver - disc_maint)} "
+                f"only_maint={sorted(disc_maint - disc_driver)})"
+            )
 
 
 def create_tmpdir(path: Path) -> None:
@@ -355,6 +400,7 @@ def verify(out: Path, binary: Path) -> int:
     refuse_shared(ROOT)
     require_prediction(Path(__file__).resolve().parent / "PREDICTION.md")
     radii = radii_from_context()
+    require_maintained_equality(radii)
     stock = load_stock()
     releases = release_pairs(stock)
     out.mkdir(parents=True, exist_ok=True)
@@ -449,17 +495,18 @@ def one_cell_rev(
     db_cache: dict,
     blind_modified: bool,
 ) -> dict:
-    """Like flip.one_cell but discovery_set understands no_halo_plus."""
-    # Monkey-patch discovery into flip by inlining the critical call path via local copy.
+    """Discovery on W cup H(W); keep subjects in W only (maintained filter)."""
     partition = s2b.Partition(e0, e1, modifications_are_retained=blind_modified or mode == "no_modified")
     changed = flip.delta_q(queries, queries, radii)
     directory = out / workload / mode
     directory.mkdir(parents=True, exist_ok=True)
     e1_ids = {record[0] for record in e1}
-    disc_mode = "main" if mode == "main" else mode
-    if mode == "no_modified":
-        disc_mode = "main"
-    disc_idx = sorted(discovery_set(partition, disc_mode, radii))
+    disc_mode = mode
+    w_keep, disc_set = w_and_discovery(
+        e0, e1, radii, disc_mode, blind_modified=blind_modified or mode == "no_modified"
+    )
+    w_names = {e1[i][0] for i in w_keep}
+    disc_idx = sorted(disc_set)
     if l1 != s2b.letter_total(e1):
         raise s2b.Execution("discovery dbsize is not the counted L(E1)")
 
@@ -495,7 +542,13 @@ def one_cell_rev(
             query_letters=s2b.letter_total(queries, rest),
             tag=f"{workload} {mode} discovery",
         )
-        subset_targets = s2b.targets_of(body, e1_ids)
+        # Keep only subjects in W (halo/update.py:107-108).
+        raw_targets = s2b.targets_of(body, e1_ids)
+        subset_targets = {
+            query: {subject for subject in subjects if subject in w_names}
+            for query, subjects in raw_targets.items()
+        }
+        subset_targets = {query: subjects for query, subjects in subset_targets.items() if subjects}
     else:
         subset_targets = {}
 
@@ -559,6 +612,7 @@ def run_measurement(out: Path, binary: Path, verified: Path) -> int:
     refuse_shared(ROOT)
     require_prediction(Path(__file__).resolve().parent / "PREDICTION.md")
     radii = radii_from_context()
+    require_maintained_equality(radii)
     verified_doc = json.loads(verified.read_text(encoding="utf-8"))
     if verified_doc.get("outcome") != "edits_remain":
         raise s2b.Invalid("verified result is not edits_remain")
@@ -692,32 +746,24 @@ def run_measurement(out: Path, binary: Path, verified: Path) -> int:
 def self_check() -> None:
     refuse_shared(ROOT)
     require_prediction(Path(__file__).resolve().parent / "PREDICTION.md")
-    # Radii parse without requiring CARC review file content beyond gate pattern.
     body = insert_body()
     assert len(body) == INSERT_LEN
     assert set(body) <= set(ALPHABET)
     assert insert_body() == body
-    # discovery_set modes
-    class FakePart:
-        delta_plus = {5}
-        delta_minus = {3}
-        old = [("a", "a", "A" * 10)] * 10
-        new = [("a", "a", "A" * 10)] * 10
-        retained = {i: i for i in range(10)}
-        index_new = {f"a{i}": i for i in range(10)}
-
-    # Use a minimal real Partition on tiny streams instead.
+    radii = flip.Radii(16, 31, 48, 36, "self-check")
     old = [(f"r{i}", f"r{i}", "A" * 20) for i in range(8)]
     new = list(old)
     new.insert(4, (INSERT_ID, INSERT_ID, "C" * 20))
-    part = s2b.Partition(old, new, modifications_are_retained=False)
-    radii = flip.Radii(16, 31, 48, 36, "self-check")
-    plus_only = discovery_set(part, "no_halo_plus", radii)
-    assert plus_only == set(part.delta_plus)
-    main = discovery_set(part, "main", radii)
-    assert set(part.delta_plus) <= main
-    no_del = discovery_set(part, "no_deletion", radii)
-    assert set(part.delta_plus) <= no_del
+    sel = maintained_nrec.selection(old, new, radii.before_e, radii.after_e)
+    w_plus, disc_plus = w_and_discovery(old, new, radii, "no_halo_plus", blind_modified=False)
+    assert w_plus == disc_plus == set(sel["delta"])
+    w_main, disc_main = w_and_discovery(old, new, radii, "main", blind_modified=False)
+    assert w_main == maintained_W(old, new, radii) == set(sel["delta"]) | set(sel["n_rec"])
+    assert disc_main == maintained_discovery_db(new, w_main, radii)
+    assert w_main <= disc_main
+    w_nodel, disc_nodel = w_and_discovery(old, new, radii, "no_deletion", blind_modified=False)
+    assert w_nodel == set(sel["delta"])
+    assert disc_nodel == maintained_discovery_db(new, w_nodel, radii)
     with tempfile.TemporaryDirectory() as tmp_name:
         out = Path(tmp_name)
         create_writer_roots(out)
@@ -728,19 +774,12 @@ def self_check() -> None:
         assert (out / "work").is_dir()
     source = Path(__file__).read_text(encoding="utf-8")
     assert "s2b." + "BEFORE" not in source and "s2b." + "AFTER" not in source
-    # Window-differs N(Delta-) includes the mapped preceding retained record
-    # when its after-window changes, and excludes a far letter-halo neighbor
-    # that the old mapped-site halo could pick up without a window change.
-    e0 = [(f"r{i}", f"r{i}", "A" * 20) for i in range(6)]
-    e0.insert(3, (INSERT_ID, INSERT_ID, "C" * 20))
-    e1 = [(f"r{i}", f"r{i}", "A" * 20) for i in range(6)]
-    part_del = s2b.Partition(e0, e1, modifications_are_retained=False)
-    n_window = deletion_neighborhood(part_del, radii)
-    n_old = flip.deletion_neighborhood(part_del, radii)
-    assert part_del.delta_minus == [3]
-    assert 2 in n_window  # preceding retained; after-window changed
-    assert 3 in n_window  # successor; before-window changed
-    assert 2 in n_window and 2 not in n_old  # old halo excludes the mapped seed
+    # Full Swiss-Prot releases when the pinned stock file is present (CARC).
+    if Path(s2b.E1_PATH).is_file():
+        require_maintained_equality(radii_from_context())
+        print("maintained_W_equality: ok on R_ins, R_mod, R_del")
+    else:
+        print("maintained_W_equality: skipped (stock absent)")
     print("s2b-rev-nwindow: self-check passed")
 
 

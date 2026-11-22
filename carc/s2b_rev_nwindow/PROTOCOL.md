@@ -1,16 +1,16 @@
-# Reversed S2b protocol (window-differs \(N(\Delta^-)\))
+# Reversed S2b protocol (maintained \(W \cup H_{\rho_E}(W)\))
 
 Exploratory measurement on development data. Not O1, not S3, not a speed claim. O1, O8, and the global-dependency part of O6 stay open. New driver path after registered failure 14455793. Does not write into the 14455793 tree.
 
 ## Rule change
 
-\(N(\Delta^-):=\) the set of \(E_1\) indices of retained records whose \(\rho_E=(48,36)\) letter window (`fast_update.contexts_fast`) differs from the window of the same accession on \(E_0\). Implemented in `carc/s2b_rev_nwindow/driver.py` `deletion_neighborhood`. The mapped-site letter-halo in `carc/s2b_flip/driver.py:702–708` is not used here.
+**Amendment (2026-11-21).** Discovery searches \(W \cup H_{\rho_E}(W)\) in \(E_1\) coordinates and keeps only rows whose subject is in \(W\). \(W\) is `nrec.selection(...)["delta"] | ["n_rec"]` at \(\rho_E=(48,36)\) (`nrec/nrec.py:90–100`, same join as `halo/update.py:87–95`); \(H_{\rho_E}\) is `fast_update.halo` (`engineering/fast_update.py:75–84`). Predictions are unchanged. The mapped-site letter-halo in `carc/s2b_flip/driver.py:702–708` is not used. Self-check refuses if driver \(W\) or the discovery DB differs from the maintained sets on \(R^{\mathrm{ins}}\), \(R^{\mathrm{mod}}\), and \(R^{\mathrm{del}}\).
 
 ## Releases
 
-Same three reversed releases as `carc/s2b_rev/PROTOCOL.md`: \(R^{\mathrm{ins}}\), \(R^{\mathrm{mod}}\), \(R^{\mathrm{del}}\). \(E_1\) is Swiss-Prot 2026_03 stock. \(Q_0=Q_1\). Workloads TE and W1. Halo at Radii-sentence integers for query/reference replay halos and for \(H_{\rho_E}(\Delta^+)\).
+Same three reversed releases as `carc/s2b_rev/PROTOCOL.md`: \(R^{\mathrm{ins}}\), \(R^{\mathrm{mod}}\), \(R^{\mathrm{del}}\). \(E_1\) is Swiss-Prot 2026_03 stock. \(Q_0=Q_1\). Workloads TE and W1.
 
-Control modes unchanged: `no_halo_plus`, `no_modified`, `no_deletion` (omits window-differs \(N(\Delta^-)\)).
+Control modes: `no_halo_plus` (delta only), `no_modified` (omit modified-record rule), `no_deletion` (omit \(n_{\mathrm{rec}}\); delta cup its letter halo).
 
 ## Resources
 
@@ -18,8 +18,8 @@ Account `biyik_1165`, partition `main`, constraint `epyc-7513`, 8 CPUs, 32G, 8h,
 
 ## Self-check
 
-`python3 -I carc/s2b_rev_nwindow/driver.py --self-check` exits 0. It does not run DIAMOND.
+`python3 -I carc/s2b_rev_nwindow/driver.py --self-check` exits 0. It does not run DIAMOND. It requires maintained equality on the three releases.
 
 ## Submit gate
 
-Do not submit until the coordinator has approval after independent review. Job 14455793 stays frozen.
+Do not submit main cells until the coordinator approves after verify. Job 14455793 stays frozen.
