@@ -52,7 +52,7 @@ off = h_off.hexdigest()
 got = h_conv.hexdigest()
 ok = off == got
 (out / "COMPARE.txt").write_text(
-    "\\n".join([
+    "\n".join([
         "label: exploratory",
         "task: xml_to_fasta_byte_identity_2026_04",
         "registered_converter: true",
@@ -61,7 +61,7 @@ ok = off == got
         f"converted_sha256: {got}",
         f"byte_identity: {str(ok).lower()}",
         f"usable: {str(ok).lower()}",
-    ]) + "\\n",
+    ]) + "\n",
     encoding="utf-8",
 )
 print("byte_identity", ok)
