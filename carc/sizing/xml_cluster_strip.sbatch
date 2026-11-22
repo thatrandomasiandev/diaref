@@ -68,9 +68,9 @@ xml = Path(os.environ["XML"])
 out = Path(os.environ["OUT"])
 with gzip.open(xml, "rt", encoding="utf-8", errors="replace") as handle:
     head = handle.read(4096)
-root = head.split(">", 1)[0]
-if "2026_04" not in root:
-    raise SystemExit(f"XML head is not release 2026_04: {head[:300]!r}")
+# Root attributes span multiple lines; do not stop at the XML declaration's ?> .
+if 'version="2026_04"' not in head:
+    raise SystemExit(f"XML head is not release 2026_04: {head[:400]!r}")
 print("xml_release_ok 2026_04")
 (out / "XML_RELEASE.txt").write_text(f"release: 2026_04\nxml: {xml}\n", encoding="utf-8")
 PY

@@ -61,8 +61,8 @@ from pathlib import Path
 xml = Path(os.environ["XML03"])
 with gzip.open(xml, "rt", encoding="utf-8", errors="replace") as handle:
     head = handle.read(4096)
-if "2026_03" not in head.split(">", 1)[0]:
-    raise SystemExit(f"2026_03 XML head unexpected: {head[:300]!r}")
+if 'version="2026_03"' not in head:
+    raise SystemExit(f"2026_03 XML head unexpected: {head[:400]!r}")
 print("xml_release_ok 2026_03")
 PY
 
