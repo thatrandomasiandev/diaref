@@ -21,7 +21,9 @@ From 2026-11-21 onward, the S3 gate is exactly that list and nothing else. Submi
 | R5 blocking 0 | holds on the current draft (`research/phase2/REVIEW_S3.md`: `s3_design_blocking_total: 0`) |
 | `HALO_S3_SUBMIT=APPROVED` | not set; no S3 submit |
 
-**Q4 release pair (not on the S3 gate).** Job `14432988` listed `uniref50.tar` from 2026_03: members are `README`, `uniref50.release_note`, `uniref50.xml.gz`, `uniref.xsd`. **No usable FASTA.** Pair 2026_03→2026_04 is not available from that archive; Q4 waits for another release source.
+**Q4 release pair (not on the S3 gate).** Job `14432988` listed `uniref50.tar` from 2026_03: members are `README`, `uniref50.release_note`, `uniref50.xml.gz`, `uniref.xsd`. **No usable FASTA.** Pair 2026_03→2026_04 is not available from that archive.
+
+**Fallback pair: UniRef50 2026_04 → 2026_05.** We hold the 2026_04 FASTA (md5 `0dd988dc772143255691f30c0fb9e396`). Download the 2026_05 FASTA as soon as it is current. As of 2026-11-22, FTP `current_release` is still **2026_04 (04-Nov-2026)** (`uniref50.release_note`); 2026_05 is not published yet. Swiss-Prot 2026_03→2026_04 (job 14458824) is the Q4 dry run only and is not the UniRef Q4 pair.
 
 Job `14432989_0` measured UniRef50 2026_04: \(n=41243524\), \(L=12727386480\). \(L^\star\) is unknown (probe `14433098` FAILED for missing `/usr/bin/time`; resubmit `14433390` was pending when CARC became unreachable). \(m_D\) and \(m_B\) below are arithmetic from that \(L\) and are confirmed only after \(L^\star\). Every other CPU-hour is labeled arithmetic. Nothing in the arithmetic column is a UniRef timing. Q0 job `14433386` reported `outcome=pass` on Swiss-Prot under \(\theta^{*}_{\mathrm{nr}}\).
 
