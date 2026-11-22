@@ -72,11 +72,12 @@ Multi-block and chunked `--multiprocessing` are exact under θ_nr on Swiss-Prot 
 | Seed cover: `covered` true; no stage named. | 14393507 | exploratory | development |
 | Stage ties for CH10, VHUA, ATP6 between stage-1 and `verify_hit`; separating searches not run. | `carc/attrib/STAGES.md` | exploratory | development |
 | S2b flip registration: \(d=0\) on all 8 cells; outcome UNEXERCISED. \(A_q=\varnothing\) by construction (vanishing-line edits); design error in the predictions. \(L(E_1)=209017525\), \(\lvert\Delta^\pm\rvert=1\), \(\sum_q\lvert U_q\rvert\) is 31377 on TE and 107092 on W1. | 14395472 | registered | development |
-| BLAST+ \(T_E\) C0: `halo_empty` \(d=0\) at \(k\in\{2,4,8\}\); grid \(d=0\) at those \(k\) for \(g\in\{1,4\}\); unpinned and default-heap controls nonzero with named mechanisms. Registered under ruling 1; R1-A conditions 1–4 apply at aggregation. | 14396279 (TE half) | registered (ruling 1; `review_completed_after_submission: true`) | development |
-| BLAST+ \(W_1\) C0: `halo_empty` \(d=0\) at \(k\in\{2,4,8\}\); grid EXACT at those \(k\) for \(g\in\{1,4\}\). Heap on 10∪11 merged holds. Stock consistent. | 14432682 (W1 half; merged with 14396279) | registered (ruling 1; `review_completed_after_submission: true`) | development |
+| BLAST+ C0 on \(T_E\) and \(W_1\): `halo_empty` \(d=0\) at \(k\in\{2,4,8\}\); grids EXACT. R1-A conditions met at aggregation; heap \(d=34296\) (TE) / \(156185\) (W1) on tasks 10∪11 merged. | 14396279 ∪ 14432682 | registered (ruling 1; `review_completed_after_submission: true`) | development |
 | Q0: \(\theta^{*}_{\mathrm{nr}}=\theta_{\mathrm{nr}}+\texttt{--algo 0}\) on \(W_1\) and \(T_E\); `outcome=pass`, ordered \(d=0\) on the recorded arms. Not an S3 cell and not O1. | 14433386 | registered | development |
+| Reversed S2b verify: `outcome=edits_remain`, `verification=true`, survivors \(R^{\mathrm{ins}}\), \(R^{\mathrm{mod}}\), \(R^{\mathrm{del}}\); main cells not run in that job. | 14432706 | exploratory | development |
+| Cut-Invariant qualify 14434127: false refusal by the guard (`--dbsize` full \(L\) compared to shard letters). Fix reviewed in `cutinv/REVIEW_DBSIZE.md`; resubmit 14455567. | 14434127 / 14455567 | exploratory | development |
 
-Excluded from this table with reason: PATH_FORWARD §0.1 already lists every registered gate above; no further §0.1 row is omitted. BLAST+ job 14380067 has no finished audit row. UniRef extract 14384883/14396152 failed; 2026_04 sizing and listing are tracked separately. The adversarial gap test finished exploratory/registered under ruling 1 with `inside_failed` (not a pass). Reversed S2b verify `14432706` completed with `outcome=edits_remain`, `run_main=false` (exploratory).
+Excluded from this table with reason: PATH_FORWARD §0.1 already lists every registered gate above; no further §0.1 row is omitted. BLAST+ job 14380067 has no finished audit row. UniRef extract 14384883/14396152 failed; 2026_04 sizing and listing are tracked separately. The adversarial gap test finished exploratory/registered under ruling 1 with `inside_failed` (not a pass).
 
 ## Refusal, and what an executor checks
 

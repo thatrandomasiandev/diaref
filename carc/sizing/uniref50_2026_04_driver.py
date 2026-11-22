@@ -449,6 +449,19 @@ def queue_wait_lines() -> list[str]:
     return lines
 
 
+def probe_query_path() -> Path:
+    """Query FASTA for an L* probe. Override with HALO_PROBE_QUERY.
+
+    L* is valid only when this is the largest S3 query group (most letters).
+    The default W1 path is retained for older rungs and is query_underscaled
+    for the S3 gate.
+    """
+    raw = os.environ.get("HALO_PROBE_QUERY", "")
+    if raw:
+        return Path(raw)
+    return W1
+
+
 def require_probe_inputs() -> list[str]:
     if not DIAMOND.is_file():
         print(f"diamond missing: {DIAMOND}", file=sys.stderr)
@@ -457,14 +470,27 @@ def require_probe_inputs() -> list[str]:
     if diamond_sha != DIAMOND_SHA256:
         print(f"diamond sha256 {diamond_sha} != {DIAMOND_SHA256}", file=sys.stderr)
         raise SystemExit(2)
-    if not W1.is_file():
-        print(f"W1 missing: {W1}", file=sys.stderr)
+    query = probe_query_path()
+    if not query.is_file():
+        print(f"probe query missing: {query}", file=sys.stderr)
         raise SystemExit(2)
-    w1_md5 = file_digest(W1, "md5")
-    if w1_md5 != W1_MD5:
-        print(f"W1 md5 {w1_md5} != {W1_MD5}", file=sys.stderr)
+    query_md5 = file_digest(query, "md5")
+    if query == W1 and query_md5 != W1_MD5:
+        print(f"W1 md5 {query_md5} != {W1_MD5}", file=sys.stderr)
         raise SystemExit(2)
-    return [f"diamond_sha256: {diamond_sha}", f"query_path: {W1}", f"query_md5: {w1_md5}"]
+    letters = 0
+    with query.open("rt", encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            if not line.startswith(">"):
+                letters += len(line.strip())
+    role = "largest_s3_query_group" if letters >= 69_693_739 else "query_underscaled"
+    return [
+        f"diamond_sha256: {diamond_sha}",
+        f"query_path: {query}",
+        f"query_md5: {query_md5}",
+        f"query_letters: {letters}",
+        f"query_role: {role}",
+    ]
 
 
 def summarize_lstar(out: Path) -> None:
@@ -552,11 +578,12 @@ def task_probe(out: Path, d_index: int) -> int:
     blast_rc = 1
     blast_wall = 0.0
     blast_kb = None
+    query = probe_query_path()
     argv = [
         str(DIAMOND),
         "blastp",
         "--db", str(db),
-        "--query", str(W1),
+        "--query", str(query),
         "--out", str(hits),
         *theta_nr_with_block(b_value),
         "--algo", "0",
