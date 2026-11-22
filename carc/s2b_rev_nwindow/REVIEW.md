@@ -23,3 +23,35 @@ Reviewer: D3. Date: 2026-11-21. No file in the 14455793 tree, `RDEL_DIAGNOSIS.md
 - The driver does not itself reject an OUT path equal to the 14455793 tree; the sbatch job-id naming plus exists-guard does.
 
 s2b_rev_nwindow_blocking_total: 0
+
+---
+
+# Amendment review: maintained \(W \cup H_{\rho_E}(W)\) discovery (commit a78fc47)
+
+Reviewer: independent. Date: 2026-11-21. Edited only this file. No commit, push, or sbatch. The section above reviews the earlier window-differs revision; this section supersedes its trailer.
+
+## Checks
+
+| Item | Result |
+|---|---|
+| Maintained code untouched | `git diff e596150 HEAD -- nrec halo engineering` is empty; `git status` shows only untracked `nrec/run.log` (a log). The amendment commit touches only `PREDICTION.md`, `PROTOCOL.md`, `driver.py`, `RDEL_DIAGNOSIS.md`. |
+| W and halo not reimplemented | `maintained_W` (`driver.py:134-141`) is `nrec.selection(e0,e1,before_e,after_e)["delta"] \| ["n_rec"]`. `letter_halo` (`:126-130`) wraps `fast_update.halo`. `maintained_discovery_db` (`:144-148`) is `W \| halo(W)`. `w_and_discovery` (`:151-178`) calls only these. This matches `halo/update.py:87-95` (`sel = delta \| n_rec`, `sel \| F.halo(new, sel, B, A)`), with \(\rho_E\) in place of (16,32). The old mapped-site `deletion_neighborhood` is gone. |
+| Subject ∈ W filter | `one_cell_rev` (`:544-551`) keeps only subjects whose name is in `w_names = {e1[i][0] for i in w_keep}`, the same filter as `halo/update.py:107-108`. Controls use their own `w_keep` (delta for `no_halo_plus`/`no_deletion`, empty for `no_modified`). |
+| Equality refuse | `require_maintained_equality` (`:195-218`) loops over R_ins, R_mod, R_del, recomputes maintained W and discovery DB, and raises `Invalid` on any difference. It is called in `verify` (`:403`), `run_measurement` (`:614`), and `self_check` (`:778-780`, only when stock is present). |
+| Gates | `verify` and `run_measurement` both run `refuse_shared`, `require_prediction`, `radii_from_context`, then equality, before any DIAMOND call. `run_measurement` also needs `outcome == edits_remain` in the verified JSON. |
+| Predictions unchanged | The `PREDICTION.md` sentences required by `SENTENCES` (`d_full = 0`, `d_control >= 1`, UNEXERCISED, no rerun) are present. The `a78fc47` diff there is one line (2 changed lines): the registration framing. The \(R^{\mathrm{del}}\) \(T_E\) \(d=0\) line stands. |
+| PROTOCOL | Amendment paragraph states W from `nrec.selection` (`nrec/nrec.py:90-100`), halo from `fast_update.halo` (`:75-84`), the subject-in-W filter, the unchanged predictions, and the self-check refusal. The mapped-site halo is named as unused. |
+| RDEL_DIAGNOSIS | Line 80 states the bug was in the experiment driver only (`carc/s2b_flip/driver.py:702-708`) and that the maintained updater already uses E₁ window-differs. |
+| Local self-check | `python3 -I carc/s2b_rev_nwindow/driver.py --self-check`: exit 0; `maintained_W_equality: skipped (stock absent)`; `self-check passed`. The skip is expected: the stock file is not on this machine. |
+| CARC self-check | `ssh discovery`, python 3.11.9, in clone `clones/s2b-rev-nwindow-a78fc47` (HEAD a78fc47, clean): exit 0, `maintained_W_equality: ok on R_ins, R_mod, R_del`, `self-check passed`. |
+| Submit | None by me. The existing `exploratory/s2b-rev-nwindow-14456769` is a completed verify run from 21:10, before the amendment commit at 21:39. It is pre-amendment and is not evidence for this amendment. |
+
+## Non-blocking
+
+- The equality check compares driver functions with maintained functions, but the driver's `main` path calls those same functions. The check therefore catches drift in how the driver composes W, halo, and DB (mode logic, empty-set handling). It does not independently validate the maintained selectors. That is acceptable: the claim is "uses maintained code", not "maintained code is right".
+- The equality is checked for the `main` mode only. Control modes are subsets built from the same selectors.
+- The rule was still chosen after seeing 14455793 fail. The \(R^{\mathrm{del}}\) \(d=0\) prediction is a repair check, not independent confirmation. Keep that framing in any writeup.
+- The verify run 14456769 predates the amendment. Rerun `--verify` from a clone at or after a78fc47 before any main submit, and have the coordinator approve submit.
+- The local self-check proves nothing about equality; cite the CARC run instead.
+
+s2b_rev_nwindow_blocking_total: 0
