@@ -1,0 +1,133 @@
+{
+  "W": {
+    "abs_W": 12404,
+    "abs_W_union_H": 19535
+  },
+  "development_data": true,
+  "exact_is_not_O1": true,
+  "label": "REAL_RELEASE",
+  "o1": "open",
+  "o6_global": "open",
+  "o8": "open",
+  "outcome": "prediction_holds",
+  "pair": {
+    "churn": {
+      "added": 332,
+      "modified": 25,
+      "removed": 7
+    },
+    "new": {
+      "L": 209202719,
+      "md5": "1be1a2a9a44d67f799bac78caa005a10",
+      "n": 576073,
+      "release": "2026_04"
+    },
+    "old": {
+      "L": 209017843,
+      "md5": "bc9d398533e6df582b563c6c03093bd0",
+      "n": 575748,
+      "release": "2026_03"
+    }
+  },
+  "radii": {
+    "after_e": 36,
+    "after_q": 31,
+    "before_e": 48,
+    "before_q": 16
+  },
+  "registered": true,
+  "reuse_only_status": "EXERCISED",
+  "s3": false,
+  "speed_claim": false,
+  "timing_label": "development timing, not a claim",
+  "workloads": {
+    "TE": {
+      "cells": {
+        "full": {
+          "d": 0,
+          "executor_equals_driver": true,
+          "nwindow_d": 0,
+          "ordered_equal": true,
+          "publication_equals_stock": true,
+          "verdict": "PASS"
+        },
+        "no_halo": {
+          "d": 0,
+          "ordered_equal": true,
+          "publication_equals_stock": true,
+          "verdict": "exploratory"
+        },
+        "reuse_only": {
+          "d": 82,
+          "ordered_equal": false,
+          "publication_equals_stock": false,
+          "verdict": "EXERCISED"
+        }
+      },
+      "measurements": {
+        "W_union_H_fraction_of_L": 0.04120765753527324,
+        "W_union_H_letters": 8620754,
+        "abs_W": 12404,
+        "abs_W_union_H": 19535,
+        "cpu_seconds_stock_2026_04": 17.883159224991687,
+        "cpu_seconds_update_full": 4.728506259038113,
+        "n_queries_nonempty_U_full": 267,
+        "sum_q_abs_U_full": 31386,
+        "timing_label": "development timing, not a claim"
+      },
+      "n_queries": 300,
+      "query_path": "/scratch1/jjt_373/halo-carc/inputs/s0_te_q300_20261119.faa",
+      "stock_cpu_seconds": {
+        "2026_03": 18.00992486299947,
+        "2026_04_a": 17.883159224991687,
+        "2026_04_b": 17.90099849103717,
+        "label": "development timing, not a claim"
+      },
+      "stock_replicate_equal": true
+    },
+    "W1": {
+      "cells": {
+        "full": {
+          "d": 0,
+          "executor_equals_driver": true,
+          "nwindow_d": 0,
+          "ordered_equal": true,
+          "publication_equals_stock": true,
+          "verdict": "PASS"
+        },
+        "no_halo": {
+          "d": 0,
+          "ordered_equal": true,
+          "publication_equals_stock": true,
+          "verdict": "exploratory"
+        },
+        "reuse_only": {
+          "d": 277,
+          "ordered_equal": false,
+          "publication_equals_stock": false,
+          "verdict": "EXERCISED"
+        }
+      },
+      "measurements": {
+        "W_union_H_fraction_of_L": 0.04120765753527324,
+        "W_union_H_letters": 8620754,
+        "abs_W": 12404,
+        "abs_W_union_H": 19535,
+        "cpu_seconds_stock_2026_04": 18.969851494010072,
+        "cpu_seconds_update_full": 9.828997706994414,
+        "n_queries_nonempty_U_full": 869,
+        "sum_q_abs_U_full": 107110,
+        "timing_label": "development timing, not a claim"
+      },
+      "n_queries": 1000,
+      "query_path": "/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa",
+      "stock_cpu_seconds": {
+        "2026_03": 19.050187009968795,
+        "2026_04_a": 18.969851494010072,
+        "2026_04_b": 19.12225124996621,
+        "label": "development timing, not a claim"
+      },
+      "stock_replicate_equal": true
+    }
+  }
+}

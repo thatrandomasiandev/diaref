@@ -19,10 +19,12 @@ The next UniRef release was not current when the design was written.
 
 Discovery work scales with the fraction of the new reference that the window admits:
 approximately $|Q|\times |W\cup H_{\rho_E}(W)|/L(E_1)$, plus replay over the query groups that carry candidates.
-The letter share of $W\cup H_{\rho_E}(W)$ on Swiss-Prot 2026\_03 to 2026\_04 is not in this checkout (\TodoVerify; requested figure $4.12$\%).
-The window-only share of $|W|$ (requested $8184/12404$) is the same missing split: it is the fraction of invalidations that exist only because a neighbor changed, and it is the descriptive cost of soundness relative to editing $\Delta$ alone (\TodoVerify).
+On the Swiss-Prot 2026\_03 to 2026\_04 pair that share is \PctWH\% of the letters, and \PctWinOnly\% of $W$ is window-only: records unchanged themselves and rediscovered because a neighbor changed.
+Replay is not sparse in queries: \NqUW{} of \NqW{} W1 queries and \NqUTe{} of \NqTe{} $T_E$ queries have a nonempty replay set.
+Each replay group searches only its candidate subjects with their halo, so a dense query side does not imply a full search.
+This is one development point on a small database.
 A break-even curve over $|A|/|Q|$ and $|W\cup H|/L$ waits on measured points at UniRef scale (\TodoSthree).
-Ablation $\chi_Q=869$ on $T_Q$ is not that $|A|/|Q|$ point, and no traced $|A|/|Q|$ for the real-release job is in `data/`.
+The replay-set counts above are not $|A|/|Q|$: they include retained old targets, while $A_q$ counts only what discovery admits.
 We state no wall-clock ratio in place of the missing curve.
 
 The missing report is how $d$ and refusal behave as a reference sample grows with modulus $m$, and the value $R$ of the window against a full rerun on a release pair one block cannot hold.

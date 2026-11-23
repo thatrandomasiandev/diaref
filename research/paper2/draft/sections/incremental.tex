@@ -59,12 +59,13 @@ A discovery arm with no halo has $d=0$ on both workloads.
 The arm is exploratory.
 A zero there does not show that $H_{\rho_E}(W)$ is unnecessary, because this particular churn may never have exercised the halo.
 
-The registration review records a pair self-check of $|W|=\NabsW$ and $|W \cup H_{\rho_E}(W)|=\NabsWH$ on the clone that ran the job.
-Figure~\ref{fig:window} plots those two counts and nothing else.
-The four-cause split of $W$, including any window-only share such as $8184/12404$, the letter total of the searched set, and that total as a share of $L(E_1)$ (requested as $4.12$\%), are not in the checkout (\TodoVerify).
-Whether the executor's published bytes equal the driver's bytes on this job is not in the checkout either (\TodoFetch).
-The driver compares them and stops on a mismatch.
-The outcome file was not available here.
+The release changed \ChurnPlus{}, \ChurnMinus{} and \ChurnMod{} accessions (added, removed, modified), yet the window selects $|W|=\NabsW$ records.
+Figure~\ref{fig:window} splits them by cause.
+\NWseq{} records changed sequence, \NWhdr{} changed only header text, \NWren{} reappear under a renamed identifier token with an accession already present in $E_0$, and \NWnew{} carry new accessions.
+The remaining \NWwin{} records (\PctWinOnly\%) are unchanged themselves; they enter $W$ only because a neighbor inside their $\rho_E$ window changed.
+That share is the cost of soundness: an update that rediscovered only edited records would skip them, and the deletion failure above (Figure~\ref{fig:vhua}) shows what skipping one costs.
+With its halo the searched set is $|W \cup H_{\rho_E}(W)|=\NabsWH$ records and \NWHletters{} letters, \PctWH\% of $L(E_1)$.
+On both workloads the executor's published file is byte-identical to the experiment driver's, and both equal stock.
 
 An earlier registration on Swiss-Prot 2026\_01 to 2026\_03 measured the cost of moving from a raw $\Delta^{+}$ to the record-level set that the signature rule selects (registration~\JobNrec).
 $|\Delta^{+}|$ grew from \NdplusRaw{} to \NdplusRec, the discovery database from \NdiscRaw{} to \NdiscRec{} entries, and discovery letters by $\PctDiscLetters$\%, with no new candidate pairs and with byte-identical output at $\tau=0$ on four workloads.
@@ -74,8 +75,9 @@ It is the descriptive cost of the discharged signature repair at the radii used 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig8_window.pdf}
-  \caption{The real-release window is known as two self-check counts, not yet as a breakdown by cause.
-  The tint bar is $|W|$ and the navy-tint bar is $|W \cup H_{\rho_E}(W)|$, both from the clone's pair self-check rather than from the job result body.
-  The right panel is empty because the cause split and the letter share are not in this checkout.}
+  \caption{Most of the real-release window is unchanged records whose neighbors changed.
+  The bar splits the \NabsW{} records of $W$ for Swiss-Prot 2026\_03 to 2026\_04 by cause: the edited set $\Delta$ on the left, and on the right (hatched) the \NWwin{} records that are unchanged themselves but whose $\rho_E$ window reads a changed neighbor.
+  The lower bar is the searched set $W\cup H_{\rho_E}(W)$ as a share of the letters of $E_1$.
+  Counts come from the maintained selection rerun on the inputs of job~14458824.}
   \label{fig:window}
 \end{figure*}

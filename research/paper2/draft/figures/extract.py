@@ -232,6 +232,35 @@ def main() -> None:
         nrec,
     )
     n_dplus_raw = int(nrec_row.group(1).replace(",", ""))
+
+    real = json.loads(read("real_release_RESULT.json"))
+    if real["outcome"] != "prediction_holds" or not real["registered"]:
+        raise SystemExit("real-release result changed")
+    for wl in ("TE", "W1"):
+        full = real["workloads"][wl]["cells"]["full"]
+        if not (full["d"] == 0 and full["ordered_equal"] and full["publication_equals_stock"]
+                and full["executor_equals_driver"]):
+            raise SystemExit(f"real-release full cell changed on {wl}")
+    if real["workloads"]["TE"]["cells"]["reuse_only"]["d"] != d_reuse_te:
+        raise SystemExit("reuse_only TE disagrees with MODEL.md")
+    meas_te = real["workloads"]["TE"]["measurements"]
+    meas_w = real["workloads"]["W1"]["measurements"]
+    wh_letters = meas_te["W_union_H_letters"]
+    pct_wh = round(100 * meas_te["W_union_H_fraction_of_L"], 2)
+    brk = json.loads(read("W_BREAKDOWN.json"))
+    causes = brk["causes"]
+    if brk["abs_W"] != real["W"]["abs_W"] or sum(causes.values()) != brk["abs_W"]:
+        raise SystemExit("W breakdown does not add up")
+    pct_win = round(100 * causes["window_only"] / brk["abs_W"], 1)
+    qual = json.loads(read("qualify_RESULT.json"))
+    if qual["status"] != "PASS" or not all(c.get("status") == "PASS" for c in qual["cells"]):
+        raise SystemExit("qualify result changed")
+    n_qual = len(qual["cells"])
+    n_qual_query = sum(1 for c in qual["cells"] if c.get("kind") in ("modify", "delete"))
+    win2 = json.loads(read("window2_RESULT.json"))
+    if not (win2["outcome"] == "complete" and win2["p_win2_holds"]):
+        raise SystemExit("window2 result changed")
+    n_win2_runs = win2["diamond_runs"]
     n_dplus_rec = int(nrec_row.group(2).replace(",", ""))
     disc_ent = need(r"\| Discovery DB entries \| ([\d,]+) \| ([\d,]+)", nrec)
     n_disc_raw = int(disc_ent.group(1).replace(",", ""))
@@ -336,6 +365,20 @@ def main() -> None:
         "NdiscRaw": n_disc_raw,
         "NdiscRec": n_disc_rec,
         "PctDiscLetters": pct_disc,
+        "NWseq": causes["sequence_changed"],
+        "NWhdr": causes["header_only"],
+        "NWren": causes["added_renamed_token"],
+        "NWnew": causes["added_new_accession"],
+        "NWwin": causes["window_only"],
+        "NWdelta": brk["abs_delta"],
+        "NWHletters": wh_letters,
+        "NqUW": meas_w["n_queries_nonempty_U_full"],
+        "NqW": real["workloads"]["W1"]["n_queries"],
+        "NqUTe": meas_te["n_queries_nonempty_U_full"],
+        "NqTe": real["workloads"]["TE"]["n_queries"],
+        "Nqual": n_qual,
+        "NqualQuery": n_qual_query,
+        "NwinRuns": n_win2_runs,
     }
 
     lines = [
@@ -348,6 +391,8 @@ def main() -> None:
     for name, value in numbers.items():
         lines.append(cmd_int(name, value))
     lines.append(cmd_text("DiamondCommit", commit))
+    lines.append(cmd_text("PctWH", f"{pct_wh:.2f}"))
+    lines.append(cmd_text("PctWinOnly", f"{pct_win:.1f}"))
     chunks = [commit[i : i + 8] for i in range(0, len(commit), 8)]
     broken = r"\allowbreak ".join(rf"\texttt{{{chunk}}}" for chunk in chunks)
     lines.append(cmd_raw("DiamondCommitBreak", broken))
@@ -518,22 +563,13 @@ def main() -> None:
 
     untraced = """# Untraced for this draft
 
-These were requested as key facts and are not in a file under `data/`.
-The paper uses `\\todo{verify}` or `\\todo{fetch}` instead of a number.
+Every requested key fact is now read from a file under `data/`, except the item below.
 
 | Item | Why |
 |---|---|
-| Qualify cell count 42/42 | `MODEL.md` records `cutinv-qualify: PASS` for job 14455567 and does not record a cell count. The result body is not in the checkout. |
-| Real-release cause split of W (20 / 1375 / 2825 / 2493 / 332 / 8184) | Not in `MODEL.md`, `real_release_REVIEW.md`, or `real_release_PROTOCOL.md`. |
-| Letters in W union H(W), and the 4.12 percent share | Not in those files. `SWISSPROT_FALLBACK.md` has L(E1) but not the window letter total. |
-| Break-even point |A|/|Q| = 869/1000 on the real release | Ablation `χ_Q = 869` is a different quantity. P3 “queries with candidates: 869” is not in `draft/data/`. Do not substitute. |
-| Window-only share 8184/12404 (~66%) | Part of the untraced cause split of W. |
-| Executor output equals driver output, byte for byte, on job 14458824 | The driver has a comparison. No result body in the checkout records the outcome. |
-| Which of the 1062 planned window runs finished | The plan is in `window2_PROTOCOL.md`. `MODEL.md` records that P_win2 held. `result.json` for 14387477 is not in the checkout. |
+| \\|A\\|/\\|Q\\| on the real release | `real_release_RESULT.json` records queries with a nonempty replay set (`n_queries_nonempty_U_full`: 869/1000 on W1, 267/300 on T_E). That is U, not the discovery-admitted A. The paper states the U count under its own name and does not call it \\|A\\|/\\|Q\\|. |
 
-`|W|` and `|W union H(W)|` are in `real_release_REVIEW.md` as the clone's pair self-check, not as fields of job 14458824's result body. The paper cites them as that self-check.
-
-Development timings are not extracted.
+Development timings are in `real_release_RESULT.json` and are not extracted.
 """
     (DATA / "UNTRACED.md").write_text(untraced)
 
@@ -559,17 +595,17 @@ def build_claims(numbers: dict[str, int], commit: str) -> str:
         ("C13", "§6", f"chunked multiprocessing {numbers['Nmp']} cells, theta_nr distances 0", "mp_chunked_REVIEW.md job 14384991", "traced", "competitor, not the contribution"),
         ("C14", "§6", f"BLAST+ C0 halo_empty d=0; heap d={numbers['DheapTe']} and {numbers['DheapW']}", "blast_RESULT.md jobs 14396279 and 14432682", "traced", "pins, no halos; development"),
         ("C15", "§5", "MMseqs2 18-8cc5c refused; no parameter replaces the target residue count", "MMSEQS_CONTRACT.md", "traced", "source label; no binary was run"),
-        ("C16", "§6", f"two-axis plan {numbers['Nplan']} runs ({numbers['NphaseA']}+{numbers['NphaseB']}+{numbers['NphaseC']}); {numbers['Ncontexts']} contexts", "window2_PROTOCOL.md; MODEL.md job 14387477", "traced", "exploratory; result.json absent; P_win2 held is the evidence-table record"),
+        ("C16", "§6", f"two-axis plan {numbers['Nplan']} runs ({numbers['NphaseA']}+{numbers['NphaseB']}+{numbers['NphaseC']}); {numbers['NwinRuns']} DIAMOND runs completed; {numbers['Ncontexts']} contexts; P_win2 held", "window2_PROTOCOL.md; window2_RESULT.json job 14387477", "traced", "exploratory"),
         ("C17", "§6", f"boundary: H_win survives; {numbers['Ndisagree']} disagree cells", "MODEL.md; s2b_flip_REVIEW.md job 14387494", "traced", "exploratory"),
         ("C18", "§6", f"{numbers['Ngap']} of {numbers['Nref']} records in the (16,32) gap", "GAP_COUNTS.md job 14393023", "traced", "membership, not an output effect"),
         ("C19", "§4, §6", f"synthetic full cells {numbers['Nsynth']}/6 exact; T_E controls d={numbers['Dctrl']} exercised; W1 controls unexercised", "MODEL.md job 14457639", "traced", "development; result.json not copied"),
         ("C20", "§4", "registered failure R^del T_E d=1; missing WP_000107384.1 x VHUA_METVO; H_side; driver only", "RDEL_DIAGNOSIS.md job 14455793; MODEL.md", "traced", "registered failure, not a pass"),
-        ("C21", "§6", f"real release development-exact on T_E and W1; reuse_only d={numbers['DreuseTe']} and {numbers['DreuseW']}", "MODEL.md job 14458824", "traced", "development; raw result.json not in checkout"),
-        ("C22", "§4", f"pair self-check |W|={numbers['NabsW']}, |W union H|={numbers['NabsWH']}", "real_release_REVIEW.md", "traced", "self-check on the clone, not the job result body"),
-        ("C23", "§4", "cause split, window letters, and 4.12 percent", "absent", "todo-verify", "needs_fetch 14458824 result"),
-        ("C24", "§4", "executor bytes equal driver bytes on the real release", "absent", "todo-fetch", "comparison exists in the driver; outcome file absent"),
-        ("C25", "§5", "qualify PASS; earlier 14434127 was a false refusal by the guard", "MODEL.md; REVIEW_DBSIZE.md jobs 14455567 and 14434127", "traced", "PASS is traced; 42/42 is not"),
-        ("C26", "§5", "qualify cell count 42/42", "absent", "todo-verify", "needs_fetch 14455567 result"),
+        ("C21", "§6", f"real release development-exact on T_E and W1; reuse_only d={numbers['DreuseTe']} and {numbers['DreuseW']}", "real_release_RESULT.json job 14458824; MODEL.md", "traced", "development"),
+        ("C22", "§4", f"|W|={numbers['NabsW']}, |W union H|={numbers['NabsWH']}", "real_release_RESULT.json job 14458824", "traced", "development"),
+        ("C23", "§4", f"W causes {numbers['NWseq']}/{numbers['NWhdr']}/{numbers['NWren']}/{numbers['NWnew']}/{numbers['NWwin']}; W union H letters {numbers['NWHletters']}", "W_BREAKDOWN.json (p2-pilots 490400f); real_release_RESULT.json", "traced", "breakdown reruns the maintained selection on the job inputs; no search"),
+        ("C24", "§4", "executor bytes equal driver bytes on the real release", "real_release_RESULT.json executor_equals_driver", "traced", "both workloads, full cell"),
+        ("C25", "§5", "qualify PASS; earlier 14434127 was a false refusal by the guard", "MODEL.md; REVIEW_DBSIZE.md jobs 14455567 and 14434127", "traced", "false refusal, not a caught bug"),
+        ("C26", "§5", f"qualify {numbers['Nqual']}/{numbers['Nqual']} PASS ({numbers['NqualQuery']} query-change cells)", "qualify_RESULT.json job 14455567", "traced", "development"),
         ("C27", "§5, §8", "cutinv deletion_neighborhood still maps a site and takes a record-count interval", "cutinv/update.py on executor@0649192", "traced", "not the path that passed; maintained selector is"),
         ("C28", "§7", f"UniRef50 2026_04 n={numbers['Nuniref']} L={numbers['Luniref']} |G_E|={numbers['Nge']}", "S3_DESIGN.md job 14432989; GAP_COUNTS.md", "traced", "sizing only; S3 not run"),
         ("C29", "§7", "scaling with m and incremental value R", "S3_DESIGN.md", "todo-S3", "not run"),
@@ -580,7 +616,7 @@ def build_claims(numbers: dict[str, int], commit: str) -> str:
         ("C34", "§3, §5", "tripwire τ refuses nonzero kept-row violations; τ=0 does not certify completeness", "MODEL.md refusal checks; ablation 14370248 tripwire on U-Q", "traced", "falsification only"),
         ("C35", "§6", "falsification probes (window2, boundary) can refute a radius; they do not establish O1", "MODEL.md jobs 14387477 and 14387494", "traced", "exploratory"),
         ("C36", "§9", "iSeqSearch is correlation/overlap, not ordered-byte identity", "refs.bib iseqsearch; RELATED.md", "traced", "no head-to-head timing"),
-        ("C37", "§7", "cost-model discovery share 4.12% and window-only 8184/12404", "absent", "todo-verify", "needs_fetch 14458824; break-even |A|/|Q| also untraced"),
+        ("C37", "§7", "cost-model discovery letter share and window-only share", "real_release_RESULT.json; W_BREAKDOWN.json", "traced", "one development point; |A|/|Q| not measured, U count stated instead"),
     ]
     lines = [
         "# Claims",

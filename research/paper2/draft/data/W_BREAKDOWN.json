@@ -1,0 +1,21 @@
+{
+ "job": 14458824,
+ "abs_W": 12404,
+ "abs_delta": 4220,
+ "abs_n_rec": 8184,
+ "overlap_delta_nrec": 0,
+ "causes": {
+  "sequence_changed": 20,
+  "header_only": 1375,
+  "added_renamed_token": 2493,
+  "added_new_accession": 332,
+  "window_only": 8184
+ },
+ "e0_sha256": "89593aa7dd0481dfb1b6709af114af0c87a14a0abd41a18434d2f90539d48762",
+ "e1_sha256": "17781a2b2e3baa4a188ac56278e4644fecd93c7f76adfd67cbdf73cadfb66da5",
+ "radii_e": [
+  48,
+  36
+ ],
+ "selection": "nrec.selection(e0, e1, 48, 36); W = delta | n_rec (as driver.maintained_W)"
+}
