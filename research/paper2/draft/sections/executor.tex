@@ -33,18 +33,26 @@ The runs that matched after the amendment did not call it.
 They called the maintained selector for $W \cup H_{\rho_E}(W)$, then the executor's discovery, replay, and publication.
 Section~\ref{sec:limits} records the stale function as an inconsistency in the package, not as the rule the results used.
 
-\subsection{A second tool, and a refusal}
+\subsection{Three tool classes}
 
-Figure~\ref{fig:tools} is the boundary across three tools.
+Figure~\ref{fig:tools} is the boundary across three classes.
 Read the verdict column first.
-BLAST+~\BlastVersion{} is admitted only with \texttt{-dbsize} $L$, a target cap at least $n$, an alias that pins the sequence count and the minimum sequence length of the full reference, one thread, and a query batch of one sequence.
+
+Coupled tools need pins and letter halos.
+DIAMOND under $\theta^{*}_{\mathrm{nr}}$ is in that class: each search is one reference block, the letter pin is the full $L$, and both axes carry $\rho_Q$ and $\rho_E$.
+Sharding is how a database larger than one block is admitted without relaxing that one-block check inside a shard.
+Stock multi-block and chunked multiprocessing already match under $\theta_{\mathrm{nr}}$ on Swiss-Prot (jobs~\JobNaive{} and~\JobMp); they are competitors for the split, not a reason to drop the halos or the pin.
+
+Uncoupled tools need pins and empty neighborhoods.
+BLAST+ (version~\BlastVersion) is admitted only with \texttt{-dbsize}~$L$, a target cap at least~$n$, an alias that pins sequence count and minimum sequence length for the full reference, one thread, and a one-sequence query batch.
 It does not receive a search-space override, and we do not invent a composition flag for it.
-Under those pins, empty halos are exact on $T_E$ and on W1 at the shard counts of the DIAMOND grid (jobs~\JobBlastA{} and~\JobBlastB).
+Under those pins, empty halos are exact on $T_E$ and on W1 at the shard counts of the DIAMOND grid (jobs~\JobBlastA{} and~\JobBlastB): class~C0.
 The default target cap is not admitted.
 The merged heap cells have $d=\DheapTe$ on $T_E$ and $d=\DheapW$ on W1.
 BLAST+ therefore needs the pins and the cap restriction.
 On these development cells it does not need the DIAMOND halos.
 
+Refused tools expose a dependency the public interface cannot pin.
 MMseqs2 at tag \MmseqsTag{} is refused.
 We opened that tag and did not run a binary.
 Its E-value uses the target residue count, and no flag we opened both removes the prefilter's top-list cut and replaces that count.
@@ -56,7 +64,7 @@ O1, O8, and the global part of O6 stay open for that tool because no partitioned
   \centering
   \includegraphics[width=\textwidth]{figures/fig6_tools.pdf}
   \caption{BLAST+ is a second admitted tool. MMseqs2 is a refusal, not a near miss.
-  Blue dotted stripes are pins, green stripes are an admitted shape that matched on development data, vermillion is a refused dependency, and sky blue marks a question the refusal never reaches.
+  Navy dotted stripes are pins, navy stripes are an admitted shape that matched on development data, coral is a refused dependency, and slate marks a question the refusal never reaches.
   The MMseqs2 row is a source label: no binary was run.}
   \label{fig:tools}
 \end{figure*}

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from style import EXACT, FAIL, TEXT, TWO_COL, save
+from style import FAIL, HALO_E, PIN, TEXT, TWO_COL, save
 
 SERIES = json.loads((Path(__file__).resolve().parents[1] / "data" / "series.json").read_text())
 
@@ -19,7 +19,8 @@ def main() -> None:
     labels = [bar["label"] for bar in bars]
     y = list(range(len(bars)))
     for i, bar in enumerate(bars):
-        color = EXACT if bar["kind"] == "exact" else FAIL
+        color = HALO_E if bar["kind"] == "exact" else FAIL
+        edge = PIN if bar["kind"] == "exact" else TEXT
         if bar["d"] == 0:
             ax.scatter(
                 [0],
@@ -27,7 +28,7 @@ def main() -> None:
                 s=46,
                 marker="s",
                 facecolor=color,
-                edgecolor=TEXT,
+                edgecolor=edge,
                 hatch=bar["hatch"],
                 linewidth=0.6,
                 zorder=3,
@@ -37,7 +38,7 @@ def main() -> None:
                 i,
                 bar["d"],
                 color=color,
-                edgecolor=TEXT,
+                edgecolor=edge,
                 hatch=bar["hatch"],
                 height=0.62,
                 linewidth=0.4,

@@ -1,3 +1,4 @@
+\PassOptionsToPackage{table}{xcolor}
 \input{format.tex}
 \ifacmformat
   \documentclass[sigconf,review,anonymous]{acmart}
@@ -9,27 +10,41 @@
 \else
   \documentclass[conference]{IEEEtran}
   \usepackage{xcolor}
-\fi
-
-\ifacmformat\else
-  \usepackage{booktabs}
   \usepackage{amsmath}
-  \usepackage{amssymb}
   \usepackage{graphicx}
 \fi
+
+% acmart already loads fonts, amsmath, amsthm, xcolor, microtype, booktabs; do not reload them.
+% libertine+newtxmath already defines AMS blackboard; amssymb would clash on \Bbbk.
+\ifacmformat\else
+  \usepackage{amssymb}
+  \usepackage{booktabs}
+\fi
+\usepackage{tabularx,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,decorations.pathreplacing,patterns}
+
 \input{figures/colors.tex}
 
-\newcommand{\drafttodo}[1]{{\color{FailRed}\bfseries [TODO: #1]}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\deltap}{\Delta^{+}}
+\newcommand{\deltarec}{\Delta^{+}_{\mathrm{rec}}}
+\newcommand{\nrec}{N_{\mathrm{rec}}}
+\newcommand{\Wset}{W(E_0,E_1)}
+\newcommand{\Wdisc}{W \cup H_{\rho_E}(W)}
+
+\newcommand{\drafttodo}[1]{{\color{HaloCoral}\bfseries [TODO: #1]}}
 \input{numbers.tex}
-\newcommand{\sys}{Cut-Invariant}
+\newcommand{\sys}{Halo Replay}
+\newcommand{\tare}{TARE}
 \newcommand{\thr}{\ensuremath{\theta_{\mathrm{nr}}}}
 \newcommand{\thrs}{\ensuremath{\theta^{*}_{\mathrm{nr}}}}
 
-\setlength{\emergencystretch}{2em}
+\setlength{\emergencystretch}{1.5em}
 
 \begin{document}
 
-\title{Cut-Invariant: Exact Partitioned and Incremental Search with Unmodified Aligners}
+\title{Halo Replay: Exact Partitioned and Incremental Search with Unmodified Aligners}
 
 \author{Anonymous Author(s)}
 \ifacmformat

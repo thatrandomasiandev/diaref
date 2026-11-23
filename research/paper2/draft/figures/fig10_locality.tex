@@ -3,15 +3,16 @@
 \usepackage{libertine}
 \usepackage{amsmath}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,positioning,patterns}
 \input{colors.tex}
 \begin{document}
 \begin{tikzpicture}[
   font=\scriptsize,
   every node/.style={text=TextInk, align=center},
-  dead/.style={draw=TextInk, dashed, inner sep=3pt, minimum width=28mm},
-  live/.style={draw=TextInk, fill=ExactGreen, inner sep=3pt, minimum width=32mm},
-  arr/.style={-{Stealth[length=1.6mm]}, draw=TextInk}
+  dead/.style={draw=HaloSlate, dashed, fill=HaloTint, inner sep=3pt, minimum width=28mm},
+  live/.style={draw=HaloNavy, fill=HaloNavyTint, pattern=north east lines, pattern color=HaloNavy,
+               inner sep=3pt, minimum width=32mm},
+  arr/.style={-{Stealth[length=1.6mm]}, draw=HaloNavy}
 ]
   \node[dead] (one) {one-axis $P_{\mathrm{win}}$\\query was alone};
   \node[dead, right=4mm of one] (hend) {$H_{\mathrm{end}}$\\first or last};
@@ -25,6 +26,6 @@
   \draw[arr] (pwin) -- (rho);
   \draw[arr] (pwin) -- (gap);
   \node[anchor=north, font=\scriptsize] at (hend.south |- gap.south) [yshift=-6mm]
-    {Dashed: eliminated or not an effect. Green: kept. O1 stays open.};
+    {Dashed: eliminated or not an effect. Navy: kept. O1 stays open.};
 \end{tikzpicture}
 \end{document}

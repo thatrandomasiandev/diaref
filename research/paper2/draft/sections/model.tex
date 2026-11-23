@@ -60,7 +60,7 @@ DIAMOND reads \RhoEb{} letters before a reference seed.
 After the shorter default seed, placed at the last admissible offset, it reads \RhoEa{} letters.
 On the query, \texttt{verify\_hit} reads \RhoQb{} letters before an anchor and \RhoQa{} letters after an anchor on the last residue.
 Figure~\ref{fig:geometry} shows why the count is in letters.
-Look at the short bar beside the cut: it does not fill the orange brace, so the next record is inside the read.
+Look at the short bar beside the cut: it does not fill the navy-tint brace, so the next record is inside the read.
 The maintained updater's call with \UpdaterBefore{} letters before and \UpdaterAfter{} after is not this pair.
 The reference radius is wider.
 Section~\ref{sec:limits} leaves locality open at the source radii.
@@ -69,7 +69,7 @@ Section~\ref{sec:limits} leaves locality open at the source radii.
   \centering
   \includegraphics[width=\columnwidth]{figures/fig2_geometry.pdf}
   \caption{A halo is a letter window, so a short record does not fill it.
-  Sky-blue bars are unchanged reference records, the yellow bar is the seed, the orange braces are $\rho_E=(\RhoEb,\RhoEa)$, and the purple marks are $\rho_Q=(\RhoQb,\RhoQa)$.
+  Tint bars with hatching are unchanged reference records, the tint seed has a navy outline, the navy-tint braces are $\rho_E=(\RhoEb,\RhoEa)$, and the slate marks are $\rho_Q=(\RhoQb,\RhoQa)$.
   The cut sits inside the before-window because the short record contributes fewer letters than the radius.}
   \label{fig:geometry}
 \end{figure}
@@ -94,8 +94,8 @@ $\mathrm{Out}(Q,E)$ is the byte-identical output of one $\theta_{\mathrm{nr}}$ s
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig1_overview.pdf}
-  \caption{Stock search is one uncut run. Cut-Invariant cuts both files, pins $L$, restores both halos, replays one group at a time, and concatenates.
-  Follow the left stripe: blue dots are the letter-count pin, orange is the reference neighborhood, purple is the query neighborhood, and green is ordered-byte agreement with the uncut run.
+  \caption{Stock search is one uncut run. \sys{} cuts both files, pins $L$, restores both halos, replays one group at a time, and concatenates.
+  Follow the left stripe: navy dots are the letter-count pin, navy tint is the reference neighborhood, slate is the query neighborhood, and navy is ordered-byte agreement with the uncut run.
   A command outside the contract is refused before discovery and does not appear in this flow.}
   \label{fig:overview}
 \end{figure*}
@@ -108,6 +108,21 @@ That sentence is a conditional proposition.
 It is not a completed argument.
 The executor checks the pin, the log shape, and the kept rows.
 It does not discharge the hypotheses.
+
+A kept row of a group search must name a query in that group and a subject in $U_G$.
+The tripwire $\tau$ counts kept rows that violate that subject membership.
+Any $\tau>0$ refuses publication.
+$\tau=0$ does not certify that every pair of the uncut run was a candidate: a missed pair whose subject never entered $U_G$ produces no kept row and cannot trip $\tau$.
+
+Comparing only the raw letter window next to a retained record is not enough for release selection under this command.
+Tantan masking, enabled by composition-based statistics in $\theta_{\mathrm{nr}}$, transforms each record from that record alone, so an edit outside the raw window can still change the bytes a boundary read sees on a neighbor.
+Under per-record transformation and a single-block layout with enough perimeter padding, equal whole-record dependency signatures $\sigma_w$ imply equal internal before- and after-regions.
+That is the discharged representation fact for this configuration (MODEL.md; registration~\JobNrec).
+It is not O1, and it does not finish O6.
+The maintained selector therefore invalidates on whole-record windows, not on raw residue slices: the published surface is $W\cup H_{\rho_E}(W)$ at the source radii.
+On Swiss-Prot 2026\_01 to 2026\_03, moving from the raw $\Delta^{+}$ to the record-level set grew $|\Delta^{+}|$ from \NdplusRaw{} to \NdplusRec{} and the discovery database from \NdiscRaw{} to \NdiscRec{} entries ($\PctDiscLetters$\% more letters), with no new candidate pairs (registration~\JobNrec).
+That growth is descriptive cost at the registration radii.
+It is not a speed claim, and it is not the 2026\_03 to 2026\_04 window measured later.
 
 We number the open obligations so a later section can point at them.
 \begin{enumerate}
@@ -130,9 +145,8 @@ It does not check this completeness.
 Runtime refusal makes these obligations safe to ship as a gate and unsafe to cite as a proof.
 If a check fails, we do not publish.
 A passed check does not show that an unread dependency lies inside the radius.
-Per-record masking is discharged for this configuration by the existing source argument.
-That discharge is not O1, and it does not finish O6.
 Inside one run, row order given equal row content is discharged for the one-block contract.
+Each executor search is required to be that one-block shape; larger references are cut into shards that each satisfy it.
 
 One lemma covers hits that disappear for an unchanged query.
 Suppose $q$ is outside the query edits and outside their query halo, discovery and replay use $\theta_{\mathrm{nr}}$ with \texttt{--dbsize} equal to the counted $L$ of the release they search, and O8 holds for the compared runs.

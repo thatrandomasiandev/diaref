@@ -8,7 +8,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from style import CHANGED, FAIL, REF, TEXT, TWO_COL, save
+from style import CHANGED, FAIL, HALO_E, PIN, TEXT, TWO_COL, save
 
 SERIES = json.loads((Path(__file__).resolve().parents[1] / "data" / "series.json").read_text())
 
@@ -17,7 +17,8 @@ def main() -> None:
     window = SERIES["window_self_check"]
     labels = [r"self-check $|W|$", r"self-check $|W\cup H(W)|$"]
     values = [window["abs_W"], window["abs_W_union_H"]]
-    colors = [CHANGED, REF]
+    # |W|: tint + hatch + navy edge (changed set). |W∪H|: navy-tint ρ_E fill.
+    colors = [CHANGED, HALO_E]
     hatches = ["xx", "///"]
     fig, axes = plt.subplots(
         1,
@@ -29,10 +30,10 @@ def main() -> None:
         labels,
         values,
         color=colors,
-        edgecolor=TEXT,
+        edgecolor=PIN,
         hatch=hatches,
         width=0.62,
-        linewidth=0.6,
+        linewidth=0.8,
     )
     for label, value in zip(labels, values):
         axes[0].text(label, value, f"{value}", ha="center", va="bottom", fontsize=7, color=TEXT)

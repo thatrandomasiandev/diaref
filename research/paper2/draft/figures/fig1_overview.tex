@@ -18,17 +18,17 @@
   \node[box] (e0) at (1.7,0.95) {\hspace{2.6mm}reference stream};
   \node[box] (run0) at (4.7,1.5) {one uncut search};
   \node[box] (out0) at (7.5,1.5) {\hspace{2.6mm}Out};
-  \fill[HaloQ, pattern=crosshatch, pattern color=TextInk]
+  \fill[HaloSlate, pattern=crosshatch, pattern color=HaloNavy]
     ($(q0.north west)+(0.4pt,-0.4pt)$) rectangle ($(q0.south west)+(2.2mm,0.4pt)$);
-  \fill[RefSky, pattern=horizontal lines, pattern color=TextInk]
+  \fill[HaloNavyTint, pattern=horizontal lines, pattern color=HaloNavy]
     ($(e0.north west)+(0.4pt,-0.4pt)$) rectangle ($(e0.south west)+(2.2mm,0.4pt)$);
-  \fill[ExactGreen, pattern=north east lines, pattern color=TextInk]
+  \fill[HaloNavy, pattern=north east lines, pattern color=HaloTint]
     ($(out0.north west)+(0.4pt,-0.4pt)$) rectangle ($(out0.south west)+(2.2mm,0.4pt)$);
   \draw[arr] (q0.east) -- (run0.north west);
   \draw[arr] (e0.east) -- (run0.south west);
   \draw[arr] (run0) -- (out0);
 
-  \node[anchor=west, font=\scriptsize\itshape, text=TextInk] at (0,-0.15) {Cut-Invariant};
+  \node[anchor=west, font=\scriptsize\itshape, text=TextInk] at (0,-0.15) {Halo Replay};
   \node[box] (q1) at (1.7,-0.85) {\hspace{2.6mm}query};
   \node[box] (e1) at (1.7,-1.95) {\hspace{2.6mm}reference};
   \node[box] (cut) at (3.7,-1.4) {shard cut};
@@ -38,17 +38,17 @@
   \node[box] (grp) at (10.2,-1.4) {grouped replay};
   \node[box] (cat) at (12.5,-1.4) {concatenate};
   \node[box] (pub) at (14.6,-1.4) {\hspace{2.6mm}published};
-  \fill[HaloQ, pattern=crosshatch, pattern color=TextInk]
+  \fill[HaloSlate, pattern=crosshatch, pattern color=HaloNavy]
     ($(q1.north west)+(0.4pt,-0.4pt)$) rectangle ($(q1.south west)+(2.2mm,0.4pt)$);
-  \fill[RefSky, pattern=horizontal lines, pattern color=TextInk]
+  \fill[HaloNavyTint, pattern=horizontal lines, pattern color=HaloNavy]
     ($(e1.north west)+(0.4pt,-0.4pt)$) rectangle ($(e1.south west)+(2.2mm,0.4pt)$);
-  \fill[PinBlue, pattern=dots, pattern color=TextInk]
+  \fill[HaloNavy, pattern=dots, pattern color=HaloTint]
     ($(pin.north west)+(0.4pt,-0.4pt)$) rectangle ($(pin.south west)+(2.2mm,0.4pt)$);
-  \fill[HaloE, pattern=north west lines, pattern color=TextInk]
+  \fill[HaloNavyTint, pattern=north west lines, pattern color=HaloNavy]
     ($(he.north west)+(0.4pt,-0.4pt)$) rectangle ($(he.south west)+(2.2mm,0.4pt)$);
-  \fill[HaloQ, pattern=crosshatch, pattern color=TextInk]
+  \fill[HaloSlate, pattern=crosshatch, pattern color=HaloNavy]
     ($(hq.north west)+(0.4pt,-0.4pt)$) rectangle ($(hq.south west)+(2.2mm,0.4pt)$);
-  \fill[ExactGreen, pattern=north east lines, pattern color=TextInk]
+  \fill[HaloNavy, pattern=north east lines, pattern color=HaloTint]
     ($(pub.north west)+(0.4pt,-0.4pt)$) rectangle ($(pub.south west)+(2.2mm,0.4pt)$);
   \draw[arr] (q1.east) -- (cut.north west);
   \draw[arr] (e1.east) -- (cut.south west);
@@ -60,6 +60,6 @@
   \draw[arr] (grp) -- (cat);
   \draw[arr] (cat) -- (pub);
   \node[anchor=west, font=\scriptsize, text=TextInk, align=left] at (0,-2.7)
-    {Left stripe: blue dots pin $L$; orange rules are $\rho_E$; purple cross-hatch is $\rho_Q$; green rules are ordered bytes.};
+    {Left stripe: navy dots pin $L$; navy-tint rules are $\rho_E$; slate cross-hatch is $\rho_Q$; navy rules are ordered bytes.};
 \end{tikzpicture}
 \end{document}

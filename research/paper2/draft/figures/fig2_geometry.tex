@@ -10,33 +10,33 @@
 \begin{document}
 \begin{tikzpicture}[x=0.16cm,y=0.16cm,font=\scriptsize,every node/.style={text=TextInk}]
   % Reference, top. Unequal widths, so a letter window is not a record count.
-  \draw[fill=RefSky, pattern=horizontal lines, pattern color=TextInk, draw=TextInk] (0,28) rectangle (12,36);
-  \draw[fill=RefSky, pattern=horizontal lines, pattern color=TextInk, draw=TextInk] (12,28) rectangle (17,36);
-  \draw[TextInk, line width=1pt] (17,26.5) -- (17,37.5);
+  \draw[fill=HaloTint, pattern=horizontal lines, pattern color=HaloNavy, draw=HaloNavy] (0,28) rectangle (12,36);
+  \draw[fill=HaloTint, pattern=horizontal lines, pattern color=HaloNavy, draw=HaloNavy] (12,28) rectangle (17,36);
+  \draw[HaloNavy, line width=1pt] (17,26.5) -- (17,37.5);
   \node[anchor=north] at (17,26) {cut};
-  \draw[fill=ChangedYellow, draw=TextInk, line width=0.7pt] (17,28) rectangle (23,36);
-  \draw[fill=RefSky, pattern=horizontal lines, pattern color=TextInk, draw=TextInk] (23,28) rectangle (40,36);
+  \draw[fill=HaloTint, pattern=north east lines, pattern color=HaloNavy, draw=HaloNavy, line width=0.8pt] (17,28) rectangle (23,36);
+  \draw[fill=HaloTint, pattern=horizontal lines, pattern color=HaloNavy, draw=HaloNavy] (23,28) rectangle (40,36);
   \node[anchor=south, font=\tiny] at (6,36.3) {long};
   \node[anchor=south, font=\tiny] at (14.5,36.3) {short};
   \node[anchor=south, font=\tiny] at (20,36.3) {seed};
-  \draw[HaloE, line width=1pt, decorate, decoration={brace, amplitude=2.5pt, mirror}]
+  \draw[HaloNavyTint, line width=1.2pt, decorate, decoration={brace, amplitude=2.5pt, mirror}]
     (5,24.2) -- (17,24.2);
-  \node[HaloE, anchor=north, font=\tiny] at (11,23.4) {$\rho_E$ before $=\RhoEb$ letters};
-  \draw[HaloE, line width=1pt, decorate, decoration={brace, amplitude=2.5pt}]
+  \node[text=HaloNavy, anchor=north, font=\tiny] at (11,23.4) {$\rho_E$ before $=\RhoEb$ letters};
+  \draw[HaloNavyTint, line width=1.2pt, decorate, decoration={brace, amplitude=2.5pt}]
     (17,38.2) -- (33,38.2);
-  \node[HaloE, anchor=south, font=\tiny] at (25,38.8) {$\rho_E$ after $=\RhoEa$ letters};
+  \node[text=HaloNavy, anchor=south, font=\tiny] at (25,38.8) {$\rho_E$ after $=\RhoEa$ letters};
   \node[anchor=west] at (42,32) {reference};
 
   % Query, well below the reference braces.
-  \draw[fill=HaloQ, pattern=crosshatch, pattern color=TextInk, draw=TextInk] (0,4) rectangle (8,12);
-  \draw[fill=ChangedYellow, draw=TextInk, line width=0.7pt] (8,4) rectangle (16,12);
-  \draw[fill=HaloQ, pattern=crosshatch, pattern color=TextInk, draw=TextInk] (16,4) rectangle (30,12);
-  \draw[HaloQ, line width=1pt, decorate, decoration={brace, amplitude=2.5pt, mirror}]
+  \draw[fill=HaloSlate, pattern=crosshatch, pattern color=HaloNavy, draw=HaloNavy] (0,4) rectangle (8,12);
+  \draw[fill=HaloTint, pattern=north east lines, pattern color=HaloNavy, draw=HaloNavy, line width=0.8pt] (8,4) rectangle (16,12);
+  \draw[fill=HaloSlate, pattern=crosshatch, pattern color=HaloNavy, draw=HaloNavy] (16,4) rectangle (30,12);
+  \draw[HaloSlate, line width=1pt, decorate, decoration={brace, amplitude=2.5pt, mirror}]
     (3,1.5) -- (8,1.5);
-  \node[HaloQ, anchor=north, font=\tiny] at (5.5,0.6) {$\RhoQb$};
-  \draw[HaloQ, line width=1pt, decorate, decoration={brace, amplitude=2.5pt}]
+  \node[text=HaloSlate, anchor=north, font=\tiny] at (5.5,0.6) {$\RhoQb$};
+  \draw[HaloSlate, line width=1pt, decorate, decoration={brace, amplitude=2.5pt}]
     (16,13.2) -- (28,13.2);
-  \node[HaloQ, anchor=south, font=\tiny] at (22,13.8) {$\RhoQa$ letters, not $\RhoQa$ records};
+  \node[text=HaloSlate, anchor=south, font=\tiny] at (22,13.8) {$\RhoQa$ letters, not $\RhoQa$ records};
   \node[anchor=west] at (42,8) {query};
 \end{tikzpicture}
 \end{document}

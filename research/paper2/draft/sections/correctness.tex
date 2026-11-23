@@ -46,8 +46,8 @@ Those extras are why publication is a concatenation of one replay per group, not
   \centering
   \includegraphics[width=\textwidth]{figures/fig5_controls.pdf}
   \caption{Halos, the letter pin, the unlimited target list, and one-run publication are separately load-bearing.
-  The green marker on the axis is the full rule, at zero lines of difference.
-  The vermillion bars are every way of breaking that match.
+  The navy marker on the axis is the full rule, at zero lines of difference.
+  The coral bars are every way of breaking that match.
   The axis is logarithmic so the zero stays visible beside differences of hundreds of thousands of lines.
   The two $-k$ bars are missing-row counts, equal to $d$ because those pairs have no extras and no value changes.}
   \label{fig:controls}
@@ -61,6 +61,8 @@ The unpinned bar and the naive-merge bars are the cuts that do fail.
 
 \subsection{Locality, as far as the runs go}
 
+Finite probes can falsify a declared radius.
+They cannot establish O1.
 The two-axis window test is exploratory (job~\JobWin).
 Its registered plan is \Nplan{} single-query runs: \NphaseA{} on a saved context, \NphaseB{} that embed both letter windows (\Ncontexts{} contexts, with replicates), and \NphaseC{} radius cells that start only if those \NphaseB{} contain no counterexample.
 The evidence table records that the two-axis premise held.
@@ -73,6 +75,7 @@ End-of-set status and alignment to a fixed modulus do not.
 The evidence table records \Ndisagree{} cells on which the two draws disagree, and a review that opened the result file records the outcome as the neighbor-content description.
 Figure~\ref{fig:locality} in the appendix is that elimination.
 It does not establish the radius.
+Agreement on finitely many inputs never would: a coupling can be rare, and a probe that enlarges a halo or restores a neighbor only refuses when a retained row changes.
 
 \Ngap{} of \Nref{} Swiss-Prot records fall in the gap between the updater's $(\UpdaterBefore,\UpdaterAfter)$ walk and $\rho_E$ (job~\JobGap).
 That is a membership count.
@@ -91,7 +94,7 @@ Job~\JobFail{} remains a registered failure of the earlier driver, stated in Sec
   \centering
   \includegraphics[width=\textwidth]{figures/fig9_incremental.pdf}
   \caption{The window rule matches on the full cells; the controls are informative only where they are exercised.
-  Green is exact, vermillion is a positive control distance, and sky blue is an unexercised control, which is not a pass.
+  Navy tint is exact, coral is a positive control distance, and tint with dots is an unexercised control, which is not a pass.
   Real full cells are marked exact because the evidence table says development-exact and does not print a separate $d$.}
   \label{fig:incremental}
 \end{figure*}

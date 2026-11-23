@@ -1,6 +1,7 @@
 \section{Conclusion}
 
 An unmodified protein search can be split across machines and updated across releases so that the published file is byte-identical to one uncut run, when three dependencies are controlled: the database letter count, the per-query hit cap, and the letter neighborhood each hit reads.
+\sys{} wraps stencil-coupled tools instead of patching them, because exactness here is relative to the binary a pipeline already validates.
 We read the neighborhood from one DIAMOND commit, bound it by $\rho_Q=(\RhoQb,\RhoQa)$ and $\rho_E=(\RhoEb,\RhoEa)$, and check the pin, the command, and the kept rows at runtime.
 On the Swiss-Prot development runs the checked partition matches the ordered bytes on \GridPass{} of \GridTotal{} cells, both neighborhoods are necessary, and the window rule matches on \Nsynth{} synthetic cells and on Swiss-Prot 2026\_03 to 2026\_04.
 DIAMOND's own distributed mode already matches under the restricted command, so the result is the check and the update rule, not the split.

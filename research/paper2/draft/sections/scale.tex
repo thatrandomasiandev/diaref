@@ -2,8 +2,8 @@
 \label{sec:scale}
 
 Correctness on Swiss-Prot does not say whether the contract is worth running on a database that one block cannot hold.
-This section records the database that experiment would use, and it records that the experiment has not been run.
-Figure~\ref{fig:s3} is two empty frames.
+This section records the database that experiment would use, a development cost model for the window, and that the UniRef experiment has not been run.
+Figure~\ref{fig:s3} is two empty frames for that experiment.
 They are not plots with withheld points.
 
 UniRef50 2026\_04 has $n=\Nuniref$ sequences and $L=\Luniref$ letters (job~\JobUniref).
@@ -14,6 +14,16 @@ The design gate still lacks a measured letter ceiling at the large-block probe, 
 The Swiss-Prot pair in Section~\ref{sec:incremental} is a dry run of the window rule.
 It is not the UniRef pair.
 The next UniRef release was not current when the design was written.
+
+\subsection{Cost model (development)}
+
+Discovery work scales with the fraction of the new reference that the window admits:
+approximately $|Q|\times |W\cup H_{\rho_E}(W)|/L(E_1)$, plus replay over the query groups that carry candidates.
+The letter share of $W\cup H_{\rho_E}(W)$ on Swiss-Prot 2026\_03 to 2026\_04 is not in this checkout (\TodoVerify; requested figure $4.12$\%).
+The window-only share of $|W|$ (requested $8184/12404$) is the same missing split: it is the fraction of invalidations that exist only because a neighbor changed, and it is the descriptive cost of soundness relative to editing $\Delta$ alone (\TodoVerify).
+A break-even curve over $|A|/|Q|$ and $|W\cup H|/L$ waits on measured points at UniRef scale (\TodoSthree).
+Ablation $\chi_Q=869$ on $T_Q$ is not that $|A|/|Q|$ point, and no traced $|A|/|Q|$ for the real-release job is in `data/`.
+We state no wall-clock ratio in place of the missing curve.
 
 The missing report is how $d$ and refusal behave as a reference sample grows with modulus $m$, and the value $R$ of the window against a full rerun on a release pair one block cannot hold.
 Both are \TodoSthree.

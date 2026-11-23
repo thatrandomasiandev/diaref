@@ -70,6 +70,7 @@ def main() -> None:
     dbsize = read("REVIEW_DBSIZE.md")
     update = read("cutinv_update.py")
     flip = read("s2b_flip_REVIEW.md")
+    nrec = read("nrec_RESULT.md")
 
     n_ref = int(need(r"`n = (\d+)` and `L = (\d+)`", grid).group(1))
     l_ref = int(need(r"`n = (\d+)` and `L = (\d+)`", grid).group(2))
@@ -225,6 +226,23 @@ def main() -> None:
     need(r"outcome `H_win`", flip)
     n_disagree = int(need(r"(\d+) disagree cells", model).group(1))
 
+    nrec_row = need(
+        r"Swiss-Prot 2026_01 → 2026_03 \| [\d,]+ \| [\d,]+ \| [\d,]+ \| [\d,]+ \| [\d,]+ \| \*\*0\*\* \| "
+        r"([\d,]+) → ([\d,]+)",
+        nrec,
+    )
+    n_dplus_raw = int(nrec_row.group(1).replace(",", ""))
+    n_dplus_rec = int(nrec_row.group(2).replace(",", ""))
+    disc_ent = need(r"\| Discovery DB entries \| ([\d,]+) \| ([\d,]+)", nrec)
+    n_disc_raw = int(disc_ent.group(1).replace(",", ""))
+    n_disc_rec = int(disc_ent.group(2).replace(",", ""))
+    pct_disc = int(
+        need(r"\| Discovery DB letters \(M\) \| [\d.]+ \| [\d.]+ \(\+(\d+)%\)", nrec).group(1)
+    )
+    need(r"no new candidate pairs", nrec)
+    need(r"rec output = stock, τ = 0", nrec)
+    need(r"Per-record masking is discharged", model)
+
     query_fail = need(r"\| Query \| `([^`]+)`", rdel).group(1)
     subject_fail = need(r"\| Subject \| `([^`]+)`", rdel).group(1)
     need(r"cause H_side", model)
@@ -313,6 +331,11 @@ def main() -> None:
         "Ndisagree": n_disagree,
         "BlockLetters": block,
         "FenceLetters": fence,
+        "NdplusRaw": n_dplus_raw,
+        "NdplusRec": n_dplus_rec,
+        "NdiscRaw": n_disc_raw,
+        "NdiscRec": n_disc_rec,
+        "PctDiscLetters": pct_disc,
     }
 
     lines = [
@@ -351,6 +374,7 @@ def main() -> None:
         "JobReal": ("14458824", model),
         "JobDesign": ("14395472", model),
         "JobUniref": ("14432989", s3),
+        "JobNrec": ("97a0aa8", nrec),
     }
     for name, (job, blob) in jobs.items():
         if job not in blob:
@@ -502,6 +526,8 @@ The paper uses `\\todo{verify}` or `\\todo{fetch}` instead of a number.
 | Qualify cell count 42/42 | `MODEL.md` records `cutinv-qualify: PASS` for job 14455567 and does not record a cell count. The result body is not in the checkout. |
 | Real-release cause split of W (20 / 1375 / 2825 / 2493 / 332 / 8184) | Not in `MODEL.md`, `real_release_REVIEW.md`, or `real_release_PROTOCOL.md`. |
 | Letters in W union H(W), and the 4.12 percent share | Not in those files. `SWISSPROT_FALLBACK.md` has L(E1) but not the window letter total. |
+| Break-even point |A|/|Q| = 869/1000 on the real release | Ablation `χ_Q = 869` is a different quantity. P3 “queries with candidates: 869” is not in `draft/data/`. Do not substitute. |
+| Window-only share 8184/12404 (~66%) | Part of the untraced cause split of W. |
 | Executor output equals driver output, byte for byte, on job 14458824 | The driver has a comparison. No result body in the checkout records the outcome. |
 | Which of the 1062 planned window runs finished | The plan is in `window2_PROTOCOL.md`. `MODEL.md` records that P_win2 held. `result.json` for 14387477 is not in the checkout. |
 
@@ -549,6 +575,12 @@ def build_claims(numbers: dict[str, int], commit: str) -> str:
         ("C29", "§7", "scaling with m and incremental value R", "S3_DESIGN.md", "todo-S3", "not run"),
         ("C30", "§3, §8", "O1, O6 global part, O8, O9 open", "MODEL.md", "traced", "the statement is conditional"),
         ("C31", "§6", "no speed claim; development timings are not results", "MODEL.md scope", "scoped", "timings are not extracted"),
+        ("C32", "§3, §4", f"N_rec Δ⁺ grows {numbers['NdplusRaw']}→{numbers['NdplusRec']} on Swiss-Prot 2026_01→2026_03; discovery entries {numbers['NdiscRaw']}→{numbers['NdiscRec']}; letters +{numbers['PctDiscLetters']}%; no new candidate pairs", "nrec_RESULT.md @ 97a0aa8", "traced", "descriptive cost at registration radii; selection surface is now W ∪ H"),
+        ("C33", "§3", "per-record masking / σ_w discharged under θ_nr; O3 falsified and replaced", "MODEL.md; nrec_RESULT.md @ 97a0aa8", "traced", "not O1; not a universal radius"),
+        ("C34", "§3, §5", "tripwire τ refuses nonzero kept-row violations; τ=0 does not certify completeness", "MODEL.md refusal checks; ablation 14370248 tripwire on U-Q", "traced", "falsification only"),
+        ("C35", "§6", "falsification probes (window2, boundary) can refute a radius; they do not establish O1", "MODEL.md jobs 14387477 and 14387494", "traced", "exploratory"),
+        ("C36", "§9", "iSeqSearch is correlation/overlap, not ordered-byte identity", "refs.bib iseqsearch; RELATED.md", "traced", "no head-to-head timing"),
+        ("C37", "§7", "cost-model discovery share 4.12% and window-only 8184/12404", "absent", "todo-verify", "needs_fetch 14458824; break-even |A|/|Q| also untraced"),
     ]
     lines = [
         "# Claims",

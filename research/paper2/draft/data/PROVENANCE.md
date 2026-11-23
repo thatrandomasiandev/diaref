@@ -66,5 +66,7 @@ Copies used by `figures/extract.py`. SHA-256 is of the copy in this directory. A
 |  |  | untracked on executor worktree |  |  |
 | `cutinv_update.py` | — | `/Users/joshuaterranova/Desktop/halo-executor/cutinv/update.py` | `executor@064919225b6f4746d2f52dc990bb4912819b225c` | `17dc35b14a11ca90e9281c639ebd972735b6146bf8acb25d3a4cf9d677fd30be` |
 |  |  | executor branch; deletion_neighborhood |  |  |
+| `nrec_RESULT.md` | `97a0aa8` | `/Users/joshuaterranova/Desktop/Continuation to TARE/nrec/RESULT.md` | `97a0aa8c8bbe428f42b53849da8b806b36504ab5` | `3a619945d0f96dca973c2670c44aed84435db7f6e1ef779a01f4473137fa5918` |
+|  |  | N_rec construction and 2026_01→2026_03 descriptive cost |  |  |
 
 Not in this checkout, so not copied: job result bodies for 14458824 (cause split of W, letter total, executor-versus-driver bytes), 14455567 (cell count behind PASS), and 14387477 (which phases finished). See `UNTRACED.md` after extraction.

@@ -38,13 +38,13 @@ Neighboring records change which hits survive at a cut, on the reference and on 
 A per-query hit cap keeps a row only when it wins against the competitors present in that piece.
 Block layout can change which algorithm the binary selects.
 Merge order matters because sorting partial lists does not reproduce the order one run prints.
-We answer the first with a pin, the second with halos, the third by refusing every command except an unlimited no-ranking list, the fourth by requiring one block and an explicit algorithm, and the fifth by replaying each query group once and concatenating in query order.
+We answer the first with a pin, the second with letter halos on stencil-coupled tools, the third by refusing every command except an unlimited no-ranking list, the fourth by requiring one block per search and an explicit algorithm (sharding for anything larger), and the fifth by replaying each query group once and concatenating in query order.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig3_mechanisms.pdf}
   \caption{Five mechanisms make a cut visible, and each has a different response.
-  Read the left stripe, not the words alone: blue dots are the letter pin, orange and purple are the two halos, vermillion is a refused default, and green is the admitted shape.
+  Read the left stripe, not the words alone: navy dots are the letter pin, navy tint and slate are the two halos, coral is a refused default, and navy is the admitted shape.
   A stripe is a restriction we enforce.
   It is not a claim that the binary has no further dependency.}
   \label{fig:mechanisms}

@@ -1,5 +1,7 @@
 \section{Introduction}
 
+\tare{} handled search tools whose hits depend only on the records named in those hits.
+This paper handles tools whose hits also depend on a bounded window of neighboring records in the input files---stencil-coupled tools---while leaving the binary unmodified.
 A protein search compares one query sequence with a reference database, the collection of known sequences, and prints each accepted match.
 We call that match a hit.
 The 2026\_04 release of UniRef50 contains \Nuniref{} sequences and \Luniref{} letters.
@@ -11,6 +13,11 @@ It holds when three dependencies are controlled: database-wide statistics, per-q
 We find the third dependence in the DIAMOND source, bound it by letter radii, and check all three at runtime.
 The bound is a radius read from one commit.
 Whether every cross-record read stays inside that radius is still an open obligation, not a completed argument.
+
+Patching the aligner so that a window stops at a record separator would remove the neighborhoods.
+Production pipelines pin and validate a binary.
+A patched binary is a different instrument: it must be revalidated, and exactness in this paper is relative to the unmodified binary the pipeline already trusts.
+\sys{} therefore wraps that binary instead of replacing it.
 
 Rerunning the whole search on the new database is the procedure that avoids these dependencies.
 We make no speed claim for replacing that rerun.
@@ -37,10 +44,18 @@ A halo is the letter neighborhood copied across a cut, on both the query file an
 A window rule selects, after a release, every record whose neighborhood changed, and searches that set plus its halo.
 The executor runs the search only when the pin, the command, the block shape, and the kept rows match the contract.
 Otherwise it refuses before publishing.
+Each admitted DIAMOND search is one reference block under $\theta^{*}_{\mathrm{nr}}$ with \texttt{--algo~\AlgoSwitch} and the block letter bound from the contract (job~\JobQ).
+Databases larger than one block are handled by sharding those one-block units, not by relaxing the block check inside a shard.
+
+Tools fall into three classes under that contract.
+Coupled tools, here DIAMOND under $\theta_{\mathrm{nr}}$, need the letter pin and both letter halos.
+Uncoupled tools, here BLAST+~\BlastVersion{} under its letter-count and hit-cap pins, need the pins and empty neighborhoods (C0).
+Refused tools, here MMseqs2~\MmseqsTag{}, have a dependency the public interface cannot pin; the executor names the mechanism and stops.
 
 Splitting alone does not need this contract.
-Under the restricted command, DIAMOND's own multi-block search has distance zero at three block settings, and its chunked distributed mode has distance zero on \Nmp{} Swiss-Prot runs (Section~\ref{sec:background}).
+Under the restricted command, DIAMOND's own multi-block search has distance zero at three block settings (job~\JobNaive), and its chunked distributed mode has distance zero on \Nmp{} Swiss-Prot runs (job~\JobMp; Section~\ref{sec:background}).
 The contribution is the checked contract, the neighborhoods on both input files, and release updates under the window rule.
+Scale claims that need UniRef50 wait on the experiment that measures them (\TodoSthree).
 
 The window rule comes from a failed test, not from a guess after the fact that we then hid.
 Registered means the prediction was filed before the search.

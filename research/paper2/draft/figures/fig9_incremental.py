@@ -9,7 +9,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 
-from style import EXACT, FAIL, REF, TEXT, TWO_COL, save
+from style import FAIL, HALO_E, TEXT, TINT, TWO_COL, save
 
 SERIES = json.loads((Path(__file__).resolve().parents[1] / "data" / "series.json").read_text())
 
@@ -25,14 +25,14 @@ def pretty(release: str) -> str:
 
 def face(row: dict) -> tuple[str, str, str]:
     if row["status"] == "UNEXERCISED":
-        return REF, "...", "unexercised"
+        return TINT, "...", "unexercised"
     if row["status"] == "EXERCISED":
         if row["d"] is None:
             raise SystemExit("exercised cell has no d")
         return FAIL, "xx", str(row["d"])
     if row["status"] in {"EXACT", "development-exact"}:
         word = "0" if row["status"] == "EXACT" else "exact"
-        return EXACT, "///", word
+        return HALO_E, "///", word
     raise SystemExit(row["status"])
 
 

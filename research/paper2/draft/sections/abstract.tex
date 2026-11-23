@@ -3,7 +3,7 @@ UniRef50 from the 2026\_04 release contains \Nuniref{} sequences and \Luniref{} 
 Those shortcuts should leave the ordered bytes of the output equal to one unmodified run of the same program and command.
 They do not, unless three dependencies are controlled: a database-wide letter count, a per-query cap on hits, and a dependence of each hit on neighboring records in the file.
 We read the third dependence from one DIAMOND source commit and bound it by two letter radii, $\rho_Q=(\RhoQb,\RhoQa)$ on the query and $\rho_E=(\RhoEb,\RhoEa)$ on the reference.
-Cut-Invariant leaves the aligner binary unchanged.
+\sys{} leaves the aligner binary unchanged.
 It pins the letter count, admits only a command with no ranking and no hit cap, replays each group of queries together with those neighborhoods, and refuses a run whose checks fail.
 These matches are development results: runs on the Swiss-Prot files used to build the checker, not runs on UniRef50.
 On one such cell, omitting the pin changes \Dunpin{} lines.

@@ -9,19 +9,20 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 
-from style import EXACT, FAIL, PIN, REF, TEXT, TWO_COL, save
+from style import EXACT, FAIL, HALO_E, PIN, REF, TEXT, TINT, TWO_COL, save
 
 SERIES = json.loads((Path(__file__).resolve().parents[1] / "data" / "series.json").read_text())
 
 COLUMNS = ("pins", "halos", "rank", "verdict")
 HEADERS = ("Pins", "Halos", "Ranking cap", "Verdict")
+# Coral only for refusal / d>0. Halos use navy or slate, never coral.
 FACE = {
     ("DIAMOND", "pins"): (PIN, "..."),
-    ("DIAMOND", "halos"): (FAIL, "xx"),
+    ("DIAMOND", "halos"): (HALO_E, "///"),
     ("DIAMOND", "rank"): (FAIL, "\\\\"),
     ("DIAMOND", "verdict"): (EXACT, "///"),
     ("BLAST+", "pins"): (PIN, "..."),
-    ("BLAST+", "halos"): (EXACT, "///"),
+    ("BLAST+", "halos"): (HALO_E, "///"),
     ("BLAST+", "rank"): (FAIL, "\\\\"),
     ("BLAST+", "verdict"): (PIN, "..."),
     ("MMseqs2", "pins"): (FAIL, "xx"),
@@ -42,7 +43,7 @@ def main() -> None:
             face, hatch = FACE[(row["tool"], key)]
             y = len(tools) - r - 1
             ax.add_patch(
-                Rectangle((c, y), 1, 1, facecolor="white", edgecolor=TEXT, linewidth=0.5)
+                Rectangle((c, y), 1, 1, facecolor=TINT, edgecolor=TEXT, linewidth=0.5)
             )
             ax.add_patch(
                 Rectangle(

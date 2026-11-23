@@ -9,7 +9,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 
-from style import EXACT, TEXT, TWO_COL, save
+from style import HALO_E, PIN, TEXT, TWO_COL, save
 
 SERIES = json.loads((Path(__file__).resolve().parents[1] / "data" / "series.json").read_text())
 
@@ -42,8 +42,8 @@ def main() -> None:
                     (c, r),
                     1,
                     1,
-                    facecolor=EXACT,
-                    edgecolor=TEXT,
+                    facecolor=HALO_E,
+                    edgecolor=PIN,
                     hatch="///",
                     linewidth=0.4,
                 )

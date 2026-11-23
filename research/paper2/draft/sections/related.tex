@@ -41,14 +41,13 @@ The ACM PDF of Ding and He was not opened; the technical report was.
 Terranova and Zhang established pin-and-replay for entry-local tools, including release diffs, candidate replay, global-size pins, and check-or-refuse~\cite{tare}.
 That work identified DIAMOND's neighbor dependence and refused DIAMOND and BLAST+ in the settings it tested.
 This paper does not claim that framework or that refusal.
-It follows the refusal rule, and it moves one formerly refused DIAMOND command into a restricted executor whose obligations are still open.
-The Halo manuscript is the one-block predecessor of that move.
-It is cited here as prior work, in the third person, and its open locality obligation is inherited rather than closed.
+It follows the refusal rule, moves one formerly refused DIAMOND command into a restricted executor whose obligations are still open, and admits BLAST+ under pins with empty neighborhoods (C0).
+Earlier one-block Halo drafts are the same paper as this draft; their open locality obligation is inherited rather than closed.
 
 iBLAST reports hit and E-value agreement with NCBI BLAST for growth-only updates, and it also reports extra higher-scoring hits caused by BLAST's target limit~\cite{iblast}.
 iSeqSearch extends that style of merge to DIAMOND and MMseqs2 under correlation and overlap, not byte identity~\cite{iseqsearch}.
-The distinction in this paper is not exact versus approximate.
-It is ordered-byte replay, or refusal, for tools whose rows depend on the cut.
+This paper does not claim a faster incremental DIAMOND than iSeqSearch, and it does not report a head-to-head wall-clock comparison.
+The distinction is the object: ordered-byte replay of an unmodified binary under a named command, or refusal when a cut dependency cannot be pinned, including stencil-coupled reads that correlation merges do not check.
 Shah et al.\ document that BLAST's target cap changes which hits survive~\cite{shah2019}.
 The heap distances in Section~\ref{sec:executor} are that phenomenon under the development contract, not a new observation about the parameter.
 MMseqs2's search algorithm is Steinegger and Söding's~\cite{mmseqs2}.
