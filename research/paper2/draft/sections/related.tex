@@ -1,0 +1,55 @@
+\section{Related work}
+
+This work sits between partitioned sequence search, incremental search, and boundary repair.
+It does not claim neighborhoods, database-size pins, top-$k$ maintenance, or pin-and-replay as new ideas.
+For an unmodified aligner whose output changes when its inputs are cut, the executor either runs inside a checked contract or refuses.
+
+Selvitopi et al.\ build PASTIS, a many-against-many protein search intended to be invariant to parallelism and blocking~\cite{pastis}.
+That paper also quotes DIAMOND's warning that block size affects results.
+This work does not claim to have discovered cut dependence, and it does not offer a new aligner.
+PASTIS changes the search.
+\sys{} keeps the binary and fences the commands.
+
+mpiBLAST fragments a formatted database, searches the fragments with the NCBI library, and collates results~\cite{mpiblast}.
+ScalaBLAST gives workers a shared view of the database so that E-value calculation sees one database, and it merges partial lists through BLAST reporting~\cite{scalablast,scalablast2}.
+Database segmentation and statistics repair are old.
+This paper does not claim the database-length pin or merged BLAST reporting.
+The opened texts concern NCBI BLAST.
+They are not ordered-byte equality for unmodified DIAMOND under a reference cut.
+The ScalaBLAST 2.0 PDF was not opened; the public HTML record was.
+
+DIAMOND's own multiprocessing mode is a baseline, not an omission~\cite{diamond2021}.
+The 2021 paper and the command documentation describe work over query and reference chunks.
+The command documentation still says that the block parameter changes results, and manual database splits are not identical to an unsplit run unless the split matches the aligner's own blocks and the database size is set.
+Where that mode is exact under \thr, it is a competitor.
+The executor's remaining role is the checked composition, both axes, release updates, and refusal outside the contract.
+Section~\ref{sec:correct} states the development zeros for multi-block and chunked multiprocessing so that this comparison stays visible.
+
+Yi, Yu, Yang, Xia, and Chen show that a materialized top-$k$ view generally needs a larger retained prefix, or a refill from the base relation, after updates~\cite{yi2003}.
+That result is about relational views under a ranking order.
+It is the right prior for not rebranding a top-$k$ argument as alignment.
+This paper does not claim top-$k$ maintenance.
+Adaptive ranking and a default target cap are refusal boundaries unless the command removes the competitor-dependent pruning.
+
+Ghost cells and halo exchange already own the pattern of copying neighbor context, computing locally, and keeping the owned interior.
+Ding and He expand ghost cells for a finite-difference stencil~\cite{ding2001}.
+Kjolstad and Snir describe ghost cells as replicated borders around a chunk~\cite{kjolstad2010}.
+This paper does not claim that pattern.
+The neighborhoods here are tool-specific: records near a cut are included so the unmodified aligner sees the context it would have seen, and rows that touch only context records are filtered out.
+The ACM PDF of Ding and He was not opened; the technical report was.
+
+Terranova and Zhang established pin-and-replay for entry-local tools, including release diffs, candidate replay, global-size pins, and check-or-refuse~\cite{tare}.
+That work identified DIAMOND's neighbor dependence and refused DIAMOND and BLAST+ in the settings it tested.
+This paper does not claim that framework or that refusal.
+It follows the refusal rule, and it moves one formerly refused DIAMOND command into a restricted executor whose obligations are still open.
+The Halo manuscript is the one-block predecessor of that move.
+It is cited here as prior work, in the third person, and its open locality obligation is inherited rather than closed.
+
+iBLAST reports hit and E-value agreement with NCBI BLAST for growth-only updates, and it also reports extra higher-scoring hits caused by BLAST's target limit~\cite{iblast}.
+iSeqSearch extends that style of merge to DIAMOND and MMseqs2 under correlation and overlap, not byte identity~\cite{iseqsearch}.
+The distinction in this paper is not exact versus approximate.
+It is ordered-byte replay, or refusal, for tools whose rows depend on the cut.
+Shah et al.\ document that BLAST's target cap changes which hits survive~\cite{shah2019}.
+The heap distances in Section~\ref{sec:executor} are that phenomenon under the development contract, not a new observation about the parameter.
+MMseqs2's search algorithm is Steinegger and Söding's~\cite{mmseqs2}.
+The refusal in this paper is from a later source tag, not from that article, which was not opened for the residue-count claim.

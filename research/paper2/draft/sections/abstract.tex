@@ -1,0 +1,15 @@
+Large protein searches are cut into shards, query chunks, internal blocks, and release updates.
+Those cuts change the printed rows when a row depends on a global letter count, a neighboring record, a ranking cap, or the order in which partial outputs are merged.
+\sys{} runs an unmodified aligner on the pieces and publishes the ordered bytes of one uncut run under a named command, or it refuses the command before search.
+For DIAMOND the admitted command is \thr, a no-ranking search with an unlimited target list.
+The qualified form \thrs{} adds an explicit double-indexed algorithm.
+Database letters are pinned, and query and reference neighborhoods are the radii read from one DIAMOND commit.
+Discovery is sharded.
+Each query group is replayed once, on the group plus those neighborhoods, and publication concatenates the kept rows.
+DIAMOND's own multi-block search and its chunked multiprocessing mode are already development-exact under \thr{} on Swiss-Prot, so sharding by itself is not the contribution.
+On development data the checked partition matches the uncut run on all \GridPass{} of \GridTotal{} shard cells, both neighborhoods are load-bearing, BLAST+~\BlastVersion{} matches under its pins with empty neighborhoods, and MMseqs2~\MmseqsTag{} is refused because no parameter replaces the target residue count.
+A registered incremental failure is part of the result: one driver took a deletion neighborhood in the old reference's coordinates and dropped a line.
+The corrected window is development-exact on \Nsynth{} synthetic cells and on one real Swiss-Prot pair.
+Scale and value are not reported here (\TodoSthree).
+The statement is an empirically checked contract with runtime refusal.
+It remains conditional on four open obligations.

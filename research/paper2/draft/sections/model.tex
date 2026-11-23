@@ -1,0 +1,97 @@
+\section{Model}
+\label{sec:model}
+
+\subsection{Command and pin}
+
+\thr{} is the command \texttt{THETA\_NR} in the maintained contract.
+It is \texttt{blastp} with minimum score \MinScore, target limit \KLimit{} (unlimited), motif masking off, block parameter \BlockParam, composition-based statistics \CompStats, \Nthreads{} threads, tabular output of the twelve fields \ThetaFields, and no ranking.
+\thrs{} is that command plus an explicit double-indexed algorithm, \texttt{--algo~\AlgoSwitch}.
+Job~\JobQ{} records ordered distance $0$ for that addition and for the recorded thread arms, on W1 and $T_E$.
+That qualification admits the flag for later use.
+It is not an S3 cell and it does not close locality.
+
+The letter pin is \texttt{--dbsize} set to $L$, the letter count of the full reference being searched.
+Subset discovery and subset replay pass that $L$.
+The pin fixes the letter total used in the E-value.
+It does not select the algorithm, and it does not by itself enumerate every reference-wide quantity the binary reads.
+For Swiss-Prot 2026\_03, $L=\Lref$ and $n=\Nref$.
+
+One-block admission uses two different ceilings from the same contract.
+The block budget is \BlockLetters{} letters.
+The automatic-algorithm fence is \FenceLetters{} letters.
+A database at or above the fence can leave double-indexed search under an automatic algorithm choice.
+\thrs{} states the algorithm instead of asking the binary to choose it.
+Runs inside the maintained checker still refuse a database at or above the fence unless that explicit algorithm is part of the admitted command.
+
+\subsection{Radii}
+
+The neighborhoods are letter radii, not record counts.
+At DIAMOND commit \DiamondCommitBreak, the counted maxima are $\rho_Q=(\RhoQb,\RhoQa)$ and $\rho_E=(\RhoEb,\RhoEa)$.
+The reference pair is the ungapped window: \RhoEb{} letters before a seed, and \RhoEa{} letters after the shorter default seed at the last admissible offset.
+The query pair is \texttt{verify\_hit}: \RhoQb{} letters before an anchor, and \RhoQa{} letters after an anchor on the last residue.
+Figure~\ref{fig:geometry} is the reason the window is counted in letters.
+A short record does not fill either radius, so the next records are inside the read.
+The maintained updater's call with \UpdaterBefore{} letters before and \UpdaterAfter{} after is not this pair.
+The reference radius exceeds that call.
+Section~\ref{sec:limits} keeps the locality obligation open at the source radii.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig2_geometry.pdf}
+  \caption{The neighborhood is a letter window, so a short record does not fill it.
+  Sky-blue ruled bars are unchanged reference records, the yellow bar is the seed, the orange braces are $\rho_E=(\RhoEb,\RhoEa)$, and the purple query bars carry $\rho_Q=(\RhoQb,\RhoQa)$.
+  The cut falls inside the before-window because the short record contributes fewer letters than the radius.}
+  \label{fig:geometry}
+\end{figure}
+
+The walk that builds a neighborhood takes whole records.
+From each seed it adds the next record in file order while the running sum of length plus one delimiter is still inside the radius, and it returns those records excluding the seeds.
+Publication then drops any row whose subject or query was context only.
+
+\subsection{Grouped replay}
+
+Figure~\ref{fig:overview} is the execution shape.
+Discovery runs on reference shards and returns the subjects a search prints.
+Queries with a nonempty subject set are split into groups.
+Each group is one \thr{} search with \texttt{--dbsize} $L$, on the union of the group's subjects plus the $\rho_E$ neighborhood, with a query file that is the group plus the $\rho_Q$ neighborhood, both in input order.
+A kept row has its query in the group and its subject in the group's own subject set, not merely in the neighborhood.
+Publication concatenates the kept per-query buffers in query order.
+There is no cross-process sort.
+Out is the tabular output of one \thr{} search of the full query file against the full reference.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_overview.pdf}
+  \caption{Stock search is one uncut run; \sys{} cuts both streams, pins $L$, restores both neighborhoods, replays one group at a time, and concatenates.
+  Blue is the letter pin, orange is the reference neighborhood, purple is the query neighborhood, and green is ordered-byte agreement with Out.
+  A command outside the contract is refused before discovery and does not appear in this flow.}
+  \label{fig:overview}
+\end{figure*}
+
+\subsection{Conditional statement}
+
+Fix DIAMOND at commit \DiamondCommitBreak{} and the command \thr.
+If every cross-record read under that command lies within $(\rho_Q,\rho_E)$, and the enumeration of those reads is complete, then grouped replay equals Out.
+Equality means the ordered bytes of the published file and of Out.
+
+This is not a proof.
+The executor checks the pins, the log shape, and the kept rows.
+It does not discharge the hypotheses.
+Four obligations stay open, and Section~\ref{sec:limits} states them.
+O1 is bounded locality at the source radii.
+O6 is completeness of the source enumeration, including every reference-wide quantity the same commit reads; the letter pin is only the letter total.
+O8 is byte determinism under the same inputs and command.
+O9 is group-candidate completeness: every pair in Out has its subject in the subject set of that query's group.
+The publisher checks kept rows.
+It does not check O9.
+Per-record masking is discharged for this configuration by the existing source argument.
+That discharge is not O1 and does not finish O6.
+Inside one run, row order given equal row content is discharged for the one-block contract.
+
+One lemma is used by the incremental rule and is stated with its hypotheses, not as a theorem about every update.
+If the query is unchanged and outside the query neighborhood of a query edit, if discovery and replay use \thr{} with \texttt{--dbsize} equal to the counted $L$ of the release they search, and if O8 holds for the compared runs, then every old target that still exists in the new reference is in the candidate set of that query.
+A line that vanishes or changes for an unchanged query is then a replay of already-known targets.
+Discovery is needed for targets that appear.
+The deletion neighborhood inside that lemma is the set defined in the next section, not a halo mapped through the old coordinate system.
+The manuscript argument this lemma follows applies locality inside one release.
+Using the same locality across a release boundary sits outside that argument's written quantifiers, which is why O9 remains open.

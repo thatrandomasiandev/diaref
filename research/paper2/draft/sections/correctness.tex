@@ -1,0 +1,91 @@
+\section{Evaluation: correctness}
+\label{sec:correct}
+
+Every cell in this section is a development result.
+None of them closes O1, the global part of O6, O8, or O9.
+None of them is a speed result.
+The figures read the same extracted series as the numbers in the text.
+
+\subsection{Partition exactness}
+
+Figure~\ref{fig:grid} is the shard grid, job~\JobGrid.
+The factors are $k\in\{2,4,8\}$, group counts $g\in\{1,4\}$, workloads W1, $T_E$, and $T_Q$, and the natural and targeted layouts.
+All \GridPass{} of \GridTotal{} cells are byte-identical to the pinned single-block stock.
+Misses, spurious rows, query failures, and tripwire failures are zero.
+A separate dependency-cut family, with the cut neighborhood present, is exact on all \Ndep{} cells (job~\JobCtrl).
+The same family with that neighborhood empty misses \Nhit{} of the \NMpred{} predicted pairs in $M$, $d=\Dlb$ lines from each of $T_E$ and W1, and loses nothing outside $M$.
+The arm that the result file itself names halo-off is a different outcome: every cell has $d=0$ and is labeled unexercised.
+The \Nhit/\NMpred{} hit belongs to the empty dependency cut, not to that unexercised arm.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_grid.pdf}
+  \caption{The shard grid is byte-identical in every cell.
+  Each square is one of $k$, $g$, workload, and layout, the hatch is the exact encoding, and the printed $0$ is $d$.
+  This grid is development evidence.
+  It is not a reason to treat sharding as the contribution.}
+  \label{fig:grid}
+\end{figure*}
+
+Figure~\ref{fig:controls} puts the full rule next to the ablations that move $d$.
+The full-on arm of the halo ablation has $d=0$ on W1, $T_E$, and $T_Q$ (job~\JobAbl).
+Turning off the reference neighborhood gives $d=\DhaloETe$ on $T_E$ and $d=\DhaloEW$ on W1.
+Turning off the query neighborhood gives $d=\DhaloQ$ on $T_Q$, and that arm is refused by the tripwire.
+Both axes are load-bearing.
+Omitting the letter pin on one W1 cell gives $d=\Dunpin$, of which \DunpinChanged{} rows are value-changed, on \NphiUnpin{} of \NphiUnpinDen{} queries (job~\JobCtrl).
+Replacing \thr{} with a target limit of \Kcap{} drops \DmissW{} rows on W1 and \DmissTe{} rows on $T_E$, with no extra rows and no value changes (job~\JobDist).
+The registered summary quotes the W1 count.
+The $T_E$ count is the same comparison on the other workload.
+Naive merge of shard outputs, on $T_E$ with the targeted cut, adds \DnaiveTwo, \DnaiveFour, and \DnaiveEight{} extra rows at $k=2,4,8$ (job~\JobNaive).
+Those extras are why publication is a concatenation of one replay per group, not a merge of shard lists.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5_controls.pdf}
+  \caption{Halos, the letter pin, the unlimited target list, and one-run publication are separately load-bearing.
+  The green marker on the axis is the full rule at $d=0$; vermillion bars are the distances of the broken variants, on a symlog axis so the zero stays visible.
+  The two $-k$ bars are missing-row counts, equal to $d$ because those pairs have no extras and no value changes.}
+  \label{fig:controls}
+\end{figure*}
+
+Stock multi-block DIAMOND under \thr{} has $d=0$ at $B\in\{2,4,8\}$, and chunked multiprocessing has distance 0 on \Nmp{} cells, as Section~\ref{sec:background} recorded.
+Those zeros are why the grid in Figure~\ref{fig:grid} is not the contribution.
+The grid shows that the checked composition also matches.
+It does not show that an unchecked shard would have failed.
+The unpinned bar and the naive-merge bars are the cuts that do fail.
+
+\subsection{Locality, as far as the runs go}
+
+The two-axis window test is exploratory (job~\JobWin).
+Its registered plan is \Nplan{} single-query runs: \NphaseA{} on a saved context, \NphaseB{} that embed both letter windows (\Ncontexts{} contexts, with replicates), and \NphaseC{} radius cells that start only if those \NphaseB{} contain no counterexample.
+The evidence table records that the two-axis premise held.
+The job's result file is not in this checkout, so this paper does not restate which phases finished beyond that table (\TodoFetch).
+The minimal windows from the radius phase are not a sufficiency result.
+
+The boundary factorial is also exploratory (job~\JobBound).
+Neighbor content survives.
+End-of-set status and alignment to a fixed modulus do not.
+The evidence table records \Ndisagree{} cells on which the two draws disagree, and a review that opened the result file records the outcome as the neighbor-content description.
+Figure~\ref{fig:locality} in the appendix is that elimination, not a proof of the radius.
+
+\Ngap{} of \Nref{} Swiss-Prot records fall in the gap between the updater's $(\UpdaterBefore,\UpdaterAfter)$ walk and $\rho_E$ (job~\JobGap).
+That is a membership count.
+A later gap test with random content did not change a line, and the project does not call that test a pass.
+The source radii are adopted from the Radii sentence, not from an output effect inside the gap.
+
+\subsection{Incremental cells}
+
+Figure~\ref{fig:incremental} is the synthetic grid and the real pair.
+On the synthetic releases, job~\JobSynth, the full cells are exact and the $T_E$ controls have $d=\Dctrl$.
+The W1 controls are unexercised and are drawn that way, not as passes.
+On the real pair, job~\JobReal, the full cells are the evidence table's development-exact outcome, and the reuse-only controls are the recorded distances \DreuseTe{} and \DreuseW.
+Job~\JobFail{} remains a registered failure of the earlier driver, stated in Section~\ref{sec:incremental}, and is not redrawn here as a success of that driver.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig9_incremental.pdf}
+  \caption{The window rule matches on the full cells; the controls are informative only where they are exercised.
+  Green is exact, vermillion is a positive control distance, and sky blue is an unexercised control, which is not a pass.
+  Real full cells are marked exact because the evidence table says development-exact and does not print a separate $d$.}
+  \label{fig:incremental}
+\end{figure*}

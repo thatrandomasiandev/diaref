@@ -1,0 +1,45 @@
+\section{Methodology}
+\label{sec:appendix}
+
+\subsection{Pre-registration}
+
+Predictions for the development jobs were written before the corresponding searches.
+The shard grid, the halo ablation, the command-distance run, the BLAST+ contract, and the amended incremental cells each have a registered prediction and a result note.
+An exploratory run is labeled exploratory even when its predictions were committed first.
+Job~\JobWin{} and job~\JobBound{} are in that class.
+A finished exploratory run is not treated as a registered pass.
+
+One registration was a design error rather than a failed rule.
+Job~\JobDesign{} predicted incremental cells on edits whose set of appearing targets was empty by construction, so a control that omits discovery could not be exercised.
+The evidence table records that error.
+A second design error, corrected before the two-axis test, ran a window check on the query alone and therefore did not test both axes.
+The plan in Section~\ref{sec:correct} is the corrected test.
+The third error is the registered failure in Section~\ref{sec:incremental}: the driver neighborhood used the old reference's coordinates.
+That failure stays in the record after the amended cells matched.
+
+\subsection{Independent review}
+
+Registrations were reviewed against the prediction text and the driver before submission, with a blocking count.
+Jobs that had already been submitted were kept as registered only when the registration commit predated submission, the commit was unchanged, and a later review's blocking count was zero.
+The BLAST+ aggregate carries that condition explicitly: the review was completed after submission.
+The heap comparison was scored on the merged pair of tasks, not on either task alone, and stock bytes for a workload had to agree across tasks before any cell was scored.
+The real-release registration review's blocking count was zero on the protocol, the prediction, and the driver.
+That review is not the job result.
+
+\subsection{What the reviews refused to call a pass}
+
+A self-check is not a pass.
+A control with $d=0$ is unexercised, not a confirmation that the omitted clause is free.
+The gap test that changed no line is not a pass.
+The radius grid's smallest windows are not a sufficiency argument for $\rho_Q$ and $\rho_E$.
+Development exactness is not O1.
+Figure~\ref{fig:locality} keeps the eliminated hypotheses and the surviving ones in that status.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig10_locality.pdf}
+  \caption{Locality narrowed to a two-axis window and to radii read from source, and it did not become a proof.
+  Dashed nodes were eliminated or are not an output effect; green nodes are what the development record still uses.
+  O1 stays open on the green nodes.}
+  \label{fig:locality}
+\end{figure}

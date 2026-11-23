@@ -1,0 +1,67 @@
+\input{format.tex}
+\ifacmformat
+  \documentclass[sigconf,review,anonymous]{acmart}
+  \settopmatter{printfolios=true,printccs=false,printacmref=false}
+  \renewcommand\footnotetextcopyrightpermission[1]{}
+  \acmConference[]{}{}{}
+  \acmYear{}
+  \setcopyright{none}
+\else
+  \documentclass[conference]{IEEEtran}
+  \usepackage{xcolor}
+\fi
+
+\ifacmformat\else
+  \usepackage{booktabs}
+  \usepackage{amsmath}
+  \usepackage{amssymb}
+  \usepackage{graphicx}
+\fi
+\input{figures/colors.tex}
+
+\newcommand{\drafttodo}[1]{{\color{FailRed}\bfseries [TODO: #1]}}
+\input{numbers.tex}
+\newcommand{\sys}{Cut-Invariant}
+\newcommand{\thr}{\ensuremath{\theta_{\mathrm{nr}}}}
+\newcommand{\thrs}{\ensuremath{\theta^{*}_{\mathrm{nr}}}}
+
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+
+\title{Cut-Invariant: Exact Partitioned and Incremental Search with Unmodified Aligners}
+
+\author{Anonymous Author(s)}
+\ifacmformat
+  \affiliation{\institution{Anonymous Institution}\country{}}
+\fi
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\keywords{sequence search, incremental computation, exact replay, refusal}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/model}
+\input{sections/incremental}
+\input{sections/executor}
+\input{sections/correctness}
+\input{sections/scale}
+\input{sections/limits}
+\input{sections/related}
+
+\appendix
+\input{sections/appendix}
+
+\ifacmformat
+  \bibliographystyle{ACM-Reference-Format}
+\else
+  \bibliographystyle{IEEEtran}
+\fi
+\bibliography{refs}
+
+\end{document}
