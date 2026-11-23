@@ -1,0 +1,65 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns}
+\input{colors.tex}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=TextInk, fill=white, line width=0.6pt, align=center,
+              inner sep=3pt, minimum height=9mm, text=TextInk},
+  arr/.style={-{Stealth[length=1.7mm]}, draw=TextInk, line width=0.6pt},
+  mark/.style={inner sep=0pt}
+]
+  \node[anchor=west, font=\scriptsize\itshape, text=TextInk] at (0,2.55) {Stock};
+  \node[box] (q0) at (1.7,2.05) {\hspace{2.6mm}query stream};
+  \node[box] (e0) at (1.7,0.95) {\hspace{2.6mm}reference stream};
+  \node[box] (run0) at (4.7,1.5) {one uncut search};
+  \node[box] (out0) at (7.5,1.5) {\hspace{2.6mm}Out};
+  \fill[HaloQ, pattern=crosshatch, pattern color=TextInk]
+    ($(q0.north west)+(0.4pt,-0.4pt)$) rectangle ($(q0.south west)+(2.2mm,0.4pt)$);
+  \fill[RefSky, pattern=horizontal lines, pattern color=TextInk]
+    ($(e0.north west)+(0.4pt,-0.4pt)$) rectangle ($(e0.south west)+(2.2mm,0.4pt)$);
+  \fill[ExactGreen, pattern=north east lines, pattern color=TextInk]
+    ($(out0.north west)+(0.4pt,-0.4pt)$) rectangle ($(out0.south west)+(2.2mm,0.4pt)$);
+  \draw[arr] (q0.east) -- (run0.north west);
+  \draw[arr] (e0.east) -- (run0.south west);
+  \draw[arr] (run0) -- (out0);
+
+  \node[anchor=west, font=\scriptsize\itshape, text=TextInk] at (0,-0.15) {Cut-Invariant};
+  \node[box] (q1) at (1.7,-0.85) {\hspace{2.6mm}query};
+  \node[box] (e1) at (1.7,-1.95) {\hspace{2.6mm}reference};
+  \node[box] (cut) at (3.7,-1.4) {shard cut};
+  \node[box] (pin) at (5.8,-0.85) {\hspace{2.6mm}pin $L$};
+  \node[box] (he) at (5.8,-1.95) {\hspace{2.6mm}$\rho_E$ halo};
+  \node[box] (hq) at (8.1,-1.4) {\hspace{2.6mm}$\rho_Q$ halo};
+  \node[box] (grp) at (10.2,-1.4) {grouped replay};
+  \node[box] (cat) at (12.5,-1.4) {concatenate};
+  \node[box] (pub) at (14.6,-1.4) {\hspace{2.6mm}published};
+  \fill[HaloQ, pattern=crosshatch, pattern color=TextInk]
+    ($(q1.north west)+(0.4pt,-0.4pt)$) rectangle ($(q1.south west)+(2.2mm,0.4pt)$);
+  \fill[RefSky, pattern=horizontal lines, pattern color=TextInk]
+    ($(e1.north west)+(0.4pt,-0.4pt)$) rectangle ($(e1.south west)+(2.2mm,0.4pt)$);
+  \fill[PinBlue, pattern=dots, pattern color=TextInk]
+    ($(pin.north west)+(0.4pt,-0.4pt)$) rectangle ($(pin.south west)+(2.2mm,0.4pt)$);
+  \fill[HaloE, pattern=north west lines, pattern color=TextInk]
+    ($(he.north west)+(0.4pt,-0.4pt)$) rectangle ($(he.south west)+(2.2mm,0.4pt)$);
+  \fill[HaloQ, pattern=crosshatch, pattern color=TextInk]
+    ($(hq.north west)+(0.4pt,-0.4pt)$) rectangle ($(hq.south west)+(2.2mm,0.4pt)$);
+  \fill[ExactGreen, pattern=north east lines, pattern color=TextInk]
+    ($(pub.north west)+(0.4pt,-0.4pt)$) rectangle ($(pub.south west)+(2.2mm,0.4pt)$);
+  \draw[arr] (q1.east) -- (cut.north west);
+  \draw[arr] (e1.east) -- (cut.south west);
+  \draw[arr] (cut.north east) -- (pin.west);
+  \draw[arr] (cut.south east) -- (he.west);
+  \draw[arr] (pin.east) -- (hq.north west);
+  \draw[arr] (he.east) -- (hq.south west);
+  \draw[arr] (hq) -- (grp);
+  \draw[arr] (grp) -- (cat);
+  \draw[arr] (cat) -- (pub);
+  \node[anchor=west, font=\scriptsize, text=TextInk, align=left] at (0,-2.7)
+    {Left stripe: blue dots pin $L$; orange rules are $\rho_E$; purple cross-hatch is $\rho_Q$; green rules are ordered bytes.};
+\end{tikzpicture}
+\end{document}

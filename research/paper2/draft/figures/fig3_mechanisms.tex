@@ -1,0 +1,55 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{calc,patterns}
+\input{colors.tex}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  every node/.style={text=TextInk},
+  chip/.style={draw=TextInk, fill=white, line width=0.45pt, inner sep=2.5pt,
+               anchor=west, font=\scriptsize},
+  rowlab/.style={anchor=west}
+]
+  \node[rowlab] at (0,0) {Global letters};
+  \node[chip] (c1) at (3.4,0) {\hspace{2.6mm}pin \texttt{--dbsize} $L$};
+  \fill[PinBlue, pattern=dots, pattern color=TextInk]
+    ($(c1.north west)+(0.3pt,-0.3pt)$) rectangle ($(c1.south west)+(2.3mm,0.3pt)$);
+  \node[anchor=west, font=\scriptsize] at (7.6,0) {E-values otherwise move with the shard};
+
+  \node[rowlab] at (0,-0.9) {Stream neighbors};
+  \node[chip] (c2) at (3.4,-0.9) {\hspace{2.6mm}$\rho_E$};
+  \fill[HaloE, pattern=north west lines, pattern color=TextInk]
+    ($(c2.north west)+(0.3pt,-0.3pt)$) rectangle ($(c2.south west)+(2.3mm,0.3pt)$);
+  \node[chip] (c3) at (5.2,-0.9) {\hspace{2.6mm}$\rho_Q$};
+  \fill[HaloQ, pattern=crosshatch, pattern color=TextInk]
+    ($(c3.north west)+(0.3pt,-0.3pt)$) rectangle ($(c3.south west)+(2.3mm,0.3pt)$);
+  \node[anchor=west, font=\scriptsize] at (6.9,-0.9) {rows appear or vanish at a cut};
+
+  \node[rowlab] at (0,-1.8) {Ranking cap};
+  \node[chip] (c4) at (3.4,-1.8) {\hspace{2.6mm}default $-k$ refused};
+  \fill[FailRed, pattern=crosshatch, pattern color=TextInk]
+    ($(c4.north west)+(0.3pt,-0.3pt)$) rectangle ($(c4.south west)+(2.3mm,0.3pt)$);
+  \node[chip] (c5) at (7.0,-1.8) {\hspace{2.6mm}admit $-k$ $0$};
+  \fill[ExactGreen, pattern=north east lines, pattern color=TextInk]
+    ($(c5.north west)+(0.3pt,-0.3pt)$) rectangle ($(c5.south west)+(2.3mm,0.3pt)$);
+  \node[anchor=west, font=\scriptsize] at (9.4,-1.8) {competitors change the kept set};
+
+  \node[rowlab] at (0,-2.7) {Block and algorithm};
+  \node[chip] (c6) at (3.4,-2.7) {\hspace{2.6mm}\texttt{--algo 0}};
+  \fill[PinBlue, pattern=dots, pattern color=TextInk]
+    ($(c6.north west)+(0.3pt,-0.3pt)$) rectangle ($(c6.south west)+(2.3mm,0.3pt)$);
+  \node[chip] (c7) at (5.9,-2.7) {\hspace{2.6mm}one block in the log};
+  \fill[ExactGreen, pattern=north east lines, pattern color=TextInk]
+    ($(c7.north west)+(0.3pt,-0.3pt)$) rectangle ($(c7.south west)+(2.3mm,0.3pt)$);
+  \node[anchor=west, font=\scriptsize] at (9.6,-2.7) {layout can change the algorithm};
+
+  \node[rowlab] at (0,-3.6) {Merge order};
+  \node[chip] (c8) at (3.4,-3.6) {\hspace{2.6mm}one replay, then concatenate};
+  \fill[ExactGreen, pattern=north east lines, pattern color=TextInk]
+    ($(c8.north west)+(0.3pt,-0.3pt)$) rectangle ($(c8.south west)+(2.3mm,0.3pt)$);
+  \node[anchor=west, font=\scriptsize] at (8.4,-3.6) {sorting partial lists is not Out};
+\end{tikzpicture}
+\end{document}

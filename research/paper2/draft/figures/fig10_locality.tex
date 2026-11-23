@@ -1,0 +1,30 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\input{colors.tex}
+\begin{document}
+\begin{tikzpicture}[
+  font=\scriptsize,
+  every node/.style={text=TextInk, align=center},
+  dead/.style={draw=TextInk, dashed, inner sep=3pt, minimum width=28mm},
+  live/.style={draw=TextInk, fill=ExactGreen, inner sep=3pt, minimum width=32mm},
+  arr/.style={-{Stealth[length=1.6mm]}, draw=TextInk}
+]
+  \node[dead] (one) {one-axis $P_{\mathrm{win}}$\\query was alone};
+  \node[dead, right=4mm of one] (hend) {$H_{\mathrm{end}}$\\first or last};
+  \node[dead, right=4mm of hend] (halign) {$H_{\mathrm{align}}$\\offset modulus};
+  \node[live, below=8mm of hend] (pwin) {$P_{\mathrm{win2}}$\\both windows};
+  \node[live, right=6mm of pwin] (rho) {source radii\\$\rho_Q,\rho_E$};
+  \node[dead, left=6mm of pwin] (gap) {gap census\\not an output effect};
+  \draw[arr] (one) -- (pwin);
+  \draw[arr] (hend) -- (pwin);
+  \draw[arr] (halign) -- (pwin);
+  \draw[arr] (pwin) -- (rho);
+  \draw[arr] (pwin) -- (gap);
+  \node[anchor=north, font=\scriptsize] at (hend.south |- gap.south) [yshift=-6mm]
+    {Dashed: eliminated or not an effect. Green: kept. O1 stays open.};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,39 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,patterns}
+\input{colors.tex}
+\begin{document}
+\begin{tikzpicture}[
+  font=\scriptsize,
+  every node/.style={text=TextInk},
+  rec/.style={draw=TextInk, minimum width=16mm, minimum height=7mm, inner sep=1pt, align=center},
+  arr/.style={-{Stealth[length=1.7mm]}, TextInk}
+]
+  \node[anchor=east] at (0,1.6) {$E_0$};
+  \node[rec, fill=RefSky, pattern=horizontal lines, pattern color=TextInk] (vhtj0) at (1.3,1.6) {VHTJ};
+  \node[rec, fill=RefSky, pattern=horizontal lines, pattern color=TextInk] (met0) at (3.1,1.6) {METJA};
+  \node[rec, fill=FailRed, pattern=crosshatch, pattern color=TextInk] (del) at (4.9,1.6) {deleted};
+  \node[rec, fill=ChangedYellow, draw=TextInk, line width=0.8pt] (vh0) at (6.7,1.6) {VHUA};
+
+  \node[anchor=east] at (0,0) {$E_1$};
+  \node[rec, fill=RefSky, pattern=horizontal lines, pattern color=TextInk] (vhtj1) at (1.3,0) {VHTJ};
+  \node[rec, fill=ExactGreen, pattern=north east lines, pattern color=TextInk] (met1) at (3.1,0) {METJA};
+  \node[rec, fill=ChangedYellow, draw=TextInk, line width=0.8pt] (vh1) at (4.9,0) {VHUA};
+
+  \draw[FailRed, dashed, line width=0.9pt] (vhtj1.north west) ++(-1pt,1pt) rectangle ($(vhtj1.south east)+(1pt,-1pt)$);
+  \draw[FailRed, dashed, line width=0.9pt] (vh1.north west) ++(-1pt,1pt) rectangle ($(vh1.south east)+(1pt,-1pt)$);
+  \draw[FailRed, dashed] (vhtj1.south) to[out=-40,in=-140] node[below, text=FailRed] {driver set; METJA missing} (vh1.south);
+  \draw[ExactGreen, line width=1pt, decorate, decoration={brace, amplitude=3pt}]
+    ($(met1.north west)+(0,2pt)$) -- ($(vh1.north east)+(0,2pt)$);
+  \node[text=ExactGreen, anchor=south] at ($(met1.north)!0.5!(vh1.north)+(0,11pt)$) {window-differs on $E_1$};
+
+  \node[rec, fill=white, align=center] (line) at (9.4,0.8)
+    {recovered line\\ \texttt{WP\_000107384.1}\\ $\times$ \texttt{VHUA\_METVO}};
+  \fill[ExactGreen, pattern=north east lines, pattern color=TextInk, draw=TextInk]
+    ($(line.north west)+(-2.6mm,0)$) rectangle (line.south west);
+  \draw[arr] (vh1.east) -- ($(line.west)+(-2.6mm,0)$);
+\end{tikzpicture}
+\end{document}
