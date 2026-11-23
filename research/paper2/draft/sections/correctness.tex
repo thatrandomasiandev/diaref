@@ -1,15 +1,18 @@
 \section{Evaluation: correctness}
 \label{sec:correct}
 
-Every cell in this section is a development result.
-None of them closes O1, the global part of O6, O8, or O9.
+This section asks whether the published file matches one uncut run, and where it does not.
+Every cell is a development result on Swiss-Prot 2026\_03, or on the 2026\_03 to 2026\_04 step named in the cell.
+None of them closes the four open obligations named in the introduction.
 None of them is a speed result.
 The figures read the same extracted series as the numbers in the text.
 
 \subsection{Partition exactness}
 
-Figure~\ref{fig:grid} is the shard grid, job~\JobGrid.
-The factors are $k\in\{2,4,8\}$, group counts $g\in\{1,4\}$, workloads W1, $T_E$, and $T_Q$, and the natural and targeted layouts.
+The checked partition matches the uncut run on the full shard grid.
+Figure~\ref{fig:grid} is that grid, job~\JobGrid.
+Each square is one combination of shard count $k\in\{2,4,8\}$, group count $g\in\{1,4\}$, workload, and cut layout.
+The printed $0$ is $d$.
 All \GridPass{} of \GridTotal{} cells are byte-identical to the pinned single-block stock.
 Misses, spurious rows, query failures, and tripwire failures are zero.
 A separate dependency-cut family, with the cut neighborhood present, is exact on all \Ndep{} cells (job~\JobCtrl).
@@ -43,7 +46,9 @@ Those extras are why publication is a concatenation of one replay per group, not
   \centering
   \includegraphics[width=\textwidth]{figures/fig5_controls.pdf}
   \caption{Halos, the letter pin, the unlimited target list, and one-run publication are separately load-bearing.
-  The green marker on the axis is the full rule at $d=0$; vermillion bars are the distances of the broken variants, on a symlog axis so the zero stays visible.
+  The green marker on the axis is the full rule, at zero lines of difference.
+  The vermillion bars are every way of breaking that match.
+  The axis is logarithmic so the zero stays visible beside differences of hundreds of thousands of lines.
   The two $-k$ bars are missing-row counts, equal to $d$ because those pairs have no extras and no value changes.}
   \label{fig:controls}
 \end{figure*}
@@ -66,7 +71,8 @@ The boundary factorial is also exploratory (job~\JobBound).
 Neighbor content survives.
 End-of-set status and alignment to a fixed modulus do not.
 The evidence table records \Ndisagree{} cells on which the two draws disagree, and a review that opened the result file records the outcome as the neighbor-content description.
-Figure~\ref{fig:locality} in the appendix is that elimination, not a proof of the radius.
+Figure~\ref{fig:locality} in the appendix is that elimination.
+It does not establish the radius.
 
 \Ngap{} of \Nref{} Swiss-Prot records fall in the gap between the updater's $(\UpdaterBefore,\UpdaterAfter)$ walk and $\rho_E$ (job~\JobGap).
 That is a membership count.

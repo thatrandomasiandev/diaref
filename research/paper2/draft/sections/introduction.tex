@@ -1,43 +1,73 @@
 \section{Introduction}
 
-A search that does not fit in one convenient run is split by a database shard, a query chunk, an internal block size, or an incremental update.
-Users expect those cuts to be an implementation detail.
-The printed rows should describe the input sequences, not the boundaries a scheduler chose.
-Existing aligners do not meet that expectation in general.
-A row can depend on a global statistic, on neighboring records, on a ranking threshold, on internal block structure, and on merge order.
-\sys{} asks a narrow question: for a fixed binary and a fixed command, which cuts preserve the uncut output, and which cuts must be refused because they have become visible.
+A protein search compares one query sequence with a reference database, the collection of known sequences, and prints each accepted match.
+We call that match a hit.
+The 2026\_04 release of UniRef50 contains \Nuniref{} sequences and \Luniref{} letters.
+Between Swiss-Prot releases 2026\_03 and 2026\_04 the reference changed by $+\ChurnPlus$ records added, \ChurnMinus{} removed, and \ChurnMod{} modified.
+Laboratories already cut these jobs across machines, and they repeat them after a release instead of trusting yesterday's output.
+We show that an unmodified search tool can be split and updated so that the published file has the same ordered bytes as one uncut run.
+We call that match byte-identical.
+It holds when three dependencies are controlled: database-wide statistics, per-query hit limits, and a dependence of each hit on neighboring records in the file.
+We find the third dependence in the DIAMOND source, bound it by letter radii, and check all three at runtime.
+The bound is a radius read from one commit.
+Whether every cross-record read stays inside that radius is still an open obligation, not a completed argument.
 
-Prior work framed the rule as pin, replay, or refuse~\cite{tare}.
-Terranova and Zhang established that rule for entry-local annotation tools and refused aligners whose rows could depend on neighboring records.
-The Halo replay manuscript moved one DIAMOND configuration from that refusal into a fenced replay, still on one block, and left the locality obligation open.
-The setting here is the cut itself.
-Protein aligners such as DIAMOND~\cite{diamond2021}, BLAST+~\cite{shah2019}, and MMseqs2~\cite{mmseqs2} use global size parameters, sequence-neighborhood state, target caps, and implementation-dependent blocking.
-A row is not, in general, a function of one query record and one reference record.
-The problem is to say which cuts preserve the uncut bytes of a particular binary and command.
+Rerunning the whole search on the new database is the procedure that avoids these dependencies.
+We make no speed claim for replacing that rerun.
+The reason to replace it is that the databases above are already cut in practice, and a cut that changes hits is silent.
+The user receives a file of the usual form.
+Nothing in the file says that a shard, a contiguous piece of the reference, or a release step chose the rows.
 
-Aligner output can depend on both input axes.
-Cutting the reference changes which subject records sit near a target.
-Cutting the query stream changes which query-neighbor state sits near a query.
-Release maintenance is therefore not only a database update.
-Changing queries are a primitive of the partition contract in this paper.
-The fuller query-update argument is left to later work.
-The contract used here is conservative.
-It restricts DIAMOND to \thr{} with pinned database letters, groups queries by discovered subjects, replays each group as one admitted search over the group plus a two-axis neighborhood, and publishes only the rows whose query and subject belong to that group.
-The comparison is ordered-byte equality with one full run of the same command.
+The obvious repair is to search each piece and merge the rows.
+That repair changes results.
+On one Swiss-Prot run used to build the checker, a search that omits the database-size setting disagrees with the run that sets it in \Dunpin{} lines (Section~\ref{sec:correct}).
+On workload W1, a cap of \Kcap{} hits per query removes \DmissW{} rows that the unlimited command prints.
+Merging the piece-by-piece lists without a second search adds extra rows: \DnaiveTwo, \DnaiveFour, and \DnaiveEight{} extras on one \NqTe-query cut.
 
-That framing changes what counts as a contribution.
-Exact sharding is not enough.
-DIAMOND's own distributed mode is development-exact for \thr{} on Swiss-Prot, and stock multi-block execution under that command has distance zero on the development cells in Section~\ref{sec:correct}.
-\sys{} is aimed at four other values.
-It supports incremental updates under an explicit window rule, including a real Swiss-Prot release pair.
-It treats both input axes as part of the contract.
-It admits a run only when the pins, identifiers, block shape, algorithm, target limit, and kept rows match the contract, and it refuses commands whose dependencies cannot be pinned.
-It maps a second aligner, BLAST+, and a refusal boundary, MMseqs2.
+The third dependence is the surprise.
+Query \QueryFail{} and subject \SubjectFail{} form one hit in the development stock.
+In a pinned search, that hit is printed when the neighboring record is METJA and is absent when the neighbor is VHTJ (Section~\ref{sec:incremental}).
+The two neighbors are records in the reference file, not residues inside VHUA.
+Cutting a scroll into pieces keeps an overlap so that a phrase crossing the cut still reads.
+Our overlap is measured in letters, \RhoEb{} before a reference seed and \RhoEa{} after it, taken from DIAMOND's source at commit \DiamondCommitBreak.
 
-The claim is an empirically checked contract with runtime refusal, conditional on the open obligations in Section~\ref{sec:limits}.
-Development exactness is not a discharge of those obligations.
-A self-check is not a pass.
-This paper states a registered failure in the main text: job~\JobFail{} dropped one line because an experiment driver built the deletion neighborhood in the wrong coordinate system.
-The maintained updater already used the window that later matched.
-No speed is claimed.
-The scale and value measurements that would show whether the contract matters on a database one block cannot hold are marked and not filled in.
+The method is a contract around an unmodified binary.
+A pin sets the database letter count to the full reference, not to the piece being searched.
+A halo is the letter neighborhood copied across a cut, on both the query file and the reference file.
+A window rule selects, after a release, every record whose neighborhood changed, and searches that set plus its halo.
+The executor runs the search only when the pin, the command, the block shape, and the kept rows match the contract.
+Otherwise it refuses before publishing.
+
+Splitting alone does not need this contract.
+Under the restricted command, DIAMOND's own multi-block search has distance zero at three block settings, and its chunked distributed mode has distance zero on \Nmp{} Swiss-Prot runs (Section~\ref{sec:background}).
+The contribution is the checked contract, the neighborhoods on both input files, and release updates under the window rule.
+
+The window rule comes from a failed test, not from a guess after the fact that we then hid.
+Registered means the prediction was filed before the search.
+Job~\JobFail{} reported one missing line on a one-record deletion.
+The missing line was \QueryFail{} against \SubjectFail.
+The driver had taken the neighborhood in the old file's coordinates and omitted METJA.
+The maintained updater already used the new file's window.
+After the driver was aligned with that window, the ordered bytes of that cell matched.
+
+What remains unproven is stated with the results.
+Four obligations in Section~\ref{sec:limits} are open, including the claim that every cross-record read lies inside the source radii.
+Every match below is a development result: a run on the Swiss-Prot files used to build the checker, not a run on UniRef50.
+It is not a measurement of UniRef-scale cost, and it does not settle those obligations.
+Where a dependency cannot be pinned or bounded through the tool's interface, the executor refuses and names the mechanism.
+
+We claim five things, each tied to a section.
+\begin{enumerate}
+\item A contract for one DIAMOND command that separates a letter-count pin, an unlimited target list, and a source-derived letter halo (Section~\ref{sec:model}).
+The shard grid is byte-identical on \GridPass{} of \GridTotal{} development cells (Section~\ref{sec:correct}).
+\item A measurement that both neighborhoods are necessary under that command.
+Removing the reference neighborhood changes \DhaloETe{} lines on a \NqTe-query set and \DhaloEW{} lines on a \NqW-query set.
+Removing the query neighborhood changes \DhaloQ{} lines on a \NqTq-query set (Section~\ref{sec:correct}).
+\item A window rule for release updates, fixed by registered job~\JobFail.
+The corrected rule matches the uncut bytes on \Nsynth{} synthetic cells and on the development run of Swiss-Prot 2026\_03 to 2026\_04 (Section~\ref{sec:incremental}).
+\item An executor that checks the contract and refuses the rest.
+BLAST+~\BlastVersion{} matches the uncut bytes under its letter-count and hit-cap settings, with no added neighborhoods.
+MMseqs2~\MmseqsTag{} is refused because its residue count cannot be pinned (Section~\ref{sec:executor}).
+\item An evaluation method that keeps predictions, matched controls, and a registered failure in the record (Section~\ref{sec:appendix}).
+The failure is evidence that the method catches an error in the experiment, not only errors in the tool.
+\end{enumerate}

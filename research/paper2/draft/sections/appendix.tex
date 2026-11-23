@@ -1,6 +1,11 @@
 \section{Methodology}
 \label{sec:appendix}
 
+The numbers in the body are only as strong as the way they were locked in.
+A registered result had its prediction written before the search.
+An exploratory result may have a prediction and still is not a pass.
+This appendix records three design errors, including the failure that set the window rule, and the review rule that kept a late review from rewriting a cell.
+
 \subsection{Pre-registration}
 
 Predictions for the development jobs were written before the corresponding searches.
@@ -38,8 +43,9 @@ Figure~\ref{fig:locality} keeps the eliminated hypotheses and the surviving ones
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/fig10_locality.pdf}
-  \caption{Locality narrowed to a two-axis window and to radii read from source, and it did not become a proof.
-  Dashed nodes were eliminated or are not an output effect; green nodes are what the development record still uses.
+  \caption{Locality narrowed to a two-axis window and to radii read from source, and it did not become a completed argument.
+  Dashed nodes were eliminated or are not an output effect.
+  Green nodes are what the development record still uses.
   O1 stays open on the green nodes.}
   \label{fig:locality}
 \end{figure}

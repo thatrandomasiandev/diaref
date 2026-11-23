@@ -1,75 +1,76 @@
 \section{Incremental updates}
 \label{sec:incremental}
 
-\subsection{The window}
+A release changes a few records and leaves the rest in place.
+Swiss-Prot 2026\_03 to 2026\_04 adds \ChurnPlus{} records, removes \ChurnMinus, and modifies \ChurnMod.
+Rerunning every query against the whole new file is correct and blind to that small change.
+This section states which records must be searched again so that the new hit file is byte-identical to that rerun.
+The test is the same pair: \QueryFail{} against \SubjectFail.
 
-An incremental update does not copy old output bytes.
-Those bytes were produced under the old letter count.
-Every discovery and every replay pins \texttt{--dbsize} to the letter count of the release it searches.
-Record identity for the maintained selector is the hash of header and sequence.
-A record whose window of $\rho_E$ letters differs between the old and new reference, with the same accession and a retained sequence, is in the set that must be re-searched.
-The discovery reference is that changed set plus its $\rho_E$ neighborhood.
-Subjects kept for publication are the changed set, not the neighborhood.
-Call the changed set $W$ and the searched set $W\cup H_{\rho_E}(W)$.
+\subsection{The window, and the coordinate error}
 
-The registered failure shows why the coordinate system of $W$ matters.
-Job~\JobFail{} ran a deletion on $T_E$ and reported $d=1$.
-The missing line is query \texttt{\QueryFail} against subject \texttt{\SubjectFail}.
-The deleted record sat at the old index of that subject.
-The driver mapped the deletion to the nearest preceding retained record and took a letter neighborhood around that mapped site in the new file, excluding the site.
-That neighborhood contained VHTJ and VHUA.
-It did not contain METJA.
+An update does not copy old hit bytes.
+Those bytes were printed under the old letter count.
+Every discovery and every replay pins \texttt{--dbsize} to the $L$ of the release it searches.
+Identity for the maintained selector is the hash of header and sequence.
+$W(E_0,E_1)$ is the set of records in the new reference whose $\rho_E$ letter window differs from the window of the same accession in the old reference, together with records whose identity is new.
+Discovery searches $W(E_0,E_1) \cup H_{\rho_E}(W(E_0,E_1))$.
+Rows kept for publication have their subject in $W$, not merely in the halo.
+
+The coordinate system of $W$ is the whole rule.
+Registered job~\JobFail{} deleted one record on workload $T_E$ and reported $d=\Dctrl$.
+The missing line was query \QueryFail{} against subject \SubjectFail.
+The deleted record had sat at that subject's old index, between METJA and VHUA.
+The driver mapped the deletion onto the nearest preceding record that survived, then took a neighborhood around that site in the new file and excluded the site.
+The set it searched was VHTJ and VHUA.
+METJA was absent.
 VHUA's read at the junction includes METJA.
-Discovery therefore searched VHUA without the neighbor the uncut run sees, the stock line never entered the candidate set, and replay could not supply it because the line is absent from the old output.
-Figure~\ref{fig:vhua} is that pair of sets.
-The cause is the side of the junction, in the experiment driver only.
-The maintained updater already builds $W$ as the records whose window differs on the new reference, and then takes the letter neighborhood of that set.
-A throwaway search on the frozen query, with \texttt{--dbsize} equal to $L(E_1)$, prints the missing line on the database $\{\mathrm{METJA},\mathrm{VHUA}\}$ and prints nothing on $\{\mathrm{VHTJ},\mathrm{VHUA}\}$.
+Discovery therefore searched VHUA without the neighbor the uncut run sees.
+The stock line never entered $U_q$, and replay could not supply it, because the line is absent from the old output.
+Figure~\ref{fig:vhua} draws the two sets on the same file order.
+The dashed vermillion marks are the driver set.
+The green brace is the new-file window, which contains METJA and VHUA.
+The bug was in the experiment driver only.
+The maintained updater already builds $W$ from windows on the new reference and then takes the letter halo of that set.
+A throwaway $\theta_{\mathrm{nr}}$ search of the frozen query, with \texttt{--dbsize} equal to $L(E_1)$, prints the missing line on the database $\{\mathrm{METJA},\mathrm{VHUA}\}$ and prints nothing on $\{\mathrm{VHTJ},\mathrm{VHUA}\}$.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig7_vhua.pdf}
-  \caption{The registered failure dropped VHUA because the driver neighborhood was taken in the old reference's coordinates.
-  The dashed vermillion marks are the driver set, which includes VHTJ and omits METJA; the green bracket is the new-reference window-differs set, which includes METJA and VHUA.
-  The recovered line is the one stock row the candidate file lacked.}
+  \caption{The registered failure dropped VHUA because the driver measured the neighborhood in the old file's coordinates.
+  Look at $E_1$: the dashed vermillion boxes are VHTJ and VHUA, and the green brace is METJA together with VHUA.
+  The box on the right is the one stock line the candidate file lacked.}
   \label{fig:vhua}
 \end{figure*}
 
-A control that omits a discovery clause is exercised only when some new target is caused by that omission.
-An earlier registration, job~\JobDesign, had an empty set of appearing targets by construction.
-That is a design error in the predictions, not a defect in the window.
-The amended runs below use the maintained window.
+\subsection{Synthetic releases and one real pair}
 
-\subsection{Synthetic releases and the real pair}
-
-The amended rule was run on three single-edit synthetic releases of Swiss-Prot 2026\_03, insertion, modification, and deletion, on $T_E$ and on W1 (job~\JobSynth).
+We ran the corrected window on three single-edit synthetic releases of Swiss-Prot 2026\_03: one insertion, one modification, and one deletion, each on $T_E$ and on W1 (job~\JobSynth).
 All \Nsynth{} full cells are exact.
-The controls are exercised on $T_E$, with $d=\Dctrl$ on each, and unexercised on W1.
+The controls, which omit a discovery clause, are exercised on $T_E$ with $d=\Dctrl$ each, and unexercised on W1.
 An unexercised control is not evidence that the omitted clause is unnecessary.
-The VHUA cell that failed under the mapped neighborhood has distance 0 under $W\cup H_{\rho_E}(W)$.
+The VHUA cell that failed under the mapped neighborhood has $d=0$ under $W \cup H_{\rho_E}(W)$.
 
 The same window was then run on the real pair Swiss-Prot 2026\_03 to 2026\_04 (job~\JobReal).
-The new release has $n=\Nnext$ records and $L=\Lnext$ letters.
-Accession churn against 2026\_03 is $+\ChurnPlus$ added, $-\ChurnMinus$ removed, and \ChurnMod{} sequence modifications.
-The evidence table records development exactness on $T_E$ and on W1, and an exercised reuse-only control with $d=\DreuseTe$ on $T_E$ and $d=\DreuseW$ on W1.
-Reuse-only keeps old targets that still exist and does not discover.
-Its positive distance is the control the full rule is supposed to beat.
-A no-neighborhood discovery arm has $d=0$ on both workloads.
-That arm is exploratory.
-A zero there does not show that $H_{\rho_E}(W)$ is unnecessary, because the arm can be unexercised for this particular churn.
+The evidence table records development exactness on $T_E$ and on W1.
+A reuse-only control, which keeps old subjects that still exist and does not discover, is exercised at $d=\DreuseTe$ on $T_E$ and $d=\DreuseW$ on W1.
+That positive distance is the control the full rule is supposed to beat.
+A discovery arm with no halo has $d=0$ on both workloads.
+The arm is exploratory.
+A zero there does not show that $H_{\rho_E}(W)$ is unnecessary, because this particular churn may never have exercised the halo.
 
-The registration review records a pair self-check of $|W|=\NabsW$ and $|W\cup H_{\rho_E}(W)|=\NabsWH$ on the clone that ran the job.
-Figure~\ref{fig:window} plots those two counts.
+The registration review records a pair self-check of $|W|=\NabsW$ and $|W \cup H_{\rho_E}(W)|=\NabsWH$ on the clone that ran the job.
+Figure~\ref{fig:window} plots those two counts and nothing else.
 The four-cause split of $W$, the letter total of the searched set, and that total as a share of $L(E_1)$ are not in the checkout (\TodoVerify).
-Whether the executor's published bytes equal the driver bytes on this job is likewise not in the checkout (\TodoFetch).
+Whether the executor's published bytes equal the driver's bytes on this job is not in the checkout either (\TodoFetch).
 The driver compares them and stops on a mismatch.
-The comparison's outcome file was not available here.
+The outcome file was not available here.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig8_window.pdf}
-  \caption{The real-release window is known as two self-check counts, not yet as a cause breakdown.
-  Yellow is $|W|$ and sky blue is $|W\cup H_{\rho_E}(W)|$, both from the clone's pair self-check rather than from the job result body.
+  \caption{The real-release window is known as two self-check counts, not yet as a breakdown by cause.
+  The yellow bar is $|W|$ and the sky-blue bar is $|W \cup H_{\rho_E}(W)|$, both from the clone's pair self-check rather than from the job result body.
   The right panel is empty because the cause split and the letter share are not in this checkout.}
   \label{fig:window}
 \end{figure*}

@@ -1,46 +1,53 @@
 \section{The executor}
 \label{sec:executor}
 
-The executor, \texttt{cutinv}, admits a run or refuses it.
-Refusal happens before any search subprocess when the command is outside the qualified set.
+The executor is the program that either publishes a hit file or refuses.
+For the running example, refusal is concrete.
+If a shard search of \QueryFail{} is launched with the database-size flag set to the shard's own letters, the score of \SubjectFail{} is no longer the score of the uncut run, and the executor must not publish.
+If a kept row names a subject that was copied only as a neighboring record, that row is dropped.
+The binary itself is not modified.
+
+Refusal happens before any search when the command is outside the qualified set.
 A log check can reject an artifact after a run.
 It does not repair the artifact.
 
-\subsection{Checks and refusals}
+\subsection{What is checked}
 
-For DIAMOND the qualified command is \thrs{} with \texttt{--dbsize} equal to the full reference $L$, not the shard letter count.
-Before search the executor checks record identity, that pin, the letter bounds $0<L_{\mathrm{run}}\le\BlockLetters$, $0<Q<\BlockLetters$, and $L_{\mathrm{run}}<\FenceLetters$, and it requires the explicit double-indexed algorithm.
+For DIAMOND the qualified command is $\theta^{*}_{\mathrm{nr}}$ with \texttt{--dbsize} equal to the full reference $L$, not the shard letter count.
+Before search the executor checks record identity, that pin, the letter bounds $0 < L_{\mathrm{run}} \le \BlockLetters$, $0 < Q < \BlockLetters$, and $L_{\mathrm{run}} < \FenceLetters$, and it requires the explicit double-indexed algorithm.
 After search the log must show one query block, reference block $1/1$, algorithm double-indexed, block size \BlockLetters, and an unlimited target list.
 Each query group is one search.
 A publication with a nonzero tripwire on kept rows is refused.
-Rows whose query is outside the group, or whose subject is outside the group's own subject set, are not published.
+A row whose query is outside the group, or whose subject is outside $U_G$, is not published.
 
-Job~\JobFalse{} is not an example of that guard catching a bad command.
+Job~\JobFalse{} is not a case of that guard catching a bad command.
 The search already carried \texttt{--dbsize} equal to the full $L$.
-The guard compared that pin to the shard letter count, because one field was doing both jobs, and it refused a correct argv.
-The review of that incident calls it a false refusal by the guard.
+The guard compared that pin with the shard letter count, because one field held both numbers, and it refused a correct argument list.
+The review of the incident calls it a false refusal by the guard.
 The resubmission, job~\JobQual, records \QualifyWord.
 The cell count behind that word is not in the checkout (\TodoVerify).
 
 The package function that builds a deletion neighborhood still maps each deleted index to a site on the new reference and takes a record-count interval around that site.
 That is the coordinate error of job~\JobFail, still present in that function.
 The runs that matched after the amendment did not call it.
-They called the maintained selector for $W\cup H_{\rho_E}(W)$ and then the executor's discovery, replay, and publication.
-Section~\ref{sec:limits} records the stale function as an open consistency item, not as the rule the results used.
+They called the maintained selector for $W \cup H_{\rho_E}(W)$, then the executor's discovery, replay, and publication.
+Section~\ref{sec:limits} records the stale function as an inconsistency in the package, not as the rule the results used.
 
-\subsection{BLAST+ and MMseqs2}
+\subsection{A second tool, and a refusal}
 
 Figure~\ref{fig:tools} is the boundary across three tools.
+Read the verdict column first.
 BLAST+~\BlastVersion{} is admitted only with \texttt{-dbsize} $L$, a target cap at least $n$, an alias that pins the sequence count and the minimum sequence length of the full reference, one thread, and a query batch of one sequence.
-It does not receive a search-space override or an explicit composition flag invented for this contract.
-Under those pins, empty neighborhoods are exact on $T_E$ and on W1 at the shard counts of the DIAMOND grid (jobs~\JobBlastA{} and~\JobBlastB).
-The default target cap is not admitted: the merged heap cells have $d=\DheapTe$ on $T_E$ and $d=\DheapW$ on W1.
+It does not receive a search-space override, and we do not invent a composition flag for it.
+Under those pins, empty halos are exact on $T_E$ and on W1 at the shard counts of the DIAMOND grid (jobs~\JobBlastA{} and~\JobBlastB).
+The default target cap is not admitted.
+The merged heap cells have $d=\DheapTe$ on $T_E$ and $d=\DheapW$ on W1.
 BLAST+ therefore needs the pins and the cap restriction.
-On these development cells it does not need the DIAMOND neighborhoods.
+On these development cells it does not need the DIAMOND halos.
 
 MMseqs2 at tag \MmseqsTag{} is refused.
-The source label opened that tag and did not run a binary.
-The E-value uses the target residue count, and no opened flag both removes the prefilter's top-list cut and replaces that count.
+We opened that tag and did not run a binary.
+Its E-value uses the target residue count, and no flag we opened both removes the prefilter's top-list cut and replaces that count.
 Removing the top list is not enough.
 The label is refusal, not a restricted command.
 O1, O8, and the global part of O6 stay open for that tool because no partitioned output was compared.
@@ -48,8 +55,8 @@ O1, O8, and the global part of O6 stay open for that tool because no partitioned
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig6_tools.pdf}
-  \caption{BLAST+ is a second admitted tool; MMseqs2 is a refusal, not a near miss.
-  Blue dotted cells are pins, green ruled cells are an admitted shape that matched on development data, vermillion is a refused dependency, and sky blue marks a question the refusal never reaches.
+  \caption{BLAST+ is a second admitted tool. MMseqs2 is a refusal, not a near miss.
+  Blue dotted stripes are pins, green stripes are an admitted shape that matched on development data, vermillion is a refused dependency, and sky blue marks a question the refusal never reaches.
   The MMseqs2 row is a source label: no binary was run.}
   \label{fig:tools}
 \end{figure*}

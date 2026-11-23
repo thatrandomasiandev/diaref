@@ -1,8 +1,8 @@
 \section{Related work}
 
-This work sits between partitioned sequence search, incremental search, and boundary repair.
-It does not claim neighborhoods, database-size pins, top-$k$ maintenance, or pin-and-replay as new ideas.
-For an unmodified aligner whose output changes when its inputs are cut, the executor either runs inside a checked contract or refuses.
+Each prior system already settles a different object, under an assumption we do not share.
+We do not claim halos, database-size pins, top-$k$ maintenance, or pin-and-replay as ideas.
+The difference is the object being matched: an unmodified binary, a named command, and ordered-byte equality with one uncut run, or a refusal.
 
 Selvitopi et al.\ build PASTIS, a many-against-many protein search intended to be invariant to parallelism and blocking~\cite{pastis}.
 That paper also quotes DIAMOND's warning that block size affects results.

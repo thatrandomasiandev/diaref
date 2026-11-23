@@ -1,27 +1,29 @@
 \section{Evaluation: scale and value}
 \label{sec:scale}
 
-This section is a placeholder.
-S3 has not been run.
-Figure~\ref{fig:s3} is two empty frames, not a plot with withheld points.
+Correctness on Swiss-Prot does not say whether the contract is worth running on a database that one block cannot hold.
+This section records the database that experiment would use, and it records that the experiment has not been run.
+Figure~\ref{fig:s3} is two empty frames.
+They are not plots with withheld points.
 
-The database the design names is UniRef50 2026\_04, with $n=\Nuniref$ records and $L=\Luniref$ letters (job~\JobUniref).
-Of those records, \Nge{} fall in the same gap set counted on Swiss-Prot (the $|G_E|$ census).
-Those three numbers are sizing.
+UniRef50 2026\_04 has $n=\Nuniref$ sequences and $L=\Luniref$ letters (job~\JobUniref).
+Of those sequences, \Nge{} fall in the same gap set we counted on Swiss-Prot.
+Those three numbers size the input.
 They are not an exactness result, not a timing, and not a value ratio.
-The design gate still lacks a measured letter ceiling at the large-block probe, a fixed sample modulus, and a single CPU-hour budget.
-The Swiss-Prot pair in Section~\ref{sec:incremental} is a dry run of the update rule.
-It is not the UniRef pair, and the next UniRef release was not the current release when the design was written.
+The design gate still lacks a measured letter ceiling at the large-block probe, a fixed sample modulus, and one CPU-hour budget.
+The Swiss-Prot pair in Section~\ref{sec:incremental} is a dry run of the window rule.
+It is not the UniRef pair.
+The next UniRef release was not current when the design was written.
 
-What S3 would have to report, and does not, is how $d$ and the refusal behavior scale as the reference sample grows with modulus $m$, and the incremental value $R$ of the window rule against a full rerun on a release pair one block cannot hold.
+The missing report is how $d$ and refusal behave as a reference sample grows with modulus $m$, and the value $R$ of the window against a full rerun on a release pair one block cannot hold.
 Both are \TodoSthree.
-No speed and no cost ratio are stated in their place.
+We state no speed and no cost ratio in their place.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig11_s3.pdf}
   \caption{Scale and value are not in this draft.
-  The frames are empty because S3 has not been run; they are not axes with hidden data.
-  Filling either frame is future work, gated on the design's own preconditions.}
+  Both frames are empty because the measurement has not been run.
+  They are not axes with hidden data.}
   \label{fig:s3}
 \end{figure*}

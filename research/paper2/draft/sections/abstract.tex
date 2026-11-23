@@ -1,15 +1,18 @@
-Large protein searches are cut into shards, query chunks, internal blocks, and release updates.
-Those cuts change the printed rows when a row depends on a global letter count, a neighboring record, a ranking cap, or the order in which partial outputs are merged.
-\sys{} runs an unmodified aligner on the pieces and publishes the ordered bytes of one uncut run under a named command, or it refuses the command before search.
-For DIAMOND the admitted command is \thr, a no-ranking search with an unlimited target list.
-The qualified form \thrs{} adds an explicit double-indexed algorithm.
-Database letters are pinned, and query and reference neighborhoods are the radii read from one DIAMOND commit.
-Discovery is sharded.
-Each query group is replayed once, on the group plus those neighborhoods, and publication concatenates the kept rows.
-DIAMOND's own multi-block search and its chunked multiprocessing mode are already development-exact under \thr{} on Swiss-Prot, so sharding by itself is not the contribution.
-On development data the checked partition matches the uncut run on all \GridPass{} of \GridTotal{} shard cells, both neighborhoods are load-bearing, BLAST+~\BlastVersion{} matches under its pins with empty neighborhoods, and MMseqs2~\MmseqsTag{} is refused because no parameter replaces the target residue count.
-A registered incremental failure is part of the result: one driver took a deletion neighborhood in the old reference's coordinates and dropped a line.
-The corrected window is development-exact on \Nsynth{} synthetic cells and on one real Swiss-Prot pair.
-Scale and value are not reported here (\TodoSthree).
-The statement is an empirically checked contract with runtime refusal.
-It remains conditional on four open obligations.
+Protein search compares one query sequence with every sequence in a reference database and prints the hits.
+UniRef50 from the 2026\_04 release contains \Nuniref{} sequences and \Luniref{} letters, so laboratories split a search across machines and repeat it after each database release.
+Those shortcuts should leave the ordered bytes of the output equal to one unmodified run of the same program and command.
+They do not, unless three dependencies are controlled: a database-wide letter count, a per-query cap on hits, and a dependence of each hit on neighboring records in the file.
+We read the third dependence from one DIAMOND source commit and bound it by two letter radii, $\rho_Q=(\RhoQb,\RhoQa)$ on the query and $\rho_E=(\RhoEb,\RhoEa)$ on the reference.
+Cut-Invariant leaves the aligner binary unchanged.
+It pins the letter count, admits only a command with no ranking and no hit cap, replays each group of queries together with those neighborhoods, and refuses a run whose checks fail.
+These matches are development results: runs on the Swiss-Prot files used to build the checker, not runs on UniRef50.
+On one such cell, omitting the pin changes \Dunpin{} lines.
+DIAMOND's own multi-block search and its distributed mode already match the uncut run under this restricted command on Swiss-Prot, so splitting by itself is not the result.
+The checked partition matches the ordered bytes on \GridPass{} of \GridTotal{} of those Swiss-Prot runs, and both neighborhoods matter: removing one changes the output.
+BLAST+~\BlastVersion{} (Basic Local Alignment Search Tool) matches under its own letter-count and hit-cap settings, with empty neighborhoods.
+MMseqs2 tag \MmseqsTag{} is refused, because no parameter replaces the database residue count inside the score it attaches to a hit.
+A test whose prediction was filed before the run failed once.
+A driver built the deletion neighborhood in the old file's coordinates and dropped the hit of query \QueryFail{} against \SubjectFail.
+The corrected window matches the uncut bytes on \Nsynth{} synthetic cells and on that same class of Swiss-Prot run from 2026\_03 to 2026\_04, a change of $+\ChurnPlus/-\ChurnMinus/\ChurnMod$ records.
+Four obligations remain open.
+Scale and value are not measured here (\TodoSthree).
