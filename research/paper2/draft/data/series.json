@@ -1,0 +1,511 @@
+{
+  "grid": [
+    {
+      "k": 2,
+      "g": 1,
+      "workload": "W1",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 2,
+      "g": 4,
+      "workload": "W1",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 4,
+      "g": 1,
+      "workload": "W1",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 4,
+      "g": 4,
+      "workload": "W1",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 8,
+      "g": 1,
+      "workload": "W1",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 8,
+      "g": 4,
+      "workload": "W1",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 2,
+      "g": 1,
+      "workload": "W1",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 2,
+      "g": 4,
+      "workload": "W1",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 4,
+      "g": 1,
+      "workload": "W1",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 4,
+      "g": 4,
+      "workload": "W1",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 8,
+      "g": 1,
+      "workload": "W1",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 8,
+      "g": 4,
+      "workload": "W1",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 2,
+      "g": 1,
+      "workload": "T_E",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 2,
+      "g": 4,
+      "workload": "T_E",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 4,
+      "g": 1,
+      "workload": "T_E",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 4,
+      "g": 4,
+      "workload": "T_E",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 8,
+      "g": 1,
+      "workload": "T_E",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 8,
+      "g": 4,
+      "workload": "T_E",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 2,
+      "g": 1,
+      "workload": "T_E",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 2,
+      "g": 4,
+      "workload": "T_E",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 4,
+      "g": 1,
+      "workload": "T_E",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 4,
+      "g": 4,
+      "workload": "T_E",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 8,
+      "g": 1,
+      "workload": "T_E",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 8,
+      "g": 4,
+      "workload": "T_E",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 2,
+      "g": 1,
+      "workload": "T_Q",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 2,
+      "g": 4,
+      "workload": "T_Q",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 4,
+      "g": 1,
+      "workload": "T_Q",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 4,
+      "g": 4,
+      "workload": "T_Q",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 8,
+      "g": 1,
+      "workload": "T_Q",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 8,
+      "g": 4,
+      "workload": "T_Q",
+      "layout": "natural",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 2,
+      "g": 1,
+      "workload": "T_Q",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 2,
+      "g": 4,
+      "workload": "T_Q",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 4,
+      "g": 1,
+      "workload": "T_Q",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 4,
+      "g": 4,
+      "workload": "T_Q",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 8,
+      "g": 1,
+      "workload": "T_Q",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    },
+    {
+      "k": 8,
+      "g": 4,
+      "workload": "T_Q",
+      "layout": "targeted",
+      "d": 0,
+      "exact": true
+    }
+  ],
+  "bars": [
+    {
+      "label": "Full rule",
+      "d": 0,
+      "kind": "exact",
+      "hatch": "///"
+    },
+    {
+      "label": "Halo off E, T_E",
+      "d": 6,
+      "kind": "fail",
+      "hatch": "xx"
+    },
+    {
+      "label": "Halo off E, W1",
+      "d": 5,
+      "kind": "fail",
+      "hatch": "xx"
+    },
+    {
+      "label": "Halo off Q, T_Q",
+      "d": 44,
+      "kind": "fail",
+      "hatch": "++"
+    },
+    {
+      "label": "Unpinned",
+      "d": 208416,
+      "kind": "fail",
+      "hatch": "..."
+    },
+    {
+      "label": "Missing at -k 25, W1",
+      "d": 94476,
+      "kind": "fail",
+      "hatch": "\\\\"
+    },
+    {
+      "label": "Missing at -k 25, T_E",
+      "d": 27740,
+      "kind": "fail",
+      "hatch": "\\\\"
+    },
+    {
+      "label": "Naive merge, k=2",
+      "d": 6,
+      "kind": "fail",
+      "hatch": "oo"
+    },
+    {
+      "label": "Naive merge, k=4",
+      "d": 16,
+      "kind": "fail",
+      "hatch": "oo"
+    },
+    {
+      "label": "Naive merge, k=8",
+      "d": 37,
+      "kind": "fail",
+      "hatch": "oo"
+    }
+  ],
+  "incremental": [
+    {
+      "family": "synthetic",
+      "release": "R^ins",
+      "workload": "T_E",
+      "cell": "full",
+      "status": "EXACT",
+      "d": 0
+    },
+    {
+      "family": "synthetic",
+      "release": "R^ins",
+      "workload": "T_E",
+      "cell": "control",
+      "status": "EXERCISED",
+      "d": 1
+    },
+    {
+      "family": "synthetic",
+      "release": "R^ins",
+      "workload": "W1",
+      "cell": "full",
+      "status": "EXACT",
+      "d": 0
+    },
+    {
+      "family": "synthetic",
+      "release": "R^ins",
+      "workload": "W1",
+      "cell": "control",
+      "status": "UNEXERCISED",
+      "d": null
+    },
+    {
+      "family": "synthetic",
+      "release": "R^mod",
+      "workload": "T_E",
+      "cell": "full",
+      "status": "EXACT",
+      "d": 0
+    },
+    {
+      "family": "synthetic",
+      "release": "R^mod",
+      "workload": "T_E",
+      "cell": "control",
+      "status": "EXERCISED",
+      "d": 1
+    },
+    {
+      "family": "synthetic",
+      "release": "R^mod",
+      "workload": "W1",
+      "cell": "full",
+      "status": "EXACT",
+      "d": 0
+    },
+    {
+      "family": "synthetic",
+      "release": "R^mod",
+      "workload": "W1",
+      "cell": "control",
+      "status": "UNEXERCISED",
+      "d": null
+    },
+    {
+      "family": "synthetic",
+      "release": "R^del",
+      "workload": "T_E",
+      "cell": "full",
+      "status": "EXACT",
+      "d": 0
+    },
+    {
+      "family": "synthetic",
+      "release": "R^del",
+      "workload": "T_E",
+      "cell": "control",
+      "status": "EXERCISED",
+      "d": 1
+    },
+    {
+      "family": "synthetic",
+      "release": "R^del",
+      "workload": "W1",
+      "cell": "full",
+      "status": "EXACT",
+      "d": 0
+    },
+    {
+      "family": "synthetic",
+      "release": "R^del",
+      "workload": "W1",
+      "cell": "control",
+      "status": "UNEXERCISED",
+      "d": null
+    },
+    {
+      "family": "real",
+      "release": "2026_03\u21922026_04",
+      "workload": "T_E",
+      "cell": "full",
+      "status": "development-exact",
+      "d": 0
+    },
+    {
+      "family": "real",
+      "release": "2026_03\u21922026_04",
+      "workload": "T_E",
+      "cell": "control",
+      "status": "EXERCISED",
+      "d": 82
+    },
+    {
+      "family": "real",
+      "release": "2026_03\u21922026_04",
+      "workload": "W1",
+      "cell": "full",
+      "status": "development-exact",
+      "d": 0
+    },
+    {
+      "family": "real",
+      "release": "2026_03\u21922026_04",
+      "workload": "W1",
+      "cell": "control",
+      "status": "EXERCISED",
+      "d": 277
+    }
+  ],
+  "window_self_check": {
+    "abs_W": 12404,
+    "abs_W_union_H": 19535
+  },
+  "tools": [
+    {
+      "tool": "DIAMOND",
+      "pins": "yes: --dbsize L",
+      "halos": "both axes load-bearing",
+      "rank": "-k 0 required",
+      "verdict": "admitted under theta*_nr"
+    },
+    {
+      "tool": "BLAST+",
+      "pins": "yes: -dbsize, n, alias",
+      "halos": "not required (C0)",
+      "rank": "max_target_seqs >= n",
+      "verdict": "restricted"
+    },
+    {
+      "tool": "MMseqs2",
+      "pins": "no residue-count pin",
+      "halos": "not reached",
+      "rank": "top list is not the blocker",
+      "verdict": "refused"
+    }
+  ]
+}
