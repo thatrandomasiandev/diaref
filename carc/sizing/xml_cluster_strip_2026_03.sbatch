@@ -74,6 +74,7 @@ from __future__ import annotations
 import hashlib
 import os
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 out = Path(os.environ["OUT"])
@@ -81,6 +82,7 @@ code = Path(os.environ["CODE"])
 sys.path[:0] = [str(code), str(code / "engineering"), str(code / "nrec")]
 import fast_update as F
 import nrec as maintained_nrec
+from carc.sizing.xml_to_fasta import fasta_name_from_xml, local, open_text
 
 def md5_file(path: Path) -> str:
     digest = hashlib.md5()
@@ -88,6 +90,30 @@ def md5_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+# Raw 2026_03 XML <name> stats (before formatting).
+xml03 = Path(os.environ["XML03"])
+n_name = 0
+n_not_cluster = 0
+n_has_doubled_backslash = 0
+with open_text(xml03) as xml_handle:
+    for _event, elem in ET.iterparse(xml_handle, events=("end",)):
+        if local(elem.tag) != "entry":
+            continue
+        for child in elem:
+            if local(child.tag) == "name" and child.text:
+                raw = child.text.strip()
+                n_name += 1
+                if not raw.startswith("Cluster: "):
+                    n_not_cluster += 1
+                if "\\\\" in raw:  # two backslash chars in the XML text
+                    n_has_doubled_backslash += 1
+                break
+        elem.clear()
+print(
+    f"xml03_names={n_name} not_starting_Cluster={n_not_cluster} "
+    f"containing_doubled_backslash={n_has_doubled_backslash}"
+)
 
 fa03 = out / "from_xml_2026_03.fasta"
 official04 = Path(os.environ["FASTA_GZ"])
@@ -115,6 +141,7 @@ delta = set(sel["delta"])
 n_rec = set(sel["n_rec"])
 old_token = {r[0]: r for r in e0}
 seq_changed = header_only = added_w = window_only = 0
+header_only_format_only = 0  # differ only by Cluster: and/or backslash pairing
 for i in W:
     acc, header, seq = e1[i]
     if i in n_rec and i not in delta:
@@ -127,12 +154,24 @@ for i in W:
         seq_changed += 1
     elif old[1] != header:
         header_only += 1
+        o_h, n_h = old[1], header
+
+        def norm(h: str) -> str:
+            x = h
+            if x.startswith("Cluster: "):
+                x = x[len("Cluster: ") :]
+            return x.replace("\\\\", "\\")
+
+        # Differ only by backslash pairing and/or a leading Cluster: prefix.
+        if norm(o_h) == norm(n_h):
+            header_only_format_only += 1
     else:
         raise SystemExit(f"unclassified delta index {i} {acc}")
 print(
     f"W abs={len(W)} sequence_changed={seq_changed} header_only_changed={header_only} "
     f"added={added_w} window_only={window_only}"
 )
+print(f"W_header_only_format_only={header_only_format_only}")
 (out / "PAIR_2026_03_2026_04.txt").write_text(
     "\n".join([
         "label: exploratory",
@@ -140,12 +179,16 @@ print(
         f"2026_03_n: {n0}",
         f"2026_03_L: {L0}",
         f"2026_03_md5: {md5_03}",
+        f"xml03_names: {n_name}",
+        f"xml03_not_starting_Cluster: {n_not_cluster}",
+        f"xml03_containing_doubled_backslash: {n_has_doubled_backslash}",
         f"AC_added: {len(added)}",
         f"AC_removed: {len(removed)}",
         f"AC_sequence_changed: {len(seq_changed_ac)}",
         f"W_abs: {len(W)}",
         f"W_sequence_changed: {seq_changed}",
         f"W_header_only_changed: {header_only}",
+        f"W_header_only_format_only: {header_only_format_only}",
         f"W_added: {added_w}",
         f"W_window_only: {window_only}",
     ]) + "\n",
