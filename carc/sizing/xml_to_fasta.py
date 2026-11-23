@@ -44,6 +44,41 @@ def refuse_shared(path: Path | str) -> None:
         raise SystemExit(2)
 
 
+def print_clone_provenance(repo_root: Path | None = None) -> None:
+    """Emit clone_sha / dirty porcelain for job logs (reported, not gated).
+
+    Slurm freezes the submitted ``.sbatch``; this runs from the ``.py`` at job
+    start so a clone HEAD change still appears in the output.
+    """
+    import subprocess
+
+    root = repo_root or Path(__file__).resolve().parents[2]
+    try:
+        sha = subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "HEAD"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        print("clone_sha=unavailable")
+        return
+    print(f"clone_sha={sha}")
+    try:
+        porcelain = subprocess.check_output(
+            ["git", "-C", str(root), "status", "--porcelain"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        print("clone_dirty=unavailable")
+        return
+    dirty = porcelain.strip()
+    print(f"clone_dirty={'yes' if dirty else 'no'}")
+    if dirty:
+        print("clone_diff:")
+        print(dirty)
+
+
 def open_text(path: Path):
     if str(path).endswith(".gz"):
         return gzip.open(path, "rt", encoding="utf-8", newline="")
@@ -230,6 +265,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--self-check", action="store_true")
     args = parser.parse_args(argv)
+    print_clone_provenance()
     if args.self_check:
         return self_check()
     if args.xml is None or args.out is None:

@@ -47,6 +47,19 @@ echo "s3=false"
 echo "speed_claim=false"
 echo "task=xml_cluster_strip_convert_2026_03"
 echo "prior=$PRIOR"
+if git -C "$CODE" rev-parse HEAD >/dev/null 2>&1; then
+  echo "clone_sha=$(git -C "$CODE" rev-parse HEAD)"
+  dirty="$(git -C "$CODE" status --porcelain)"
+  if [[ -n "$dirty" ]]; then
+    echo "clone_dirty=yes"
+    echo "clone_diff:"
+    printf '%s\n' "$dirty"
+  else
+    echo "clone_dirty=no"
+  fi
+else
+  echo "clone_sha=unavailable"
+fi
 
 curl -fsSL --retry 5 --retry-delay 30 "$TAR_URL" \
   | tar -xzO uniref50.tar \
