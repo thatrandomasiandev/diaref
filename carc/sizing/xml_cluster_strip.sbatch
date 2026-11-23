@@ -39,7 +39,8 @@ XML_URL="https://ftp.uniprot.org/pub/databases/uniprot/uniref/uniref50/uniref50.
 
 echo "s3=false"
 echo "speed_claim=false"
-echo "task=xml_cluster_strip_byte_identity_2026_04"
+echo "task=xml_fasta_format_byte_identity_2026_04"
+echo "registered_fix=cluster_strip_plus_backslash_pair"
 echo "code=$CODE"
 
 got_md5=$(md5sum "$FASTA_GZ" | awk '{print $1}')
@@ -103,8 +104,8 @@ got = sha256_stream(conv, gzipped=False)
 ok = off == got
 lines = [
     "label: exploratory",
-    "task: xml_cluster_strip_byte_identity_2026_04",
-    "registered_fix: cluster_strip",
+    "task: xml_fasta_format_byte_identity_2026_04",
+    "registered_fix: cluster_strip_plus_backslash_pair",
     "xml_release: 2026_04",
     f"official_fasta_gz: {official}",
     f"official_gz_md5: {expected_md5}",

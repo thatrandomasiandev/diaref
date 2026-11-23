@@ -56,6 +56,23 @@ def local(tag: str) -> str:
     return tag
 
 
+def fasta_name_from_xml(raw: str) -> str:
+    """Map UniRef XML ``<name>`` text to the official FASTA name field.
+
+    Formatting only (no data-dependent branches beyond fixed prefixes):
+
+    1. Strip a leading ``Cluster: `` when present (official FASTA omits it).
+    2. Replace each adjacent pair of backslash characters with one backslash
+       (XML stores two ``\\`` bytes where the official FASTA has one).
+    """
+
+    name = raw.strip()
+    if name.startswith("Cluster: "):
+        name = name[len("Cluster: ") :]
+    name = name.replace("\\\\", "\\")
+    return name
+
+
 def entry_to_record(elem: ET.Element) -> tuple[str, str] | None:
     entry_id = elem.attrib.get("id", "")
     name = ""
@@ -68,10 +85,7 @@ def entry_to_record(elem: ET.Element) -> tuple[str, str] | None:
     for child in elem:
         tag = local(child.tag)
         if tag == "name" and child.text:
-            name = child.text.strip()
-            # Official UniRef FASTA omits the XML "Cluster: " prefix on <name>.
-            if name.startswith("Cluster: "):
-                name = name[len("Cluster: ") :]
+            name = fasta_name_from_xml(child.text)
         elif tag == "property":
             ptype = child.attrib.get("type", "")
             value = child.attrib.get("value", "")
@@ -173,6 +187,17 @@ def self_check() -> int:
     <sequence length="3" checksum="Y">GGG</sequence>
   </representativeMember>
 </entry>
+<entry id="UniRef50_P00003" updated="2026-01-01">
+  <name>Cluster: X-element\\\\ORF2 protein (Fragment)</name>
+  <property type="member count" value="1"/>
+  <property type="common taxon" value="Test sp"/>
+  <property type="common taxon ID" value="1"/>
+  <representativeMember>
+    <dbReference type="UniProtKB ID" id="TEST_X"/>
+    <property type="UniProtKB accession" value="P00003"/>
+    <sequence length="4" checksum="Z">AAAA</sequence>
+  </representativeMember>
+</entry>
 </UniRef>
 """
     xml_path = Path("/tmp/halo_xml_to_fasta_selfcheck.xml")
@@ -185,12 +210,14 @@ def self_check() -> int:
         "ACDEF\n"
         ">UniRef50_P00002 Already plain n=1 Tax=Mus musculus TaxID=10090 RepID=P00002\n"
         "GGG\n"
+        ">UniRef50_P00003 X-element\\ORF2 protein (Fragment) n=1 Tax=Test sp TaxID=1 RepID=P00003\n"
+        "AAAA\n"
     )
     if body != expect:
         print("self-check body mismatch", file=sys.stderr)
         print(repr(body), file=sys.stderr)
         return 2
-    if result["records"] != 2 or result["letters"] != 8:
+    if result["records"] != 3 or result["letters"] != 12:
         print(f"self-check counts mismatch: {result}", file=sys.stderr)
         return 2
     print("xml_to_fasta: self-check passed")
