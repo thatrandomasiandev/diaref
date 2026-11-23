@@ -154,6 +154,21 @@ Context, not the numerator: CPU-hours of a full rerun under \(\theta_{\mathrm{de
 
 Failing \(R_m\ge 1.5\), or \(R_{\mathrm{full}}\ge 1.5\) if that scale is run, triggers F3: "Keep the paper and change its claim: exactness and reproducibility at scale with measured cost, not speed."
 
+### Q4 update-run instrumentation (reported, not gated)
+
+For every Q4 **update** run (the incremental denominator on \(E^{(m_D)}\) and on the release pair), record and report—without using them as gates or as substitutes for \(R\):
+
+| Field | Definition |
+|---|---|
+| discovery CPU-seconds, discovery wall | DIAMOND (and makedb) time charged to the discovery search only |
+| replay CPU-seconds, replay wall | DIAMOND (and makedb) time charged to all replay-group searches only |
+| \(\lvert A\rvert/\lvert Q\rvert\) | \(\lvert\{q\in Q:A_q\neq\varnothing\}\rvert/\lvert Q\rvert\), where \(A_q\) is the discovery-admitted subject set for query \(q\) (subjects newly kept after discovery ∩ \(W\), before merge with retained old targets) |
+| \(\lvert W\rvert\) | maintained selection \(\lvert\Delta\cup n_{\mathrm{rec}}\rvert\) in records |
+| \(\lvert W\cup H_{\rho_E}(W)\rvert\) | discovery reference set in **records** and in **letters**, each also as a fraction of \(L(E_1)\) |
+| window-only share of \(W\) | \(\lvert n_{\mathrm{rec}}\rvert/\lvert W\rvert\) (retained identities whose window signature differs; not \(\Delta\)) |
+
+Bookkeeping and stock/numerator timings stay in the existing \(R\) accounting. \(R_m\) and \(R_{\mathrm{full}}\) are computed exactly as above; these fields do not enter the 1.5 threshold. Development timings on Swiss-Prot (job 14458824) are calibration only and are not S3 measurements.
+
 Arithmetic for the Q4 search of \(Q\) at \(L/m_D=1590923310\), 2 threads, search only:
 
 \[

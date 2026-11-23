@@ -32,3 +32,30 @@ The three previously reported protocol defects are gone:
 
 s3_design_blocking_total: 0
 verdict: do not submit.
+
+---
+
+# R5 re-check: Q4 update instrumentation (2026-11-22)
+
+Reviewer: R5. Edited only this file’s trailer and verified `research/phase2/S3_DESIGN.md` / `carc/s3/PROTOCOL.md`. No sbatch, no `HALO_S3_SUBMIT`, no driver code in this pass.
+
+## Checks
+
+| Item | Result |
+|---|---|
+| Instrumentation is **reported, not gated** | **PASS** — S3_DESIGN table states fields do not enter the 1.5 threshold; PROTOCOL says reports (not gated). |
+| \(R_m\) / \(R_{\mathrm{full}}\) formulas unchanged | **PASS** — same numerators/denominators; instrumentation sits after the F3 paragraph as a separate subsection. |
+| Discovery vs replay CPU and wall separated | **PASS** — both listed. |
+| \(\lvert A\rvert/\lvert Q\rvert\) defined | **PASS** — fraction of queries with nonempty discovery-admitted \(A_q\). |
+| \(\lvert W\rvert\), \(\lvert W\cup H(W)\rvert\) records + letters / \(L(E_1)\) | **PASS**. |
+| Window-only share of \(W\) | **PASS** — \(\lvert n_{\mathrm{rec}}\rvert/\lvert W\rvert\). |
+| No new gate on the S3 gate list | **PASS** — §0 gate table untouched; Q4 still not on the S3 gate. |
+| No speed claim introduced | **PASS** — timings remain report columns; Swiss-Prot 14458824 labeled calibration only. |
+
+## Non-blocking
+
+- Driver/sbatch templates in `carc/s3/` still have no installed update search; instrumentation is design/protocol obligation for when the driver is written.
+- \(\lvert A\rvert/\lvert Q\rvert\) uses discovery-admitted \(A_q\) before merge with old targets; if an implementation merges first, the report must still expose the discovery-only set under that name.
+
+s3_design_blocking_total: 0
+verdict: do not submit.
