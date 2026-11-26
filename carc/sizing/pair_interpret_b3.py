@@ -11,6 +11,7 @@ s3=false. speed_claim=false.
 from __future__ import annotations
 
 import argparse
+import array
 import hashlib
 import json
 import sys

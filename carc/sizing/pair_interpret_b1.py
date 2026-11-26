@@ -17,31 +17,35 @@ sys.path[:0] = [str(ROOT), str(ROOT / "carc" / "sizing")]
 import pair_stream as PS  # noqa: E402  bound helper: iter_fasta_records only
 
 
+# UniRef50 release headers use these trailing key=value fields. Tokens with '='
+# that are not these keys stay in name text (e.g. EC= in a cluster name).
+_UNIREF_META_KEYS = frozenset({"n", "Tax", "TaxID", "RepID"})
+
+
 def parse_uniref_header(hdr: str) -> tuple[str, dict[str, str]]:
     """Split UniRef FASTA header into name text and key=value fields.
 
-    First token is the id; remaining tokens before the first key= are name text;
-    subsequent key=value tokens are metadata (n, Tax, TaxID, RepID, …).
+    First token is the id. Remaining tokens: known UniRef meta keys (n, Tax,
+    TaxID, RepID) become fields; everything else is name text (including any
+    token that contains '=' but is not a known meta key).
     """
     parts = hdr.split()
     if not parts:
         return "", {}
-    # drop id
-    rest = parts[1:]
     name_toks: list[str] = []
     fields: dict[str, str] = {}
-    for tok in rest:
+    for tok in parts[1:]:
         if "=" in tok:
             k, _, v = tok.partition("=")
-            fields[k] = v
+            if k in _UNIREF_META_KEYS:
+                fields[k] = v
+                continue
+        if fields:
+            # non-meta token after meta started — attach to last meta value
+            last = next(reversed(fields))
+            fields[last] = fields[last] + " " + tok
         else:
-            if not fields:
-                name_toks.append(tok)
-            else:
-                # unusual: non-kv after kv started — attach to last value
-                if fields:
-                    last = next(reversed(fields))
-                    fields[last] = fields[last] + " " + tok
+            name_toks.append(tok)
     return " ".join(name_toks), fields
 
 

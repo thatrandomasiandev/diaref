@@ -29,6 +29,7 @@ echo "s3=false"; echo "speed_claim=false"; echo "label=exploratory"
 echo "task=pair_interpret_b2"; echo "before=$BEFORE"; echo "after=$AFTER"
 echo "clone_sha=$(git -C "$CODE" rev-parse HEAD)"
 echo "clone_dirty=$([[ -n $(git -C "$CODE" status --porcelain) ]] && echo yes || echo no)"
+PAIR="$OUT/PAIR_${BEFORE}_${AFTER}.txt"
 python3 -I "$CODE/carc/sizing/pair_stream.py" \
   --fa03 "$FA03" --fa04 "$FA04" --xml03 "$XML03" --out "$OUT" \
   --before "$BEFORE" --after "$AFTER" \
@@ -36,7 +37,7 @@ python3 -I "$CODE/carc/sizing/pair_stream.py" \
 # reproduction check for (48,36)
 if [[ "$BEFORE" == "48" && "$AFTER" == "36" ]]; then
   exp=8eb81ddc36d2f60adb7588e876865e903fc1fa3ac32815c897d333ca6a4d61bb
-  got=$(sha256sum "$OUT/PAIR_${BEFORE}_${AFTER}.txt" | awk '{print $1}')
+  got=$(sha256sum "$PAIR" | awk '{print $1}')
   echo "PAIR_sha256=$got"
   echo "PAIR_expected=$exp"
   if [[ "$got" != "$exp" ]]; then
@@ -45,4 +46,39 @@ if [[ "$BEFORE" == "48" && "$AFTER" == "36" ]]; then
   fi
   echo "B2_REPRO_PASS"
 fi
+# Invariance vs 14874901: AC_* and non-window W causes must not move with radius.
+# Only W_window_only / W_abs may change. At (0,0) expect W_window_only=0.
+python3 - <<PY
+from pathlib import Path
+import sys
+pair = Path("$PAIR")
+fields = {}
+for line in pair.read_text().splitlines():
+    if ": " in line:
+        k, _, v = line.partition(": ")
+        fields[k] = v.strip()
+exp = {
+    "AC_added": "4909196",
+    "AC_removed": "2505699",
+    "AC_sequence_changed": "10",
+    "W_sequence_changed": "10",
+    "W_header_only_changed": "4001496",
+    "W_header_only_format_only": "0",
+    "W_added": "4909196",
+}
+bad = []
+for k, e in exp.items():
+    g = fields.get(k)
+    if g != e:
+        bad.append(f"{k}: got={g!r} expect={e!r}")
+wo = fields.get("W_window_only")
+print(f"W_abs={fields.get('W_abs')} W_window_only={wo}")
+if "$BEFORE" == "0" and "$AFTER" == "0":
+    if wo != "0":
+        bad.append(f"W_window_only at (0,0): got={wo!r} expect='0'")
+if bad:
+    print("B2_INVARIANT_FAIL", *bad, sep="\\n", file=sys.stderr)
+    sys.exit(2)
+print("B2_INVARIANT_PASS")
+PY
 echo "pair_interpret_b2: done"
