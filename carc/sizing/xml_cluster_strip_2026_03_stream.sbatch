@@ -50,7 +50,8 @@ if [[ ! -f "$PRIOR/COMPARE_2026_04.txt" ]] || ! grep -q 'byte_identity: true' "$
 fi
 test -f "$FA03" && test -f "$XML03" && test -f "$FA04"
 
-/usr/bin/time -v python3 -I "$CODE/carc/sizing/pair_stream.py" \
+# sacct MaxRSS is the memory record; GNU time is not on this image.
+python3 -I "$CODE/carc/sizing/pair_stream.py" \
   --fa03 "$FA03" --fa04 "$FA04" --xml03 "$XML03" --out "$OUT" \
   --before 48 --after 36 \
   --pair-name PAIR_2026_03_2026_04.txt

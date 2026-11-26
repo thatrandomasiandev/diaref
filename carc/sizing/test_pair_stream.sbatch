@@ -42,5 +42,6 @@ echo "suite=$SUITE"
 echo "out=$OUT"
 echo "clone_sha=$(git -C "$CODE" rev-parse HEAD)"
 echo "clone_dirty=$([[ -n $(git -C "$CODE" status --porcelain) ]] && echo yes || echo no)"
-/usr/bin/time -v python3 -I "$CODE/carc/sizing/test_pair_stream.py"
+# sacct MaxRSS is the memory record; GNU time is not on this image.
+python3 -I "$CODE/carc/sizing/test_pair_stream.py"
 echo "test_pair_stream: done"
