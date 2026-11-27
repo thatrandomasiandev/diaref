@@ -45,6 +45,7 @@ def test_long_swap(root: Path) -> None:
     diff = J.run(p, root / "swap" / "join", 8, 8, False)["diff"]
     assert diff["symmetric_difference"] == 0, diff
     assert diff["only_C"] == 0 and diff["only_window"] == 0
+    assert diff["n_window_only"] == 4 and diff["n_changed"] == 4
 
 
 def test_spill(root: Path) -> None:

@@ -58,7 +58,7 @@ def test_removal(root: Path) -> None:
     assert m["counts"]["Cdelta"] == 2 and m["counts"]["C0"] == 0
     assert m["L"]["Cdelta"] == 30
     assert m["underline_f_L"] == 1
-    assert m["one_over_underline_f_L_ceil4"] == "1"
+    assert m["one_over_underline_f_L_ceil4"] == "1.000"
     assert m["f3_pass"] is True
 
 
