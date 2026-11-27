@@ -113,6 +113,71 @@ Also (*arithmetic*): \(|\Delta|=8{,}910{,}702\), \(|\Delta|/n_1=0.216\), header-
 
 ---
 
-## Part C — results (filled after Part B)
+## Part C — results (after Part B)
 
-*(To be completed when B1–B3 finish.)*
+Sources: `RESULTS_PAIR_INTERPRET_B1.md` (14925726), `RESULTS_PAIR_INTERPRET_B2.md`
+(14925727–730), `RESULTS_PAIR_INTERPRET_B3_TEST.md` (14925731),
+`RESULTS_PAIR_INTERPRET_B3.md` (14926267). All exploratory; s3=false; speed_claim=false.
+
+### H1 verdict (B1 predicate)
+
+**Registered predicate:** union of field/name diffs over header-only \(\Delta\) equals
+4,001,496. **Held** (`union_ok=true`).
+
+| (*measured*) | Count |
+|---|---:|
+| \(c_n\) | 3,125,107 |
+| \(c_{\mathrm{Tax}}\) | 1,391,967 |
+| \(c_{\mathrm{TaxID}}\) | 1,275,398 |
+| \(c_{\mathrm{RepID}}\) | 101,381 |
+| \(c_{\mathrm{name}}\) | 708,897 |
+
+**Verdict:** H1 as written (“metadata, **not** cluster-name edits”) is **false as an
+absolute**. Metadata dominates (\(c_n\) alone covers most co-occurrence mass;
+`{n}` alone = 1,946,723), but \(c_{\mathrm{name}}=708{,}897\) (~17.7% of header-only)
+is not negligible. Surviving claim: *most* header-only \(\Delta\) is UniRef meta
+(`n`/`Tax`/`TaxID`/`RepID`); a non-trivial minority also changes name text.
+
+### H2 verdict (B2 predicates)
+
+All registered predicates **held**: (48,36) byte-repro of PAIR; AC_* and non-window
+W causes invariant; at (0,0) `W_window_only=0` and \(W=\Delta\).
+
+Radius curve (*measured*):
+
+| \((B,A)\) | \(\|W\|/n_1\) | `W_window_only`/\(n_1\) |
+|---|---:|---:|
+| (48,36) | 0.9540 | 0.7380 |
+| (16,32) | 0.9539 | 0.7380 |
+| (8,8) | 0.9540 | 0.7380 |
+| (0,0) | 0.2160 | 0.0000 |
+
+**Verdict:** H2 **supported**, with a density-saturation caveat. Window-only is
+entirely \(\sigma\)-budget-driven (vanishes at (0,0) with \(\Delta\) fixed). Between
+(8,8) and (48,36) the curve is essentially flat (~703 records of window-only
+movement): \(\Delta\) is dense enough that an 8+8 letter window already reaches
+nearly the production recompute set. That flatness is evidence *for* density, not
+against it — production radii are not uniquely large.
+
+### Counterfactual identity (B3)
+
+Stock wrapper ≡ PAIR_R on synthetic + Swiss (14925731). Under \(h'\) at (48,36)
+(*measured*, labeled counterfactual):
+
+\[
+|\Delta'|=4{,}909{,}206,\qquad |W'|/n_1=0.9446\qquad\text{(vs stock }0.954\text{)}.
+\]
+
+Header-in-identity accounts for \(\approx 0.009\) of \(n_1\) (~1 percentage point).
+`W_header_only_changed` under \(h'\) is 0; window-only remains ~34.0M.
+
+### What paper 2 can cite (memo claims, not paper text)
+
+| Claim | Survives? | Caveat |
+|---|---|---|
+| **(a)** At UniRef50 production radii, the recompute set is nearly the whole release | **Yes** | *Measured* \(\|W\|/n_1=0.954\) at (48,36). Exploratory pair analysis; not a speed or S3 claim. |
+| **(b)** Driven by density of \(\Delta\) in \(\sigma\), not by sequence change | **Yes** | Sequence change = 10. Window-only = 0.738 of \(n_1\) at production radii; collapses to 0 at (0,0) with \(\Delta\) fixed. Mid-radius flatness = density saturation. |
+| **(c)** Header metadata in the identity rule accounts for \(X\) of it | **Yes, with small \(X\)** | Counterfactual \(h'\) (*not* the method): \(X \approx 0.009\) of \(n_1\) (0.954→0.945). Does **not** explain most of \(W\). |
+
+Non-claims: this memo does not change the method identity rule; does not claim
+speed; does not gate S3/O1.
