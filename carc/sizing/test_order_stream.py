@@ -161,10 +161,11 @@ def test_reversal(root: Path) -> dict:
 
 
 def test_tie_and_short(root: Path) -> dict:
-    # a_U = 0 so T3 runs. Lengths both ≥ 48; equal n makes s and s_tie disagree.
+    # a_U = 0 so T3 runs. Lengths both ≥ 48. Equal n, shorter record first,
+    # so K = (-n, -length, acc) is not sorted while m is non-increasing.
     recs0 = [
-        (hdr("A", 5), "A" * 80),
         (hdr("B", 5), "A" * 60),
+        (hdr("A", 5), "A" * 80),
         (hdr("C", 1), "A" * 80),
     ]
     recs1 = list(reversed(recs0))
@@ -174,6 +175,8 @@ def test_tie_and_short(root: Path) -> dict:
     t3 = summary["T3"]
     assert t3["s0"]["s"] == 1
     assert approx(t3["s0"]["s_tie"], 0.5)
+    assert approx(t3["s1"]["s"], 0.5)
+    assert approx(t3["s1"]["s_tie"], 0.5)
     # short-record fraction on a preserved pair
     short0 = [(hdr("S", 2), "A" * 8), (hdr("L", 2), "A" * 80)]
     short = run_case(root, "short", short0, short0)

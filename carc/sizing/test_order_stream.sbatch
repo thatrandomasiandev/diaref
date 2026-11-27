@@ -8,7 +8,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=16G
-#SBATCH --time=08:00:00
+#SBATCH --time=01:00:00
 #SBATCH --output=/scratch1/jjt_373/halo-carc/logs/order-test-%j.out
 #SBATCH --error=/scratch1/jjt_373/halo-carc/logs/order-test-%j.err
 set -euo pipefail
