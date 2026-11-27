@@ -5,28 +5,39 @@ exploratory. s3=false. speed_claim=false.
 Reviewer wrote none of this code. No code edited, no Python run, no job
 submitted, nothing pushed, protocol/prediction drafts not committed, no SSH.
 Everything below is from reading source and hand-tracing; nothing was executed.
-Job 14953700 (synthetic) was not consulted.
+The first review (below, sections 1–5, written against `8524389`) did not
+consult job 14953700. The coordinator has since reported that 14953700 failed
+with the `AssertionError` on `s_tie == 0.5` that M1 predicted; this review takes
+that as reported and has not read the log.
 
-Branch `p2-pilots`. Code under review: `8524389c7d32279bd5a98b2224655558629dc652`
-(parent `54fb6ba`). Drafts reviewed uncommitted, as they sat in the working tree.
+Branch `p2-pilots`. Two review rounds:
+
+- Round 1: code `8524389c7d32279bd5a98b2224655558629dc652` (parent `54fb6ba`),
+  review commit `13f82ac`.
+- Round 2 (re-bind): code `502bda46048d30b5ad70e95ea7d522d453390ced`, a
+  test-only fix. `git diff 8524389 502bda4 -- carc/sizing` changes exactly two
+  files, `test_order_stream.py` (+5/−2) and `test_order_stream.sbatch` (±1 line).
+  `order_stream.py` and `order_stream.sbatch` are byte-identical to round 1.
+
+Drafts reviewed uncommitted, as they sat in the working tree.
 
 ## 1. sha256 of reviewed files
 
-`git show 8524389:<path> | shasum -a 256`:
+`git show <commit>:<path> | shasum -a 256`:
 
-| File | sha256 |
-|---|---|
-| `carc/sizing/order_stream.py` | `8c2999deda646f8297c5ce8e512a2c09a947d7ea8d491a7f252ebb8fbcd26bce` |
-| `carc/sizing/test_order_stream.py` | `1a19f64355b09903d3786ca7ba27077e99bc83ee1d08fb108df483cc0f98db2e` |
-| `carc/sizing/order_stream.sbatch` | `ee57817cec6936ffc2cb0280b3791016b26ba304b8e82202a1ece392069ca306` |
-| `carc/sizing/test_order_stream.sbatch` | `6f95df1deb91d43321767b3a5e29c21be282c152616b303d88f1dd8f2830c76a` |
+| File | At `8524389` (round 1) | At `502bda4` (current) |
+|---|---|---|
+| `carc/sizing/order_stream.py` | `8c2999deda646f8297c5ce8e512a2c09a947d7ea8d491a7f252ebb8fbcd26bce` | same |
+| `carc/sizing/order_stream.sbatch` | `ee57817cec6936ffc2cb0280b3791016b26ba304b8e82202a1ece392069ca306` | same |
+| `carc/sizing/test_order_stream.py` | `1a19f64355b09903d3786ca7ba27077e99bc83ee1d08fb108df483cc0f98db2e` | **`17a24ead2f23a66d55929fdc8c39ed5e8f4ce3a8f80d5ffcb551268bc78daea8`** |
+| `carc/sizing/test_order_stream.sbatch` | `6f95df1deb91d43321767b3a5e29c21be282c152616b303d88f1dd8f2830c76a` | **`a3851fc59033f8a4460133b560c9a0e08bd564e16304acb2966100d0141129ee`** |
 
 Drafts (working tree, uncommitted, `shasum -a 256`):
 
-| File | sha256 |
-|---|---|
-| `carc/sizing/PROTOCOL_ORDER_UNIREF.md` | `a403bf63482268f412763b10eb2a63515900c98a31d28d003c5e915d96526f15` |
-| `carc/sizing/PREDICTION_ORDER_UNIREF.md` | `63ab94acd99e59a9c80673365561b060c551c55c780ec747a9429a9edbaa3d90` |
+| File | Round 1 | Current |
+|---|---|---|
+| `carc/sizing/PROTOCOL_ORDER_UNIREF.md` | `a403bf63482268f412763b10eb2a63515900c98a31d28d003c5e915d96526f15` | **`ad8aea3b1e0ea4655f5072ba4dddf98226f2657a2a370bde2bf65d4beac31743`** |
+| `carc/sizing/PREDICTION_ORDER_UNIREF.md` | `63ab94acd99e59a9c80673365561b060c551c55c780ec747a9429a9edbaa3d90` | same (unchanged) |
 
 Imported, not frozen, not in the commit: `carc/sizing/pair_interpret_b1.py`
 (`parse_uniref_header`), sha256
@@ -35,17 +46,19 @@ unchanged `54fb6ba..8524389`.
 
 ## 2. Counts
 
-| Severity | Count |
-|---|---:|
-| Blocking | **0** |
-| Major | **3** |
-| Minor | **7** |
+| Severity | Round 1 (`8524389`) | Round 2 (`502bda4`, current) |
+|---|---:|---:|
+| Blocking | 0 | **0** |
+| Major (open) | 3 | **0** (M1, M2, M3 each resolved; see section 7) |
+| Minor | 7 | **8** (m7 extended; m8 added) |
 
 ## 3. Frozen files and memo
 
-`git diff 54fb6ba 8524389` and `git diff 54fb6ba` (working tree) are empty for
-every file below. Blob ids are identical at `54fb6ba`, `8524389`, and the working
-tree.
+Re-checked in round 2: `git diff 54fb6ba --stat` (working tree, which includes
+`502bda4`) is empty for every file below, and for `pair_interpret_b1.py`.
+`shasum -a 256 carc/sizing/pair_stream.py` is still the expected value. Round 1
+check, kept: `git diff 54fb6ba 8524389` empty; blob ids identical at `54fb6ba`,
+`8524389`, and the working tree.
 
 | File | Result |
 |---|---|
@@ -76,7 +89,7 @@ modify it.
 | T1 | **Correct** | Ranks are positions in the o1-sorted U list, re-sorted by o0, so `ranks = ρ1∘u0` in old order. `a_U` denominator is `|U|-1`. LIS is strict via `bisect_left` on `array('I')`. |
 | Merge | **Correct** | C-locale `sort` on lowercase hex equals Python string order. All four merge branches reachable; duplicates detected on adjacent equal digest in every branch. |
 
-## 5. Findings
+## 5. Findings (round 1, as written; round-2 status is in section 7)
 
 ### Blocking (0)
 
@@ -152,11 +165,12 @@ silently; if the test is resubmitted after M1, set `--time` to ≤ 1 h.
   imported but not on the frozen list.
 - **m7.** Test coverage gaps: no case at the `a_U = 0.99` boundary, no case that
   forces the sums-mismatch branch of `_section1`, and no duplicate-accession
-  case for T3. None changes the verdict.
+  case for T3. None changes the verdict. (Round 2 adds: the accession level of K
+is still untested, since no fixture has equal `n` and equal length.)
 
-## 6. Verdict
+## 6. Verdict (round 1, superseded by section 7)
 
-**Blocking == 0.** Majors M1–M3 are open.
+**Blocking == 0.** Majors M1–M3 were open.
 
 May the full UniRef job be submitted after the synthetic job passes and the
 registration commit lands? **Conditional yes**, on all of:
@@ -176,3 +190,107 @@ else.
 
 No novelty claim is made or reviewed. This is a measurement of a known
 algorithm (Fredman 1975 patience sorting) on two files, as the protocol says.
+
+## 7. Round 2: re-bind after `502bda4`
+
+Still read-only: no code edited, no Python run, no job submitted, nothing
+pushed, drafts not committed. Hand-traces only.
+
+### M1 — resolved in the test; gate pass still required
+
+The coordinator reports job 14953700 failed on `s_tie == 0.5` with the old
+fixture, which is what M1 predicted. That outcome also shows the code was right
+and the test was wrong, as stated in round 1; it does not change the code
+verdict.
+
+New fixture, file order `B (n=5, len 60)`, `A (n=5, len 80)`, `C (n=1, len 80)`;
+release 1 is the reverse (`C, A, B`). Hand trace with
+`K = (-n, -length, acc)`:
+
+| Stream | Pair | `m_j >= m_{j+1}` | `K_j <= K_{j+1}` |
+|---|---|---|---|
+| s0 (B, A, C) | (B, A) | 5≥5 yes | (-5,-60,B) ≤ (-5,-80,A)? −60 ≤ −80 **no** |
+| s0 | (A, C) | 5≥1 yes | (-5,-80,A) ≤ (-1,-80,C)? −5 ≤ −1 yes |
+| s1 (C, A, B) | (C, A) | 1≥5 **no** | (-1,-80,C) ≤ (-5,-80,A)? −1 ≤ −5 **no** |
+| s1 | (A, B) | 5≥5 yes | (-5,-80,A) ≤ (-5,-60,B)? −80 ≤ −60 yes |
+
+So `s0 = 1`, `s_tie0 = 1/2`, `s1 = 1/2`, `s_tie1 = 1/2`, which equals the four
+new assertions. `a_U = 0` (ranks in old order are 2, 1, 0), so T3 runs; `q0 = 0`
+because all lengths are ≥ 48. The fixture now discriminates `s` from `s_tie`
+(s0 = 1 versus s_tie0 = 1/2) and the length level of K. The rest of
+`test_tie_and_short` (the `short0` case, `q = 0.5`, `C0 == 2`) is unchanged and
+traced correct in round 1. No other test, and neither `order_stream.py` nor
+`order_stream.sbatch`, changed (shas in section 1).
+
+Status: **resolved** at the code level. The gate is not closed until a fresh
+synthetic job from `502bda4` (or a descendant with these four file shas) ends
+`ORDER_TESTS_PASS` with `COVERAGE.json` `ok: true`. I have not seen that job.
+
+### M2 — closed by the protocol draft (sha `ad8aea3b…`)
+
+Round 1 asked for the exact C rule, the OR and ⊥ treatment, the consequence
+for H_R, and "not changed after the run". The draft now states:
+
+- `N_t(x) = (λ_t(x), ρ_t(x))` with ⊥ at a file edge; ⊥ is not a member of Δ or
+  Rm (earlier section, unchanged).
+- `C0 = {N0 = N1}`; `CΔ = {N0 ≠ N1 ∧ (N1∩Δ ≠ ∅ ∨ N0∩Rm ≠ ∅)}`;
+  `CR = U \ (C0 ∪ CΔ)`.
+- A record that touches Δ or Rm is CΔ, not CR, so `|CR|/|U| ≥ 0.30` is stricter
+  than `a_U` alone. "The rule is not changed after the run."
+- `PARTITION_FAIL` and the report-only one-hop check, unchanged.
+
+Compared with `classify_reasons` in `order_stream.py`: `n0 == n1` is C0;
+`_in_sorted(delta, n1[0]) or _in_sorted(delta, n1[1])` is `N1∩Δ`;
+`_in_sorted(rm, n0[0]) or _in_sorted(rm, n0[1])` is `N0∩Rm`; anything else is
+CR; `_in_sorted` returns False for ⊥ (empty string). The draft's gloss of CR
+("every old and new neighbour is an unchanged identity or ⊥, but the pair
+differs") is exact, because failing both set tests leaves only U members or ⊥.
+Code and draft agree. The draft states the property qualitatively, not the
+≈ 0.43 figure from round 1; I do not require the figure (see m8).
+
+### M3 — resolved
+
+`test_order_stream.sbatch` is now `--time=01:00:00` (sha in section 1). The
+draft says "Test job requests 1 h. Full job requests 8 h. Neither raises `--mem`
+or `--time` above 16G / 8 h." That matches both sbatch files (`16G`, `01:00:00`
+and `08:00:00`). The earlier 14953700 request was 8 h under the old file; the
+protocol does not claim otherwise.
+
+### Items unchanged from round 1
+
+- Prediction draft: byte-identical to round 1; its H_D, H_R, one-hop text and
+  the `f_L` arithmetic agree with the protocol.
+- m1–m6 unchanged and still open. Of these, m3 (scratch quota) and m6 (pin the
+  sha of `pair_interpret_b1.py`, `52213bc6…4774`, in the protocol) are cheap and
+  worth doing before registration, but they do not gate it.
+- m7 now also notes that K's accession level has no fixture.
+- **m8 (new).** The protocol states that H_R is stricter than `a_U` but not by
+  how much. Under a uniform reorder with independent Δ placement, CR ≈ 0.43 of
+  U (round 1 arithmetic, not a measurement), so `CR/|U| ≥ 0.30` needs roughly
+  70% of U reordered. Stating this would make the "mixed" region legible; the
+  thresholds are already fixed, so omitting it does not make the result
+  tunable.
+
+### Verdict, round 2
+
+**Blocking == 0. Major == 0. Minor == 8.**
+
+Is a passing synthetic job plus a registration commit of the current drafts
+enough to submit the full job? **Yes, provided these checks hold:**
+
+1. The synthetic job's log shows `ORDER_TESTS_PASS`, and the `clone_sha` in that
+   log is `502bda4` or a descendant in which `order_stream.py`,
+   `order_stream.sbatch`, `test_order_stream.py`, and `test_order_stream.sbatch`
+   have the four shas in section 1 (`clone_dirty=no`).
+2. The registration commit adds the two drafts as they are now (protocol sha
+   `ad8aea3b…`, prediction sha `63ab94ac…`) and changes no code file. If the
+   drafts are edited again before committing, the changed file needs a
+   re-check; this review is bound to those shas.
+3. The full job's printed `clone_sha` is that registration commit or a
+   descendant with the same four code-file shas and `pair_stream.py` still
+   `8d420ee4…df55`, with `clone_dirty=no`.
+
+Not enough, and not claimed: a pass says only that the fixtures behave as
+traced. It does not say anything about UniRef, and it does not decide H_D,
+H_R, or mixed. Minor items m1–m8 remain and may be fixed in a later commit
+without invalidating this review, provided no reviewed sha changes.
