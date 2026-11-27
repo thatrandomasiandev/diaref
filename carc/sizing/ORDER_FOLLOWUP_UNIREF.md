@@ -63,10 +63,26 @@ prefixes. T2 is the check against full-identity \(\sigma\).
 | \(L_1\) | 12,727,386,480 | 1 |
 
 Partition: the four letter masses sum to \(L_1\). Class counts match
-14954459. \(\underline{f}_L = 0.96230\). The exact ratio
+14954459. The exact ratio is \((L_1-L(C_0))/L_1 = 0.9622995\). A lower bound
+stated to four decimals is **0.9622** (0.9623 sits above the ratio). The exact
 \(1/\underline{f}_L = 1.03918\). Ceiling to 4 significant figures: **1.040**.
 \(L(C_0) < L_1/3\), so \(1/\underline{f}_L < 1.5\). F3 holds. 1.040 is also
 \(< 1.05\).
+
+## Jobs
+
+| | T1 14961500 | T2 14961501 |
+|---|---|---|
+| Clone | `/scratch1/jjt_373/halo-carc/clones/order-ca814f1c1342` | same |
+| `clone_sha` | `ca814f1` `clone_dirty=no` | same |
+| OUT | `.../exploratory/order-letters-14961500/` | `.../exploratory/order-setjoin-14961501/` |
+| Elapsed | 00:02:44 | 00:11:01 |
+| MaxRSS | 146056K | 6725992K |
+| Exit | 0 | 0 |
+
+Synthetic gates on `58b8bf9`, which this clone contains: letters 14961480
+(`LETTER_TESTS_PASS`, MaxRSS 3304K) and set-join 14961481 (`SETJOIN_TESTS_PASS`,
+MaxRSS 5320K). Letters job 14961407 failed the assertion `== "1"` and was not used.
 
 ## T2 (*measured*, job 14961501)
 
@@ -90,4 +106,4 @@ This is a set equality, not only a count match.
 
 ## Paper-ready sentence
 
-Between UniRef50 2026_03 and 2026_04, 60.3% of unchanged records gain new neighbours by reordering alone; at least 0.9623 of letters must be recomputed, so incremental replay can save at most a factor 1.040.
+Between UniRef50 2026_03 and 2026_04, 60.3% of unchanged records gain new neighbours by reordering alone; under the \(N_{\mathrm{rec}}\) window rule at least 0.9622 of letters are recomputed, so replay under that rule saves at most a factor 1.040.

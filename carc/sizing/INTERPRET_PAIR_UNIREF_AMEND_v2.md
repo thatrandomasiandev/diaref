@@ -17,12 +17,16 @@ That is 60.3% of unchanged records, not 60.3% of letters.
 For every radius with \(B\ge 2\) and \(A\ge 2\), including \((48,36)\) and \((8,8)\),
 
 \[
-\underline{f}_L = 1 - L(C_0)/L_1 = 0.96230.
+\underline{f}_L = 1 - L(C_0)/L_1 = 0.9622995.
 \]
 
-So \(L(W)/L_1 \ge 0.96230\), and the same is true of \(L(W\cup H)/L_1\).
+A four-decimal lower bound is 0.9622, not 0.9623. So \(L(W)/L_1 \ge 0.9622\)
+under the \(N_{\mathrm{rec}}\) rule at every radius with \(B\ge 2\) and \(A\ge 2\),
+including \((48,36)\) and \((8,8)\), and the same is true of \(L(W\cup H)/L_1\).
 The exact \(1/\underline{f}_L\) is 1.03918. Ceiling to 4 significant figures
 is 1.040, which is \(< 1.05\) and \(< 1.5\). F3 holds. This is not \(\le 1.048\).
+At \((8,8)\) the letter mass of \(W\) equals \(L_1-L(C_0)\), because T2 is a set
+equality. At \((48,36)\) the same quantity is only a lower bound.
 
 T2 ran. At \((8,8)\),
 
@@ -43,10 +47,10 @@ is unchanged.
 |---|---|---|
 | Frozen memo claim (b) and the "density saturation" sentence | cause and the bound | replace the cause with the reorder share and the bound with \(\underline{f}_L\) |
 | "\(f_L \ge 0.954\)" used as a letter bound | records, not letters | drop it |
-| Claim (a), the recompute set is large | now a letter lower bound 0.9623 | the size claim survives in letters |
+| Claim (a), the recompute set is large | letter lower bound 0.9622 under \(N_{\mathrm{rec}}\) | the size claim survives in letters |
 | Claim (c) | header metadata | unchanged |
 | `paper/main.tex`, `CLAIMS.md` | not in this repo / not edited | still not edited |
 
 ## Sentence
 
-Between UniRef50 2026_03 and 2026_04, 60.3% of unchanged records gain new neighbours by reordering alone; at least 0.9623 of letters must be recomputed, so incremental replay can save at most a factor 1.040.
+Between UniRef50 2026_03 and 2026_04, 60.3% of unchanged records gain new neighbours by reordering alone; under the \(N_{\mathrm{rec}}\) window rule at least 0.9622 of letters are recomputed, so replay under that rule saves at most a factor 1.040.
