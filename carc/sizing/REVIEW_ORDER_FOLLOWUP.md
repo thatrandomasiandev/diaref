@@ -217,3 +217,181 @@ pass and the prediction draft is committed unchanged?
   ones recorded in the committed memos.
 - No theorem is added here; the inclusion argument is the draft's, checked
   against `nrec.py` lines 37–57.
+
+---
+
+# T3 review: amend v2 and the follow-up memo (round k=2)
+
+exploratory. s3=false. speed_claim=false.
+
+Independent reviewer; I wrote none of the measurement code. Read-only again: no
+memo or amend edited, no Python run, nothing pushed or submitted. This section
+is an addition to this file only. The T1 and T2 numbers below are taken from
+the committed memo as given; I did not recompute them from the OUT directories
+(`bc` was used only for arithmetic on the integers the memo quotes).
+
+Read, at `HEAD = f9810ce4ecc020da091bcf93f8813a89d202022b`:
+
+| File | Commit | sha256 |
+|---|---|---|
+| `carc/sizing/ORDER_FOLLOWUP_UNIREF.md` | `28fbcf4` | `e0c1f1a313238839d264ac864a0b7a16621e0fcffb3f54c09fb1d16dbc0bdf3b` |
+| `carc/sizing/INTERPRET_PAIR_UNIREF_AMEND_v2.md` | `f9810ce` | `62c4f8f81069c7109be5931080456522e960463494b9de757086e0eb98e3c1d7` |
+| `carc/sizing/PREDICTION_ORDER_FOLLOWUP.md` | `ca814f1` | `6a1ccebb8c3100f06caebc8cdee962cf79de329c3e2f1ecd971ef4762edcb1e1` |
+| `carc/sizing/INTERPRET_PAIR_UNIREF_AMEND.md` (v1) | `3167bf8` | `16708e29d05d07f120986570c7b598a6eb33983c580e5b7b4cba5ad06a76ac38` |
+
+## T3 verdict
+
+**Blocking: 0. Major: 3. Minor: 5.** The sentence's substance survives
+(60.3% of unchanged records; the 1.040 factor; the letter basis). **It does not
+survive verbatim**: "at least 0.9623" is a lower bound rounded the wrong way
+(M-T3-1), and "must be recomputed" claims necessity the signature rule does not
+give (M-T3-3). Both are one-phrase fixes. The sentence should not go into the
+paper until they are made and the provenance gap (M-T3-2) is closed.
+
+## Blocking list, one by one
+
+| Blocking condition | Finding |
+|---|---|
+| Amend uses \(|W|/n_1\) or 0.954 as the letter bound | **No.** 0.954 appears in the memo (line 6) and in v2 (lines 9, 45) only to disclaim it as a record fraction. The bound is \(1 - L(C_0)/L_1\), a letter quantity. |
+| Bound written "≤ 1.048" | **No.** v2 line 25 writes "This is not \(\le 1.048\)". The bound is 1.040 (ceiling of 1.03918). |
+| Set equality claimed without T2, or when the difference was not 0 | **No.** Equality is claimed only at (8,8), cited to T2 job 14961501, symmetric difference 0, short/long 0/0. The inclusion at other radii (48,36) is stated as an inclusion (\(\supseteq\)), not as equality. |
+| v1, the frozen interpret memo, or `main.tex` edited | **No.** `git diff 22045ef HEAD` is empty for `INTERPRET_PAIR_UNIREF.md`, `INTERPRET_PAIR_UNIREF_AMEND.md`, `ORDER_PAIR_UNIREF.md`, `nrec/nrec.py`, `order_stream.py`, `pair_stream.py`, `paper/main.tex` (sha256 `2e853073…0260` at both `22045ef` and `f9810ce`). `order_letters.py`, `order_setjoin.py` and the sbatch files are unchanged since `41f9971`. Hashes in the table above and the first section match. |
+| Sentence's 0.9623 or 1.040 disagrees with T1 | **No at the precision T1 reports; see M-T3-1 for the direction defect.** T1 records \(\underline f_L = 0.96230\) and ceiling 1.040. The sentence repeats those. The exact quotient disagrees with "at least 0.9623" in the seventh decimal. |
+
+## B=1 argument
+
+Checked against `nrec.py` lines 37–57. The memo's "Inclusion" section and v2
+state it correctly: with `rem` equal to `before` (or `after`), a present
+neighbour contributes `S` first and the loop breaks if `rem` is then 0, before
+the `R<id-hex>` segment is written. So \(B=1\) and \(A=1\) emit no identity and
+the "every \(B,A\ge 1\)" claim is false; the corrected claim is for
+\(B\ge 2\) and \(A\ge 2\). v2 says the hole does not apply at (48,36) or
+(8,8). No equality is inferred from the inclusion. This matches the check made
+in the first section of this file. The memo's line citation (39–47 and 49–57,
+the before and after setup plus loop) is accurate for the file as read.
+
+## Numbers against T1 and T2
+
+Integers from the memo, arithmetic with `bc`:
+
+| Quantity | Memo | Recomputed from memo integers |
+|---|---|---|
+| \(L_1 - L(C_0)\) | (partition sums to \(L_1\)) | 12,247,557,683; the four letter masses sum to 12,727,386,480 |
+| \(L(C_0)/L_1\) | 0.03770 | 0.0377004971 |
+| \(\underline f_L\) | 0.96230 | **0.9622995029** |
+| \(1/\underline f_L\) | 1.03918 | 1.0391775086 |
+| 4-sig ceiling of \(1/\underline f_L\) | 1.040 | 1.040 (ceiling of 1.03917…) |
+| \(L(\Delta), L(C_\Delta), L(C_R)\) over \(L_1\) | 0.2309, 0.3085, 0.4229 | 0.230924, 0.308463, 0.422912 |
+| \(|C_R|/|U|\) | 0.603 | 19,503,303 / 32,332,822 = 0.603204 |
+| \(|C_\Delta|+|C_R|\) | 30,435,959 | 10,932,656 + 19,503,303 = 30,435,959 |
+
+All table values agree with the memo. The predictions in
+`PREDICTION_ORDER_FOLLOWUP.md` were committed (`ca814f1`) before the results
+memo (`28fbcf4`) and its sha256 equals the draft I reviewed in the first
+section, so it was not altered. All three outcomes recorded (0.03770 ≤ 0.10;
+1.03918 < 1.12; 0 ≤ 1,600,451) agree with the recorded predictions. As noted
+in M2 above, the third was never a discriminating test; the measured 0 is the
+sharper, theorem-consistent result and should be reported as measured, not as
+having been pre-registered.
+
+The test fix `58b8bf9` is test-only, matches M1 and the M3(b) assertion from
+the first section, and leaves `order_letters.py` and `order_setjoin.py` as
+reviewed. M3(a) (no mixed Δ/C0/CR letters fixture) was not addressed; T1
+reproducing the three class counts of 14954459 under `--uniref-gate` is the
+evidence that the alignment is right at full scale. I accept that as
+sufficient for this exploratory result.
+
+## Major
+
+**M-T3-1. "At least 0.9623" is rounded in the wrong direction.**
+\(\underline f_L = 12{,}247{,}557{,}683 / 12{,}727{,}386{,}480 = 0.9622995029\),
+which is **below** 0.9623 by about \(5\times10^{-7}\). A lower bound may be
+rounded down, not to nearest. So
+"at least 0.9623 of letters" (memo line 93, v2 line 52) and
+"\(L(W)/L_1 \ge 0.96230\)" (v2 line 23) are, read strictly, false at the
+fifth decimal. The effect on the conclusion is nil: 0.9622 gives
+\(1/0.9622 = 1.0393\), still ceiling 1.040, still < 1.05 and < 1.5. The
+project already ceilings the upper bound for this reason; the lower bound needs
+the matching floor. Fix: "at least 0.9622" (floor to 4 places), or give the
+exact value "0.96229…". T1's recorded \(0.96230\) is a rounded display value
+and may stay as such in the table. I classify this as major, not blocking,
+because the number agrees with T1 as T1 reports it and no conclusion moves; if
+the sentence is read as a theorem it is wrong by 5e-7 and must be changed
+before it is applied.
+
+**M-T3-2. The memo gives no provenance for the two measuring jobs.**
+`ORDER_FOLLOWUP_UNIREF.md` cites jobs 14961500 and 14961501 but not the clone
+commit and dirty flag, the OUT paths, elapsed time, MaxRSS, exit codes, or the
+passing synthetic-gate job ids on the post-`58b8bf9` commit. Compare
+`RESULTS_ORDER_TEST.md`, which records them for the earlier gate. I cannot,
+from the repo, confirm that T1 and T2 ran from a clean checkout at or after
+`58b8bf9`, that the synthetic jobs passed first, or that both jobs read the
+unmodified order OUT. Add one table per job. This is the same class of gap as
+a result without its run record; the numbers are not in doubt, their audit
+trail is.
+
+**M-T3-3. "Must be recomputed" claims necessity; the bound is on the
+signature rule.** \(W\) is the set the N_rec signature \(\sigma\) invalidates.
+\(\sigma\) is a sufficient dependency signature: identical \(\sigma\) implies an
+unchanged record; a different \(\sigma\) means the rule recomputes it, not that
+the output must differ. So 0.9622 of letters is a lower bound on what **this
+invalidation rule** recomputes, and "incremental replay can save at most a
+factor 1.040" holds for replay under that rule and a cost proportional to
+letters recomputed. It is not a bound on any replay. A rule with a tighter
+dependency set would not be covered. Suggested scope: "…at least 0.9622 of
+letters are recomputed under the N_rec window rule, so replay under that rule
+saves at most a factor 1.040." The bound is also exactly tight at (8,8): T2
+equality plus \(\Delta\subseteq W\) give \(L(W)/L_1 = 0.9622995\) there, and it
+is only a lower bound at (48,36), where \(W^{\mathrm{wo}}\) is 1,075 records
+larger. The sentence names neither radius; adding "at (8,8) and (48,36)" would
+help.
+
+## Minor
+
+- **m-T3-1.** v2 line 7 says `CLAIMS.md` and `main.tex` "live on `paper2-draft`,
+  not in this repo". `paper/main.tex` is tracked on `p2-pilots` (an older
+  manuscript, unchanged and containing no `f_L`, 0.954 or 1.048). `CLAIMS.md`
+  is not tracked here. Reword to "the `paper2-draft` copies"; the non-edit
+  claim is true either way.
+- **m-T3-2.** The sentence says "gain new neighbours by reordering alone".
+  \(C_R\) is defined as: neighbours changed, neither new neighbour in \(\Delta\),
+  neither old neighbour in \(R_m\). "Reordering alone" is the correct reading of
+  that definition, but it is of the identity-level \(U\), and 64-bit prefixes
+  label the classes. The sentence is right to say "unchanged records" and
+  should keep the percentage in records (60.3%), as v2 does in its prose.
+- **m-T3-3.** "\(L(W\cup H)\)" in v2 is stated without defining \(H\)
+  (header-only records) in this file. Header-only records are already in
+  \(\Delta\), so \(W\cup H = W\) here and the clause adds nothing; define or
+  drop it.
+- **m-T3-4.** The memo's "Verify jobs, quoted, not reconciled" block is about
+  input verification (jobs 14873619, 14874900), which is not what T1 and T2
+  measure. I confirmed both quotes exist in `INPUTS_PAIR_STREAM.md` and
+  `RESULTS_PAIR_STREAM_FULL.md`. It reads as stray context; either say why the
+  inputs of 14954459 are the same files or drop it.
+- **m-T3-5.** From the first section, still open and not blocking: no
+  `--out`-versus-`--prior` guard (m2), no gate on `n_changed` or
+  `n_window_only` (m3). The measured values made both moot for this result.
+
+## Does the paper-ready sentence survive?
+
+Current text, in both the memo and v2:
+
+> Between UniRef50 2026_03 and 2026_04, 60.3% of unchanged records gain new
+> neighbours by reordering alone; at least 0.9623 of letters must be
+> recomputed, so incremental replay can save at most a factor 1.040.
+
+- **60.3% of unchanged records:** survives (0.603204).
+- **1.040:** survives (ceiling of 1.03918).
+- **"at least 0.9623":** does not survive as written; use 0.9622 (M-T3-1).
+- **"must be recomputed", "incremental replay can save":** scope to the
+  N_rec window rule (M-T3-3).
+
+Reviewer's minimal replacement, for the author to adopt or not:
+
+> Between UniRef50 2026_03 and 2026_04, 60.3% of unchanged records gain new
+> neighbours by reordering alone; under the N_rec window rule at least 0.9622
+> of letters are recomputed, so replay under that rule saves at most a factor
+> 1.040.
+
+With those two edits the sentence agrees with T1 and T2, uses no record
+fraction as a letter bound, and does not claim set equality beyond (8,8).
