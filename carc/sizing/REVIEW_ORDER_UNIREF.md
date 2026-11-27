@@ -294,3 +294,147 @@ Not enough, and not claimed: a pass says only that the fixtures behave as
 traced. It does not say anything about UniRef, and it does not decide H_D,
 H_R, or mixed. Minor items m1–m8 remain and may be fixed in a later commit
 without invalidating this review, provided no reviewed sha changes.
+
+## 8. Round 3: ORDER memo (`3d58a26`) and unapplied amend draft (`3167bf8`)
+
+Read-only again: no code or memo edited, nothing pushed, no job submitted. One
+slip, disclosed: a no-op `python3 -c "print(1)"` was included in a shell call
+by mistake. It touched no repo code and its output was discarded. The
+arithmetic below was done with `awk` and by hand. Job 14954459 facts were read
+from `ORDER_PAIR_UNIREF.md` only; no log, no SSH.
+
+Files read: `ORDER_PAIR_UNIREF.md`, `INTERPRET_PAIR_UNIREF_AMEND.md`,
+`PROTOCOL_ORDER_UNIREF.md`, `PREDICTION_ORDER_UNIREF.md`, `RESULTS_ORDER_TEST.md`,
+`RESULTS_PAIR_INTERPRET_B2.md`, the frozen `INTERPRET_PAIR_UNIREF.md`.
+
+### Binding of the job to what was reviewed
+
+Registration commit `ae775c9` contains exactly the two drafts, at the shas this
+review bound (protocol `ad8aea3b…`, prediction `63ab94ac…`). At `ae775c9` the four
+code files have the shas of section 1 (`order_stream.py` `8c2999de…`,
+`order_stream.sbatch` `ee57817c…`, `test_order_stream.py` `17a24ead…`,
+`test_order_stream.sbatch` `a3851fc5…`). ORDER says job 14954459 ran from a clone
+at `ae775c9` with `clone_dirty=no`, so the job ran the reviewed code. The
+synthetic gate record (`8bd2cfb`, job 14953925, from `502bda4`) says
+`ORDER_TESTS_PASS` with coverage `ok: true`. I took both records as written.
+Nothing changed in the four code files or the two drafts after `ae775c9`
+(`git diff ae775c9 HEAD` empty for them).
+
+### Frozen files and the amend's status
+
+- `git diff 54fb6ba HEAD` is empty for `INTERPRET_PAIR_UNIREF.md`,
+  `RESULTS_PAIR_STREAM_FULL.md`, `pair_stream.py`, `nrec/`, `halo/`,
+  `engineering/`, `xml_to_fasta.py`, and `paper/` (including `paper/main.tex`).
+  `CLAIMS.md` and the GATES file are not tracked in this repo.
+- The amend is titled "(not applied)", and its status line says draft, frozen
+  memo not edited, `main.tex` not edited, "Do not apply until approved". It is
+  not presented as applied. `paper/main.tex` has no match for `0.954`, `f_L`,
+  `F3`, `reorder`, `dense`, `interleav`, `saturat`, `density`, or `window`, so
+  "does not state this claim" holds for these terms (keyword check, not a read of
+  the full manuscript).
+
+### Verdict against the registered inequalities
+
+| Registered | Measured (from ORDER) | Result |
+|---|---|---|
+| H_R: `a_U < 0.5` and `|CR|/|U| ≥ 0.30` | `a_U = 0.10523`; `19,503,303 / 32,332,822 = 0.6032` | both hold, H_R **holds** |
+| H_D: `a_U ≥ 0.99` ∧ `ℓ ≥ 0.99` ∧ `|CR|/|U| ≤ 0.01` ∧ `|CΔ|/|U| ≥ 0.90` | `0.105`, `0.0499`, `0.6032`, `0.3381` | all four fail, H_D **fails** |
+| Mixed | only if neither | not mixed, correct |
+
+ORDER's verdict and the amend's restatement agree with the registered
+predicates. No threshold was moved. Arithmetic spot checks, all consistent:
+partition sums to `|U|` (1,896,863 + 10,932,656 + 19,503,303 = 32,332,822);
+`|CΔ ∪ CR| = 10,932,656 + 19,503,303 = 30,435,959`; difference from 30,437,034 is
+1,075; the tolerance `n1(q0+q1)` with `q0 = 682,520/n0`, `q1 = 875,695/n1` is
+≈ 1.60 × 10^6, so the one-hop check holds; the three `via` counts sum to
+`|CΔ|`; `a_U` and `ℓ` match the stated adjacency and LIS counts; accessions in
+both releases equal `n0 − AC_removed = 36,334,328` and also equal
+`|U| + 4,001,496 + 10`; `3,125,115 − 3,125,107 = 8`; `(8,8)` `W_window_only` is
+30,435,959 in `RESULTS_PAIR_INTERPRET_B2.md`, as ORDER says; `1/f_L = 1.04818`.
+The one-hop check is report-only under the protocol, and it held.
+
+### Set equality versus equal counts
+
+ORDER: "The sets were not joined; the cardinalities match." Amend: "Cardinalities
+match; the sets were not joined." Neither the ORDER verdict nor the paper-ready
+sentence asserts set equality of `CΔ ∪ CR` and `W_window_only`. This is not a
+blocking issue. (Both are subsets of U, so equal size is a strong coincidence,
+but size alone does not identify the sets.) See A2 for a related sentence in
+the amend that leans on it.
+
+### Blocking: 0
+
+None of the stated blocking conditions holds: verdict agrees with the registered
+inequalities; no set-equality claim; the frozen memo and `main.tex` are
+unedited; the amend is explicitly unapplied.
+
+### Do any amend sentences overclaim? Yes: two major, three minor
+
+Reference arithmetic (mine, from ORDER's counts): of the 30,435,959
+window-only records, `CR` is 0.6408 and `CΔ` is 0.3592; as a fraction of
+`n1`, `CR` is 0.4729 and `CΔ` is 0.2651, next to `|Δ|/n1 = 0.216`. Together
+`0.216 + 0.738 = 0.954`.
+
+**A1 (major). "…and that reordering is what these measurements support for
+f_L = 0.954."** (Amend, final section; also ORDER's paper-ready sentence.)
+The first clause, "releases reorder unchanged records", is what the registered
+rule allows under H_R. The second clause reads as reorder being *the* cause of
+`f_L`. The measurements say reorder is the larger part of the window-only share
+(about 64%, or 0.47 of `n1`), `CΔ` supplies about 36% (0.27 of `n1`), and `Δ`
+itself is 0.216 of `n1`. They do not say reorder accounts for `f_L` alone, and
+the ORDER run does not test what `f_L` would be without reorder. Suggested form
+that the data support: "Releases reorder unchanged records (a_U = 0.105,
+|C_R|/|U| = 0.603); `C_R` is about 64% of the window-only records and about
+0.47 of n1, with `C_Δ` and Δ supplying the rest of f_L = 0.954; consequently
+R_m ≤ 1/f_L = 1.04818 < 1.5, so F3." The F3 conclusion does not depend on the
+cause, so this change does not weaken it.
+
+**A2 (major). "The plateau from (8,8) to (48,36) is the immediate-neighbour
+change already seen by an 8-letter window, not an anti-clustered Δ."**
+Two problems. (i) It reads a mechanism from equal counts (30,435,959 at `(8,8)`
+and `|CΔ ∪ CR|`); the sets were not joined, as the amend itself says one
+sentence earlier. "Is consistent with" is what the evidence supports. (ii) "Not
+an anti-clustered Δ" is about Δ spacing, which ORDER did not measure. H_D's
+registered conjuncts were order preservation and `|CΔ|/|U| ≥ 0.90`; their failure
+rejects H_D, not the statement that Δ is dense. `CΔ` is still 0.338 of `|U|`
+(0.359 of the window-only count), and the frozen memo's Part A reports Δ
+interleaved with a median gap of 2. The amend should say H_D is rejected as
+registered and that reorder is the larger component, not that Δ density is
+irrelevant.
+
+**A3 (minor). Tense.** Inside a draft marked "not applied", the table says
+"superseded by this draft" and "withdrawn" in the present tense. Say "would be
+superseded if approved" so a reader of the table alone does not take it as done.
+
+**A4 (minor, ORDER and amend). "60.3% are a pure reorder."** `CR` is the
+registered residual: neighbour pair differs, every neighbour is an unchanged
+identity or ⊥. "Reorder of unchanged identities" is accurate; "pure" should
+point to that definition, since 64-bit truncation (≈ 1.7 × 10⁻⁴ expected
+colliding pairs) is the only caveat and is already recorded.
+
+**A5 (minor, ORDER). Two wordings.** (i) "the only shared accessions outside the
+header-only set" should read "outside `U` and the header-only set"; `U` also
+contributes shared accessions, with `n=` difference 0 by construction. The
+arithmetic (8 ≤ 10) is correct and ORDER already says it is not a per-record
+join. (ii) "The file is not ordered by cluster size" rests on `s = 0.853` and
+`s_tie = 0.552`; ties inflate `s`, and no numeric threshold was registered. "Not
+sorted by `n=`" with the two numbers is enough.
+
+### What the amend gets right
+
+The withdrawal of "density saturation" as the cause follows from the registered
+H_D failing on all four conjuncts. "Sequence change remains 10 records", "claim
+(a) unchanged", and "claim (c) about 0.009 of n1 untouched" are consistent with
+the frozen memo and B2 and are not affected by ORDER. The `R_m ≤ 1/f_L` step
+uses the frozen PAIR quotient and does not use this job's `W`, as the protocol
+requires.
+
+### Round 3 verdict
+
+**Blocking: 0. Open majors: 2 (A1, A2), both wording in an unapplied draft.
+Minor: 3 new (A3–A5), plus m1–m8 from earlier rounds.**
+
+ORDER's measurement and verdict stand. The amend should not be approved as
+drafted: change A1 and A2, and tidy A3. ORDER's paper-ready sentence carries
+the same A1 wording; it is a memo of a measurement, not the frozen memo, but
+any approved sentence should use the corrected form.
