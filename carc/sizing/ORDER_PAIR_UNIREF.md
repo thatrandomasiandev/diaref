@@ -80,9 +80,9 @@ No missing `n=`. Fraction of \(U\) whose `n=` differs: 0
 Accessions in both releases: 36,334,328, which equals
 \(n_0-\texttt{AC\_removed}\). Of those, `n=` differs for 3,125,115.
 B1's \(c_n\) on header-only records is 3,125,107. The difference is 8.
-Those 8 fit inside the 10 sequence-changed accessions (the only shared
-accessions outside the header-only set). That is arithmetic on the two
-counts, not a per-record join.
+Shared accessions are \(U\) plus header-only plus the 10 sequence-changed
+records. \(U\) contributes 0 n-differences, so the extra 8 sit among those
+10. That is arithmetic on the counts, not a per-record join.
 
 ## Verdict
 
@@ -94,13 +94,16 @@ counts, not a per-record join.
 Not mixed.
 
 The guess that \(s_1\) is near 1 is false: \(s_1=0.853\), and the
-tie-broken key is only 0.552. The file is not ordered by cluster size.
+tie-broken key is only 0.552. The file is not sorted by decreasing `n=`.
 
 ## Paper-ready sentence
 
-Releases reorder unchanged records (\(a_U=0.105\), \(|C_R|/|U|=0.603\)),
-and that reordering is what these measurements support for \(f_L=0.954\);
-consequently \(R_m\le 1/f_L=1.04818<1.5\), so F3.
+Releases reorder unchanged records (\(a_U=0.105\), \(|C_R|/|U|=0.603\)).
+\(C_R\) is 0.473 of \(n_1\) and \(C_\Delta\) is 0.265 of \(n_1\); neither is the
+whole of \(f_L=0.954\). Their union has the same count as `W_window_only`
+at \((8,8)\) (sets not joined). Consequently
+\(R_m\le 1/f_L=1.04818<1.5\), so F3. The F3 bound uses the frozen PAIR
+\(f_L\) and does not depend on which neighbour class is larger.
 
 \(f_L=39{,}347{,}736/41{,}243{,}524\) is the frozen PAIR value, not a new \(W\).
 The brief's "\(\le 1.048\)" is a three-decimal rounding; the quotient is
