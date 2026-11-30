@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 DRAFT = Path(__file__).resolve().parents[1]
@@ -47,6 +48,52 @@ def cmd_text(name: str, value: str) -> str:
 def cmd_raw(name: str, value: str) -> str:
     """Value is already LaTeX."""
     return f"\\newcommand{{\\{name}}}{{{value}}}"
+
+
+# Body and captions use these. The full commands stay the record.
+# (full command, display command, significant figures, display literal)
+CPU_DISPLAY = (
+    ("SiiiRm", "SiiiRmD", 2, "0.43"),
+    ("SiiiNum", "SiiiNumD", 3, "0.646"),
+    ("SiiiDen", "SiiiDenD", 3, "1.49"),
+    ("SiiiDisc", "SiiiDiscD", 3, "0.684"),
+    ("SiiiReplay", "SiiiReplayD", 3, "0.737"),
+    ("SiiiHalo", "SiiiHaloD", 3, "0.00124"),
+    ("SiiiBook", "SiiiBookD", 3, "0.0723"),
+)
+BUDGET_DISPLAY = ("SiiiBudgetD", 3, "0.431")
+
+
+def round_sig(text: str, k: int) -> str:
+    """Round a decimal string to k significant figures, half up."""
+    value = Decimal(text)
+    if value == 0:
+        return "0"
+    quantum = Decimal(f"1e{value.adjusted() - (k - 1)}")
+    rounded = value.quantize(quantum, rounding=ROUND_HALF_UP)
+    shown = format(rounded, "f")
+    if "." in shown:
+        shown = shown.rstrip("0").rstrip(".")
+    return shown
+
+
+def audit_display(full: dict[str, str]) -> None:
+    """round(full, k) equals the display literal. Rounding is not a claim change."""
+    for src, dest, k, shown in CPU_DISPLAY:
+        got = round_sig(full[src], k)
+        if got != shown:
+            raise SystemExit(f"{dest}: round({src}, {k} sig) is {got}, display literal is {shown}")
+    budget = Decimal(full["SiiiNum"]) / Decimal("1.5")
+    dest, k, shown = BUDGET_DISPLAY
+    got = round_sig(str(budget), k)
+    if got != shown:
+        raise SystemExit(f"{dest}: round(SiiiNum/1.5, {k} sig) is {got}, display literal is {shown}")
+    full_names = {src for src, _, _, _ in CPU_DISPLAY}
+    for path in sorted((DRAFT / "sections").glob("*.tex")):
+        text = path.read_text()
+        for name in full_names:
+            if re.search(rf"\\{name}(?![A-Za-z])", text):
+                raise SystemExit(f"{path.name} uses full-precision \\{name}; body and captions use the display macro")
 
 
 def s3_number_lines() -> list[str]:
@@ -137,10 +184,20 @@ def s3_number_lines() -> list[str]:
         ("% 7c9049ef0dbc9106a2d857ad9f7a3794c2b88501:carc/s3/q4/GATES.json:executor.scope",
          "SiiiExecScope", r"\texttt{reference\_axis}"),
     ]
+    full = {name: value for _, name, value in rows}
+    audit_display(full)
     out = ["% S3 campaign numbers. Regenerated with the rest of this file."]
     for comment, name, value in rows:
         out.append(comment)
         out.append(f"\\newcommand{{\\{name}}}{{{value}}}")
+    out.append("% Display macros. Each equals round(full, k significant figures). Not a claim change.")
+    for src, dest, k, shown in CPU_DISPLAY:
+        out.append(f"% display: round({full[src]}, {k} sig) = {shown}. Full command is \\{src}.")
+        out.append(f"\\newcommand{{\\{dest}}}{{{shown}}}")
+    dest, k, shown = BUDGET_DISPLAY
+    budget_full = Decimal(full["SiiiNum"]) / Decimal("1.5")
+    out.append(f"% display: round({budget_full}, {k} sig) = {shown}. Quotient of the full \\SiiiNum and 1.5.")
+    out.append(f"\\newcommand{{\\{dest}}}{{{shown}}}")
     return out
 
 
@@ -740,7 +797,16 @@ def build_claims(numbers: dict[str, int], commit: str) -> str:
         "",
         "Anonymity: this file is an audit aid. It records local paths. The paper PDF must not.",
         "",
+        "Display rounding is not a claim change. For every display macro, round(full, k significant figures) equals the display macro.",
+        "",
+        "| Display | k | Identity |",
+        "|---|---|---|",
     ]
+    for src, dest, k, _shown in CPU_DISPLAY:
+        lines.append(f"| {dest} | {k} | round({src}, {k} sig) |")
+    dest, k, _shown = BUDGET_DISPLAY
+    lines.append(f"| {dest} | {k} | round(SiiiNum/1.5, {k} sig) |")
+    lines += ["",]
     return "\n".join(lines)
 
 

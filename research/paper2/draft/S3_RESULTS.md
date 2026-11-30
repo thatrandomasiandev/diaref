@@ -18,7 +18,7 @@ Denominator split, CPU-hours, from the same Q4 file: discovery 0.684084783333333
 
 The Q4 database is the modulus sample \(E^{(m_D)}\) with \(m_D=8\). The new sample has \(n=5153834\) and \(L=1590332395\) (`7c9049e` `RELEASE_PAIRS.json`, pair `uniref50_2026_03_2026_04`, field `new.fasta`; the same \(n\) and \(L\) are `n_E1` and `L_E1` in the check `result.json`). The result label is `S3 Q4 R_m on E^(m_D)`. The full UniRef50 counts are the release size. They are not the database that was searched.
 
-Figure 11 is drawn from these records by job 15119314 (`exploratory/r12-fig`, `fig11_s3.py`). Job 15118966 failed before any figure because `W_BREAKDOWN.json` was not in the upload.
+Figure 11 is drawn from these records by job 15119587 (`exploratory/r12-fig`, `fig11_s3.py`). The mark on the update bar is the update budget, the full stock CPU-hours divided by 1.5. Job 15118966 failed before any figure because `W_BREAKDOWN.json` was not in the upload. Job 15119314 drew the earlier line at the stock height for \(R=1.5\).
 
 Update MaxRSS 39778004K. Check MaxRSS 47486380K, then `oom_kill`, exit 125. The executor comparison returned signal −9 and wrote no `executor_result.json`. That check is not required. It is not a measured byte difference. The run binds executor qualification job 14472774, scope `reference_axis`, outcome pass (`7c9049e` `GATES.json` `executor`). Job 14455567 is the qualify resubmit on query-change cells. It is not that binding.
 

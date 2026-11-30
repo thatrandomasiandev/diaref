@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -96,6 +97,16 @@ def measured() -> dict[str, float]:
     }
 
 
+def round_sig(text: str, k: int) -> str:
+    """Same significant-figure rule as figures/extract.py."""
+    value = Decimal(text)
+    quantum = Decimal(f"1e{value.adjusted() - (k - 1)}")
+    shown = format(value.quantize(quantum, rounding=ROUND_HALF_UP), "f")
+    if "." in shown:
+        shown = shown.rstrip("0").rstrip(".")
+    return shown
+
+
 def annotate(ax, x: float, y: float, text: str) -> None:
     ax.text(x, y, text, ha="center", va="bottom", color=TEXT, fontsize=7)
 
@@ -145,19 +156,28 @@ def main() -> None:
             label=name,
         )
         bottom += height
-    threshold = 1.5 * row["denominator"]
-    right.axhline(threshold, color=FAIL, linewidth=0.8, linestyle=(0, (3, 2)))
-    right.text(
-        1.35,
-        threshold,
-        r"$R=1.5$",
+    budget = row["numerator"] / 1.5
+    if round_sig(str(Decimal(str(row["numerator"])) / Decimal("1.5")), 3) != "0.431":
+        raise SystemExit("update budget does not round to the display macro 0.431")
+    right.plot(
+        [1 - 0.36, 1 + 0.36],
+        [budget, budget],
         color=FAIL,
-        fontsize=7,
-        va="bottom",
+        linewidth=0.8,
+        linestyle=(0, (3, 2)),
+    )
+    right.text(
+        1.42,
+        budget,
+        "update budget\nfor $R=1.5$",
+        color=FAIL,
+        fontsize=6.5,
+        va="center",
         ha="left",
     )
     right.set_ylabel("CPU-hours")
-    right.set_ylim(0, threshold * 1.18)
+    right.set_xlim(-0.55, 2.25)
+    right.set_ylim(0, row["denominator"] * 1.28)
     right.legend(frameon=False, fontsize=6, loc="upper left")
     right.spines["top"].set_visible(False)
     right.spines["right"].set_visible(False)
