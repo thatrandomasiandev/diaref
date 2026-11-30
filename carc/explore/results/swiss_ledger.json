@@ -1,0 +1,1062 @@
+{
+  "allocated_cpus": 2,
+  "attributed_cpu_s": 135.91531899999998,
+  "attributed_wall_s": 83.95763559942134,
+  "maxrss_children_kib": 1796036,
+  "maxrss_self_kib": 2732984,
+  "phases": [
+    {
+      "commands": [],
+      "completed": true,
+      "cpu_children_s": 0.005960000000000021,
+      "cpu_s": 0.5900210000000001,
+      "cpu_self_s": 0.5840610000000002,
+      "end_s": 1.62875293684192,
+      "id": "0",
+      "maxrss_children_kib_highwater": 39520,
+      "maxrss_command_kib": null,
+      "maxrss_self_kib_highwater": 39520,
+      "name": "input_identity",
+      "start_s": 0.9960631090216339,
+      "subtimers": {},
+      "wall_s": 0.6326898278202862
+    },
+    {
+      "commands": [
+        {
+          "argv": [
+            "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+            "makedb",
+            "--in",
+            "/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_03.fasta.gz",
+            "--db",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/state/db/e0",
+            "--threads",
+            "2",
+            "--tmpdir",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/state/db/e0_tmp"
+          ],
+          "cpu_children_s": 10.452862,
+          "db": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/state/db/e0",
+          "dmnd_sha256": "712f357e307299f6d7acc75b59ad1a4d2f2f483c6ccc05b635682f6ead26a814",
+          "fasta": "/scratch1/jjt_373/halo-carc/inputs/uniprot_sprot_2026_03.fasta.gz",
+          "kind": "makedb",
+          "label": "makedb E0",
+          "log": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/state/db/e0.makedb.log",
+          "log_sha256": "0f8164e499e1018a61656f3f109cc7546dddefc511b83a8434bdaf023327b0c5",
+          "maxrss_kib": 367276,
+          "phase": "1",
+          "returncode": 0,
+          "wall_s": 6.298465116182342
+        },
+        {
+          "above_automatic_fence": false,
+          "argv": [
+            "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+            "blastp",
+            "--db",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/state/db/e0",
+            "--query",
+            "/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa",
+            "--out",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/state/old_stock.m8",
+            "--tmpdir",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/state/old_stock_tmp",
+            "--min-score",
+            "40",
+            "-k",
+            "0",
+            "--motif-masking",
+            "0",
+            "-b",
+            "2.0",
+            "--comp-based-stats",
+            "1",
+            "--threads",
+            "2",
+            "--outfmt",
+            "6",
+            "qseqid",
+            "sseqid",
+            "pident",
+            "length",
+            "mismatch",
+            "gapopen",
+            "qstart",
+            "qend",
+            "sstart",
+            "send",
+            "evalue",
+            "bitscore",
+            "--no-ranking",
+            "--algo",
+            "0"
+          ],
+          "cpu_children_s": 40.1902,
+          "db_letters": 209017843,
+          "dbsize": null,
+          "kind": "blastp",
+          "label": "stock Out(Q,E0)",
+          "layout_facts": {
+            "algorithm": [
+              "Double-indexed"
+            ],
+            "block_size": [
+              "2000000000"
+            ],
+            "progress_lines": 8,
+            "query_blocks": [
+              1
+            ],
+            "ref_blocks": [
+              [
+                1,
+                1
+              ]
+            ],
+            "targets": [
+              "unlimited"
+            ]
+          },
+          "log": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/state/old_stock.log",
+          "log_sha256": "62c2ea7a07d1ebabf9944a8bc44be645837a9cdb209e09989729fc1698e0cf66",
+          "maxrss_kib": 764384,
+          "out": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/state/old_stock.m8",
+          "out_lines": 107092,
+          "out_sha256": "4a2dc9c159dc3ea800c444f1fcf5b3026b25f247227c2990240a13612f227857",
+          "phase": "1",
+          "query_letters": 308771,
+          "returncode": 0,
+          "wall_s": 21.181980893947184
+        }
+      ],
+      "completed": true,
+      "cpu_children_s": 50.643063999999995,
+      "cpu_s": 50.901146,
+      "cpu_self_s": 0.2580819999999999,
+      "end_s": 29.408767435932532,
+      "id": "1",
+      "maxrss_children_kib_highwater": 764384,
+      "maxrss_command_kib": 764384,
+      "maxrss_self_kib_highwater": 68940,
+      "name": "initial_cache_preparation",
+      "start_s": 1.6307742178905755,
+      "subtimers": {
+        "read_output": {
+          "calls": 1,
+          "cpu_s": 0.003206000000000042,
+          "wall_s": 0.0036865139845758677
+        },
+        "verify_makedb": {
+          "calls": 1,
+          "cpu_s": 0.21243999999999996,
+          "wall_s": 0.2145191510207951
+        },
+        "verify_search": {
+          "calls": 1,
+          "cpu_s": 0.03936600000000001,
+          "wall_s": 0.04014562699012458
+        }
+      },
+      "wall_s": 27.777993218041956
+    },
+    {
+      "commands": [
+        {
+          "argv": [
+            "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+            "makedb",
+            "--in",
+            "/scratch1/jjt_373/halo-carc/exploratory/swissprot-fallback-list/uniprot_sprot_current.fasta.gz",
+            "--db",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/stock/db/e1",
+            "--threads",
+            "2",
+            "--tmpdir",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/stock/db/e1_tmp"
+          ],
+          "cpu_children_s": 10.410066,
+          "db": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/stock/db/e1",
+          "dmnd_sha256": "fce5e99eedeb17dfbf4b3c891201a038570448086e38d2c27d7adfc2bf355403",
+          "fasta": "/scratch1/jjt_373/halo-carc/exploratory/swissprot-fallback-list/uniprot_sprot_current.fasta.gz",
+          "kind": "makedb",
+          "label": "makedb E1",
+          "log": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/stock/db/e1.makedb.log",
+          "log_sha256": "3f49575da221028ef9606439f20dae300b184ce69e5b56f7c6b3d8488337adc8",
+          "maxrss_kib": 368208,
+          "phase": "2",
+          "returncode": 0,
+          "wall_s": 6.229681595927104
+        },
+        {
+          "above_automatic_fence": false,
+          "argv": [
+            "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+            "blastp",
+            "--db",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/stock/db/e1",
+            "--query",
+            "/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa",
+            "--out",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/stock/new_stock.m8",
+            "--tmpdir",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/stock/new_stock_tmp",
+            "--min-score",
+            "40",
+            "-k",
+            "0",
+            "--motif-masking",
+            "0",
+            "-b",
+            "2.0",
+            "--comp-based-stats",
+            "1",
+            "--threads",
+            "2",
+            "--outfmt",
+            "6",
+            "qseqid",
+            "sseqid",
+            "pident",
+            "length",
+            "mismatch",
+            "gapopen",
+            "qstart",
+            "qend",
+            "sstart",
+            "send",
+            "evalue",
+            "bitscore",
+            "--no-ranking",
+            "--algo",
+            "0"
+          ],
+          "cpu_children_s": 39.280573000000004,
+          "db_letters": 209202719,
+          "dbsize": null,
+          "kind": "blastp",
+          "label": "stock Out(Q,E1)",
+          "layout_facts": {
+            "algorithm": [
+              "Double-indexed"
+            ],
+            "block_size": [
+              "2000000000"
+            ],
+            "progress_lines": 8,
+            "query_blocks": [
+              1
+            ],
+            "ref_blocks": [
+              [
+                1,
+                1
+              ]
+            ],
+            "targets": [
+              "unlimited"
+            ]
+          },
+          "log": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/stock/new_stock.log",
+          "log_sha256": "01fb82c9ff9de741942c88f9e8a8ba4d5ed146c631d6a50efd5553f7ebead89b",
+          "maxrss_kib": 754396,
+          "out": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/stock/new_stock.m8",
+          "out_lines": 107110,
+          "out_sha256": "247572bf6547b883823210dc1ba258aabc17e3f6e53c18eb5c4ebe05d6a00662",
+          "phase": "2",
+          "query_letters": 308771,
+          "returncode": 0,
+          "wall_s": 20.54940097988583
+        }
+      ],
+      "completed": true,
+      "cpu_children_s": 49.690641,
+      "cpu_s": 49.693171,
+      "cpu_self_s": 0.0025300000000001432,
+      "end_s": 56.28579991799779,
+      "id": "2",
+      "maxrss_children_kib_highwater": 764384,
+      "maxrss_command_kib": 754396,
+      "maxrss_self_kib_highwater": 68940,
+      "name": "stock_new_release",
+      "start_s": 29.461076265899464,
+      "subtimers": {},
+      "wall_s": 26.824723652098328
+    },
+    {
+      "commands": [],
+      "completed": true,
+      "cpu_children_s": 0.0,
+      "cpu_s": 0.28786999999999985,
+      "cpu_self_s": 0.28786999999999985,
+      "end_s": 56.5779257370159,
+      "id": "2v",
+      "maxrss_children_kib_highwater": 764384,
+      "maxrss_command_kib": null,
+      "maxrss_self_kib_highwater": 68940,
+      "name": "stock_verification",
+      "start_s": 56.28629494598135,
+      "subtimers": {},
+      "wall_s": 0.2916307910345495
+    },
+    {
+      "commands": [],
+      "completed": true,
+      "cpu_children_s": 0.0,
+      "cpu_s": 10.247819999999999,
+      "cpu_self_s": 10.247819999999999,
+      "end_s": 66.95306889200583,
+      "id": "3",
+      "maxrss_children_kib_highwater": 764384,
+      "maxrss_command_kib": null,
+      "maxrss_self_kib_highwater": 1796036,
+      "name": "selection_W",
+      "start_s": 56.58593237400055,
+      "subtimers": {
+        "load_state": {
+          "calls": 1,
+          "cpu_s": 0.007444000000000006,
+          "wall_s": 0.007868858985602856
+        },
+        "parse_E0": {
+          "calls": 1,
+          "cpu_s": 1.6663990000000002,
+          "wall_s": 1.711875410983339
+        },
+        "parse_E1": {
+          "calls": 1,
+          "cpu_s": 1.580500999999999,
+          "wall_s": 1.6139126031193882
+        },
+        "parse_Q": {
+          "calls": 1,
+          "cpu_s": 0.0013649999999998386,
+          "wall_s": 0.0015253210440278053
+        },
+        "selection_nrec": {
+          "calls": 1,
+          "cpu_s": 4.270759,
+          "wall_s": 4.29637438012287
+        },
+        "validate": {
+          "calls": 1,
+          "cpu_s": 2.7210990000000006,
+          "wall_s": 2.735154375899583
+        }
+      },
+      "wall_s": 10.367136518005282
+    },
+    {
+      "commands": [
+        {
+          "argv": [
+            "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+            "makedb",
+            "--in",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/discovery/disc.faa",
+            "--db",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/discovery/db",
+            "--threads",
+            "2",
+            "--tmpdir",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/discovery/db_tmp"
+          ],
+          "cpu_children_s": 0.395431,
+          "db": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/discovery/db",
+          "dmnd_sha256": "308d0d291c1b5b9056e35043799646802b1e08138198de1f6c1e77249649a024",
+          "fasta": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/discovery/disc.faa",
+          "kind": "makedb",
+          "label": "makedb discovery W u H(W)",
+          "log": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/discovery/db.makedb.log",
+          "log_sha256": "31ae1ff5a374b46ea15ea6b8f57e064ceda917215c1f5032db8d676d068a59b5",
+          "maxrss_kib": 1796036,
+          "phase": "4",
+          "returncode": 0,
+          "wall_s": 0.299222941044718
+        },
+        {
+          "above_automatic_fence": false,
+          "argv": [
+            "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+            "blastp",
+            "--db",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/discovery/db",
+            "--query",
+            "/scratch1/jjt_373/halo-carc/transfer_20261116/files/pilots/pilot4b_two_axis/work/q1000.faa",
+            "--out",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/discovery/disc.m8",
+            "--tmpdir",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/discovery/disc_tmp",
+            "--min-score",
+            "40",
+            "-k",
+            "0",
+            "--motif-masking",
+            "0",
+            "-b",
+            "2.0",
+            "--comp-based-stats",
+            "1",
+            "--threads",
+            "2",
+            "--outfmt",
+            "6",
+            "qseqid",
+            "sseqid",
+            "pident",
+            "length",
+            "mismatch",
+            "gapopen",
+            "qstart",
+            "qend",
+            "sstart",
+            "send",
+            "evalue",
+            "bitscore",
+            "--no-ranking",
+            "--algo",
+            "0",
+            "--dbsize",
+            "209202719"
+          ],
+          "cpu_children_s": 1.766994,
+          "db_letters": 8620754,
+          "dbsize": 209202719,
+          "kind": "blastp",
+          "label": "discovery Q vs W u H(W)",
+          "layout_facts": {
+            "algorithm": [
+              "Double-indexed"
+            ],
+            "block_size": [
+              "2000000000"
+            ],
+            "progress_lines": 8,
+            "query_blocks": [
+              1
+            ],
+            "ref_blocks": [
+              [
+                1,
+                1
+              ]
+            ],
+            "targets": [
+              "unlimited"
+            ]
+          },
+          "log": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/discovery/disc.log",
+          "log_sha256": "62585deb3449cb77e07eb61791b7cc74f75f68af645593d2582fe939a9110201",
+          "maxrss_kib": 1796036,
+          "out": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/discovery/disc.m8",
+          "out_lines": 1860,
+          "out_sha256": "89a3306d3e4ba54ab4d64ef8880479a4b10257d3830cb4e50c971e6c42a1cec1",
+          "phase": "4",
+          "query_letters": 308771,
+          "returncode": 0,
+          "wall_s": 0.9853874859400094
+        }
+      ],
+      "completed": true,
+      "cpu_children_s": 2.1624260000000106,
+      "cpu_s": 2.206642000000011,
+      "cpu_self_s": 0.04421600000000048,
+      "end_s": 68.28412266680971,
+      "id": "4",
+      "maxrss_children_kib_highwater": 1796036,
+      "maxrss_command_kib": 1796036,
+      "maxrss_self_kib_highwater": 1796036,
+      "name": "discovery",
+      "skipped": false,
+      "start_s": 66.95316939987242,
+      "subtimers": {
+        "halo_discovery": {
+          "calls": 1,
+          "cpu_s": 0.008545999999999054,
+          "wall_s": 0.008594289887696505
+        },
+        "read_output": {
+          "calls": 1,
+          "cpu_s": 0.0002200000000005531,
+          "wall_s": 0.0003731499891728163
+        },
+        "verify_makedb": {
+          "calls": 1,
+          "cpu_s": 0.008592000000000155,
+          "wall_s": 0.008819472044706345
+        },
+        "verify_search": {
+          "calls": 1,
+          "cpu_s": 0.0006710000000005323,
+          "wall_s": 0.0006842841394245625
+        },
+        "write_discovery_fasta": {
+          "calls": 1,
+          "cpu_s": 0.022353000000000733,
+          "wall_s": 0.023842838825657964
+        }
+      },
+      "wall_s": 1.3309532669372857
+    },
+    {
+      "commands": [],
+      "completed": true,
+      "cpu_children_s": 0.0,
+      "cpu_s": 0.13764300000000063,
+      "cpu_self_s": 0.13764300000000063,
+      "end_s": 68.42274551698938,
+      "id": "5",
+      "maxrss_children_kib_highwater": 1796036,
+      "maxrss_command_kib": null,
+      "maxrss_self_kib_highwater": 1796036,
+      "name": "candidates",
+      "start_s": 68.28419414092787,
+      "subtimers": {
+        "parse_discovery_output": {
+          "calls": 1,
+          "cpu_s": 0.001108000000000331,
+          "wall_s": 0.0011580621358007193
+        },
+        "parse_old_stock": {
+          "calls": 1,
+          "cpu_s": 0.07457300000000089,
+          "wall_s": 0.07501741196028888
+        }
+      },
+      "wall_s": 0.13855137606151402
+    },
+    {
+      "commands": [
+        {
+          "argv": [
+            "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+            "makedb",
+            "--in",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g0/r.faa",
+            "--db",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g0/db",
+            "--threads",
+            "2",
+            "--tmpdir",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g0/db_tmp"
+          ],
+          "cpu_children_s": 0.6143159999999999,
+          "db": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g0/db",
+          "dmnd_sha256": "39c6cdceed9386aa5d06940e654aa8794e88426e790f6b42ef4f0d161d52569f",
+          "fasta": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g0/r.faa",
+          "kind": "makedb",
+          "label": "makedb replay g0",
+          "log": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g0/db.makedb.log",
+          "log_sha256": "f3e610201287232871c52e36a0660e1d8636b3fc872aa68cba492e57cfec6fe6",
+          "maxrss_kib": 1796036,
+          "phase": "6",
+          "returncode": 0,
+          "wall_s": 0.433913494925946
+        },
+        {
+          "above_automatic_fence": false,
+          "argv": [
+            "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+            "blastp",
+            "--db",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g0/db",
+            "--query",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g0/q.faa",
+            "--out",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g0/out.m8",
+            "--tmpdir",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g0/out_tmp",
+            "--min-score",
+            "40",
+            "-k",
+            "0",
+            "--motif-masking",
+            "0",
+            "-b",
+            "2.0",
+            "--comp-based-stats",
+            "1",
+            "--threads",
+            "2",
+            "--outfmt",
+            "6",
+            "qseqid",
+            "sseqid",
+            "pident",
+            "length",
+            "mismatch",
+            "gapopen",
+            "qstart",
+            "qend",
+            "sstart",
+            "send",
+            "evalue",
+            "bitscore",
+            "--no-ranking",
+            "--algo",
+            "0",
+            "--dbsize",
+            "209202719"
+          ],
+          "cpu_children_s": 3.44451,
+          "db_letters": 13519481,
+          "dbsize": 209202719,
+          "kind": "blastp",
+          "label": "replay g0",
+          "layout_facts": {
+            "algorithm": [
+              "Double-indexed"
+            ],
+            "block_size": [
+              "2000000000"
+            ],
+            "progress_lines": 8,
+            "query_blocks": [
+              1
+            ],
+            "ref_blocks": [
+              [
+                1,
+                1
+              ]
+            ],
+            "targets": [
+              "unlimited"
+            ]
+          },
+          "log": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g0/out.log",
+          "log_sha256": "33c499d3463c6a3f70c799f47c3a1a8f882d16f4c18b3deb071ee2dccd218549",
+          "maxrss_kib": 1796036,
+          "out": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g0/out.m8",
+          "out_lines": 31481,
+          "out_sha256": "067023e64a0a1c8cd6b46ef78eb6d0f603be89092fc8a92a94b17cf106fef625",
+          "phase": "6",
+          "query_letters": 74495,
+          "returncode": 0,
+          "wall_s": 2.0562653369270265
+        },
+        {
+          "argv": [
+            "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+            "makedb",
+            "--in",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g1/r.faa",
+            "--db",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g1/db",
+            "--threads",
+            "2",
+            "--tmpdir",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g1/db_tmp"
+          ],
+          "cpu_children_s": 0.44476699999999997,
+          "db": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g1/db",
+          "dmnd_sha256": "9e8132885f8c6ebc93e791bf2fb28c452efd9e9d1816ac22b388a245cf6bb128",
+          "fasta": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g1/r.faa",
+          "kind": "makedb",
+          "label": "makedb replay g1",
+          "log": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g1/db.makedb.log",
+          "log_sha256": "6f4de62fa1ae66c86aae4bf857d3d5a054b4aeda120325f083663278a52e4c2e",
+          "maxrss_kib": 1796036,
+          "phase": "6",
+          "returncode": 0,
+          "wall_s": 0.3005812279880047
+        },
+        {
+          "above_automatic_fence": false,
+          "argv": [
+            "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+            "blastp",
+            "--db",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g1/db",
+            "--query",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g1/q.faa",
+            "--out",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g1/out.m8",
+            "--tmpdir",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g1/out_tmp",
+            "--min-score",
+            "40",
+            "-k",
+            "0",
+            "--motif-masking",
+            "0",
+            "-b",
+            "2.0",
+            "--comp-based-stats",
+            "1",
+            "--threads",
+            "2",
+            "--outfmt",
+            "6",
+            "qseqid",
+            "sseqid",
+            "pident",
+            "length",
+            "mismatch",
+            "gapopen",
+            "qstart",
+            "qend",
+            "sstart",
+            "send",
+            "evalue",
+            "bitscore",
+            "--no-ranking",
+            "--algo",
+            "0",
+            "--dbsize",
+            "209202719"
+          ],
+          "cpu_children_s": 2.511644,
+          "db_letters": 9700094,
+          "dbsize": 209202719,
+          "kind": "blastp",
+          "label": "replay g1",
+          "layout_facts": {
+            "algorithm": [
+              "Double-indexed"
+            ],
+            "block_size": [
+              "2000000000"
+            ],
+            "progress_lines": 8,
+            "query_blocks": [
+              1
+            ],
+            "ref_blocks": [
+              [
+                1,
+                1
+              ]
+            ],
+            "targets": [
+              "unlimited"
+            ]
+          },
+          "log": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g1/out.log",
+          "log_sha256": "29eb5332e12c657f8d92d0b1461fcc0e12537678e7f359b3497d0d2500ecb077",
+          "maxrss_kib": 1796036,
+          "out": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g1/out.m8",
+          "out_lines": 21707,
+          "out_sha256": "0b3c39cdc2d78602a4ae9fea259d4b90c10a78ec9d8b053b9a89b0eab85f1049",
+          "phase": "6",
+          "query_letters": 73731,
+          "returncode": 0,
+          "wall_s": 1.442661594832316
+        },
+        {
+          "argv": [
+            "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+            "makedb",
+            "--in",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g2/r.faa",
+            "--db",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g2/db",
+            "--threads",
+            "2",
+            "--tmpdir",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g2/db_tmp"
+          ],
+          "cpu_children_s": 0.607482,
+          "db": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g2/db",
+          "dmnd_sha256": "0ca7ac3f97e094535c90689a3a8a33987c6877288975be2e6fe4a85e743bc62a",
+          "fasta": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g2/r.faa",
+          "kind": "makedb",
+          "label": "makedb replay g2",
+          "log": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g2/db.makedb.log",
+          "log_sha256": "8ef2367573cc8cb8686f9d23b27bbd1855b2220ebcba7ab0b6ec0ca6ba042c04",
+          "maxrss_kib": 1796036,
+          "phase": "6",
+          "returncode": 0,
+          "wall_s": 0.40680103306658566
+        },
+        {
+          "above_automatic_fence": false,
+          "argv": [
+            "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+            "blastp",
+            "--db",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g2/db",
+            "--query",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g2/q.faa",
+            "--out",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g2/out.m8",
+            "--tmpdir",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g2/out_tmp",
+            "--min-score",
+            "40",
+            "-k",
+            "0",
+            "--motif-masking",
+            "0",
+            "-b",
+            "2.0",
+            "--comp-based-stats",
+            "1",
+            "--threads",
+            "2",
+            "--outfmt",
+            "6",
+            "qseqid",
+            "sseqid",
+            "pident",
+            "length",
+            "mismatch",
+            "gapopen",
+            "qstart",
+            "qend",
+            "sstart",
+            "send",
+            "evalue",
+            "bitscore",
+            "--no-ranking",
+            "--algo",
+            "0",
+            "--dbsize",
+            "209202719"
+          ],
+          "cpu_children_s": 3.603452,
+          "db_letters": 13393709,
+          "dbsize": 209202719,
+          "kind": "blastp",
+          "label": "replay g2",
+          "layout_facts": {
+            "algorithm": [
+              "Double-indexed"
+            ],
+            "block_size": [
+              "2000000000"
+            ],
+            "progress_lines": 8,
+            "query_blocks": [
+              1
+            ],
+            "ref_blocks": [
+              [
+                1,
+                1
+              ]
+            ],
+            "targets": [
+              "unlimited"
+            ]
+          },
+          "log": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g2/out.log",
+          "log_sha256": "f3fa9fa6e6f36c4d66075025ea52dd76d87f62900496e4f9ca2c026c376a3828",
+          "maxrss_kib": 1796036,
+          "out": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g2/out.m8",
+          "out_lines": 40575,
+          "out_sha256": "221e2875dac0c75bd583735c7eadaa1c3771dc37e290735feae76a828ee10d7a",
+          "phase": "6",
+          "query_letters": 82619,
+          "returncode": 0,
+          "wall_s": 1.9945377411786467
+        },
+        {
+          "argv": [
+            "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+            "makedb",
+            "--in",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g3/r.faa",
+            "--db",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g3/db",
+            "--threads",
+            "2",
+            "--tmpdir",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g3/db_tmp"
+          ],
+          "cpu_children_s": 0.324057,
+          "db": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g3/db",
+          "dmnd_sha256": "c35f6c76bc63a96afdea8359763aa4b6705104ef2d5bde087d94c4494809323f",
+          "fasta": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g3/r.faa",
+          "kind": "makedb",
+          "label": "makedb replay g3",
+          "log": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g3/db.makedb.log",
+          "log_sha256": "1e80200e3010715574af3f6c8261246084038fcdb352eea7c7f35340f0ab2ff2",
+          "maxrss_kib": 1796036,
+          "phase": "6",
+          "returncode": 0,
+          "wall_s": 0.22916965885087848
+        },
+        {
+          "above_automatic_fence": false,
+          "argv": [
+            "/scratch1/jjt_373/halo-carc/build/diamond-14307442/diamond/build/diamond",
+            "blastp",
+            "--db",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g3/db",
+            "--query",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g3/q.faa",
+            "--out",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g3/out.m8",
+            "--tmpdir",
+            "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g3/out_tmp",
+            "--min-score",
+            "40",
+            "-k",
+            "0",
+            "--motif-masking",
+            "0",
+            "-b",
+            "2.0",
+            "--comp-based-stats",
+            "1",
+            "--threads",
+            "2",
+            "--outfmt",
+            "6",
+            "qseqid",
+            "sseqid",
+            "pident",
+            "length",
+            "mismatch",
+            "gapopen",
+            "qstart",
+            "qend",
+            "sstart",
+            "send",
+            "evalue",
+            "bitscore",
+            "--no-ranking",
+            "--algo",
+            "0",
+            "--dbsize",
+            "209202719"
+          ],
+          "cpu_children_s": 1.8631039999999999,
+          "db_letters": 7002347,
+          "dbsize": 209202719,
+          "kind": "blastp",
+          "label": "replay g3",
+          "layout_facts": {
+            "algorithm": [
+              "Double-indexed"
+            ],
+            "block_size": [
+              "2000000000"
+            ],
+            "progress_lines": 8,
+            "query_blocks": [
+              1
+            ],
+            "ref_blocks": [
+              [
+                1,
+                1
+              ]
+            ],
+            "targets": [
+              "unlimited"
+            ]
+          },
+          "log": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g3/out.log",
+          "log_sha256": "7f458e28ef6ce20f828ace765a38a365887755829601f8a9380dede7fad777f5",
+          "maxrss_kib": 1796036,
+          "out": "/scratch1/jjt_373/halo-carc/exploratory/s3-q4-dev-14995494/run/update/replay/g3/out.m8",
+          "out_lines": 13352,
+          "out_sha256": "34514c21abda0c07fc15ba7c5c7197669c97b02f8f2f93b8b85c9a5fc2c1f8dc",
+          "phase": "6",
+          "query_letters": 79401,
+          "returncode": 0,
+          "wall_s": 1.1571172110270709
+        }
+      ],
+      "completed": true,
+      "cpu_children_s": 13.413340999999988,
+      "cpu_s": 13.800163999999988,
+      "cpu_self_s": 0.3868229999999997,
+      "end_s": 76.87117868801579,
+      "id": "6",
+      "maxrss_children_kib_highwater": 1796036,
+      "maxrss_command_kib": 1796036,
+      "maxrss_self_kib_highwater": 1796036,
+      "name": "replay",
+      "start_s": 68.42285875882953,
+      "subtimers": {
+        "halo_query": {
+          "calls": 4,
+          "cpu_s": 0.00047099999999922204,
+          "wall_s": 0.0005721535999327898
+        },
+        "halo_reference": {
+          "calls": 4,
+          "cpu_s": 0.05072800000000122,
+          "wall_s": 0.051026456290856004
+        },
+        "read_output": {
+          "calls": 4,
+          "cpu_s": 0.0019129999999982772,
+          "wall_s": 0.002660830970853567
+        },
+        "verify_makedb": {
+          "calls": 4,
+          "cpu_s": 0.04505499999999785,
+          "wall_s": 0.04610662651248276
+        },
+        "verify_search": {
+          "calls": 4,
+          "cpu_s": 0.028424999999996814,
+          "wall_s": 0.02861949917860329
+        },
+        "write_group_fasta": {
+          "calls": 4,
+          "cpu_s": 0.10649299999999862,
+          "wall_s": 0.1435275198891759
+        }
+      },
+      "wall_s": 8.448319929186255
+    },
+    {
+      "commands": [],
+      "completed": true,
+      "cpu_children_s": 0.0,
+      "cpu_s": 0.07685800000000143,
+      "cpu_self_s": 0.07685800000000143,
+      "end_s": 76.94965517800301,
+      "id": "7",
+      "maxrss_children_kib_highwater": 1796036,
+      "maxrss_command_kib": null,
+      "maxrss_self_kib_highwater": 1796036,
+      "name": "publication",
+      "start_s": 76.87125816685148,
+      "subtimers": {},
+      "wall_s": 0.0783970111515373
+    },
+    {
+      "commands": [],
+      "completed": true,
+      "cpu_children_s": 0.0,
+      "cpu_s": 7.889057000000001,
+      "cpu_self_s": 7.889057000000001,
+      "end_s": 84.92934079002589,
+      "id": "8a",
+      "maxrss_children_kib_highwater": 1796036,
+      "maxrss_command_kib": null,
+      "maxrss_self_kib_highwater": 2732984,
+      "name": "update_side_diagnostics",
+      "start_s": 76.94974489603192,
+      "subtimers": {},
+      "wall_s": 7.979595893993974
+    },
+    {
+      "commands": [],
+      "completed": true,
+      "cpu_children_s": 0.0,
+      "cpu_s": 0.08492700000000397,
+      "cpu_self_s": 0.08492700000000397,
+      "end_s": 85.64025466493331,
+      "id": "8b",
+      "maxrss_children_kib_highwater": 1796036,
+      "maxrss_command_kib": null,
+      "maxrss_self_kib_highwater": 2732984,
+      "name": "checks",
+      "start_s": 85.55261054984294,
+      "subtimers": {},
+      "wall_s": 0.08764411509037018
+    }
+  ],
+  "task_allocated_cpu_s": 171.28675165772438,
+  "total_cpu_s": 136.99002099999998,
+  "total_wall_s": 85.64337582886219,
+  "unattributed_cpu_s": 1.074702000000002,
+  "unattributed_wall_s": 1.685740229440853
+}

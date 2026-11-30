@@ -96,6 +96,28 @@ def audit_display(full: dict[str, str]) -> None:
                 raise SystemExit(f"{path.name} uses full-precision \\{name}; body and captions use the display macro")
 
 
+def evidence_number_lines() -> list[str]:
+    """Exploratory evidence-round values. Not registered S3 results."""
+    rows = [
+        ("% exploratory:15107172 result.json q4_update_instrumentation.abs_removed", "EvRemoved", "814590"),
+        ("% exploratory:15120191 window.json accession additions", "EvAdded", "612883"),
+        ("% exploratory:15120191 window.json sequence_changed+header_only", "EvModified", "500447"),
+        ("% exploratory:15107172 result.json q4_update_instrumentation.abs_W", "EvW", "5018958"),
+        ("% exploratory:15107172 result.json q4_update_instrumentation.abs_W_union_H_records", "EvWH", "5109375"),
+        ("% exploratory:15107172 result.json q4_update_instrumentation.W_union_H_letters_fraction_of_L_E1", "EvLambda", "0.9933810252290056"),
+        ("% exploratory:15107172 result.json n_queries_nonempty_U/abs_Q", "EvUFrac", "0.99088"),
+        ("% exploratory:15120191 window.json predecessor_differs_fraction", "EvOrder", "0.9157277847745989"),
+        ("% exploratory:14995494 ledger.json R from the Q4 formula, development", "EvRSwiss", "1.8832884035948232"),
+        ("% exploratory:15120394 q2 a0 d_blk", "EvQ2Blk", "14"),
+        ("% exploratory:15120396 q2 a2 d_blk", "EvQ2Rank", "0"),
+    ]
+    out = ["% Exploratory evidence round. Not a registered S3 result."]
+    for comment, name, value in rows:
+        out.append(comment)
+        out.append(f"\\newcommand{{\\{name}}}{{{value}}}")
+    return out
+
+
 def s3_number_lines() -> list[str]:
     """S3 campaign values. Each comment is commit:path:field."""
     rows = [
@@ -602,6 +624,7 @@ def main() -> None:
     lines.append(cmd_raw("QualifyWord", "PASS"))
     lines.append(cmd_raw("ThetaFields", ", ".join(f"\\texttt{{{tex_escape_text(f)}}}" for f in fields)))
     lines.extend(s3_number_lines())
+    lines.extend(evidence_number_lines())
     (DRAFT / "numbers.tex").write_text("\n".join(lines) + "\n")
 
     workloads = ["W1", "T_E", "T_Q"]

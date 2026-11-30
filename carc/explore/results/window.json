@@ -1,0 +1,26 @@
+{
+  "label": "exploratory read-only; not a registered S3 result",
+  "radii_e": [
+    48,
+    36
+  ],
+  "selection": "nrec.selection(e0, e1, 48, 36); W = delta | n_rec",
+  "n_E0": 4855094,
+  "n_E1": 5153834,
+  "abs_removed": 814590,
+  "abs_delta": 1113330,
+  "abs_n_rec": 3905628,
+  "abs_W": 5018958,
+  "causes": {
+    "sequence_changed": 1,
+    "header_only": 500446,
+    "added_renamed_token": 0,
+    "added_new_accession": 612883,
+    "window_only": 3905628
+  },
+  "retained_records": 4540951,
+  "predecessor_differs": 4158275,
+  "predecessor_differs_fraction": 0.9157277847745989,
+  "e0_sha256": "1bcf7b5ba0ecaaf0e7c116e672a97feb7064566f5f91b738f176f559c81120ae",
+  "e1_sha256": "dab8dd6f10e61bc64a33787cdfb273d23fbe14304323ed38595c7c0129bb0ece"
+}
