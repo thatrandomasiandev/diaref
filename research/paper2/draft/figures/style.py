@@ -28,9 +28,11 @@ TEXT = "#1E3A5F"
 ONE_COL = 3.33
 TWO_COL = 7.0
 
-_LIBERTINE = Path(
-    "/usr/local/texlive/2026basic/texmf-dist/fonts/opentype/public/libertine"
+_LIBERTINE_CANDIDATES = (
+    Path("/usr/local/texlive/2026basic/texmf-dist/fonts/opentype/public/libertine"),
+    Path(__file__).resolve().parent / "fonts",
 )
+_LIBERTINE = next((p for p in _LIBERTINE_CANDIDATES if p.is_dir()), _LIBERTINE_CANDIDATES[0])
 for _name in (
     "LinLibertine_R.otf",
     "LinLibertine_RI.otf",

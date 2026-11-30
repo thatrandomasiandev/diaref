@@ -38,10 +38,13 @@ No output was compared, so we do not know the distance a split would produce.
 BLAST+ was compared only on the Swiss-Prot development workloads, with the pins in Section~\ref{sec:executor}, and only after a review completed after submission (Section~\ref{sec:appendix}).
 
 Nothing in this paper is a wall-clock claim.
-The executor cross-check was not measured at UniRef scale.
+The executor cross-check was not measured on the UniRef50 sample $E^{(\SiiiMd)}$.
 The executor process was signal \SiiiExecSig{} in phase 9 and wrote no result file.
 Phase 9 is excluded from \texttt{required\_pass}.
-Agreement of executor bytes with the driver was shown at qualification job~\JobQual.
+The Q4 run binds executor qualification job~\SiiiExecBind, scope~\SiiiExecScope, outcome pass.
+That job is the recorded agreement for reference-axis updates.
+Job~\JobQual{} is the qualify resubmit on six query-change cells after a false database-size refusal, and it is not that binding.
+Development job~\JobReal{} recorded executor bytes equal to the driver on both workloads of the full cell.
 
 BLAST was compared at Swiss-Prot scale: C0 distance \SiiiBlastCz, and \SiiiQsixDumps{} volume-dump prefixes with no mismatches.
 Job~\SiiiQsixEJob{} did not search $E^{(32)}$.

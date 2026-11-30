@@ -98,10 +98,10 @@ Job~\JobFail{} remains a registered failure of the earlier driver, stated in Sec
   \label{fig:incremental}
 \end{figure*}
 
-\subsection{UniRef query-edit cell}
+\subsection{Query-edit cell on the sample}
 
-On job~\SiiiQsevenJob{}, the full rule has distance $d=\SiiiQsevend$ and ordered bytes equal.
-The splice is not exact: distance $\SiiiQsevenSplice$ on the $E^{(8)}$ sample and $\SiiiSwissSplice$ on the Swiss-Prot development run.
+On job~\SiiiQsevenJob{}, the full rule on the UniRef50 sample $E^{(\SiiiMd)}$ has distance $d=\SiiiQsevend$ and ordered bytes equal.
+The splice is not exact: distance $\SiiiQsevenSplice$ on that sample and $\SiiiSwissSplice$ on the Swiss-Prot development run.
 
 The window-change branch in \texttt{window\_cov.py} (lines 225--235) is necessary.
 $I_{\mathrm{un}}$ is not a subset of the edit halo: $\SiiiOutside$ of $\SiiiIun$ unedited queries lie from $\SiiiDistLo$ to $\SiiiDistHi$ letters away.

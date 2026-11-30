@@ -16,6 +16,10 @@ Denominator split, CPU-hours, from the same Q4 file: discovery 0.684084783333333
 
 \(|G^*|=2431\), \(|H_{\rho_Q}(C)|=1248\), \(|G^*\setminus H|=1183\). The nine letter distances are 676, 981, 1039, 1633, 2042, 3356, 3880, 5624, and 16613. Swiss splice distance on job 14963656_5 is 15 (`a4872d1` `REVIEW_S3_LAUNCH_R3.md`).
 
-Update MaxRSS 39778004K. Check MaxRSS 47486380K, then `oom_kill`, exit 125. The executor comparison returned signal −9 and wrote no `executor_result.json`. That check is not required. It is not a measured byte difference.
+The Q4 database is the modulus sample \(E^{(m_D)}\) with \(m_D=8\). The new sample has \(n=5153834\) and \(L=1590332395\) (`7c9049e` `RELEASE_PAIRS.json`, pair `uniref50_2026_03_2026_04`, field `new.fasta`; the same \(n\) and \(L\) are `n_E1` and `L_E1` in the check `result.json`). The result label is `S3 Q4 R_m on E^(m_D)`. The full UniRef50 counts are the release size. They are not the database that was searched.
+
+Figure 11 is drawn from these records by job 15119314 (`exploratory/r12-fig`, `fig11_s3.py`). Job 15118966 failed before any figure because `W_BREAKDOWN.json` was not in the upload.
+
+Update MaxRSS 39778004K. Check MaxRSS 47486380K, then `oom_kill`, exit 125. The executor comparison returned signal −9 and wrote no `executor_result.json`. That check is not required. It is not a measured byte difference. The run binds executor qualification job 14472774, scope `reference_axis`, outcome pass (`7c9049e` `GATES.json` `executor`). Job 14455567 is the qualify resubmit on query-change cells. It is not that binding.
 
 No row above was adjusted to match a prediction.

@@ -126,6 +126,16 @@ def s3_number_lines() -> list[str]:
          "SiiiExecSig", "$-9$"),
         ("% paper2-draft data/blast_RESULT.md:C0",
          "SiiiBlastCz", "0"),
+        ("% 7c9049ef0dbc9106a2d857ad9f7a3794c2b88501:carc/s3/q4/RELEASE_PAIRS.json:sizing.m_D",
+         "SiiiMd", "8"),
+        ("% 7c9049ef0dbc9106a2d857ad9f7a3794c2b88501:carc/s3/q4/RELEASE_PAIRS.json:uniref50_2026_03_2026_04.new.fasta.n",
+         "SiiiSampleN", "5153834"),
+        ("% 7c9049ef0dbc9106a2d857ad9f7a3794c2b88501:carc/s3/q4/RELEASE_PAIRS.json:uniref50_2026_03_2026_04.new.fasta.L",
+         "SiiiSampleL", "1590332395"),
+        ("% 7c9049ef0dbc9106a2d857ad9f7a3794c2b88501:carc/s3/q4/GATES.json:executor.job",
+         "SiiiExecBind", "14472774"),
+        ("% 7c9049ef0dbc9106a2d857ad9f7a3794c2b88501:carc/s3/q4/GATES.json:executor.scope",
+         "SiiiExecScope", r"\texttt{reference\_axis}"),
     ]
     out = ["% S3 campaign numbers. Regenerated with the rest of this file."]
     for comment, name, value in rows:
