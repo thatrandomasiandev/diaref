@@ -5,8 +5,8 @@ A protein search compares one query sequence with a reference database and print
 The 2026\_04 release of UniRef50 contains \Nuniref{} sequences and \Luniref{} letters, and that size is why a search is cut.
 From 2026\_03 to 2026\_04, Swiss-Prot changed by \ChurnPlus{} added records, \ChurnMinus{} removed records, and \ChurnMod{} modified records.
 We call two hit files byte-identical when their ordered bytes match, and we write $d$ for the line count of their multiset symmetric difference.
-A stock DIAMOND split of the reference, Q2, reported $d=\SiiiQtwod{}$ and $\phi$~\SiiiQtwophi{}, with no registered prediction (Artifact~A21).
-The cause of that distance is open, and a per-query cap of \Kcap{} does not explain it.
+DIAMOND's default command $\theta_{\mathrm{def}}$ on the UniRef50 sample $E^{(\SiiiMd)}$ reported \SiiiQtwod{} output lines that differ between one block and multiple blocks, with $\phi$~\SiiiQtwophi{} and no registered prediction (Artifact~A21).
+The cause is open, and a cap of \Kcap{} hits does not explain it.
 The published file has the usual form, and nothing in it says that a shard or a release step chose the rows.
 
 Query \QueryFail{} prints subject \SubjectFail{} when the neighboring reference record is METJA.

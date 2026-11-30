@@ -1,14 +1,14 @@
-A cut across machines, and an update after a release, should match one uncut run of the same program and command.
+A cut across machines and an update after a release should match one uncut run.
 The 2026\_04 UniRef50 release contains \Nuniref{} sequences and \Luniref{} letters, so laboratories split a search and repeat it after each release.
 Those shortcuts can change the printed hits and leave no mark in the file.
 On the UniRef50 sample $E^{(\SiiiMd)}$, DIAMOND's default command reported \SiiiQtwod{} output lines that differed between one block and multiple blocks.
 
 \sys{} leaves the aligner binary unchanged.
 Under the admitted command, a hit can depend on neighboring records in the input files within a bounded letter radius read from the DIAMOND source, and the halos cover that radius.
-It pins the database letter count, applies the window after a release, and refuses a run whose checks fail.
-The checked partition is exact on \GridPass{} of \GridTotal{} cells of the Swiss-Prot files used to build the checker, and on the sample $E^{(\SiiiMd)}$, with distance \SiiiQfourd{}.
-The splice control on that sample has distance \SiiiQsevenSplice{}.
+\sys{} pins the database letter count, applies the window after a release, and refuses a run whose checks fail.
+The checked partition is exact on \GridPass{} of \GridTotal{} cells of the Swiss-Prot files used to build the checker, and on the sample $E^{(\SiiiMd)}$, with \SiiiQfourd{} differing lines.
+A naive update that splices old and new outputs differs from the uncut run in \SiiiQsevenSplice{} lines on $E^{(\SiiiMd)}$.
 BLAST+~\BlastVersion{} matches on Swiss-Prot under its letter-count and hit-cap settings.
-MMseqs2 tag \MmseqsTag{} is refused, because no parameter replaces the residue count in a hit score.
+MMseqs2 tag \MmseqsTag{} is refused, because no parameter replaces the residue count.
 Exactness held in every tested cell, and on this release pair the update cost more than a rerun ($R=\SiiiRmD<1.5$), so value depends on the release pair.
 Whether every cross-record read stays within the source-derived radius remains an open obligation, with three others stated in the paper.
