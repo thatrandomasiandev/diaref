@@ -97,3 +97,16 @@ Job~\JobFail{} remains a registered failure of the earlier driver, stated in Sec
   Real full cells are marked exact because the evidence table says development-exact and does not print a separate $d$.}
   \label{fig:incremental}
 \end{figure*}
+
+\subsection{UniRef query-edit cell}
+
+On job~\SiiiQsevenJob{}, the full rule has distance $d=\SiiiQsevend$ and ordered bytes equal.
+The splice is not exact: distance $\SiiiQsevenSplice$ on the $E^{(8)}$ sample and $\SiiiSwissSplice$ on the Swiss-Prot development run.
+
+The window-change branch in \texttt{window\_cov.py} (lines 225--235) is necessary.
+$I_{\mathrm{un}}$ is not a subset of the edit halo: $\SiiiOutside$ of $\SiiiIun$ unedited queries lie from $\SiiiDistLo$ to $\SiiiDistHi$ letters away.
+Those queries are in $G^{*}$ because their neighbor window changed.
+$|G^{*}|=\SiiiG$, equal to $\SiiiH$ plus $\SiiiGminusH$.
+
+$H_Q$ was predicted true and is false.
+That failure stands; we do not call it a bug.

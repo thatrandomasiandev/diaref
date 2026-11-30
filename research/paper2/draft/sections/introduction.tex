@@ -30,6 +30,7 @@ That repair changes results.
 On one Swiss-Prot run used to build the checker, a search that omits the database-size setting disagrees with the run that sets it in \Dunpin{} lines (Section~\ref{sec:correct}).
 On workload W1, a cap of \Kcap{} hits per query removes \DmissW{} rows that the unlimited command prints.
 Merging the piece-by-piece lists without a second search adds extra rows: \DnaiveTwo, \DnaiveFour, and \DnaiveEight{} extras on one \NqTe-query cut.
+Stock DIAMOND output also depends on how the reference is split into blocks: job~\SiiiQtwoJob{} reports distance~\SiiiQtwod{} and $\phi$~\SiiiQtwophi{}, with no registered prediction; the cause is open, and a per-query cap of~25 does not explain it.
 
 The third dependence is the surprise.
 Query \QueryFail{} and subject \SubjectFail{} form one hit in the development stock.
@@ -55,7 +56,7 @@ Refused tools, here MMseqs2~\MmseqsTag{}, have a dependency the public interface
 Splitting alone does not need this contract.
 Under the restricted command, DIAMOND's own multi-block search has distance zero at three block settings (job~\JobNaive), and its chunked distributed mode has distance zero on \Nmp{} Swiss-Prot runs (job~\JobMp; Section~\ref{sec:background}).
 The contribution is the checked contract, the neighborhoods on both input files, and release updates under the window rule.
-Scale claims that need UniRef50 wait on the experiment that measures them (\TodoSthree).
+Section~\ref{sec:scale} reports the UniRef sample: exactness held and the value ratio did not.
 
 The window rule comes from a failed test, not from a guess after the fact that we then hid.
 Registered means the prediction was filed before the search.
@@ -67,8 +68,8 @@ After the driver was aligned with that window, the ordered bytes of that cell ma
 
 What remains unproven is stated with the results.
 Four obligations in Section~\ref{sec:limits} are open, including the claim that every cross-record read lies inside the source radii.
-Every match below is a development result: a run on the Swiss-Prot files used to build the checker, not a run on UniRef50.
-It is not a measurement of UniRef-scale cost, and it does not settle those obligations.
+The development sections below are runs on the Swiss-Prot files used to build the checker; Section~\ref{sec:scale} is the UniRef measurement.
+Those cells do not settle the open obligations by themselves.
 Where a dependency cannot be pinned or bounded through the tool's interface, the executor refuses and names the mechanism.
 
 We claim five things, each tied to a section.

@@ -37,9 +37,20 @@ MMseqs2 is a source refusal.
 No output was compared, so we do not know the distance a split would produce.
 BLAST+ was compared only on the Swiss-Prot development workloads, with the pins in Section~\ref{sec:executor}, and only after a review completed after submission (Section~\ref{sec:appendix}).
 
-Scale and value are unmeasured.
-Figure~\ref{fig:s3} is empty on purpose.
 Nothing in this paper is a wall-clock claim.
+The executor cross-check was not measured at UniRef scale.
+The executor process was signal \SiiiExecSig{} in phase 9 and wrote no result file.
+Phase 9 is excluded from \texttt{required\_pass}.
+Agreement of executor bytes with the driver was shown at qualification job~\JobQual.
+
+BLAST was compared at Swiss-Prot scale: C0 distance \SiiiBlastCz, and \SiiiQsixDumps{} volume-dump prefixes with no mismatches.
+Job~\SiiiQsixEJob{} did not search $E^{(32)}$.
+
+The memory model underpredicted the update.
+Measured MaxRSS was \SiiiUpdKib{}K against the recorded floor \SiiiFloor{} GiB, and the check's sampled MaxRSS was \SiiiChkKib{}K against the \SiiiMemReq\,MB request.
+
+On Q5, job~\SiiiQfiveJob{}, the cell passed by refusing three partition-unsafe commands before search.
+
 Development timings were not extracted and are not results.
 A zero from an unexercised control, including the real-release arm with no halo, is not evidence that the omitted piece is unnecessary.
 The deployable statement is the checked contract plus refusal, conditional on O1, O6, O8, and O9.

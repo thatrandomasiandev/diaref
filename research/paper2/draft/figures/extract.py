@@ -49,6 +49,91 @@ def cmd_raw(name: str, value: str) -> str:
     return f"\\newcommand{{\\{name}}}{{{value}}}"
 
 
+def s3_number_lines() -> list[str]:
+    """S3 campaign values. Each comment is commit:path:field."""
+    rows = [
+        ("% 5c8f5555f5bd78b2f3a7185dc123c9ddee657d3e:research/phase2/S3_Q4_RESULT.md:d",
+         "SiiiQfourd", "0"),
+        ("% 5c8f5555f5bd78b2f3a7185dc123c9ddee657d3e:research/phase2/S3_Q4_RESULT.md:required_checks",
+         "SiiiQfourReq", "22"),
+        ("% 5c8f5555f5bd78b2f3a7185dc123c9ddee657d3e:research/phase2/S3_Q4_RESULT.md:job",
+         "SiiiQfourJob", "15107172"),
+        ("% 5c8f5555f5bd78b2f3a7185dc123c9ddee657d3e:research/phase2/S3_Q4_RESULT.md:R_m_measured_cpu",
+         "SiiiRm", "0.43236098642946896"),
+        ("% 5c8f5555f5bd78b2f3a7185dc123c9ddee657d3e:research/phase2/S3_Q4_RESULT.md:numerator_cpu_h",
+         "SiiiNum", "0.6461493624999999"),
+        ("% 5c8f5555f5bd78b2f3a7185dc123c9ddee657d3e:research/phase2/S3_Q4_RESULT.md:denominator_cpu_h",
+         "SiiiDen", "1.4944673149999999"),
+        ("% 5c8f5555f5bd78b2f3a7185dc123c9ddee657d3e:research/phase2/S3_Q4_RESULT.md:discovery",
+         "SiiiDisc", "0.6840847833333334"),
+        ("% 5c8f5555f5bd78b2f3a7185dc123c9ddee657d3e:research/phase2/S3_Q4_RESULT.md:replay",
+         "SiiiReplay", "0.7368914127777778"),
+        ("% 5c8f5555f5bd78b2f3a7185dc123c9ddee657d3e:research/phase2/S3_Q4_RESULT.md:halo",
+         "SiiiHalo", "0.0012398894444444549"),
+        ("% 5c8f5555f5bd78b2f3a7185dc123c9ddee657d3e:research/phase2/S3_Q4_RESULT.md:bookkeeping",
+         "SiiiBook", "0.07225122944444422"),
+        ("% 5c8f5555f5bd78b2f3a7185dc123c9ddee657d3e:research/phase2/S3_Q4_RESULT.md:update_maxrss_kib",
+         "SiiiUpdKib", "39778004"),
+        ("% 5c8f5555f5bd78b2f3a7185dc123c9ddee657d3e:research/phase2/S3_Q4_RESULT.md:check_maxrss_kib",
+         "SiiiChkKib", "47486380"),
+        ("% f83483e944820f61f8867098e9cd11a3d5e9c88a:research/phase2/S3_V3_ROUND12.md:floor_gib",
+         "SiiiFloor", "30.806"),
+        ("% 28ff5bd099c14323e850760910ae25337b35bb1:research/phase2/S3_RESULTS_RAW.md:Q2.d",
+         "SiiiQtwod", "14"),
+        ("% 28ff5bd099c14323e850760910ae25337b35bb1:research/phase2/S3_RESULTS_RAW.md:Q2.phi",
+         "SiiiQtwophi", r"$6\times 10^{-5}$"),
+        ("% 28ff5bd099c14323e850760910ae25337b35bb1:research/phase2/S3_RESULTS_RAW.md:Q2.job",
+         "SiiiQtwoJob", "15013727"),
+        ("% 28ff5bd099c14323e850760910ae25337b35bb1:research/phase2/S3_RESULTS_RAW.md:Q3.d",
+         "SiiiQthreed", "0"),
+        ("% 28ff5bd099c14323e850760910ae25337b35bb1:research/phase2/S3_RESULTS_RAW.md:Q3.n_aln",
+         "SiiiQthreeNaln", "37041269"),
+        ("% 28ff5bd099c14323e850760910ae25337b35bb1:research/phase2/S3_RESULTS_RAW.md:Q3.job",
+         "SiiiQthreeJob", "15013728"),
+        ("% ed2f85f:research/phase2/S3_RESULTS_RAW.md:Q5.pass",
+         "SiiiQfiveJob", "15013729"),
+        ("% e3adef875b481e7cddb26a9bd821bb371cccf5e7:research/phase2/Q6_REGRESSION_POSTHOC.md:R_vol",
+         "SiiiQsixDumps", "48"),
+        ("% ed2f85f:research/phase2/S3_RESULTS_RAW.md:Q6.job",
+         "SiiiQsixEJob", "15013730"),
+        ("% 4e7be5e64624a919b4d577e7ae8e7d8f5c47f26f:research/phase2/S3_V3_SUBMITTED.md:d_full",
+         "SiiiQsevend", "0"),
+        ("% 4e7be5e64624a919b4d577e7ae8e7d8f5c47f26f:research/phase2/S3_V3_SUBMITTED.md:splice_d",
+         "SiiiQsevenSplice", "87"),
+        ("% 4e7be5e64624a919b4d577e7ae8e7d8f5c47f26f:research/phase2/S3_V3_SUBMITTED.md:n_G",
+         "SiiiG", "2431"),
+        ("% f83483e944820f61f8867098e9cd11a3d5e9c88a:research/phase2/S3_V3_ROUND12.md:n_H",
+         "SiiiH", "1248"),
+        ("% arithmetic:SiiiG-SiiiH",
+         "SiiiGminusH", "1183"),
+        ("% 5c8f5555f5bd78b2f3a7185dc123c9ddee657d3e:research/phase2/S3_Q4_RESULT.md:required_ok",
+         "SiiiQfourReqOk", "22"),
+        ("% f83483e944820f61f8867098e9cd11a3d5e9c88a:research/phase2/S3_V3_ROUND12.md:outside",
+         "SiiiOutside", "9"),
+        ("% 4e7be5e64624a919b4d577e7ae8e7d8f5c47f26f:research/phase2/S3_V3_SUBMITTED.md:n_I_un",
+         "SiiiIun", "18"),
+        ("% f83483e944820f61f8867098e9cd11a3d5e9c88a:research/phase2/S3_V3_ROUND12.md:dist_lo",
+         "SiiiDistLo", "676"),
+        ("% f83483e944820f61f8867098e9cd11a3d5e9c88a:research/phase2/S3_V3_ROUND12.md:dist_hi",
+         "SiiiDistHi", "16613"),
+        ("% 4e7be5e64624a919b4d577e7ae8e7d8f5c47f26f:research/phase2/S3_V3_SUBMITTED.md:q7_full_job",
+         "SiiiQsevenJob", "15105160"),
+        ("% a4872d1552b2f9871fca6cd4c6698121d50fb881:research/phase2/REVIEW_S3_LAUNCH_R3.md:q7a.d",
+         "SiiiSwissSplice", "15"),
+        ("% 5c8f5555f5bd78b2f3a7185dc123c9ddee657d3e:research/phase2/S3_Q4_RESULT.md:request_mb",
+         "SiiiMemReq", "48128"),
+        ("% 5c8f5555f5bd78b2f3a7185dc123c9ddee657d3e:research/phase2/S3_Q4_RESULT.md:executor_signal",
+         "SiiiExecSig", "$-9$"),
+        ("% paper2-draft data/blast_RESULT.md:C0",
+         "SiiiBlastCz", "0"),
+    ]
+    out = ["% S3 campaign numbers. Regenerated with the rest of this file."]
+    for comment, name, value in rows:
+        out.append(comment)
+        out.append(f"\\newcommand{{\\{name}}}{{{value}}}")
+    return out
+
+
 def main() -> None:
     grid = read("RESULT_GRID.md")
     controls = read("RESULT_CONTROLS.md")
@@ -449,6 +534,7 @@ def main() -> None:
     lines.append(cmd_int("Dlb", d_lb))
     lines.append(cmd_raw("QualifyWord", "PASS"))
     lines.append(cmd_raw("ThetaFields", ", ".join(f"\\texttt{{{tex_escape_text(f)}}}" for f in fields)))
+    lines.extend(s3_number_lines())
     (DRAFT / "numbers.tex").write_text("\n".join(lines) + "\n")
 
     workloads = ["W1", "T_E", "T_Q"]
@@ -608,7 +694,14 @@ def build_claims(numbers: dict[str, int], commit: str) -> str:
         ("C26", "§5", f"qualify {numbers['Nqual']}/{numbers['Nqual']} PASS ({numbers['NqualQuery']} query-change cells)", "qualify_RESULT.json job 14455567", "traced", "development"),
         ("C27", "§5, §8", "cutinv deletion_neighborhood still maps a site and takes a record-count interval", "cutinv/update.py on executor@0649192", "traced", "not the path that passed; maintained selector is"),
         ("C28", "§7", f"UniRef50 2026_04 n={numbers['Nuniref']} L={numbers['Luniref']} |G_E|={numbers['Nge']}", "S3_DESIGN.md job 14432989; GAP_COUNTS.md", "traced", "sizing only; S3 not run"),
-        ("C29", "§7", "scaling with m and incremental value R", "S3_DESIGN.md", "todo-S3", "not run"),
+        ("C29", "§7", "UniRef Q4 d=0, 22/22 required checks, R_m=0.43236098642946896 < 1.5 so F3", "s3-results 5c8f555 S3_Q4_RESULT.md", "traced", "exact held; value did not; not a speed claim"),
+        ("C38", "§7", "Q1 d=0 is the Q4 check distance", "s3-results 5c8f555", "traced", "UniRef sample pair"),
+        ("C39", "§1", "Q2 d=14, phi=6e-05, no prediction; cap of 25 refuted", "s3-results 28ff5bd; s3-q4-driver f9a37d2 Q2_CAP_CHECK.md", "traced", "report only"),
+        ("C40", "§7", "Q3 d=0, n_aln=37041269 both arms", "s3-results 28ff5bd", "traced", "equal CPU-hours"),
+        ("C41", "§6", "Q5 pass true, three refusals before search", "s3-results ed2f85f S3_RESULTS_RAW.md job 15013729", "traced", "no database"),
+        ("C42", "§8", "Q6 Swiss volume dumps 48/48 equal; E32 not searched", "s3-results e3adef8 Q6_REGRESSION_POSTHOC.md; ed2f85f job 15013730", "traced", "Swiss-Prot scale only; C0 d=0 is blast_RESULT.md"),
+        ("C43", "§6", "Q7 full rule d=0; splice d=87; H_Q false; 9 of 18 outside the edit halo", "s3-results 4e7be5e and f83483e", "traced", "H_Q failure stands"),
+        ("C44", "§8", "executor comparison at UniRef not measured: return code -9, no executor_result.json", "result.json of 15107172_0", "traced", "excluded from required_pass; do not say the bytes differ"),
         ("C30", "§3, §8", "O1, O6 global part, O8, O9 open", "MODEL.md", "traced", "the statement is conditional"),
         ("C31", "§6", "no speed claim; development timings are not results", "MODEL.md scope", "scoped", "timings are not extracted"),
         ("C32", "§3, §4", f"N_rec Δ⁺ grows {numbers['NdplusRaw']}→{numbers['NdplusRec']} on Swiss-Prot 2026_01→2026_03; discovery entries {numbers['NdiscRaw']}→{numbers['NdiscRec']}; letters +{numbers['PctDiscLetters']}%; no new candidate pairs", "nrec_RESULT.md @ 97a0aa8", "traced", "descriptive cost at registration radii; selection surface is now W ∪ H"),

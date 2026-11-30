@@ -5,7 +5,7 @@ They do not, unless three dependencies are controlled: a database-wide letter co
 We read the third dependence from one DIAMOND source commit and bound it by two letter radii, $\rho_Q=(\RhoQb,\RhoQa)$ on the query and $\rho_E=(\RhoEb,\RhoEa)$ on the reference.
 \sys{} leaves the aligner binary unchanged.
 It pins the letter count, admits only a command with no ranking and no hit cap, replays each group of queries together with those neighborhoods, and refuses a run whose checks fail.
-These matches are development results: runs on the Swiss-Prot files used to build the checker, not runs on UniRef50.
+The matches above are development results: runs on the Swiss-Prot files used to build the checker.
 On one such cell, omitting the pin changes \Dunpin{} lines.
 DIAMOND's own multi-block search and its distributed mode already match the uncut run under this restricted command on Swiss-Prot, so splitting by itself is not the result.
 The checked partition matches the ordered bytes on \GridPass{} of \GridTotal{} of those Swiss-Prot runs, and both neighborhoods matter: removing one changes the output.
@@ -15,4 +15,4 @@ A test whose prediction was filed before the run failed once.
 A driver built the deletion neighborhood in the old file's coordinates and dropped the hit of query \QueryFail{} against \SubjectFail.
 The corrected window matches the uncut bytes on \Nsynth{} synthetic cells and on that same class of Swiss-Prot run from 2026\_03 to 2026\_04, a change of $+\ChurnPlus/-\ChurnMinus/\ChurnMod$ records.
 Four obligations remain open.
-Scale and value are not measured here (\TodoSthree).
+On the UniRef sample, job~\SiiiQfourJob{} has distance~\SiiiQfourd{} and ordered bytes equal, and the measured ratio~\SiiiRm{} is below the registered threshold~1.5, so value did not hold on that release.

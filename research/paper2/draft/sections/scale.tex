@@ -2,18 +2,15 @@
 \label{sec:scale}
 
 Correctness on Swiss-Prot does not say whether the contract is worth running on a database that one block cannot hold.
-This section records the database that experiment would use, a development cost model for the window, and that the UniRef experiment has not been run.
-Figure~\ref{fig:s3} is two empty frames for that experiment.
-They are not plots with withheld points.
+This section records the database that experiment uses, a development cost model for the window, and the measured UniRef sample pair.
+Figure~\ref{fig:s3} is the design picture for scale and value; the measured ratio is stated in the text below.
 
 UniRef50 2026\_04 has $n=\Nuniref$ sequences and $L=\Luniref$ letters (job~\JobUniref).
 Of those sequences, \Nge{} fall in the same gap set we counted on Swiss-Prot.
 Those three numbers size the input.
 They are not an exactness result, not a timing, and not a value ratio.
-The design gate still lacks a measured letter ceiling at the large-block probe, a fixed sample modulus, and one CPU-hour budget.
 The Swiss-Prot pair in Section~\ref{sec:incremental} is a dry run of the window rule.
 It is not the UniRef pair.
-The next UniRef release was not current when the design was written.
 
 \subsection{Cost model (development)}
 
@@ -23,19 +20,28 @@ On the Swiss-Prot 2026\_03 to 2026\_04 pair that share is \PctWH\% of the letter
 Replay is not sparse in queries: \NqUW{} of \NqW{} W1 queries and \NqUTe{} of \NqTe{} $T_E$ queries have a nonempty replay set.
 Each replay group searches only its candidate subjects with their halo, so a dense query side does not imply a full search.
 This is one development point on a small database.
-A break-even curve over $|A|/|Q|$ and $|W\cup H|/L$ waits on measured points at UniRef scale (\TodoSthree).
+The letter-share and replay-set fractions above are the Swiss-Prot point, not the UniRef ratio.
+A break-even curve over $|A|/|Q|$ and $|W\cup H|/L$ is not the ratio reported below.
 The replay-set counts above are not $|A|/|Q|$: they include retained old targets, while $A_q$ counts only what discovery admits.
-We state no wall-clock ratio in place of the missing curve.
 
-The missing report is how $d$ and refusal behave as a reference sample grows with modulus $m$, and the value $R$ of the window against a full rerun on a release pair one block cannot hold.
-Both are \TodoSthree.
-We state no speed and no cost ratio in their place.
+How $d$ and refusal behave as a reference sample grows with modulus $m$ is not the pair reported below.
+
+\subsection{Measured UniRef sample pair}
+
+Job~\SiiiQfourJob{} compared the incremental publication with the single-block stock.
+Distance~\SiiiQfourd{}; ordered bytes are equal; \SiiiQfourReqOk{} of \SiiiQfourReq{} required checks passed.
+The measured ratio $R=\SiiiRm$ is \SiiiNum{} CPU-hours of stock over \SiiiDen{} CPU-hours of update.
+The registered rule is $R$ at least~$1.5$.
+The measured ratio is below it, so F3 is the registered outcome: exactness held and value did not.
+Exactness is the property that held; value depends on the release.
+Split of the update CPU-hours in the denominator: discovery~\SiiiDisc, replay~\SiiiReplay, halo~\SiiiHalo, bookkeeping~\SiiiBook.
+For Q3, job~\SiiiQthreeJob{}: distance~\SiiiQthreed, ordered bytes equal, alignment count~\SiiiQthreeNaln{} on both arms.
+Q1 at this scale is that same distance~\SiiiQfourd{}.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig11_s3.pdf}
-  \caption{Scale and value are not in this draft.
-  Both frames are empty because the measurement has not been run.
-  They are not axes with hidden data.}
+  \caption{Scale and value design picture.
+  The frames sketch the intended axes and curves; the measured ratio for the UniRef sample pair is in the text, not plotted here.}
   \label{fig:s3}
 \end{figure*}
