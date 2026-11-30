@@ -1,13 +1,14 @@
-A cut across machines and an update after a release should match one uncut run of the same program and command.
-Laboratories already split the 2026\_04 UniRef50 release, which contains \Nuniref{} sequences and \Luniref{} letters, and they repeat the search after each release.
-Those shortcuts can change the printed hits and leave no mark in the output file.
-In stock DIAMOND on Swiss-Prot, one split of the reference reported distance \SiiiQtwod{}, and the file does not say that a split chose the rows.
+A cut across machines, and an update after a release, should match one uncut run of the same program and command.
+The 2026\_04 UniRef50 release contains \Nuniref{} sequences and \Luniref{} letters, so laboratories split a search and repeat it after each release.
+Those shortcuts can change the printed hits and leave no mark in the file.
+On the UniRef50 sample $E^{(\SiiiMd)}$, DIAMOND's default command reported \SiiiQtwod{} output lines that differed between one block and multiple blocks.
 
-\sys{} leaves the aligner binary unchanged and pins the database letter count to the full reference.
-It keeps a halo on each cut, applies the window after a release, and refuses a run whose checks fail.
-The checked partition is exact on \GridPass{} of \GridTotal{} cells of the Swiss-Prot files used to build the checker, and on the UniRef50 sample $E^{(\SiiiMd)}$, with distance \SiiiQfourd{} and matching ordered bytes.
+\sys{} leaves the aligner binary unchanged.
+Under the admitted command, a hit can depend on neighboring records in the input files within a bounded letter radius read from the DIAMOND source, and the halos cover that radius.
+It pins the database letter count, applies the window after a release, and refuses a run whose checks fail.
+The checked partition is exact on \GridPass{} of \GridTotal{} cells of the Swiss-Prot files used to build the checker, and on the sample $E^{(\SiiiMd)}$, with distance \SiiiQfourd{}.
 The splice control on that sample has distance \SiiiQsevenSplice{}.
-BLAST+~\BlastVersion{} matches on Swiss-Prot under its own letter-count and hit-cap settings.
-MMseqs2 tag \MmseqsTag{} is refused, because no parameter replaces the residue count inside the score on a hit.
-Value did not hold on that sample: the ratio \SiiiRmD{} is below 1.5, and the registered outcome F3 is exact always, value release-dependent.
-O1, O6, O8, and O9 remain open.
+BLAST+~\BlastVersion{} matches on Swiss-Prot under its letter-count and hit-cap settings.
+MMseqs2 tag \MmseqsTag{} is refused, because no parameter replaces the residue count in a hit score.
+Exactness held in every tested cell, and on this release pair the update cost more than a rerun ($R=\SiiiRmD<1.5$), so value depends on the release pair.
+Whether every cross-record read stays within the source-derived radius remains an open obligation, with three others stated in the paper.

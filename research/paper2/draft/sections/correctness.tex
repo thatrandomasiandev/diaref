@@ -87,4 +87,6 @@ The window-change branch is necessary, because those queries enter $G^{*}$ when 
 
 $I_{\mathrm{un}}$ is not a subset of the edit halo: $\SiiiOutside$ of $\SiiiIun$ unedited queries lie from $\SiiiDistLo$ to $\SiiiDistHi$ letters away.
 Those queries are in $G^{*}$ because their neighbor window changed, and $|G^{*}|=\SiiiG$, equal to $\SiiiH$ plus $\SiiiGminusH$.
-$H_Q$ was predicted true and is false; that failure stands, and we do not call it a bug.
+$H_Q$ was predicted true and is false: the edit halo $H_{\rho_Q}(C)$ does not contain every unedited query whose hits changed, \SiiiOutside{} of \SiiiIun{} lie outside it, and the window branch of the full rule puts those \SiiiOutside{} into $G^{*}$.
+That failure stands, and we do not call it a bug.
+Exactness rests on $G^{*}$, not on the halo alone, and $d=\SiiiQsevend$ on $E^{(\SiiiMd)}$ still holds.
