@@ -2,36 +2,24 @@
 \label{sec:incremental}
 
 A release changes a few records and leaves the rest in place.
-Swiss-Prot 2026\_03 to 2026\_04 adds \ChurnPlus{} records, removes \ChurnMinus, and modifies \ChurnMod.
+Swiss-Prot 2026\_03 to 2026\_04 adds \ChurnPlus{} records, removes \ChurnMinus{}, and modifies \ChurnMod{}.
 Rerunning every query against the whole new file is correct and blind to that small change.
-This section states which records must be searched again so that the new hit file is byte-identical to that rerun.
-The test is the same pair: \QueryFail{} against \SubjectFail.
+This section states which records must be searched again so that the new hit file is byte-identical to that rerun, and the test is the same pair, \QueryFail{} against \SubjectFail.
 
 \subsection{The window, and the coordinate error}
 
-An update does not copy old hit bytes.
-Those bytes were printed under the old letter count.
-Every discovery and every replay pins \texttt{--dbsize} to the $L$ of the release it searches.
+An update does not copy old hit bytes, because those bytes were printed under the old letter count, and every discovery and every replay pins \texttt{--dbsize} to the $L$ of the release it searches.
 Identity for the maintained selector is the hash of header and sequence.
 $W(E_0,E_1)$ is the set of records in the new reference whose $\rho_E$ letter window differs from the window of the same accession in the old reference, together with records whose identity is new.
-Discovery searches $W(E_0,E_1) \cup H_{\rho_E}(W(E_0,E_1))$.
-Rows kept for publication have their subject in $W$, not merely in the halo.
+Discovery searches $W(E_0,E_1) \cup H_{\rho_E}(W(E_0,E_1))$, and rows kept for publication have their subject in $W$, not merely in the halo.
 
-The coordinate system of $W$ is the whole rule.
-Registered job~\JobFail{} deleted one record on workload $T_E$ and reported $d=\Dctrl$.
-The missing line was query \QueryFail{} against subject \SubjectFail.
-The deleted record had sat at that subject's old index, between METJA and VHUA.
-The driver mapped the deletion onto the nearest preceding record that survived, then took a neighborhood around that site in the new file and excluded the site.
-The set it searched was VHTJ and VHUA.
-METJA was absent.
-VHUA's read at the junction includes METJA.
-Discovery therefore searched VHUA without the neighbor the uncut run sees.
+The coordinate system of $W$ is the whole rule, and one registered deletion on workload $T_E$ removed one record and reported one missing line, $d=\Dctrl$ (Artifact~A13).
+The missing line was query \QueryFail{} against subject \SubjectFail, and the deleted record had sat at that subject's old index, between METJA and VHUA.
+The driver used the old file's coordinates: it mapped the deletion onto the nearest preceding record that survived, then took a neighborhood around that site in the new file and excluded the site, so the set it searched was VHTJ and VHUA.
+METJA was absent, and VHUA's read at the junction includes METJA, so discovery searched VHUA without the neighbor the uncut run sees.
 The stock line never entered $U_q$, and replay could not supply it, because the line is absent from the old output.
-Figure~\ref{fig:vhua} draws the two sets on the same file order.
-The dashed coral marks are the driver set.
-The navy brace is the new-file window, which contains METJA and VHUA.
-The bug was in the experiment driver only.
-The maintained updater already builds $W$ from windows on the new reference and then takes the letter halo of that set.
+Figure~\ref{fig:vhua} draws the two sets on the same file order: the dashed coral marks are the driver set, and the navy brace is the new-file window, which contains METJA and VHUA.
+The bug was in the experiment driver only, and the maintained updater already builds $W$ from windows on the new reference and then takes the letter halo of that set.
 A throwaway $\theta_{\mathrm{nr}}$ search of the frozen query, with \texttt{--dbsize} equal to $L(E_1)$, prints the missing line on the database $\{\mathrm{METJA},\mathrm{VHUA}\}$ and prints nothing on $\{\mathrm{VHTJ},\mathrm{VHUA}\}$.
 
 \begin{figure*}[t]
@@ -45,30 +33,25 @@ A throwaway $\theta_{\mathrm{nr}}$ search of the frozen query, with \texttt{--db
 
 \subsection{Synthetic releases and one real pair}
 
-We ran the corrected window on three single-edit synthetic releases of Swiss-Prot 2026\_03: one insertion, one modification, and one deletion, each on $T_E$ and on W1 (job~\JobSynth).
-All \Nsynth{} full cells are exact.
+We ran the corrected window on three single-edit synthetic releases of Swiss-Prot 2026\_03: one insertion, one modification, and one deletion, each on $T_E$ and on W1, and all \Nsynth{} full cells are exact (Artifact~A14).
 The controls, which omit a discovery clause, are exercised on $T_E$ with $d=\Dctrl$ each, and unexercised on W1.
 An unexercised control is not evidence that the omitted clause is unnecessary.
 The VHUA cell that failed under the mapped neighborhood has $d=0$ under $W \cup H_{\rho_E}(W)$.
 
-The same window was then run on the real pair Swiss-Prot 2026\_03 to 2026\_04 (job~\JobReal).
-The evidence table records development exactness on $T_E$ and on W1.
+The same window was then run on the real pair Swiss-Prot 2026\_03 to 2026\_04, and the evidence table records development-exact on $T_E$ and on W1 (Artifact~A17).
 A reuse-only control, which keeps old subjects that still exist and does not discover, is exercised at $d=\DreuseTe$ on $T_E$ and $d=\DreuseW$ on W1.
 That positive distance is the control the full rule is supposed to beat.
-A discovery arm with no halo has $d=0$ on both workloads.
-The arm is exploratory.
-A zero there does not show that $H_{\rho_E}(W)$ is unnecessary, because this particular churn may never have exercised the halo.
+A discovery arm with no halo has $d=0$ on both workloads, and the arm is exploratory, so a zero there does not show that $H_{\rho_E}(W)$ is unnecessary, because this particular churn may never have exercised the halo.
+On both workloads the executor's published file is byte-identical to the experiment driver's, and both equal stock.
 
-The release changed \ChurnPlus{}, \ChurnMinus{} and \ChurnMod{} accessions (added, removed, modified), yet the window selects $|W|=\NabsW$ records.
-Figure~\ref{fig:window} splits them by cause.
+The release changed \ChurnPlus{}, \ChurnMinus{}, and \ChurnMod{} accessions (added, removed, modified), yet the window selects $|W|=\NabsW$ records, and Figure~\ref{fig:window} splits them by cause.
 \NWseq{} records changed sequence, \NWhdr{} changed only header text, \NWren{} reappear under a renamed identifier token with an accession already present in $E_0$, and \NWnew{} carry new accessions.
 The remaining \NWwin{} records (\PctWinOnly\%) are unchanged themselves; they enter $W$ only because a neighbor inside their $\rho_E$ window changed.
 That share is the cost of soundness: an update that rediscovered only edited records would skip them, and the deletion failure above (Figure~\ref{fig:vhua}) shows what skipping one costs.
 With its halo the searched set is $|W \cup H_{\rho_E}(W)|=\NabsWH$ records and \NWHletters{} letters, \PctWH\% of $L(E_1)$.
-On both workloads the executor's published file is byte-identical to the experiment driver's, and both equal stock.
 
-An earlier registration on Swiss-Prot 2026\_01 to 2026\_03 measured the cost of moving from a raw $\Delta^{+}$ to the record-level set that the signature rule selects (registration~\JobNrec).
-$|\Delta^{+}|$ grew from \NdplusRaw{} to \NdplusRec, the discovery database from \NdiscRaw{} to \NdiscRec{} entries, and discovery letters by $\PctDiscLetters$\%, with no new candidate pairs and with byte-identical output at $\tau=0$ on four workloads.
+An earlier registration on Swiss-Prot 2026\_01 to 2026\_03 measured the cost of moving from a raw $\Delta^{+}$ to the record-level set that the signature rule selects (Artifact~A20).
+$|\Delta^{+}|$ grew from \NdplusRaw{} to \NdplusRec{}, the discovery database from \NdiscRaw{} to \NdiscRec{} entries, and discovery letters by $\PctDiscLetters$\%, with no new candidate pairs and with byte-identical output at $\tau=0$ on four workloads.
 That pair is not the 2026\_03 to 2026\_04 window above.
 It is the descriptive cost of the discharged signature repair at the radii used in that registration.
 
@@ -78,6 +61,6 @@ It is the descriptive cost of the discharged signature repair at the radii used 
   \caption{Most of the real-release window is unchanged records whose neighbors changed.
   The bar splits the \NabsW{} records of $W$ for Swiss-Prot 2026\_03 to 2026\_04 by cause: the edited set $\Delta$ on the left, and on the right (hatched) the \NWwin{} records that are unchanged themselves but whose $\rho_E$ window reads a changed neighbor.
   The lower bar is the searched set $W\cup H_{\rho_E}(W)$ as a share of the letters of $E_1$.
-  Counts come from the maintained selection rerun on the inputs of job~14458824.}
+  Counts come from the maintained selection rerun on the inputs of that pair (Artifact~A17).}
   \label{fig:window}
 \end{figure*}

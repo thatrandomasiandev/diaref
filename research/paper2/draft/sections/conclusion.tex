@@ -1,13 +1,25 @@
 \section{Conclusion}
 
-An unmodified protein search can be split across machines and updated across releases so that the published file is byte-identical to one uncut run, when three dependencies are controlled: the database letter count, the per-query hit cap, and the letter neighborhood each hit reads.
-\sys{} wraps stencil-coupled tools instead of patching them, because exactness here is relative to the binary a pipeline already validates.
-We read the neighborhood from one DIAMOND commit, bound it by $\rho_Q=(\RhoQb,\RhoQa)$ and $\rho_E=(\RhoEb,\RhoEa)$, and check the pin, the command, and the kept rows at runtime.
-On the Swiss-Prot development runs the checked partition matches the ordered bytes on \GridPass{} of \GridTotal{} cells, both neighborhoods are necessary, and the window rule matches on \Nsynth{} synthetic cells and on Swiss-Prot 2026\_03 to 2026\_04.
+An unmodified protein search can be split across machines and updated across releases so the published file is byte-identical to one uncut run.
+The match requires control of the letter count, the per-query hit cap, and the letter neighborhood each hit reads.
+\sys{} wraps that binary, and the letter radii from one DIAMOND commit are $\rho_Q=(\RhoQb,\RhoQa)$ and $\rho_E=(\RhoEb,\RhoEa)$.
+The executor checks the pin, the command, and the kept rows, and it refuses a run that fails those checks.
+
+On the Swiss-Prot development runs the checked partition matches the ordered bytes on \GridPass{} of \GridTotal{} cells.
+Removing the reference neighborhood changed \DhaloETe{} lines on a \NqTe-query set and \DhaloEW{} lines on a \NqW-query set.
+Removing the query neighborhood changed \DhaloQ{} lines on a \NqTq-query set, so both input files carry context the hit can read.
+The window rule matches the uncut bytes on \Nsynth{} synthetic cells and on Swiss-Prot from 2026\_03 to 2026\_04.
+That step added \ChurnPlus{} records, removed \ChurnMinus{} records, and modified \ChurnMod{} records in the reference.
 DIAMOND's own distributed mode already matches under the restricted command, so the result is the check and the update rule, not the split.
-A registered test failed once, on query \QueryFail{} against \SubjectFail, because a driver used the old file's coordinates.
-That failure is part of the record, and it is the reason the window is taken on the new file.
-BLAST+~\BlastVersion{} matches under its pins with empty halos.
-MMseqs2~\MmseqsTag{} is refused.
-O1, O6, O8, and O9 remain open.
-On the UniRef50 sample $E^{(\SiiiMd)}$, job~\SiiiQfourJob{} has distance~\SiiiQfourd{} and ordered bytes equal, and the measured ratio~\SiiiRmD{} is below the registered threshold~1.5, so value did not hold on that sample; exactness held (registered outcome~F3: exact always, value release-dependent).
+
+On the UniRef50 sample $E^{(\SiiiMd)}$, $d=\SiiiQfourd{}$ and the ordered bytes match the uncut run.
+The measured ratio \SiiiRmD{} is below the registered threshold 1.5, so value did not hold on that sample.
+The registered name of that outcome is F3: exact always, value release-dependent.
+
+BLAST+~\BlastVersion{} matches on Swiss-Prot under its letter-count and hit-cap settings, with empty halos.
+MMseqs2 tag \MmseqsTag{} is refused, because no parameter replaces the residue count inside a hit score.
+A dependency the public interface cannot pin is refused before a file is published.
+
+The registered failure on query \QueryFail{} against subject \SubjectFail{} is why the window is taken on the new file.
+The driver used the old file coordinates on that deletion and dropped the hit.
+O1, O6, O8, and O9 remain open after every check reported in this paper.

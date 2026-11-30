@@ -1,53 +1,43 @@
 \section{Evaluation: scale and value}
 \label{sec:scale}
-
 Correctness on Swiss-Prot does not say whether the contract is worth running on a database that one block cannot hold.
 This section records the size of the full release, a development cost model for the window, and the measured search on the UniRef50 sample $E^{(\SiiiMd)}$.
-Figure~\ref{fig:s3} plots that measurement.
+Figure~\ref{fig:s3} plots the measured distances and CPU-hours of the sample search reported in this section.
 
-UniRef50 2026\_04 has $n=\Nuniref$ sequences and $L=\Luniref$ letters (job~\JobUniref).
-Of those sequences, \Nge{} fall in the same gap set we counted on Swiss-Prot.
-Those three numbers size the release.
-The search did not use that database.
-They are not an exactness result, not a timing, and not a value ratio.
-The Swiss-Prot pair in Section~\ref{sec:incremental} is a dry run of the window rule.
-It is not $E^{(\SiiiMd)}$.
+UniRef50 2026\_04 has $n=\Nuniref$ sequences and $L=\Luniref$ letters, and of those sequences \Nge{} fall in the same gap set we counted on Swiss-Prot (Artifact~A19).
+Those three numbers size the release, and they are not an exactness result, not a timing, and not a value ratio.
+The search used the sample $E^{(\SiiiMd)}$ with $n=\SiiiSampleN$ sequences and $L=\SiiiSampleL$ letters, and the full-release counts are not that search.
+The Swiss-Prot pair in Section~\ref{sec:incremental} is a dry run of the window rule, and it is not $E^{(\SiiiMd)}$.
 
 \subsection{Cost model (development)}
-
-Discovery work scales with the fraction of the new reference that the window admits:
-approximately $|Q|\times |W\cup H_{\rho_E}(W)|/L(E_1)$, plus replay over the query groups that carry candidates.
-On the Swiss-Prot 2026\_03 to 2026\_04 pair that share is \PctWH\% of the letters, and \PctWinOnly\% of $W$ is window-only: records unchanged themselves and rediscovered because a neighbor changed.
+Discovery work scales with the fraction of the new reference that the window admits: approximately $|Q|\times |W\cup H_{\rho_E}(W)|/L(E_1)$, plus replay over the query groups that carry candidates.
+On the Swiss-Prot 2026\_03 to 2026\_04 pair, that share is \PctWH\% of the letters, and \PctWinOnly\% of $W$ is window-only: records unchanged themselves and rediscovered because a neighbor changed.
 Replay is not sparse in queries: \NqUW{} of \NqW{} W1 queries and \NqUTe{} of \NqTe{} $T_E$ queries have a nonempty replay set.
 Each replay group searches only its candidate subjects with their halo, so a dense query side does not imply a full search.
-This is one development point on a small database.
-The letter-share and replay-set fractions above are the Swiss-Prot point, not the ratio on $E^{(\SiiiMd)}$.
-A break-even curve over $|A|/|Q|$ and $|W\cup H|/L$ is not the ratio reported below.
-The replay-set counts above are not $|A|/|Q|$: they include retained old targets, while $A_q$ counts only what discovery admits.
 
+The letter-share and replay-set fractions above are one Swiss-Prot point on a small database, not the ratio on $E^{(\SiiiMd)}$.
+A break-even curve over $|A|/|Q|$ and $|W\cup H|/L$ is not the ratio reported below for the sample.
+The replay-set counts above are not $|A|/|Q|$: they include retained old targets, while $A_q$ counts only what discovery admits.
 How $d$ and refusal behave as a reference sample grows with modulus $m$ is not the pair reported below.
 
 \subsection{Measured sample}
-
-The measured database is the UniRef50 sample $E^{(\SiiiMd)}$, modulus~\SiiiMd.
-Its new release has $n=\SiiiSampleN$ sequences and $L=\SiiiSampleL$ letters.
-Job~\SiiiQfourJob{} compared the incremental publication with the single-block stock on that sample.
-Distance~\SiiiQfourd{}; ordered bytes are equal; \SiiiQfourReqOk{} of \SiiiQfourReq{} required checks passed.
+The measured database for the runs below is the UniRef50 sample $E^{(\SiiiMd)}$ at modulus~\SiiiMd.
+The incremental publication was compared with the single-block stock on that sample (Artifact~A23).
+Distance is \SiiiQfourd{}, the ordered bytes are equal, and \SiiiQfourReqOk{} of \SiiiQfourReq{} required checks passed.
 The measured ratio $R=\SiiiRmD$ is \SiiiNumD{} CPU-hours of stock over \SiiiDenD{} CPU-hours of update.
-The registered rule is $R$ at least~$1.5$.
-The measured ratio is below it, so F3 is the registered outcome: exactness held and value did not.
-Exactness is the property that held on this sample; value did not.
-Split of the update CPU-hours in the denominator: discovery~\SiiiDiscD, replay~\SiiiReplayD, halo~\SiiiHaloD, bookkeeping~\SiiiBookD.
-For Q3, job~\SiiiQthreeJob{}: distance~\SiiiQthreed, ordered bytes equal, alignment count~\SiiiQthreeNaln{} on both arms.
-Q1 on this sample is that same distance~\SiiiQfourd{}.
+The registered rule is $R$ at least~$1.5$, and the measured ratio is below it, so F3 is the registered outcome: exactness held and value did not.
+The update CPU-hours in the denominator split into discovery~\SiiiDiscD, replay~\SiiiReplayD, halo~\SiiiHaloD, and bookkeeping~\SiiiBookD.
+For Q3 the distance is \SiiiQthreed, the ordered bytes are equal, and the alignment count is \SiiiQthreeNaln{} on both arms (Artifact~A22).
+Q1 on this sample is that same distance~\SiiiQfourd{} as the Q4 comparison above.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig11_s3.pdf}
   \caption{Measured distances and CPU-hours on the UniRef50 sample $E^{(\SiiiMd)}$.
   Q1/Q4, Q3, and the full rule have distance~\SiiiQfourd{}; the splice control beside them has distance~\SiiiQsevenSplice.
-  The stock bar is \SiiiNumD{} CPU-hours. The stack is discovery~\SiiiDiscD, replay~\SiiiReplayD, halo~\SiiiHaloD, and bookkeeping~\SiiiBookD.
+  The stock bar is \SiiiNumD{} CPU-hours of single-block stock on this sample.
+  The stack is discovery~\SiiiDiscD, replay~\SiiiReplayD, halo~\SiiiHaloD, and bookkeeping~\SiiiBookD.
   The mark on the update bar is the update budget for $R=1.5$, which is \SiiiBudgetD{} CPU-hours.
-  The measured ratio~\SiiiRmD{} is below the registered threshold~$1.5$.}
+  The measured ratio~\SiiiRmD{} is below the registered threshold~$1.5$ on this sample.}
   \label{fig:s3}
 \end{figure*}

@@ -1,10 +1,9 @@
 \section{Background and problem}
 \label{sec:background}
 
-This section fixes the words and the three ways a cut changes a hit.
+This section names the three ways a cut changes a hit, and Table~\ref{tab:glossary} states each term once.
 The running example is query \QueryFail{} against subject \SubjectFail, with neighbors METJA and VHTJ in the Swiss-Prot file.
 A reader who remembers only that pair can follow the later sections.
-Table~\ref{tab:glossary} states each term once.
 
 \begin{table}[t]
 \caption{Terms used from here on.}
@@ -25,19 +24,15 @@ Byte-identical & The ordered bytes of two output files match. \\
 \end{tabular}
 \end{table}
 
-Sequence search, in this paper, means that comparison and the file of hits it prints.
 DIAMOND~\cite{diamond2021}, BLAST (Basic Local Alignment Search Tool)~\cite{shah2019}, and MMseqs2~\cite{mmseqs2} are the three tools we open.
 A release update replaces the reference with a later snapshot.
-Swiss-Prot 2026\_03 has $n=\Nref$ sequences and $L=\Lref$ letters.
-The next release has $n=\Nnext$ and $L=\Lnext$, with the churn above.
+Swiss-Prot 2026\_03 has $n=\Nref$ sequences and $L=\Lref$ letters, and the next release has $n=\Nnext$ and $L=\Lnext$, with the churn above.
 
-Five mechanisms make a cut visible.
-Figure~\ref{fig:mechanisms} pairs each mechanism with the response in our contract.
+Five mechanisms make a cut visible, and Figure~\ref{fig:mechanisms} pairs each mechanism with the response in our contract.
 Global statistics, including the letter count $L$, move E-values when a shard is scored as if it were the whole database.
 Neighboring records change which hits survive at a cut, on the reference and on the query.
 A per-query hit cap keeps a row only when it wins against the competitors present in that piece.
-Block layout can change which algorithm the binary selects.
-Merge order matters because sorting partial lists does not reproduce the order one run prints.
+Block layout can change which algorithm the binary selects, and merge order matters because sorting partial lists does not reproduce the order one run prints.
 We answer the first with a pin, the second with letter halos on stencil-coupled tools, the third by refusing every command except an unlimited no-ranking list, the fourth by requiring one block per search and an explicit algorithm (sharding for anything larger), and the fifth by replaying each query group once and concatenating in query order.
 
 \begin{figure*}[t]
@@ -45,31 +40,28 @@ We answer the first with a pin, the second with letter halos on stencil-coupled 
   \includegraphics[width=\textwidth]{figures/fig3_mechanisms.pdf}
   \caption{Five mechanisms make a cut visible, and each has a different response.
   Read the left stripe, not the words alone: navy dots are the letter pin, navy tint and slate are the two halos, coral is a refused default, and navy is the admitted shape.
-  A stripe is a restriction we enforce.
-  It is not a claim that the binary has no further dependency.}
+  A stripe is a restriction we enforce, and it is not a claim that the binary has no further dependency.}
   \label{fig:mechanisms}
 \end{figure*}
 
 PASTIS answers the same symptom by building a new search whose output is intended not to depend on how the work is blocked~\cite{pastis}.
-We do not build a new aligner.
+We do not build a new aligner in order to remove that dependence on blocking.
 We keep the binary and name the commands for which a cut is allowed.
 
-\subsection{Distance and the development reference}
+\subsection{Distance between two hit files}
 
-Let $d$ be the number of lines in the multiset symmetric difference of two hit files.
-A missing line, an extra line, or a line whose fields changed counts once.
+Let $d$ be the number of lines in the multiset symmetric difference of two hit files, so a missing line, an extra line, or a line whose fields changed counts once.
 Byte-identical means the ordered bytes match, so $d=0$ and the order matches.
-We call a cell exact when it is byte-identical to one uncut run of the same command.
-A cell with $d=0$ and a different order is not exact.
-The development workloads on Swiss-Prot 2026\_03 are W1 (\NqW{} queries), $T_E$ (\NqTe{} queries), and $T_Q$ (\NqTq{} queries).
-Every cell in Section~\ref{sec:correct} is a development result on these files.
-Development exactness is evidence about the contract.
-It is not a discharge of the open obligations, and it is not a measurement of cost.
+We call a cell exact when it is byte-identical to one uncut run of the same command, and a cell with $d=0$ and a different order is not exact.
+
+The workloads on Swiss-Prot 2026\_03 are W1 (\NqW{} queries), $T_E$ (\NqTe{} queries), and $T_Q$ (\NqTq{} queries).
+Every cell in Section~\ref{sec:correct} uses these three files.
+An exact cell on one of these files is evidence about the contract on that file.
 
 \subsection{What is already exact without this executor}
 
-Under the restricted command defined in Section~\ref{sec:model}, DIAMOND's own multi-block search has $d=0$ at block settings $B\in\{2,4,8\}$ on W1 and on $T_E$ (job~\JobNaive).
-The same command, run through DIAMOND's chunked distributed mode at the three registered chunk counts, has distance 0 against the single-block run and against the multi-block run on all \Nmp{} cells (job~\JobMp).
+Under the restricted command defined in Section~\ref{sec:model}, DIAMOND's own multi-block search has $d=0$ at block settings $B\in\{2,4,8\}$ on W1 and on $T_E$ (Artifact~A5).
+The same command, run through DIAMOND's chunked distributed mode at the three registered chunk counts, has distance 0 against the single-block run and against the multi-block run on all \Nmp{} cells (Artifact~A6).
 Those modes are competitors for exact splitting on this database and this command.
 The rest of the paper does not treat a reimplementation of that split as the result.
 What remains is the checked contract, both input axes, release updates under the window rule, and refusal outside the contract.

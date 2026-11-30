@@ -4,8 +4,6 @@
 This section states the contract in words, then in the notation of Table~\ref{tab:notation}.
 The same hit is the test of the notation.
 Query \QueryFail{} can print subject \SubjectFail{} only when the reference file still contains the neighbor the tool reads, METJA, inside the letter window around VHUA.
-A pin keeps the E-value computed from the full database.
-A halo copies that neighbor into a shard that would otherwise start at the cut.
 
 \begin{table}[t]
 \caption{Notation. Each symbol is used for one object.}
@@ -35,34 +33,24 @@ $H_{\rho}(S)$ & Letter halo of set $S$, seeds excluded. \\
 The contract admits one DIAMOND command, written $\theta_{\mathrm{nr}}$.
 It is \texttt{blastp} with minimum score \MinScore, target limit \KLimit{} (unlimited), motif masking off, block parameter \BlockParam, composition-based statistics \CompStats, \Nthreads{} threads, twelve output fields \ThetaFields, and no ranking.
 The qualified command $\theta^{*}_{\mathrm{nr}}$ adds \texttt{--algo~\AlgoSwitch}, which selects the double-indexed algorithm explicitly.
-Job~\JobQ{} records ordered distance $0$ for that flag, and for the recorded thread arms, on W1 and on $T_E$.
-That job qualifies the flag.
-It is not a scale cell, and it does not close locality.
+The run in Artifact~A12 recorded ordered distance $0$ for that flag, and for the recorded thread arms, on W1 and on $T_E$.
+That run qualifies the flag and is not the scale result, and it does not close locality.
 
-The pin is the flag \texttt{--dbsize} set to $L$, the letter count of the full reference being searched.
-Discovery and replay of a subset pass that same $L$.
-The pin fixes the letter total inside the E-value.
-It does not choose the algorithm, and it does not list every other quantity the binary reads from the whole reference.
-For Swiss-Prot 2026\_03, $L=\Lref$ and $n=\Nref$.
+The pin is the flag \texttt{--dbsize} set to $L$, the letter count of the full reference being searched, and discovery and replay of a subset pass that same $L$.
+The pin fixes the letter total inside the E-value, and it does not choose the algorithm or list every other quantity the binary reads from the whole reference.
+For Swiss-Prot 2026\_03 the full reference has $L=\Lref$ letters and $n=\Nref$ sequences.
 
-Two ceilings in the same source file are different objects.
-The block budget is \BlockLetters{} letters.
-The automatic-algorithm fence is \FenceLetters{} letters.
-A database at or above the fence can leave double-indexed search if the algorithm flag is left automatic.
-$\theta^{*}_{\mathrm{nr}}$ states the algorithm.
+Two ceilings in the same source file are different objects: the block budget is \BlockLetters{} letters, and the automatic-algorithm fence is \FenceLetters{} letters.
+A database at or above the fence can leave double-indexed search if the algorithm flag is left automatic, and $\theta^{*}_{\mathrm{nr}}$ states the algorithm.
 The maintained checker still refuses a database at or above the fence unless that flag is part of the admitted command.
 
 \subsection{The radii, read from source}
 
-The halos are letter radii, not record counts.
-At DIAMOND commit \DiamondCommitBreak, the counted maxima are $\rho_Q=(\RhoQb,\RhoQa)$ and $\rho_E=(\RhoEb,\RhoEa)$.
-DIAMOND reads \RhoEb{} letters before a reference seed.
-After the shorter default seed, placed at the last admissible offset, it reads \RhoEa{} letters.
+The halos are letter radii, not record counts, and at DIAMOND commit \DiamondCommitBreak{} the counted maxima are $\rho_Q=(\RhoQb,\RhoQa)$ and $\rho_E=(\RhoEb,\RhoEa)$.
+DIAMOND reads \RhoEb{} letters before a reference seed, and after the shorter default seed, placed at the last admissible offset, it reads \RhoEa{} letters.
 On the query, \texttt{verify\_hit} reads \RhoQb{} letters before an anchor and \RhoQa{} letters after an anchor on the last residue.
-Figure~\ref{fig:geometry} shows why the count is in letters.
-Look at the short bar beside the cut: it does not fill the navy-tint brace, so the next record is inside the read.
-The maintained updater's call with \UpdaterBefore{} letters before and \UpdaterAfter{} after is not this pair.
-The reference radius is wider.
+Figure~\ref{fig:geometry} shows why the count is in letters: the short bar beside the cut does not fill the navy-tint brace, so the next record is inside the read.
+The maintained updater's call with \UpdaterBefore{} letters before and \UpdaterAfter{} after is not this pair, and the reference radius is wider.
 Section~\ref{sec:limits} leaves locality open at the source radii.
 
 \begin{figure}[t]
@@ -81,20 +69,17 @@ Publication then drops any row whose query or subject was context only.
 \subsection{Grouped replay}
 
 Figure~\ref{fig:overview} is the whole path, from the two input files to one published file.
-Discovery runs on reference shards and returns the subjects a search prints.
-Queries with a nonempty subject set are split into groups.
-Each group $G$ is one $\theta_{\mathrm{nr}}$ search with \texttt{--dbsize} $L$.
-The reference of that search is $U_G \cup H_{\rho_E}(U_G)$.
+Discovery runs on reference shards and returns the subjects a search prints, and queries with a nonempty subject set are split into groups.
+Each group $G$ is one $\theta_{\mathrm{nr}}$ search with \texttt{--dbsize} $L$ and with reference $U_G \cup H_{\rho_E}(U_G)$.
 The query file is $G \cup H_{\rho_Q}(G)$, both in input order.
 A kept row has its query in $G$ and its subject in $U_G$, not merely in the halo.
-Publication concatenates the kept buffers in query order.
-There is no cross-process sort.
+Publication concatenates the kept buffers in query order, and there is no cross-process sort.
 $\mathrm{Out}(Q,E)$ is the byte-identical output of one $\theta_{\mathrm{nr}}$ search of the full query file against the full reference.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig1_overview.pdf}
-  \caption{Stock search is one uncut run. \sys{} cuts both files, pins $L$, restores both halos, replays one group at a time, and concatenates.
+  \caption{Stock search is one uncut run, and \sys{} cuts both files, pins $L$, restores both halos, replays one group at a time, and concatenates.
   Follow the left stripe: navy dots are the letter-count pin, navy tint is the reference neighborhood, slate is the query neighborhood, and navy is ordered-byte agreement with the uncut run.
   A command outside the contract is refused before discovery and does not appear in this flow.}
   \label{fig:overview}
@@ -102,48 +87,40 @@ $\mathrm{Out}(Q,E)$ is the byte-identical output of one $\theta_{\mathrm{nr}}$ s
 
 \subsection{What is claimed, and what is open}
 
-Fix DIAMOND at commit \DiamondCommitBreak{} and the command $\theta_{\mathrm{nr}}$.
-If every cross-record read under that command lies inside $(\rho_Q,\rho_E)$, and the list of those reads is complete, then grouped replay is byte-identical to $\mathrm{Out}(Q,E)$.
-That sentence is a conditional proposition.
-It is not a completed argument.
-The executor checks the pin, the log shape, and the kept rows.
-It does not discharge the hypotheses.
+Fix DIAMOND at commit \DiamondCommitBreak{} and the command $\theta_{\mathrm{nr}}$: if every cross-record read under that command lies inside $(\rho_Q,\rho_E)$, and the list of those reads is complete, then grouped replay is byte-identical to $\mathrm{Out}(Q,E)$.
+That sentence is a conditional proposition, and it is not a completed argument.
+The executor checks the pin, the log shape, and the kept rows, and it does not discharge the hypotheses.
 
 A kept row of a group search must name a query in that group and a subject in $U_G$.
-The tripwire $\tau$ counts kept rows that violate that subject membership.
-Any $\tau>0$ refuses publication.
+The tripwire $\tau$ counts kept rows that violate that subject membership, and any $\tau>0$ refuses publication.
 $\tau=0$ does not certify that every pair of the uncut run was a candidate: a missed pair whose subject never entered $U_G$ produces no kept row and cannot trip $\tau$.
 
 Comparing only the raw letter window next to a retained record is not enough for release selection under this command.
 Tantan masking, enabled by composition-based statistics in $\theta_{\mathrm{nr}}$, transforms each record from that record alone, so an edit outside the raw window can still change the bytes a boundary read sees on a neighbor.
 Under per-record transformation and a single-block layout with enough perimeter padding, equal whole-record dependency signatures $\sigma_w$ imply equal internal before- and after-regions.
-That is the discharged representation fact for this configuration (MODEL.md; registration~\JobNrec).
-It is not O1, and it does not finish O6.
-The maintained selector therefore invalidates on whole-record windows, not on raw residue slices: the published surface is $W\cup H_{\rho_E}(W)$ at the source radii.
-On Swiss-Prot 2026\_01 to 2026\_03, moving from the raw $\Delta^{+}$ to the record-level set grew $|\Delta^{+}|$ from \NdplusRaw{} to \NdplusRec{} and the discovery database from \NdiscRaw{} to \NdiscRec{} entries ($\PctDiscLetters$\% more letters), with no new candidate pairs (registration~\JobNrec).
-That growth is descriptive cost at the registration radii.
-It is not a speed claim, and it is not the 2026\_03 to 2026\_04 window measured later.
+That is the discharged representation fact for this configuration (Artifact~A20).
+It is not O1 and it does not finish O6, so the maintained selector invalidates on whole-record windows, not on raw residue slices: the published surface is $W\cup H_{\rho_E}(W)$ at the source radii.
 
-We number the open obligations so a later section can point at them.
+On Swiss-Prot 2026\_01 to 2026\_03, moving from the raw $\Delta^{+}$ to the record-level set grew $|\Delta^{+}|$ from \NdplusRaw{} to \NdplusRec{} and the discovery database from \NdiscRaw{} to \NdiscRec{} entries ($\PctDiscLetters$\% more letters), with no new candidate pairs (Artifact~A20).
+That growth is descriptive cost at the radii of that registration.
+The counted pair is not the 2026\_03 to 2026\_04 window measured later.
+We number the four statements below so a later section can point at them.
 \begin{enumerate}
 \item[\textbf{O1.}] Every cross-record read under $\theta_{\mathrm{nr}}$ at that commit stays inside $\rho_Q$ on the query and $\rho_E$ on the reference.
 Open.
-The development matches bear on it and do not close it.
-The updater call $(\UpdaterBefore,\UpdaterAfter)$ is a different radius.
+The development matches bear on it and do not close it, and the updater call $(\UpdaterBefore,\UpdaterAfter)$ is a different radius.
 \item[\textbf{O6.}] The list of cross-record reads, and of every reference-wide quantity that commit reads under $\theta_{\mathrm{nr}}$, is complete.
 Open.
-The pin fixes $L$ and does not finish the list.
+The pin fixes $L$ and does not finish the list of those reads or of those reference-wide quantities.
 \item[\textbf{O8.}] The same inputs under $\theta_{\mathrm{nr}}$ produce the same bytes.
 Open.
-Paired development stocks matched.
-That is not determinism for every input.
+Paired development stocks matched, and that match is not determinism for every input.
 \item[\textbf{O9.}] Every pair in $\mathrm{Out}(Q,E)$ has its subject in the $U_G$ of that query's group.
 Open.
-The publisher checks kept rows.
-It does not check this completeness.
+The publisher checks kept rows and does not check this completeness.
 \end{enumerate}
-Runtime refusal makes these obligations safe to ship as a gate and unsafe to cite as a proof.
-If a check fails, we do not publish.
+
+Runtime refusal makes these obligations safe to ship as a gate and unsafe to cite as a proof, and if a check fails, we do not publish.
 A passed check does not show that an unread dependency lies inside the radius.
 Inside one run, row order given equal row content is discharged for the one-block contract.
 Each executor search is required to be that one-block shape; larger references are cut into shards that each satisfy it.
@@ -156,9 +133,11 @@ Discovery is required only for subjects that appear,
 \[
 A_q = \mathrm{targets}_q(\mathrm{Out}(Q_1,E_1)) \setminus \mathrm{targets}_q(\mathrm{Out}(Q_0,E_0)).
 \]
+
 The deletion set inside this lemma is $W(E_0,E_1)$ from the next section, not a halo mapped through the old coordinates.
 The written argument applies locality inside one release.
 Using it across a release boundary sits outside those quantifiers, which is why O9 stays open.
+
 A control that omits a discovery clause is exercised only when some $A_q$ is nonempty because of that omission.
-Job~\JobDesign{} built edits with $A_q$ empty by construction.
-That is an error in the predictions, not a defect in the rule.
+The edits in Artifact~A18 were built with $A_q$ empty by construction.
+That emptiness is an error in the predictions, not a defect in the rule.

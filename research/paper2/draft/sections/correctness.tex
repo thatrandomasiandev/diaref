@@ -1,23 +1,19 @@
 \section{Evaluation: correctness}
 \label{sec:correct}
-
 This section asks whether the published file matches one uncut run, and where it does not.
-Every cell is a development result on Swiss-Prot 2026\_03, or on the 2026\_03 to 2026\_04 step named in the cell.
-None of them closes the four open obligations named in the introduction.
-None of them is a speed result.
-The figures read the same extracted series as the numbers in the text.
+Every cell is on Swiss-Prot 2026\_03, or on the 2026\_03 to 2026\_04 pair named in the cell.
+None of them closes the four obligations named in the introduction, and none of them is a speed result.
+The figures in this section read the same extracted series as the numbers in the text.
 
 \subsection{Partition exactness}
-
-The checked partition matches the uncut run on the full shard grid.
-Figure~\ref{fig:grid} is that grid, job~\JobGrid.
+The checked partition matches the uncut run on the full shard grid in Figure~\ref{fig:grid} (Artifact~A1).
 Each square is one combination of shard count $k\in\{2,4,8\}$, group count $g\in\{1,4\}$, workload, and cut layout.
-The printed $0$ is $d$.
-All \GridPass{} of \GridTotal{} cells are byte-identical to the pinned single-block stock.
-Misses, spurious rows, query failures, and tripwire failures are zero.
-A separate dependency-cut family, with the cut neighborhood present, is exact on all \Ndep{} cells (job~\JobCtrl).
-The same family with that neighborhood empty misses \Nhit{} of the \NMpred{} predicted pairs in $M$, $d=\Dlb$ lines from each of $T_E$ and W1, and loses nothing outside $M$.
-The arm that the result file itself names halo-off is a different outcome: every cell has $d=0$ and is labeled unexercised.
+The printed $0$ is $d$, and all \GridPass{} of \GridTotal{} cells are byte-identical to the pinned single-block stock.
+Misses, spurious rows, query failures, and tripwire failures are zero in every cell of that grid.
+
+A separate dependency-cut family, with the cut neighborhood present, is exact on all \Ndep{} cells (Artifact~A2).
+The same family with that neighborhood empty misses \Nhit{} of the \NMpred{} predicted pairs in $M$, at $d=\Dlb$ lines from each of $T_E$ and W1, and loses nothing outside $M$.
+The arm that the result file itself names halo-off is a different outcome, and every cell in it has $d=0$ and is labeled unexercised.
 The \Nhit/\NMpred{} hit belongs to the empty dependency cut, not to that unexercised arm.
 
 \begin{figure*}[t]
@@ -25,21 +21,18 @@ The \Nhit/\NMpred{} hit belongs to the empty dependency cut, not to that unexerc
   \includegraphics[width=\textwidth]{figures/fig4_grid.pdf}
   \caption{The shard grid is byte-identical in every cell.
   Each square is one of $k$, $g$, workload, and layout, the hatch is the exact encoding, and the printed $0$ is $d$.
-  This grid is development evidence.
-  It is not a reason to treat sharding as the contribution.}
+  This grid is development evidence, and it is not a reason to treat sharding as the contribution.}
   \label{fig:grid}
 \end{figure*}
 
-Figure~\ref{fig:controls} puts the full rule next to the ablations that move $d$.
-The full-on arm of the halo ablation has $d=0$ on W1, $T_E$, and $T_Q$ (job~\JobAbl).
-Turning off the reference neighborhood gives $d=\DhaloETe$ on $T_E$ and $d=\DhaloEW$ on W1.
-Turning off the query neighborhood gives $d=\DhaloQ$ on $T_Q$, and that arm is refused by the tripwire.
-Both axes are load-bearing.
-Omitting the letter pin on one W1 cell gives $d=\Dunpin$, of which \DunpinChanged{} rows are value-changed, on \NphiUnpin{} of \NphiUnpinDen{} queries (job~\JobCtrl).
-Replacing \thr{} with a target limit of \Kcap{} drops \DmissW{} rows on W1 and \DmissTe{} rows on $T_E$, with no extra rows and no value changes (job~\JobDist).
-The registered summary quotes the W1 count.
-The $T_E$ count is the same comparison on the other workload.
-Naive merge of shard outputs, on $T_E$ with the targeted cut, adds \DnaiveTwo, \DnaiveFour, and \DnaiveEight{} extra rows at $k=2,4,8$ (job~\JobNaive).
+Figure~\ref{fig:controls} puts the full rule next to the ablations that move $d$, and the full-on arm has $d=0$ on W1, $T_E$, and $T_Q$ (Artifact~A3).
+Turning off the reference neighborhood in the same ablation gives $d=\DhaloETe$ on $T_E$ and $d=\DhaloEW$ on W1.
+Turning off the query neighborhood gives $d=\DhaloQ$ on $T_Q$, the tripwire refuses that arm, and both axes are load-bearing.
+
+Omitting the letter pin on one W1 cell gives $d=\Dunpin$, of which \DunpinChanged{} rows are value-changed, on \NphiUnpin{} of \NphiUnpinDen{} queries (Artifact~A2).
+Replacing \thr{} with a target limit of \Kcap{} drops \DmissW{} rows on W1 and \DmissTe{} rows on $T_E$, with no extra rows and no value changes (Artifact~A4).
+The registered summary quotes the W1 count, and the $T_E$ count is the same comparison on the other workload.
+Naive merge of shard outputs, on $T_E$ with the targeted cut, adds \DnaiveTwo, \DnaiveFour, and \DnaiveEight{} extra rows at $k=2,4,8$ (Artifact~A5).
 Those extras are why publication is a concatenation of one replay per group, not a merge of shard lists.
 
 \begin{figure*}[t]
@@ -47,47 +40,36 @@ Those extras are why publication is a concatenation of one replay per group, not
   \includegraphics[width=\textwidth]{figures/fig5_controls.pdf}
   \caption{Halos, the letter pin, the unlimited target list, and one-run publication are separately load-bearing.
   The navy marker on the axis is the full rule, at zero lines of difference.
-  The coral bars are every way of breaking that match.
-  The axis is logarithmic so the zero stays visible beside differences of hundreds of thousands of lines.
+  The coral bars are every way of breaking that match, and the axis is logarithmic so the zero stays visible beside differences of hundreds of thousands of lines.
   The two $-k$ bars are missing-row counts, equal to $d$ because those pairs have no extras and no value changes.}
   \label{fig:controls}
 \end{figure*}
 
 Stock multi-block DIAMOND under \thr{} has $d=0$ at $B\in\{2,4,8\}$, and chunked multiprocessing has distance 0 on \Nmp{} cells, as Section~\ref{sec:background} recorded.
-Those zeros are why the grid in Figure~\ref{fig:grid} is not the contribution.
-The grid shows that the checked composition also matches.
-It does not show that an unchecked shard would have failed.
-The unpinned bar and the naive-merge bars are the cuts that do fail.
+Those zeros are why the grid in Figure~\ref{fig:grid} is not the contribution, and the grid shows that the checked composition also matches.
+The grid does not show that an unchecked shard would have failed, and the unpinned bar and the naive-merge bars are the cuts that do fail.
 
 \subsection{Locality, as far as the runs go}
+Finite probes can falsify a declared radius, and they cannot establish O1.
+The two-axis window test is exploratory (Artifact~A9), and its registered plan is \Nplan{} single-query runs.
+\NphaseA{} of those runs use a saved context, and \NphaseB{} embed both letter windows on \Ncontexts{} contexts with replicates.
+The \NphaseC{} radius cells start only if those \NphaseB{} runs contain no counterexample.
+All \NwinRuns{} planned runs finished, and the two-axis premise held, and the minimal windows from the radius phase are not a sufficiency result.
 
-Finite probes can falsify a declared radius.
-They cannot establish O1.
-The two-axis window test is exploratory (job~\JobWin).
-Its registered plan is \Nplan{} single-query runs: \NphaseA{} on a saved context, \NphaseB{} that embed both letter windows (\Ncontexts{} contexts, with replicates), and \NphaseC{} radius cells that start only if those \NphaseB{} contain no counterexample.
-All \NwinRuns{} planned runs finished, and the two-axis premise held.
-The minimal windows from the radius phase are not a sufficiency result.
+The boundary factorial is also exploratory (Artifact~A10), and neighbor content survives that factorial.
+End-of-set status and alignment to a fixed modulus do not survive, and the evidence table records \Ndisagree{} cells on which the two draws disagree.
+Figure~\ref{fig:locality} in the appendix is that elimination, and it does not establish the radius.
+Agreement on finitely many inputs never would establish the radius, because a coupling can be rare, and a probe that enlarges a halo or restores a neighbor only refuses when a retained row changes.
 
-The boundary factorial is also exploratory (job~\JobBound).
-Neighbor content survives.
-End-of-set status and alignment to a fixed modulus do not.
-The evidence table records \Ndisagree{} cells on which the two draws disagree, and a review that opened the result file records the outcome as the neighbor-content description.
-Figure~\ref{fig:locality} in the appendix is that elimination.
-It does not establish the radius.
-Agreement on finitely many inputs never would: a coupling can be rare, and a probe that enlarges a halo or restores a neighbor only refuses when a retained row changes.
-
-\Ngap{} of \Nref{} Swiss-Prot records fall in the gap between the updater's $(\UpdaterBefore,\UpdaterAfter)$ walk and $\rho_E$ (job~\JobGap).
-That is a membership count.
-A later gap test with random content did not change a line, and the project does not call that test a pass.
-The source radii are adopted from the Radii sentence, not from an output effect inside the gap.
+\Ngap{} of \Nref{} Swiss-Prot records fall in the gap between the updater's $(\UpdaterBefore,\UpdaterAfter)$ walk and $\rho_E$ (Artifact~A11).
+That count is a membership count, and a later gap test with random content did not change a line.
+The project does not call that later test a pass, and the source radii are the counted maxima in the DIAMOND source, not an output effect inside the gap.
 
 \subsection{Incremental cells}
-
-Figure~\ref{fig:incremental} is the synthetic grid and the real pair.
-On the synthetic releases, job~\JobSynth, the full cells are exact and the $T_E$ controls have $d=\Dctrl$.
-The W1 controls are unexercised and are drawn that way, not as passes.
-On the real pair, job~\JobReal, the full cells are the evidence table's development-exact outcome, and the reuse-only controls are the recorded distances \DreuseTe{} and \DreuseW.
-Job~\JobFail{} remains a registered failure of the earlier driver, stated in Section~\ref{sec:incremental}, and is not redrawn here as a success of that driver.
+Figure~\ref{fig:incremental} is the synthetic grid and the real pair, and on the synthetic releases the full cells are exact (Artifact~A14).
+The $T_E$ controls have $d=\Dctrl$, and the W1 controls are unexercised and are drawn that way, not as passes.
+On the real pair the full cells are the evidence table's development-exact outcome, and the reuse-only controls are the recorded distances \DreuseTe{} and \DreuseW{} (Artifact~A17).
+Artifact~A13 remains a registered failure of the earlier driver, and Section~\ref{sec:incremental} does not redraw that failure here as a success.
 
 \begin{figure*}[t]
   \centering
@@ -99,14 +81,10 @@ Job~\JobFail{} remains a registered failure of the earlier driver, stated in Sec
 \end{figure*}
 
 \subsection{Query-edit cell on the sample}
-
-On job~\SiiiQsevenJob{}, the full rule on the UniRef50 sample $E^{(\SiiiMd)}$ has distance $d=\SiiiQsevend$ and ordered bytes equal.
+On the UniRef50 sample $E^{(\SiiiMd)}$, the full rule has distance $d=\SiiiQsevend$ and ordered bytes equal (Artifact~A26).
 The splice is not exact: distance $\SiiiQsevenSplice$ on that sample and $\SiiiSwissSplice$ on the Swiss-Prot development run.
+The window-change branch is necessary, because those queries enter $G^{*}$ when a neighbor changes and the sequences themselves do not.
 
-The window-change branch in \texttt{window\_cov.py} (lines 225--235) is necessary.
 $I_{\mathrm{un}}$ is not a subset of the edit halo: $\SiiiOutside$ of $\SiiiIun$ unedited queries lie from $\SiiiDistLo$ to $\SiiiDistHi$ letters away.
-Those queries are in $G^{*}$ because their neighbor window changed.
-$|G^{*}|=\SiiiG$, equal to $\SiiiH$ plus $\SiiiGminusH$.
-
-$H_Q$ was predicted true and is false.
-That failure stands; we do not call it a bug.
+Those queries are in $G^{*}$ because their neighbor window changed, and $|G^{*}|=\SiiiG$, equal to $\SiiiH$ plus $\SiiiGminusH$.
+$H_Q$ was predicted true and is false; that failure stands, and we do not call it a bug.
