@@ -1,0 +1,44 @@
+\section{Second design}
+\label{sec:second}
+
+The second design changes the reference run, not the binary.
+The uncut file is one \(\theta^{*}_{\mathrm{nr}}\) search of the whole query file against \(\pi_{\mathrm{app}}(E_1)\) at \(L^{*}=\Lstar\).
+Publication is the keep-order insert of Section~\ref{sec:model}.
+Figure~\ref{fig:insert} is that order and that insert (C6).
+
+One case does no search.
+If a query is outside \(G^{*}\) and none of its old subjects lie in \(T\), and discovery prints no block for that query, nothing is removed and nothing is inserted.
+The published lines are the original lines.
+An unchanged release is that case for every query: \(T\) is empty, discovery is empty, and the file is copied.
+
+Every registered search reads the whole query file.
+A tie that would search a subset of the queries is not searched.
+The process records the subset size and exits.
+The rule removes a dependence that a partial query file would introduce, and it is part of the command the theorem assumes.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.55cm,y=0.5cm,font=\small]
+  \draw[fill=HaloNavy!15] (0,0) rectangle (3.2,0.8);
+  \node at (1.6,0.4) {subject};
+  \draw[fill=HaloCoral!35] (3.2,0) rectangle (5.4,0.8);
+  \node at (4.3,0.4) {next};
+  \draw[decorate,decoration={brace,amplitude=4pt}] (0,1.05) -- (4.6,1.05);
+  \node at (2.3,1.7) {letter window};
+  \node[anchor=west] at (0,-0.7) {drop the window-only record: $d=\VtwoWitnessDrop$};
+\end{tikzpicture}
+\Description{The letter window of an unchanged subject reaches the next record, and dropping that record changes the hit file.}
+\caption{The witness.
+The letter window of an unchanged subject reaches the next record.
+Publishing the subject and dropping that next record changes the hit file.
+The registered witness has distance \(\VtwoWitnessDrop\) on that drop, and distance \(\VtwoD\) when the next record is kept.}
+\label{fig:witness}
+\end{figure}
+
+A window-only record is a record that enters \(T\) only because it sits inside the letter window of a real edit.
+Dropping it, and keeping the old block of the edited subject, does not preserve the file.
+The witness builds that pair.
+With the neighbor kept, the published file matches the uncut file, \(d=\VtwoD\), ordered.
+With the neighbor dropped, the distance is \(\VtwoWitnessDrop\) and the files are not ordered (C8).
+Figure~\ref{fig:witness} is the window that reaches the next record.
+The real Swiss-Prot drop-window comparison is not this witness.

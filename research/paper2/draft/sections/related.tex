@@ -1,57 +1,36 @@
 \section{Related work}
+\label{sec:related}
 
-We do not claim halos, database-size pins, top-$k$ maintenance, or pin-and-replay as ideas.
-Each prior system already settles a different object, under an assumption we do not share.
-The difference is the object being matched: an unmodified binary, a named command, and ordered-byte equality with one uncut run, or a refusal.
+Halos, database-size pins, top-\(k\) maintenance, and pin-and-replay already have owners.
+The object here is ordered-byte equality with one uncut DIAMOND run, or a refusal when the command leaves the contract.
 
-Selvitopi et al.\ build PASTIS, a many-against-many protein search intended to be invariant to parallelism and blocking~\cite{pastis}.
-That paper also quotes DIAMOND's warning that block size affects results, so the warning already records cut dependence.
-PASTIS changes the search, and this paper offers no new aligner.
-\sys{} keeps the binary and fences the commands.
+iBLAST searches only the growth of an NCBI BLAST database and corrects E-values to the new database length~\cite{iblast}.
+The opened result is hit and E-value agreement on growth-only updates, plus extra higher-scoring hits from BLAST's target limit.
+\sys{} is not that merge.
+The reference may lose records as well as gain them, the aligner is DIAMOND, and the match is ordered bytes rather than hit agreement.
+A growth-only E-value correction does not place a block among blocks that were copied from the old file.
 
-mpiBLAST fragments a formatted database, searches the fragments with the NCBI library, and collates results~\cite{mpiblast}.
-ScalaBLAST gives workers a shared view of the database so that E-value calculation sees one database, and it merges partial lists through BLAST reporting~\cite{scalablast,scalablast2}.
-Database segmentation and statistics repair are old, and these systems are NCBI BLAST.
-They are not ordered-byte equality for unmodified DIAMOND under a reference cut.
-The database-length pin and merged BLAST reporting remain with those NCBI BLAST systems.
+iSeqSearch carries the same merge to DIAMOND and MMseqs2 and scores it by correlation and overlap~\cite{iseqsearch}.
+Correlation can be high while the files differ as ordered bytes, which is the difference \(d\) counts.
+No head-to-head timing against iSeqSearch is reported here, and a claim to be faster than iSeqSearch is not a result of this paper.
+The Swiss-Prot ratios in Section~\ref{sec:eval} compare \sys{} with a fresh DIAMOND search of \(\pi_{\mathrm{app}}(E_1)\), not with iSeqSearch.
 
-DIAMOND's own multiprocessing mode is a baseline, not an omission, and the 2021 paper describes work over query and reference chunks~\cite{diamond2021}.
-The command documentation describes that same chunked work and still says that the block parameter changes results.
-Manual database splits are not identical to an unsplit run unless the split matches the aligner's own blocks and the database size is set for E-values.
-Where that mode is exact under \thr, it is a competitor.
-The executor's remaining role is the checked composition, both axes, release updates, and refusal outside the contract.
-The zeros in Section~\ref{sec:correct} are for multi-block and chunked mode, so this comparison stays visible.
+mpiBLAST splits a formatted database and collates NCBI BLAST output~\cite{mpiblast}.
+ScalaBLAST shares one database view so the E-value sees one length~\cite{scalablast,scalablast2}.
+Both establish segmented BLAST for the NCBI library.
+They do not publish an incremental DIAMOND file.
 
-Yi, Yu, Yang, Xia, and Chen show that a materialized top-$k$ view generally needs a larger retained prefix, or a refill from the base relation, after updates~\cite{yi2003}.
-That result is about relational views under a ranking order, and it is the right prior against rebranding a top-$k$ argument as alignment.
-Adaptive ranking and a default target cap are refusal boundaries unless the command removes the competitor-dependent pruning.
+DIAMOND's multiprocessing mode searches query and reference chunks, and its documentation still says that the block parameter changes results~\cite{diamond2021}.
+Where that mode matches an unsplit run under \(\theta^{*}_{\mathrm{nr}}\), it is a competitor for the uncut search, not an updater.
 
-Ghost cells and halo exchange already own the pattern of copying neighbor context, computing locally, and keeping the owned interior.
-Ding and He expand ghost cells for a finite-difference stencil~\cite{ding2001}.
-Kjolstad and Snir describe ghost cells as replicated borders around a chunk~\cite{kjolstad2010}.
-The neighborhoods here are tool-specific, and records near a cut are included so the unmodified aligner sees the context it would have seen.
-Rows that touch only context records are filtered out.
+Yi, Yu, Yang, Xia, and Chen show that a materialized top-\(k\) view needs a larger prefix, or a refill, after updates~\cite{yi2003}.
+That is the prior against treating a ranking cap as an exact incremental rule.
+The admitted command turns the cap off (C5).
 
-Terranova and Zhang establish pin-and-replay for entry-local tools, including release diffs, candidate replay, global-size pins, and check-or-refuse~\cite{tare}.
-That work identifies DIAMOND's neighbor dependence and refuses DIAMOND and BLAST+ in the settings it tested.
-The pin-and-replay framework and the refusal in those tested settings stay with Terranova and Zhang.
-This paper follows the refusal rule, moves one formerly refused DIAMOND command into a restricted executor, and admits BLAST+ under pins with empty neighborhoods (C0).
-The obligations of that restricted executor have not been closed in this paper.
-Earlier one-block Halo drafts are the same paper as this draft, and their locality obligation is inherited without being closed.
+Ghost cells already copy a border, compute locally, and keep the owned interior~\cite{ding2001,kjolstad2010}.
+The window in Figure~\ref{fig:witness} is that border for one aligner.
+The witness says the border cannot be omitted.
 
-iBLAST reports hit and E-value agreement with NCBI BLAST for growth-only updates~\cite{iblast}.
-It also reports extra higher-scoring hits caused by BLAST's target limit.
-That report is hit and E-value agreement, and it is not ordered-byte equality with one uncut run.
-
-iSeqSearch extends that style of merge to DIAMOND and MMseqs2 under correlation and overlap, not byte identity~\cite{iseqsearch}.
-No head-to-head wall-clock comparison with iSeqSearch is reported, and a faster incremental DIAMOND than iSeqSearch is not among the reported results.
-The distinction is ordered-byte replay of an unmodified binary under a named command, or refusal when a cut dependency cannot be pinned.
-That refusal includes stencil-coupled reads that correlation merges do not check.
-
-Shah et al.\ document that BLAST's target cap changes which hits survive~\cite{shah2019}.
-The heap distances in Section~\ref{sec:executor} are that phenomenon under the contract.
-They are not a new observation about the parameter.
-
-MMseqs2's search algorithm is Steinegger and Söding's~\cite{mmseqs2}.
-The refusal in this paper is from the later source tag \MmseqsTag{}.
-That refusal is not taken from the Steinegger and Söding article.
+Terranova and Zhang pin the database size and replay candidates for entry-local tools, and they refuse DIAMOND in the settings they tested~\cite{tare}.
+The pin, the replay, and that refusal stay with that paper.
+This paper takes one refused command, fixes the letter total and the order, and publishes the uncut file by a keep-order insert.

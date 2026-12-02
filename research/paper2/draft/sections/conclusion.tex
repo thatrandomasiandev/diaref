@@ -1,25 +1,10 @@
 \section{Conclusion}
+\label{sec:conclusion}
 
-An unmodified protein search can be split across machines and updated across releases so the published file is byte-identical to one uncut run.
-The match requires control of the letter count, the per-query hit cap, and the letter neighborhood each hit reads.
-\sys{} wraps that binary, and the letter radii from one DIAMOND commit are $\rho_Q=(\RhoQb,\RhoQa)$ and $\rho_E=(\RhoEb,\RhoEa)$.
-The executor checks the pin, the command, and the kept rows, and it refuses a run that fails those checks.
-
-On the Swiss-Prot development runs the checked partition matches the ordered bytes on \GridPass{} of \GridTotal{} cells.
-Removing the reference neighborhood changed \DhaloETe{} lines on a \NqTe-query set and \DhaloEW{} lines on a \NqW-query set.
-Removing the query neighborhood changed \DhaloQ{} lines on a \NqTq-query set, so both input files carry context the hit can read.
-The window rule matches the uncut bytes on \Nsynth{} synthetic cells and on Swiss-Prot from 2026\_03 to 2026\_04.
-That step added \ChurnPlus{} records, removed \ChurnMinus{} records, and modified \ChurnMod{} records in the reference.
-DIAMOND's own distributed mode already matches under the restricted command, so the result is the check and the update rule, not the split.
-
-On the UniRef50 sample $E^{(\SiiiMd)}$, $d=\SiiiQfourd{}$ and the ordered bytes match the uncut run.
-The measured ratio \SiiiRmD{} is below the registered threshold 1.5, so value did not hold on that sample.
-The registered name of that outcome is F3: exact always, value release-dependent.
-
-BLAST+~\BlastVersion{} matches on Swiss-Prot under its letter-count and hit-cap settings, with empty halos.
-MMseqs2 tag \MmseqsTag{} is refused, because no parameter replaces the residue count inside a hit score.
-A dependency the public interface cannot pin is refused before a file is published.
-
-The registered failure on query \QueryFail{} against subject \SubjectFail{} is why the window is taken on the new file.
-The driver used the old file coordinates on that deletion and dropped the hit.
-O1, O6, O8, and O9 remain open after every check reported in this paper.
+\sys{} publishes the DIAMOND file that one uncut search would have published.
+The binary stays unmodified.
+The match is ordered bytes, under the command, the pin \(L^{*}=\Lstar\), the append order, and the keep-order insert of Theorem~\ref{thm:exact}.
+On the UniRef50 sample the first design is exact, not faster, at \(R=\SiiiRmD\).
+On Swiss-Prot the second design is exact and faster, at \(R_2=\VtwoRte\) and \(R_2=\VtwoRw\), with wall ratios reported beside those numbers and not used as the pass.
+\UniRefSlot{}
+A window-only record stays in the search, and a query's successor in the query file can change a hit for a reason the records do not locate.

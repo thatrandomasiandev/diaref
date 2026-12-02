@@ -1,0 +1,60 @@
+\section{Evaluation}
+\label{sec:eval}
+
+On Swiss-Prot attempt 2, every repetition on \(T_E\) and on W1 has \(d=\VtwoD\) and is ordered, and both workloads pass, at \(R_2=\VtwoRte\) on \(T_E\) and \(R_2=\VtwoRw\) on W1.
+\(T_E\) and W1 are the two Swiss-Prot query workloads in that registered pair.
+The second design is registered before the runs, with the pass rule fixed.
+A Swiss-Prot workload uses \(\RSwiss\) repetitions, and the UniRef50 sample uses \(\REight\).
+Each repetition builds its own database.
+The stock cost \(C_{\mathrm{stock}}\) is the CPU time to build \(\pi_{\mathrm{app}}(E_1)\) and search it.
+The update cost \(C_{\mathrm{update}}\) is the CPU time to build that database, select the window, build and search the discovery database, run the fallback, insert, and bookkeep.
+Bootstrap is reported and is not in the ratio.
+The ratio and the reference run are
+\[
+R_2=\frac{\operatorname{median}_r C_{\mathrm{stock}}(r)}{\operatorname{median}_r C_{\mathrm{update}}(r)},
+\]
+where the reference beside \(R_2\) is the uncut run on \(\pi_{\mathrm{app}}(E_1)\) at \(L^{*}=\Lstar\).
+A workload passes when every repetition has \(d=\VtwoD\) and is ordered, and \(R_2\ge\PassRtwo\).
+The wall ratio uses the same phases and the same median, and it does not decide the pass.
+
+\subsection{Exactness}
+
+On Swiss-Prot attempt 2, every repetition on \(T_E\) and every repetition on W1 has \(d=\VtwoD\) and is ordered (C7).
+The five controls that must fail ordered equality do fail it: keep-old, score-only, the printed key, the release letter count, and release order.
+The witness of Section~\ref{sec:second} has distance \(\VtwoWitnessDrop\) on the drop and distance \(\VtwoD\) when the neighbor is kept.
+
+\subsection{Speed}
+
+\begin{figure}[t]
+\centering
+\small
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+& \multicolumn{2}{c}{\(T_E\)} & \multicolumn{2}{c}{W1} \\
+Rep. & stock & update & stock & update \\
+\midrule
+0 & \VtwoTeSzero & \VtwoTeUzero & \VtwoWSzero & \VtwoWUzero \\
+1 & \VtwoTeSone & \VtwoTeUone & \VtwoWSone & \VtwoWUone \\
+2 & \VtwoTeStwo & \VtwoTeUtwo & \VtwoWStwo & \VtwoWUtwo \\
+3 & \VtwoTeSthree & \VtwoTeUthree & \VtwoWSthree & \VtwoWUthree \\
+4 & \VtwoTeSfour & \VtwoTeUfour & \VtwoWSfour & \VtwoWUfour \\
+\midrule
+med. & \VtwoTeSmed & \VtwoTeUmed & \VtwoWSmed & \VtwoWUmed \\
+\bottomrule
+\end{tabular}
+\Description{CPU seconds of each Swiss-Prot repetition for the stock search and the update, with the median row used in the ratio.}
+\caption{CPU seconds per repetition for Swiss-Prot attempt 2.
+The median row is the one in \(R_2\).
+\(R_2=\VtwoRte\) on \(T_E\) and \(R_2=\VtwoRw\) on W1.}
+\label{fig:r2}
+\end{figure}
+
+Figure~\ref{fig:r2} is every repetition, both workloads pass, and the wall ratios are \(\VtwoRteWall\) and \(\VtwoRwWall\).
+Attempt 1 on the same pair did not finish: one update did not return, the comparisons were not run, and it has no \(R_2\).
+
+\subsection{The sample}
+
+\UniRefSlot{}
+The attempts on that sample were killed for memory before a ledger was written.
+A sizing probe was submitted and is not a registered result.
+No distance and no ratio are stated for it.

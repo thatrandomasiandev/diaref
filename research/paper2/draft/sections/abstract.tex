@@ -1,14 +1,11 @@
-A cut across machines and an update after a release should match one uncut run.
-The 2026\_04 UniRef50 release contains \Nuniref{} sequences and \Luniref{} letters, so laboratories split a search and repeat it after each release.
-Those shortcuts can change the printed hits and leave no mark in the file.
-On the UniRef50 sample $E^{(\SiiiMd)}$, DIAMOND's default command reported \SiiiQtwod{} output lines that differed between one block and multiple blocks.
-
-\sys{} leaves the aligner binary unchanged.
-Under the admitted command, a hit can depend on neighboring records in the input files within a bounded letter radius read from the DIAMOND source, and the halos cover that radius.
-\sys{} pins the database letter count, applies the window after a release, and refuses a run whose checks fail.
-The checked partition is exact on \GridPass{} of \GridTotal{} cells of the Swiss-Prot files used to build the checker, and on the sample $E^{(\SiiiMd)}$, with \SiiiQfourd{} differing lines.
-A naive update that splices old and new outputs differs from the uncut run in \SiiiQsevenSplice{} lines on $E^{(\SiiiMd)}$.
-BLAST+~\BlastVersion{} matches on Swiss-Prot under its letter-count and hit-cap settings.
-MMseqs2 tag \MmseqsTag{} is refused, because no parameter replaces the residue count.
-Exactness held in every tested cell, and on this release pair the update cost more than a rerun ($R=\SiiiRmD<1.5$), so value depends on the release pair.
-Whether every cross-record read stays within the source-derived radius remains an open obligation, with three others stated in the paper.
+A user gets an exact incremental update of a DIAMOND search result.
+\sys{} is that update: the hit file changes with the reference release, and the DIAMOND binary stays unmodified.
+The user keeps one unmodified binary and one named command.
+The published file matches one uncut search, as ordered bytes, on the append order \(\pi_{\mathrm{app}}\) at the fixed letter total \(L^{*}=\Lstar\).
+On the UniRef50 sample the first design is exact, not faster: distance \(\SiiiQfourd\), ordered, and \(R=\SiiiRmD\).
+On Swiss-Prot the second design is exact and faster.
+\RSwiss{} repetitions on \(T_E\) and on W1 each have distance \(\VtwoD\) and are ordered, with \(R_2=\VtwoRte\) and \(R_2=\VtwoRw\).
+The user builds the new reference in that append order and searches the whole query file.
+\UniRefSlot{}
+The equality holds when the command, the pin, the append order, and the keep-order insert are the ones stated with Theorem~1.
+A window-only record is not dropped: the witness that drops it has distance \(\VtwoWitnessDrop\).

@@ -1,0 +1,33 @@
+\section{First design, and why it is slow}
+\label{sec:first}
+
+The first design searches the changed window and replays the old hit file around that window, and on the UniRef50 sample the published file matches the stock file.
+Table~\ref{tab:q} is the registered campaign on that sample.
+The speed ratio is \(R=\SiiiNumD/\SiiiDenD=\SiiiRmD\), distance \(\SiiiQfourd\) and ordered equality both hold, and \(R\) is below \(\PassRtwo\), so the outcome is exact, not faster (C3).
+
+\begin{table}[t]
+\caption{Registered outcomes of the first design on the UniRef50 sample.
+Q4 is the speed cell. The other rows are the checks that accompany it.}
+\label{tab:q}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Check & Recorded outcome \\
+\midrule
+Q1 & distance \(\SiiiQfourd\) \\
+Q2 & block distance \(\SiiiQtwod\) \\
+Q3 & distance \(\SiiiQthreed\) \\
+Q4 & distance \(\SiiiQfourd\), \(R=\SiiiRmD\) \\
+Q5 & pass \\
+Q6 & \(\SiiiQsixDumps\) volume dumps equal \\
+Q7 & distance \(\SiiiQsevend\); splice distance \(\SiiiQsevenSplice\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ratio is below the line because the searched set is almost the release.
+Under release order, \(\lambda=\EvLambda\): that fraction of the letters lies in the window the updater searches (C4).
+A letter total taken from the release itself changes when the release changes, so an old block's E-value is no longer the E-value of the new search, and the block is replayed.
+
+Q2 isolates a second effect: its block distance is \(\SiiiQtwod\), the same comparison with ranking turned off has block distance \(\EvQRankOff\), and those lines are DIAMOND's ranking step (C5).
+The admitted command leaves that step off.

@@ -1,65 +1,39 @@
 \section{Introduction}
+\label{sec:intro}
 
-Cut and update searches are routine, and each should match one uncut run of the same program and command.
-A protein search compares one query sequence with a reference database and prints each accepted match, which we call a hit.
-The 2026\_04 release of UniRef50 contains \Nuniref{} sequences and \Luniref{} letters, and that size is why a search is cut.
-From 2026\_03 to 2026\_04, Swiss-Prot changed by \ChurnPlus{} added records, \ChurnMinus{} removed records, and \ChurnMod{} modified records.
-We call two hit files byte-identical when their ordered bytes match, and we write $d$ for the line count of their multiset symmetric difference.
-DIAMOND's default command $\theta_{\mathrm{def}}$ on the UniRef50 sample $E^{(\SiiiMd)}$ reported \SiiiQtwod{} output lines that differ between one block and multiple blocks, with $\phi$~\SiiiQtwophi{} and no registered prediction (Artifact~A21).
-The cause is open, and a cap of \Kcap{} hits does not explain it.
-The published file has the usual form, and nothing in it says that a shard or a release step chose the rows.
+\sys{} publishes a DIAMOND hit file that matches one uncut search as ordered bytes.
+On the UniRef50 sample the first design is exact, not faster, at \(R=\SiiiRmD\).
+On Swiss-Prot the second design is exact and faster, at \(R_2=\VtwoRte\) on \(T_E\) and \(R_2=\VtwoRw\) on W1.
+\(T_E\) and W1 are the two Swiss-Prot query workloads, and the UniRef50 sample is the sample of that first design.
+A laboratory searches a protein query file against a reference release and keeps the hit file.
+The next release changes some records and leaves most of them in place.
+The useful update prints the file that one fresh search of the new release would have printed, and it does less work than that search.
+DIAMOND does not offer that update.
+Its block size and the order of the reference file both change which lines appear.
 
-Query \QueryFail{} prints subject \SubjectFail{} when the neighboring reference record is METJA.
-The same query does not print that subject when the neighboring record is VHTJ.
-The two neighbors are records in the reference file, not residues inside the VHUA sequence.
-Figure~\ref{fig:example} places the METJA layout beside the VHTJ layout for this query and subject.
-A cut that drops the neighbor can drop the hit without any edit to the VHUA record itself.
+\sys{} is that update for one DIAMOND command, and the binary is not modified.
+The published file is equal, as ordered bytes, to one uncut run.
+On the UniRef50 sample the first design meets the equality and misses the speed: \(d=\SiiiQfourd\), ordered, and \(R=\SiiiNumD/\SiiiDenD=\SiiiRmD\), which is below \(\PassRtwo\).
+The wording for that outcome is exact, not faster.
+On Swiss-Prot the second design meets both.
+Every repetition has \(d=\VtwoD\) and is ordered, and \(R_2\) is \(\VtwoRte\) on \(T_E\) and \(\VtwoRw\) on W1.
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{figures/fig1_example.pdf}
-  \caption{Query \QueryFail{} prints subject \SubjectFail{} when the neighboring reference record is METJA and does not print it when the neighbor is VHTJ.}
-  \label{fig:example}
-\end{figure}
+The equality is conditional on the command, which is the named blastp command with ranking off, an explicit algorithm, and database size \(L^{*}=\Lstar\).
+The reference order is \(\pi_{\mathrm{app}}\): retained records stay in the previous order, and new accessions are appended.
+A kept block is inserted by the key \((e,-\mathrm{score},\pi)\) and is not sorted again.
+A query whose own window changed is searched in full, as the whole query file.
+Those are the conditions of Theorem~1, not a later caveat.
 
-\tare{} handled hits that depend only on the named records, and \sys{} handles hits that also depend on neighboring records.
-The contract wraps the unmodified binary, because a patched aligner is a different instrument from the one a pipeline already validates.
-A pin sets the database letter count to the full reference, not to the piece being searched.
-A halo is the letter neighborhood copied across a cut on the query file and on the reference file.
-Its radii are $\rho_Q=(\RhoQb,\RhoQa)$ and $\rho_E=(\RhoEb,\RhoEa)$, read from DIAMOND at commit \DiamondCommitBreak.
-A window is the set of records whose neighborhood changed after a release, and the update searches that set with its halo.
-The executor publishes only when the pin, the command, the block shape, and the kept rows match, and otherwise it refuses.
-Each admitted DIAMOND search is one reference block under $\theta^{*}_{\mathrm{nr}}$ with \texttt{--algo~\AlgoSwitch} and the block letter bound in the contract (Artifact~A12).
-Databases larger than one block are searched as shards of those one-block units, and each shard keeps the block check.
-
-Splitting the reference under the restricted command is not, by itself, the result this paper reports.
-Under the restricted command, DIAMOND's multi-block search reported distance zero at three block settings (Artifact~A5).
-Its chunked distributed mode reported distance zero against the single-block run and the multi-block run on all \Nmp{} Swiss-Prot cells (Artifact~A6).
-The contribution is the checked contract, both neighborhoods, and the release update under the window.
-
-Leaving the pin, the merge, or the hit cap unchecked changes the printed file.
-Omitting the database-size setting on one Swiss-Prot cell changed \Dunpin{} lines relative to the pinned run.
-Merging the piece-by-piece lists, without a second search, added \DnaiveTwo, \DnaiveFour, and \DnaiveEight{} extra rows on one \NqTe-query cut (Artifact~A5).
-On workload W1, a cap of \Kcap{} removed \DmissW{} rows that the unlimited command prints.
-The five claims that follow cover those dependencies, the window, the refusal, and the sample.
+The contributions are the following.
 \begin{enumerate}
-\item A contract for one DIAMOND command separates a letter-count pin, an unlimited target list, and a source-derived letter halo (Section~\ref{sec:model}).
-The shard grid is byte-identical on \GridPass{} of \GridTotal{} development cells under that command (Section~\ref{sec:correct}).
-That grid is the partition check, and both the pin and the halo belong to the same contract.
-\item Both letter neighborhoods are necessary under that command, and removing either one changes the printed file (Section~\ref{sec:correct}).
-Removing the reference neighborhood changed \DhaloETe{} lines on a \NqTe-query set and \DhaloEW{} lines on a \NqW-query set.
-Removing the query neighborhood changed \DhaloQ{} lines on a \NqTq-query set, so a cut on either input file can move a hit.
-\item The window rule for a release update was fixed by a registered deletion that omitted METJA (Artifact~A13).
-The driver built the neighborhood in the old file coordinates and dropped query \QueryFail{} against \SubjectFail.
-The corrected rule matches the uncut bytes on \Nsynth{} synthetic cells and on the development run of Swiss-Prot 2026\_03 to 2026\_04 (Section~\ref{sec:incremental}).
-\item An executor checks the contract before publication and refuses every run that falls outside it (Section~\ref{sec:executor}).
-BLAST+~\BlastVersion{} matches the uncut bytes on Swiss-Prot under its letter-count and hit-cap settings, with empty neighborhoods.
-MMseqs2 tag \MmseqsTag{} is refused, because no parameter replaces the residue count inside the score on a hit.
-\item On the UniRef50 sample $E^{(\SiiiMd)}$, distance \SiiiQfourd{} and equal ordered bytes show that exactness held (Artifact~A23).
-The measured ratio \SiiiRmD{} is below the registered threshold 1.5, so value did not hold on that sample.
-The registered outcome is F3: exact always, value release-dependent (Section~\ref{sec:scale}).
+\item A published hit file depends on the cut and on release order, and \(d\) measures that difference (C1).
+\item Under assumptions A1--A4, the published file equals the uncut file as ordered bytes (C2, Theorem~1).
+\item The first design on the UniRef50 sample is exact, not faster, at \(R=\SiiiRmD\) (C3).
+\item That design searches almost the whole release because release order sets \(\lambda=\EvLambda\), and a per-release letter count forces a replay when the release changes (C4).
+\item A block distance of \(\SiiiQtwod\) is DIAMOND's ranking step, and the distance is \(\EvQRankOff\) with ranking off (C5).
+\item The second design fixes \(L^{*}\), uses \(\pi_{\mathrm{app}}\), and inserts by \((e,-\mathrm{score},\pi)\) (C6).
+\item On Swiss-Prot that design is exact at \(R_2\in\{\VtwoRte,\VtwoRw\}\) (C7).
+\item A window-only record cannot be dropped. The witness that drops it has distance \(\VtwoWitnessDrop\) (C8).
 \end{enumerate}
-
-These measurements use the Swiss-Prot development files and the UniRef50 sample $E^{(\SiiiMd)}$, not the full release.
-O1, O6, O8, and O9 are open in Section~\ref{sec:limits}, and there is no speed claim.
-Section~\ref{sec:background} names the mechanisms, Sections~\ref{sec:model} through~\ref{sec:executor} give the contract, the window, and the refusal, and Sections~\ref{sec:correct} through~\ref{sec:limits} give the checks and the open items.
+\UniRefSlot{}
+A query file can change a hit through the query's successor. That dependence is observed and not explained (C10).

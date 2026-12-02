@@ -1,109 +1,58 @@
-\section{Methodology}
-\label{sec:appendix}
+\section{Proof of Theorem~\ref{thm:exact}}
+\label{app:proof}
 
-The numbers in the body are only as strong as the way they were locked in.
-A registered result had its prediction written before the search.
-An exploratory result may have a prediction and still is not a pass.
-This appendix records three design errors, including the failure that set the window rule, and the review rule that kept a late review from rewriting a cell.
+Fix a query \(q\).
+Write \(\mathrm{Out}^{*}\) for the uncut search of the whole query file against \(\pi_{\mathrm{app}}(E_1)\) at \(L^{*}\), under A1 and A2.
 
-\subsection{Pre-registration}
+If \(q\in G^{*}\), or the kept keys are not in the key order, or the new key collides, A4 replaces \(q\) by that uncut search.
+The lines for \(q\) are then the lines of \(\mathrm{Out}^{*}\).
 
-Predictions for the development jobs were written before the corresponding searches.
-The shard grid, the halo ablation, the command-distance run, the BLAST+ contract, and the amended incremental cells each have a registered prediction and a result note.
-An exploratory run is labeled exploratory even when its predictions were committed first.
-Job~\JobWin{} and job~\JobBound{} are in that class.
-A finished exploratory run is not treated as a registered pass.
+Otherwise \(q\notin G^{*}\), so the query sequence and the query's \((\RhoQb,\RhoQa)\) window are unchanged.
+Split the subjects that \(\mathrm{Out}^{*}\) prints into those in \(T\) and those outside \(T\).
 
-One registration was a design error rather than a failed rule.
-Job~\JobDesign{} predicted incremental cells on edits whose set of appearing targets was empty by construction, so a control that omits discovery could not be exercised.
-The evidence table records that error.
-A second design error, corrected before the two-axis test, ran a window check on the query alone and therefore did not test both axes.
-The plan in Section~\ref{sec:correct} is the corrected test.
-The third error is the registered failure in Section~\ref{sec:incremental}: the driver neighborhood used the old reference's coordinates.
-That failure stays in the record after the amended cells matched.
+A subject \(s\notin T\) has the same sequence as in the old release, because a sequence change would put \(s\) in \(W^{\mathrm{seq}}\) and therefore in \(T\).
+Both the old file and \(\mathrm{Out}^{*}\) are searches of the whole query file, so a successor of \(q\) is present on both sides.
+A1 uses the same \(L^{*}\) on the old file and on \(\mathrm{Out}^{*}\).
+The subject sequence is unchanged, and the block is copied, not recomputed.
+Among two such subjects, \(\pi_{\mathrm{app}}\) preserves order, so their relative position in the key \((e,-\mathrm{score},\pi)\) is the position already printed.
+The publisher checks that the kept keys are nondecreasing and refuses the insert when they are not, which is the A4 case already handled.
 
-\subsection{Independent review}
+A subject \(s\in W^{\mathrm{seq}}\) is deleted from the old block list.
+Discovery searched \(W^{\mathrm{seq}}\cup H\) under A1, on a database whose order is the \(\pi_{\mathrm{app}}\) order of that subset, and the published discovery block is the block kept for \(s\).
+The letters in the \((\RhoEb,\RhoEa)\) window are the same records in the same order, which is the condition under which that discovery block is the block \(\mathrm{Out}^{*}\) prints for \(s\).
+The block is inserted immediately before the first kept block with a strictly greater key, or at the end.
+The key is total when subject indexes are unique, which A2 gives.
+The resulting order is the order of \(\mathrm{Out}^{*}\).
 
-Registrations were reviewed against the prediction text and the driver before submission, with a blocking count.
-Jobs that had already been submitted were kept as registered only when the registration commit predated submission, the commit was unchanged, and a later review's blocking count was zero.
-The BLAST+ aggregate carries that condition explicitly: the review was completed after submission.
-The heap comparison was scored on the merged pair of tasks, not on either task alone, and stock bytes for a workload had to agree across tasks before any cell was scored.
-The real-release registration review's blocking count was zero on the protocol, the prediction, and the driver.
-That review is not the job result.
+If \(T\) meets none of the old subjects of \(q\) and discovery prints no block, the delete set and the insert set are empty.
+The bytes are the old bytes, and no search runs.
+That is the unchanged-release case.
 
-\subsection{What the reviews refused to call a pass}
+\section{Pre-registration}
+\label{app:prereg}
 
-A self-check is not a pass.
-A control with $d=0$ is unexercised, not a confirmation that the omitted clause is free.
-The gap test that changed no line is not a pass.
-The radius grid's smallest windows are not a sufficiency argument for $\rho_Q$ and $\rho_E$.
-Development exactness is not O1.
-Figure~\ref{fig:locality} keeps the eliminated hypotheses and the surviving ones in that status.
+The Swiss-Prot runs were registered before they were read.
+The pass rule is the one in Section~\ref{sec:eval}: \(\RSwiss\) repetitions, \(d=\VtwoD\), ordered equality, and \(R_2\ge\PassRtwo\).
+The wall ratio is written beside \(R_2\) and is not part of the pass.
+Controls that must fail ordered equality are keep-old, score-only, the printed key, the release letter count, and release order.
+The witness must match when the neighbor is kept and must fail when the window-only record is dropped.
+Attempt 1 did not finish and was not rerun.
+The sample has no registered v2 result, which is the sentence \(\UniRefSlot\).
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{figures/fig10_locality.pdf}
-  \caption{Locality narrowed to a two-axis window and to radii read from source, and it did not become a completed argument.
-  Dashed nodes were eliminated or are not an output effect.
-  Green nodes are what the development record still uses.
-  O1 stays open on the navy nodes.}
-  \label{fig:locality}
-\end{figure}
+\section{Artifact}
+\label{app:artifact}
 
-\section{Artifacts}
-\label{sec:artifacts}
+The artifact is the registered runner, the admitted command, and the records named in \texttt{CLAIMS.md}.
+A repetition builds a database for \(\pi_{\mathrm{app}}(E_1)\), searches the whole query file at \(L^{*}\), and, on the update, searches only the discovery window and inserts by the key in Theorem~\ref{thm:exact}.
+Ordered equality includes the trailing newline.
+The distance \(d\) is the multiset difference.
+Bootstrap time is stored and excluded from \(R_2\).
+The Swiss-Prot figure is five repetitions on two workloads.
+The sample slot is empty.
 
-The body names a result and points here when the reader needs the job.
-Each row is one identifier that the draft at commit \texttt{5cea5bc} already used.
-The claim text is the result those sections state.
-It is not a new measurement.
+\section{AI disclosure}
+\label{app:ai}
 
-\begin{table*}[t]
-\caption{Jobs and the claim each one supports.}
-\label{tab:artifacts}
-\small
-\begin{tabular}{@{}llp{0.62\textwidth}@{}}
-\toprule
-Id & Job & Claim \\
-\midrule
-A1 & \JobGrid & Shard grid byte-identical on all \GridPass{} of \GridTotal{} cells. \\
-A2 & \JobCtrl & Dependency-cut family exact; unpinned W1 cell has distance \Dunpin. \\
-A3 & \JobAbl & Halo ablation: both neighborhoods move $d$. \\
-A4 & \JobDist & A cap of \Kcap{} drops \DmissW{} W1 rows and \DmissTe{} $T_E$ rows. \\
-A5 & \JobNaive & Multi-block distance 0; naive merge adds the recorded extras. \\
-A6 & \JobMp & Chunked multiprocessing distance 0 on \Nmp{} cells. \\
-A7 & \JobBlastA & BLAST+ C0, empty halos, one development workload. \\
-A8 & \JobBlastB & BLAST+ heap distances and the paired C0 workload. \\
-A9 & \JobWin & Two-axis window probe, exploratory; the premise held. \\
-A10 & \JobBound & Boundary factorial, exploratory; \Ndisagree{} cells disagree. \\
-A11 & \JobGap & \Ngap{} of \Nref{} records sit in the radius gap. \\
-A12 & \JobQ & $\theta^{*}_{\mathrm{nr}}$ flag has ordered distance 0; not the scale result. \\
-A13 & \JobFail & Registered deletion missed \QueryFail{} against \SubjectFail. \\
-A14 & \JobSynth & Six synthetic window cells exact; $T_E$ controls have distance \Dctrl. \\
-A15 & \JobQual & Qualify resubmit after the false refusal; \Nqual{} cells pass. \\
-A16 & \JobFalse & Guard refused a correct \texttt{--dbsize}; not a caught bad command. \\
-A17 & \JobReal & Swiss-Prot 2026\_03 to 2026\_04 window, full cells match stock. \\
-A18 & \JobDesign & Predictions used edits with $A_q$ empty by construction. \\
-A19 & \JobUniref & UniRef50 2026\_04 size, \Nuniref{} sequences and \Luniref{} letters. \\
-A20 & \JobNrec & 2026\_01 to 2026\_03 signature registration, not a Slurm id. \\
-A21 & \SiiiQtwoJob & Q2 distance \SiiiQtwod{}; the cause is open. \\
-A22 & \SiiiQthreeJob & Q3 distance \SiiiQthreed, ordered bytes equal. \\
-A23 & \SiiiQfourJob & Sample $E^{(\SiiiMd)}$ distance \SiiiQfourd{}; ratio \SiiiRmD{} below 1.5. \\
-A24 & \SiiiQfiveJob & Q5 refused three partition-unsafe commands before search. \\
-A25 & \SiiiQsixEJob & Did not search $E^{(32)}$. \\
-A26 & \SiiiQsevenJob & Full rule on the sample has distance \SiiiQsevend; splice is \SiiiQsevenSplice. \\
-A27 & \SiiiExecBind & Executor qualification, scope \SiiiExecScope, outcome pass. \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\subsection{Notes that are not results}
-
-A review that opened the boundary result file records the outcome as the neighbor-content description.
-The BLAST+ aggregate review was completed after submission.
-The review of the database-size incident calls the refusal a false refusal by the guard.
-The ScalaBLAST 2.0 PDF was not opened; the public HTML record was.
-The ACM PDF of Ding and He was not opened; the technical report was.
-The MMseqs2 article was not opened for the residue-count claim.
-The window-change branch cited in the body is \texttt{window\_cov.py}, lines 225--235.
-The refusal in the body is from tag \MmseqsTag{}, and no binary was run.
+Drafting assistance was used to assemble this text from the registered records.
+The claims, the macros, and the theorem statement were checked against those records.
+A sentence without a record in \texttt{CLAIMS.md} was cut.

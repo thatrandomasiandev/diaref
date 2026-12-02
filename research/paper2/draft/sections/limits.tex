@@ -1,35 +1,20 @@
-\section{Limits and open obligations}
+\section{Limits}
 \label{sec:limits}
-The results above are checks on one commit, one command, and two Swiss-Prot releases, and this section states the boundaries at the same strength as those checks.
-A reader who ships the executor should treat a passed check as a gate and should treat O1, O6, O8, and O9 as open.
 
-O1 is open: we claim that every cross-record read under $\theta_{\mathrm{nr}}$ at commit \DiamondCommitBreak{} stays inside $\rho_Q$ and $\rho_E$.
-The development matches, including the two-axis window test, do not establish that claim, and the updater's call $(\UpdaterBefore,\UpdaterAfter)$ is a different radius.
-\Ngap{} of \Nref{} Swiss-Prot records sit in the gap between that call and $\rho_E$ (Artifact~A11).
-The count shows the gap exists, and it does not show that a hit inside the gap is safe.
+The result is one command, \(\theta^{*}_{\mathrm{nr}}\), at one pin \(L^{*}=\Lstar\), on one order \(\pi_{\mathrm{app}}\).
+A user who changes the block size, turns ranking on, or asks for the release's own letter count is outside Theorem~\ref{thm:exact}.
+Those conditions are the assumptions A1 and A2, not a restriction added after the measurement.
 
-The global part of O6 is open: \texttt{--dbsize} pins $L$, and the list of every other reference-wide quantity that commit reads is unfinished.
-O8 is open: paired stocks matched, a later driver stops if two replicates disagree, and that stop rule is not determinism for every input.
-O9 is open: the publisher checks that a kept row's query and subject belong to the group.
-It does not show that every pair in $\mathrm{Out}$ was a candidate for that group.
-The cross-release use of locality sits outside the written quantifiers of the lemma in Section~\ref{sec:model}.
+The order is a condition on the file the user builds.
+Retained records stay in the previous order, and new accessions are appended.
+Release order is the failure mode of the first design: under that order, \(\lambda=\EvLambda\) of the letters lie in the searched window (C4).
 
-The admitted DIAMOND command is not the command most users run, and exactness under $\theta_{\mathrm{nr}}$ says nothing about those commands.
-A target limit of \Kcap{} removes \DmissW{} rows on W1 relative to $\theta_{\mathrm{nr}}$, and default ranking stays refused.
-The executor's deletion-neighborhood function still implements the mapped record interval that failed (Artifact~A13), and the matching incremental runs used the maintained window instead.
-Until that function is the same code as those runs, a caller of the package update entry point is not running the rule this paper reports.
+A hit can depend on the next query in the query file (C10).
+The recorded example is one query that, alone, lacks a block it has when its file-order successor is present.
+The stage that reads the successor is not located, and composition statistics do not remove the dependence.
+The whole-query-file rule keeps that successor in the search.
+It does not explain the dependence.
 
-MMseqs2 is a source refusal, and no output was compared, so we do not know the distance a split would produce.
-BLAST+ was compared only on the Swiss-Prot files used to build the checker, with the pins in Section~\ref{sec:executor}, at C0 distance \SiiiBlastCz{}.
-\SiiiQsixDumps{} volume-dump prefixes had no mismatches, and the comparison did not search $E^{(32)}$ (Artifact~A25).
-
-Nothing in this paper is a wall-clock claim, and the executor cross-check was not measured on the UniRef50 sample $E^{(\SiiiMd)}$.
-The executor process was signal \SiiiExecSig{} in phase 9 and wrote no result file, and phase 9 is excluded from \texttt{required\_pass}.
-The Q4 run bound executor qualification scope~\SiiiExecScope{} with outcome pass (Artifact~A27), and that outcome is the recorded agreement for reference-axis updates.
-Artifact~A15 is the qualify resubmit on six query-change cells after a false database-size refusal, and it is not the Q4 executor binding.
-The real pair recorded executor bytes equal to the driver on both workloads of the full cell (Artifact~A17).
-
-The memory model underpredicted the update, and measured MaxRSS was \SiiiUpdKib{}K against the recorded floor \SiiiFloor{} GiB, and the check's sampled MaxRSS was \SiiiChkKib{}K against the \SiiiMemReq\,MB request.
-On Q5 the cell passed by refusing three partition-unsafe commands before search (Artifact~A24).
-Development timings were not extracted and are not results, and a zero from an unexercised control, including the real-release arm with no halo, is not evidence that the omitted piece is unnecessary.
-The deployable statement is the checked contract plus refusal, conditional on O1, O6, O8, and O9.
+The timed files of the second design, on attempts 2 and 3, are held in memory-backed storage.
+The CPU ratio and the wall ratio are different numbers.
+On Swiss-Prot attempt 2 the wall ratios \(\VtwoRteWall\) and \(\VtwoRwWall\) are lower than \(R_2\), and they do not decide the pass.
