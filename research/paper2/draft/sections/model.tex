@@ -4,10 +4,50 @@
 Under assumptions A1--A4 the published file equals one uncut search as ordered bytes.
 That is Theorem~\ref{thm:exact}, stated after the command and the order it assumes.
 The admitted command is \(\theta^{*}_{\mathrm{nr}}\).
-It is \texttt{blastp} with minimum score \MinScore, no target limit, motif masking off, block parameter \BlockParam, composition statistics on, \Nthreads{} threads, the twelve fields \ThetaFields, ranking off, and algorithm \AlgoSwitch.
-The letter radii read from that source are \(\rho_Q=(\RhoQb,\RhoQa)\) on the query and \(\rho_E=(\RhoEb,\RhoEa)\) on the reference.
-The reference radius is the one the window walk uses.
-The query radius is the one that marks a query whose own window changed.
+In full it is \texttt{blastp}, minimum score \MinScore, \texttt{-k}~\KLimit, motif masking off, block parameter \BlockParam, composition statistics \CompStats, \Nthreads{} threads, output fields \ThetaFields, \texttt{--no-ranking}, and \texttt{--algo}~\AlgoSwitch.
+The second design adds \texttt{--dbsize} \(L^{*}\) on every search, including the uncut run.
+\(\theta_{\mathrm{nr}}\) is that command without \texttt{--algo}~\AlgoSwitch.
+The default command used for the cut example omits both \texttt{--no-ranking} and \texttt{--algo}.
+
+The letter radii are read from DIAMOND \DiamondVer{} at commit \DiamondCommitBreak.
+On the query, \texttt{WINDOW\_LEFT} is \RhoQb{} (\texttt{src/search/left\_most.h:73}) and the \texttt{verify\_hit} load reaches \RhoQa{} letters (\texttt{left\_most.h:44--45}, \texttt{:109}).
+On the reference, the subject pointer is \texttt{data(seed) - window\_left} (\texttt{src/search/stage2.h:111}), the default ungapped window is \RhoEb{} letters, and a span-12 seed at the last legal start scores \RhoEa{} letters past the last residue.
+The scored loop stops at the clipped query window (\texttt{src/dp/ungapped\_align.cpp:243--255}, \texttt{src/dp/ungapped\_simd.cpp:46}).
+The 67-letter figure is a transpose tile, not a scored radius.
+\texttt{window\_ungapped} loads \texttt{CHANNELS} subject letters per tile, 16 on SSE and 32 on AVX2, even when the remaining query is shorter (\texttt{ungapped\_simd.cpp:44--57}).
+The extra lanes are not passed to the score vector and are not stored.
+A span-\SeedLen{} seed cannot start after index \(\mathrm{length}-\SeedLen\).
+The right end of a full \RhoEb{}-letter query extent is then index \((\mathrm{length}-\SeedLen)+\RhoEb-1\), which is \RhoEa{} letters past the last residue.
+The span-15 shape starts further left and reaches less far.
+A letter more than \RhoEa{} past the end of the subject can be loaded and cannot change a printed field.
+Figure~\ref{fig:geometry} is that window.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.16cm,y=0.16cm,font=\scriptsize]
+  \draw[fill=HaloTint, pattern=horizontal lines, pattern color=HaloNavy, draw=HaloNavy] (0,28) rectangle (12,36);
+  \draw[fill=HaloTint, pattern=horizontal lines, pattern color=HaloNavy, draw=HaloNavy] (12,28) rectangle (17,36);
+  \draw[HaloNavy, line width=1pt] (17,26.5) -- (17,37.5);
+  \node[anchor=north] at (17,26) {end};
+  \draw[fill=HaloCoral!30, draw=HaloNavy] (17,28) rectangle (23,36);
+  \draw[fill=HaloTint, pattern=horizontal lines, pattern color=HaloNavy, draw=HaloNavy] (23,28) rectangle (33,36);
+  \draw[HaloNavyTint, line width=1pt, decorate, decoration={brace, amplitude=2.5pt, mirror}] (5,24.2) -- (17,24.2);
+  \node[anchor=north] at (11,23.2) {\RhoEb{} before};
+  \draw[HaloNavyTint, line width=1pt, decorate, decoration={brace, amplitude=2.5pt}] (17,38.2) -- (33,38.2);
+  \node[anchor=south] at (25,38.6) {\RhoEa{} scored};
+  \node[anchor=west] at (35,32) {reference};
+  \draw[fill=HaloSlate, pattern=crosshatch, pattern color=HaloNavy, draw=HaloNavy] (0,4) rectangle (8,12);
+  \draw[fill=HaloCoral!30, draw=HaloNavy] (8,4) rectangle (16,12);
+  \draw[fill=HaloSlate, pattern=crosshatch, pattern color=HaloNavy, draw=HaloNavy] (16,4) rectangle (28,12);
+  \node[anchor=west] at (35,8) {query};
+\end{tikzpicture}
+\Description{A reference window of 48 letters before the seed end and 36 scored letters after it, and a query window beside the seed.}
+\caption{Letter windows read from the DIAMOND source.
+The reference extent is \((\RhoEb,\RhoEa)\).
+The query extent is \((\RhoQb,\RhoQa)\).
+The scored subject span stops at \RhoEa{} letters past the last residue. The longer transpose load does not enter the score.}
+\label{fig:geometry}
+\end{figure}
 
 The pin in the second design is not the letter count of the release.
 It is the constant \(L^{*}=\Lstar\), passed as \texttt{--dbsize} on every search, including the uncut reference run.
@@ -28,10 +68,10 @@ Discovery searches \(W^{\mathrm{seq}}\cup H\) and keeps a line only when the sub
 \subsection{Assumptions}
 
 \begin{description}
-\item[A1.] Every search uses \(\theta^{*}_{\mathrm{nr}}\) with \texttt{--dbsize} \(L^{*}\), ranking off, and no target cap. Frequency masking is not compiled into the binary.
-\item[A2.] The reference database is \(\pi_{\mathrm{app}}(E_1)\), and subject indexes are positions in that order.
-\item[A3.] For a query outside \(G^{*}\), publication removes blocks whose subject is in \(T\) and inserts discovery blocks for subjects in \(W^{\mathrm{seq}}\) by the key \((e,-\mathrm{score},\pi)\). The kept blocks stay in their existing order. A key that is not strictly placed is not inserted.
-\item[A4.] A query in \(G^{*}\), or a query whose kept keys are not in order, or a query whose new key is not unique, is replaced by one uncut search of the whole query file against \(\pi_{\mathrm{app}}(E_1)\).
+\item[A1.] Every search uses \(\theta^{*}_{\mathrm{nr}}\) with \texttt{--dbsize} \(L^{*}\), ranking off, and no target cap. Frequency masking is not compiled into the binary. Without the pin, the e-value bytes follow the release letter count, and a copied block is no longer the uncut block.
+\item[A2.] The reference database is \(\pi_{\mathrm{app}}(E_1)\), and subject indexes are positions in that order. Without that order, sorting by accession puts the sequence window over the whole UniRef50 sample (Table~\ref{tab:windows}).
+\item[A3.] For a query outside \(G^{*}\), publication removes blocks whose subject is in \(T\) and inserts discovery blocks for subjects in \(W^{\mathrm{seq}}\) by the key \((e,-S,\mathrm{oid})\). The kept blocks stay in their existing order. A key that is not strictly placed is not inserted. Without that key, the printed e-value orders \CmpPrintedV{} of \CmpPairs{} adjacent pairs that the double key does not reorder.
+\item[A4.] A query in \(G^{*}\), or a query whose kept keys are not in order, or a query whose new key is not unique, is replaced by one uncut search of the whole query file against \(\pi_{\mathrm{app}}(E_1)\). Without the whole file, a query can be searched apart from the successor that changes its block (C10).
 \end{description}
 
 \begin{theorem}
@@ -39,13 +79,14 @@ Discovery searches \(W^{\mathrm{seq}}\cup H\) and keeps a line only when the sub
 Under A1--A4, the published file equals the uncut file \(\mathrm{Out}^{*}(Q,\pi_{\mathrm{app}}(E_1))\) as ordered bytes.
 \end{theorem}
 
-The argument has two cases.
-If the query is in \(G^{*}\) or the insert refuses the key, A4 replaces the query by the uncut search, so those lines are the uncut lines.
-If the query is outside \(G^{*}\) and the key order holds, both the copied file and the uncut search are searches of the whole query file, so a later query is present on both sides.
-A subject outside \(T\) has the same sequence and the same pin \(L^{*}\), so its block is copied and its place among other kept blocks is unchanged.
-A subject in \(W^{\mathrm{seq}}\) is removed and replaced by the discovery block for that subject.
-The insert writes that block immediately before the first kept block with a greater key.
-Appendix~\ref{app:proof} writes the same argument without the surrounding definitions.
+Appendix~\ref{app:proof} is the proof.
+The sketch is this.
+Both the copied file and the uncut search read the whole query file at \(L^{*}\), so a successor of the query is present on both sides.
+A subject outside \(T\) is copied as bytes: its sequence and its \((\RhoEb,\RhoEa)\) window are unchanged, and the pin is the same, so the twelve fields do not move.
+A subject in \(W^{\mathrm{seq}}\) is deleted and the discovery block is written immediately before the first kept block with a greater key.
+The key is \((e,-S,\mathrm{oid})\), with \(e=f(S,|q|,|s|,L^{*})\) the e-value DIAMOND computes, and it is total because subject indexes are unique.
+The uncut run orders subjects by that same key, so the inserted block lands where that run puts it.
+An empty edit copies the old bytes and searches nothing.
 
 \begin{figure}[t]
 \centering

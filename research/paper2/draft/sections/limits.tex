@@ -10,10 +10,39 @@ Retained records stay in the previous order, and new accessions are appended.
 Release order is the failure mode of the first design: under that order, \(\lambda=\EvLambda\) of the letters lie in the searched window (C4).
 
 A hit can depend on the next query in the query file (C10).
-The recorded example is one query that, alone, lacks a block it has when its file-order successor is present.
-The stage that reads the successor is not located, and composition statistics do not remove the dependence.
+The recorded example is query \texttt{NP\_001307331.1} and subject \texttt{UniRef50\_A0ABM1Y0E4}.
+Table~\ref{tab:arms} is the eight files that were searched.
+The stage that reads the successor is not located.
 The whole-query-file rule keeps that successor in the search.
-It does not explain the dependence.
+
+\begin{table}[t]
+\caption{Eight files for one query and one subject, from the neighbour note.
+The block is absent or present at the recorded bit score.}
+\label{tab:arms}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & Block \\
+\midrule
+query alone & absent \\
+predecessor, query, successor & \NbBits \\
+predecessor, query & absent \\
+query, successor & \NbBits \\
+query, successor, predecessor & \NbBits \\
+unrelated proteins of the same lengths & absent \\
+shuffled neighbours, same composition & \NbBits \\
+the triple twice, and once with one thread & \NbBits, the same line \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A user meets the theorem by doing all of the following.
+The command is \(\theta^{*}_{\mathrm{nr}}\) with \texttt{--dbsize} \(L^{*}=\Lstar\), ranking off, and no target cap.
+The binary is one that was not built with frequency masking.
+The reference file is \(\pi_{\mathrm{app}}\): retained records stay in the previous order, and new accessions are appended.
+The old hit file was itself produced at that same \(L^{*}\).
+The search reads the whole query file.
+A user who changes the block size, turns ranking on, sorts the release by accession, or asks for the release's own letter count is outside the theorem.
 
 The timed files of the second design, on attempts 2 and 3, are held in memory-backed storage.
 The CPU ratio and the wall ratio are different numbers.

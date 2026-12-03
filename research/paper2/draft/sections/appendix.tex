@@ -3,32 +3,105 @@
 
 Fix a query \(q\).
 Write \(\mathrm{Out}^{*}\) for the uncut search of the whole query file against \(\pi_{\mathrm{app}}(E_1)\) at \(L^{*}\), under A1 and A2.
+The old file that publication copies from is a search of that same whole query file at the same \(L^{*}\) on \(\pi_{\mathrm{app}}(E_0)\).
+A file from any other pin is refused.
 
-If \(q\in G^{*}\), or the kept keys are not in the key order, or the new key collides, A4 replaces \(q\) by that uncut search.
-The lines for \(q\) are then the lines of \(\mathrm{Out}^{*}\).
+\paragraph{The key.}
+DIAMOND orders the subjects of one query by the comparator
+\[
+(e,\ -S,\ \mathrm{oid}),
+\]
+smaller \(e\), then larger raw score \(S\), then smaller subject index.
+On one reference block the third component is \texttt{target\_block\_id}.
+When the database has more than one block, the join heap uses the same three components with \texttt{target\_oid} in the third place.
+For a database written in \(\pi_{\mathrm{app}}\) order, that oid is the position in \(\pi_{\mathrm{app}}\).
+The e-value is the value DIAMOND computes before traceback,
+\[
+e=f(S,|q|,|s|,L^{*})=\operatorname{area}(S,|q|,|s|)\,K e^{-\lambda S}\,\frac{L^{*}}{|s|},
+\]
+which is the source formula at matrix scale \(1\) with the symmetrize flag off.
+Scale \(1\) is the default, and \(\theta^{*}_{\mathrm{nr}}\) does not set the flag, so the last denominator is \(|s|\) rather than \(|q|\).
+\(K\), \(\lambda\), and the finite-size coefficients inside \(\operatorname{area}\) come from the matrix and the gap costs.
+They are not read from the database.
+The arguments of \(f\) are \(S\), \(|q|\), \(|s|\), and \(L^{*}\).
+No argument reads a residue outside this subject.
+Composition statistics at the admitted setting are computed from the query alone, and the integer \(S\) already includes that correction.
 
-Otherwise \(q\notin G^{*}\), so the query sequence and the query's \((\RhoQb,\RhoQa)\) window are unchanged.
-Split the subjects that \(\mathrm{Out}^{*}\) prints into those in \(T\) and those outside \(T\).
+\paragraph{The key is total.}
+Distinct subjects have distinct indexes, so two subjects cannot share all three components.
+\texttt{std::sort} is not stable, and a total key leaves it nothing to reorder.
+If a new key equals a kept key on all three components, A4 replaces the query by the uncut search.
+Two different subjects cannot produce that equality.
+Inside one subject the lines stay in the order the block already has, because the block is copied.
+The unprinted diagonal that breaks raw-score ties inside a subject is inside those bytes, so publication does not recompute it.
 
-A subject \(s\notin T\) has the same sequence as in the old release, because a sequence change would put \(s\) in \(W^{\mathrm{seq}}\) and therefore in \(T\).
-Both the old file and \(\mathrm{Out}^{*}\) are searches of the whole query file, so a successor of \(q\) is present on both sides.
-A1 uses the same \(L^{*}\) on the old file and on \(\mathrm{Out}^{*}\).
-The subject sequence is unchanged, and the block is copied, not recomputed.
-Among two such subjects, \(\pi_{\mathrm{app}}\) preserves order, so their relative position in the key \((e,-\mathrm{score},\pi)\) is the position already printed.
-The publisher checks that the kept keys are nondecreasing and refuses the insert when they are not, which is the A4 case already handled.
+\paragraph{Unchanged blocks keep their bytes.}
+Take \(s\notin T\) and \(q\notin G^{*}\).
+A sequence change would have put \(s\) in \(W^{\mathrm{seq}}\) and therefore in \(T\), so the subject sequence is the sequence already searched.
+The letters in the \((\RhoEb,\RhoEa)\) window are the same records in the same order, because \(\pi_{\mathrm{app}}\) does not reorder retained records and a letter change would have put \(s\) in the window.
+Both searches read the whole query file, so a successor of \(q\) is present on both sides.
+A1 uses the same \(L^{*}\).
+The twelve published fields are then the fields already printed.
+\begin{enumerate}
+\item \texttt{qseqid} is the query's first token, and the query is outside \(G^{*}\).
+\item \texttt{sseqid} is the subject title cut at the first whitespace. Text after that whitespace is not printed, and the token is unchanged.
+\item \texttt{pident}, \texttt{length}, \texttt{mismatch}, \texttt{gapopen}, \texttt{qstart}, \texttt{qend}, \texttt{sstart}, and \texttt{send} are the alignment of this query with this subject. Hard masking runs on that subject's own buffer. The ungapped window that can see past the subject stops at \RhoEa{} letters, which is inside the unchanged window.
+\item \texttt{bitscore} is a strictly increasing function of the integer raw score at matrix scale \(1\).
+\item \texttt{evalue} is \(f\) at the same \(L^{*}\). The sequence count does not enter this protein formula.
+\end{enumerate}
+Ranking is off, so another target's score does not drop this hit, and the target cap is unlimited.
+The block is copied, not rewritten.
+Among two such subjects, \(\pi_{\mathrm{app}}\) preserves order, so their relative position in \((e,-S,\mathrm{oid})\) is the position already printed.
+The publisher checks that the kept keys are nondecreasing and, if they are not, takes the A4 branch.
 
+\paragraph{Inserted blocks land where the uncut run puts them.}
 A subject \(s\in W^{\mathrm{seq}}\) is deleted from the old block list.
-Discovery searched \(W^{\mathrm{seq}}\cup H\) under A1, on a database whose order is the \(\pi_{\mathrm{app}}\) order of that subset, and the published discovery block is the block kept for \(s\).
-The letters in the \((\RhoEb,\RhoEa)\) window are the same records in the same order, which is the condition under which that discovery block is the block \(\mathrm{Out}^{*}\) prints for \(s\).
-The block is inserted immediately before the first kept block with a strictly greater key, or at the end.
-The key is total when subject indexes are unique, which A2 gives.
-The resulting order is the order of \(\mathrm{Out}^{*}\).
+Discovery searched \(W^{\mathrm{seq}}\cup H\) under A1.
+The discovery database is that subset in \(\pi_{\mathrm{app}}\) order, and the block kept for \(s\) is the block whose subject is \(s\).
+Under the window condition above, that block is the block \(\mathrm{Out}^{*}\) prints for \(s\), because the uncut run reads the same query file, the same pin, and the same letters in the \((\RhoEb,\RhoEa)\) window.
+The new block's key is the key the uncut run uses.
+It is written immediately before the first kept block with a strictly greater key, or at the end when no kept key is greater.
+The kept blocks are already in the uncut order, by the check in the previous paragraph.
+The place before the first greater key is therefore the place \(\mathrm{Out}^{*}\) gives that subject.
+A subject that is only in the halo, and not in \(W^{\mathrm{seq}}\), is not in \(T\).
+Its old block stays, and discovery does not supply a replacement.
 
+\paragraph{The empty edit.}
 If \(T\) meets none of the old subjects of \(q\) and discovery prints no block, the delete set and the insert set are empty.
 The bytes are the old bytes, and no search runs.
-That is the unchanged-release case.
+An unchanged release is that case for every query.
+The registered runs are not an unchanged release: records are added and removed, and the insert has work to do.
+The empty case is still part of the theorem, because a query whose own hits do not meet \(T\) must not be searched, and the Swiss-Prot controls include keep-old precisely so that copying everything is visible as a failure when the release did change.
 
-\section{Pre-registration}
+The two A4 cases, a query in \(G^{*}\) and a query whose keys are refused, are the uncut search by construction.
+In every remaining case the copied blocks and the inserted blocks are the blocks of \(\mathrm{Out}^{*}\), in the order of \(\mathrm{Out}^{*}\).
+\subsection*{Printed keys and the double}
+A comparison of a kept block and a new block falls in one of three classes, and the insert has to get all three right.
+If the printed e-values differ, the order of the prints is the order of the doubles, because a positive value never prints as \texttt{0.0} and the breakpoints of the campaign print increase with the value.
+If every argument of \(f\) agrees, the doubles are equal and the raw score, then the oid, decides.
+If the prints agree and some argument differs, the doubles may differ inside one printed bin.
+The printed columns do not say which.
+On the pinned search used for the comparator check, those three classes number \CmpCi, \CmpCii, and \CmpCiii.
+The \CmpPrintedV{} printed-key violations all sit in the third class.
+The sidecar's double is the value DIAMOND computed, not a Python transcription of \(f\).
+Equal doubles fall through to \(S\) and then to the oid, which is the case the totality argument already covers.
+
+\subsection*{Each assumption against a control}
+The Swiss-Prot controls are the ways the equality fails when an assumption is dropped, and they are scored on the same pair as the pass.
+Dropping A1 and using the release letter count is the release-\(L\) control. The files differ by \CtlRelTe{} lines on \(T_E\) and \CtlRelW{} lines on W1, and neither is ordered.
+Dropping A2 and searching the release's own order, still at \(L^{*}\), leaves distance \(\VtwoD\) and fails ordered equality on both workloads.
+The bytes differ because the neighbour of a subject differs, which is the introduction's second example at the scale of the whole file.
+Dropping A3 and sorting by the raw score alone, or by the printed e-value, also fails ordered equality at distance \(\VtwoD\).
+The comparator check says why: \CmpPrintedV{} adjacent pairs are ordered by the double and not by the print.
+Dropping the copy and publishing the old file is keep-old. The distances are \CtlKeepTe{} and \CtlKeepW.
+Dropping the window-only neighbour on the constructed pair is the witness. The distance is \VtwoWitnessDrop, and the files are not ordered.
+The same drop on the real Swiss-Prot pair matched, and the registration does not use that match as the witness.
+A4 is the whole-query rule. The eight-arm table is why a subset is refused: the recorded query has a block with its successor and no block alone.
+The theorem does not explain that dependence. It requires the successor to be present on both sides, which a search of the whole query file does, and a search of a subset does not.
+
+That is Theorem~\ref{thm:exact}.
+
+\section{Pre-registration and review}
 \label{app:prereg}
 
 The Swiss-Prot runs were registered before they were read.
@@ -36,8 +109,35 @@ The pass rule is the one in Section~\ref{sec:eval}: \(\RSwiss\) repetitions, \(d
 The wall ratio is written beside \(R_2\) and is not part of the pass.
 Controls that must fail ordered equality are keep-old, score-only, the printed key, the release letter count, and release order.
 The witness must match when the neighbor is kept and must fail when the window-only record is dropped.
-Attempt 1 did not finish and was not rerun.
+Each stage records the clone head, the clone tree, the binary hash, and the query-file digest.
+The inputs are copied into the node-local directory and hash-checked before the repetition ledger starts.
+The published file and the ledger are copied back and hash-checked after the ledger closes.
+Databases are not copied back.
+The timed phase blocks themselves are the same blocks the Swiss-Prot pass ran.
+Later amendments change what happens before the first timer and after the ledger closes.
+The first registered attempt left its timed files on the shared tree. One update did not return, the comparisons were not run, and the cause class was not found, so the attempt stands incomplete and was not rerun.
+The amendment that followed moves those files onto the node-local memory-backed filesystem and runs the whole workload in one allocation.
+That is the Swiss-Prot pass.
+The sample was not submitted under that package, because the factor-of-two free-space margin was not met.
+The next amendment deletes a finished repetition's local directory before the next timer starts. The sample attempt under it was killed before a ledger was written.
+The amendment after that counts the memory-backed files in the memory request. The sample attempt under it was also killed before a ledger was written.
+The probe amendment runs bootstrap and one update, writes no record, and is not a registered result.
+No sample distance and no sample ratio appear in this paper, because none was registered.
+The comparison refuses a stage whose recorded head, tree, binary hash, or query digest differs from the comparison process, and it refuses a repeated job identity.
+Before any registered submission, a preflight on the frozen clone must refuse five cases: the wrong \(L^{*}\), a sidecar digest mismatch, a \(\pi\) violation, stages from different clones, and a memory request that is not the registered request.
+It must also show the witness with the neighbour kept at distance \(\VtwoD\), and the witness drop failing.
+Later preflights add refusals for a duplicated directory, a missing repetition, a comparison identity from another clone, a witness record with no clone id, a missing query digest, and a forced subset under the registered token.
+Each of those must refuse, and none of them is a repetition.
+A memory kill is not resubmitted.
+Attempt 1 did not finish and was not rerun. Its cause class is not found.
 The sample has no registered v2 result, which is the sentence \(\UniRefSlot\).
+
+The reviews were written by readers who did not write the package they reviewed.
+The design review records blocking total \RevZero.
+The first package review records \RevPkg.
+The amendment reviews record \RevAone{} and then \RevAtwo.
+From the amendment that pins the query digest and the whole-query rule onward, each package review records \RevZero, the result review records \RevZero, and the attempt-1 review records \RevZero.
+A later attempt was not started from a review that still recorded a blocking defect.
 
 \section{Artifact}
 \label{app:artifact}
@@ -48,11 +148,17 @@ Ordered equality includes the trailing newline.
 The distance \(d\) is the multiset difference.
 Bootstrap time is stored and excluded from \(R_2\).
 The Swiss-Prot figure is five repetitions on two workloads.
+Ordered equality is raw bytes, including the final newline, and \(d\) counts lines present in one file and not the other.
+The stock phases that enter \(R_2\) are the build of \(\pi_{\mathrm{app}}(E_1)\) and the uncut search.
+The update phases are that build, selection, the discovery build, the discovery search, the fallback, the insert, and bookkeeping.
+Bootstrap is stored beside them and is excluded.
 The sample slot is empty.
+A repetition that is killed before the ledger closes has no \(d\), no ordered-equality bit, and no \(R_2\), and this paper does not invent them.
+The five controls and the witness are part of the comparison stage, after the clocks that enter the ratio have stopped.
 
 \section{AI disclosure}
 \label{app:ai}
 
 Drafting assistance was used to assemble this text from the registered records.
 The claims, the macros, and the theorem statement were checked against those records.
-A sentence without a record in \texttt{CLAIMS.md} was cut.
+The additions in this draft support C1--C10 and take their numbers from the records named in \texttt{numbers.tex}.

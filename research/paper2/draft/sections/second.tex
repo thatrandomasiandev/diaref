@@ -6,6 +6,68 @@ The uncut file is one \(\theta^{*}_{\mathrm{nr}}\) search of the whole query fil
 Publication is the keep-order insert of Section~\ref{sec:model}.
 Figure~\ref{fig:insert} is that order and that insert (C6).
 
+Publication for one query is the following.
+\begin{enumerate}
+\item If the query is in \(G^{*}\), or the kept keys are not in order, or the new key collides with a kept key, replace the query by one uncut search of the whole query file.
+\item Otherwise delete every old block whose subject is in \(T\), and leave the remaining blocks in the order they already have.
+\item Insert each discovery block for a subject in \(W^{\mathrm{seq}}\) immediately before the first kept block with a strictly greater key \((e,-S,\mathrm{oid})\), or at the end.
+\item If \(T\) meets none of the old subjects and discovery prints no block, copy the old bytes and run no search.
+\end{enumerate}
+Replacing a whole query would throw away lines that did not change.
+On the v1 UniRef50 stock, \(\kappa_{\mathrm{old}}=\KappaOld\) is the fraction of queries a whole-query replacement re-searches, and only \LineOnT{} of the lines lie on \(T\).
+The insert recomputes the lines on \(T\) and keeps the others.
+Of the \EeightHead{} header-only records on the sample, \HeadStayE{} stay in the sequence window because the letter window changed.
+The other header-only records leave that window, because none of the twelve fields reads the header past the first token.
+On Swiss-Prot, \HeadStayS{} of \SwHead{} header-only records stay for the same reason.
+Renamed tokens stay: the printed subject id is the token.
+
+Every one of those searches, including the uncut replacement, reads the whole query file.
+A subset under the registered token is recorded and not searched.
+
+The sidecar has one row per subject block, written with the bootstrap search and not recomputed in Python.
+The fields are the query, the subject, the IEEE double \(e\), the raw score \(S\), the query length, and the subject length.
+The \(\pi_{\mathrm{app}}\) index is the subject's position in the database being published, not a stored column.
+The published file stays the twelve campaign columns.
+A missing sidecar, a digest mismatch, or a block sequence that does not match the output is a refusal.
+
+\begin{table*}[t]
+\caption{Letter-window size under append order and under accession order, which is the order a release sort produces.
+The sequence rule restores a header-only record before selection. \(\lambda\) is the letter fraction.}
+\label{tab:windows}
+\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Pair & Order, rule & \(\lambda\) & \(|W|\) & new & sequence & header-only & window-only \\
+\midrule
+UniRef50 sample & \(\pi_{\mathrm{app}}\), sequence & \EeightAppSeqLam & \EeightAppSeqW & \EeightNew & \EeightSeq & \Dzero & \EeightAppSeqWo \\
+UniRef50 sample & accession, sequence & \LamOne & \EeightAccW & \EeightNew & \EeightSeq & \Dzero & \EeightAccSeqWo \\
+Swiss-Prot & \(\pi_{\mathrm{app}}\), sequence & \SwAppSeqLam & \SwAppSeqW & \SwNew & \SwSeq & \Dzero & \SwAppSeqWo \\
+Swiss-Prot & accession, sequence & \SwAccSeqLam & \SwAccSeqW & \SwNew & \SwSeq & \Dzero & \SwAccSeqWo \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:windows} is the reason \(\pi_{\mathrm{app}}\) is the reference order.
+Accession order leaves almost every retained record inside the window on both pairs.
+Append order does not.
+Swiss-Prot also has \SwRen{} renamed tokens, which stay in the window because the printed subject id is the token.
+The identity-hash rule, before headers are restored, is larger: \(\lambda=\EeightAppSigLam\) on the sample and \(\lambda=\SwAppSigLam\) on Swiss-Prot.
+
+On one reference block the uncut run orders subjects by \((e,-S,\mathrm{oid})\).
+Over \CmpPairs{} adjacent subject pairs in a pinned search, that double key has \CmpDoubleV{} order violations.
+The same pairs with the printed e-value as the first key have \CmpPrintedV{} violations, each inside one printed bin.
+The double is the key the insert uses. The printed e-value is not.
+
+The introduction's second line is the sort of block the insert has to place.
+The older alignment is \OrdOldBits{} bits over query \OrdOldQb--\OrdOldQe, and the newer release-order alignment is \OrdNewBits{} bits over query \OrdNewQb--\OrdNewQe.
+Those two blocks are not the same bytes, and append order keeps the \OrdOldBits{}-bit block for that triple.
+Under the publish rule the subject is either outside \(T\), in which case the old bytes are copied, or inside \(T\), in which case the discovery search at \(L^{*}\) supplies the block and the key \((e,-S,\mathrm{oid})\) chooses the slot.
+The printed bit score is not that key.
+Two subjects can share a printed e-value and a printed bit score and still have different doubles, which is the third of the classes just counted, and the insert would put them in the wrong order if it trusted the print.
+The check on \CmpPairs{} pairs is the reason the sidecar stores the double.
+Of those adjacent pairs, \CmpCi{} have different printed e-values, \CmpCii{} agree on every argument of \(f\), and \CmpCiii{} agree in print while some argument of \(f\) differs.
+The stored double resolves that third class. A Python transcription of \(f\) is not used.
+
 One case does no search.
 If a query is outside \(G^{*}\) and none of its old subjects lie in \(T\), and discovery prints no block for that query, nothing is removed and nothing is inserted.
 The published lines are the original lines.
@@ -37,6 +99,20 @@ The registered witness has distance \(\VtwoWitnessDrop\) on that drop, and dista
 
 A window-only record is a record that enters \(T\) only because it sits inside the letter window of a real edit.
 Dropping it, and keeping the old block of the edited subject, does not preserve the file.
+The construction uses three exact \WitSeed{}-mers on diagonals \(0\), \(1\), and \(2\), joined by two subject insertions of one letter.
+The shape is \texttt{111101110111}. The columns where the shape is \(1\) are the letters \texttt{AILVSAILVS}, \texttt{KRQESTKRQE}, and \texttt{VSLIATVSLI}, copied into the query and the subject. The two columns where the shape is \(0\) are \texttt{A} against \texttt{C}.
+The subject insertions are \texttt{W}.
+On the right edge the query is those three segments, then \texttt{C}, then the flank \texttt{FMHKPQRSTVWYACDE}, and the neighbour is that flank.
+On the left edge the query is the flank, then \texttt{C}, then the three segments, and the neighbour is the same flank.
+The query is \WitQLen{} letters, so the stage-2 cutoff is the short-query threshold, \WitCutBits{} bits, raw score \WitCutRaw.
+The gap costs are open \WitGapOpen{} and extend \WitGapExt{}, the BLOSUM62 pair.
+On the right edge the three on-subject windows are \WitUA, \WitUB, and \WitUC, all below the short-query cutoff, and the last seed's window is \WitUNeigh{} once the successor is present.
+The gapped alignment of that subject is then raw score \WitRawR.
+Without the successor, and with the successor deleted, the subject has no block.
+On the left edge the first seed's window clears the cutoff only with the predecessor, and the gapped raw score is \WitRawL.
+Without the predecessor the subject has no block.
+The registered witness runs both edges.
+With the neighbour kept, each edge matches the uncut file.
 The witness builds that pair.
 With the neighbor kept, the published file matches the uncut file, \(d=\VtwoD\), ordered.
 With the neighbor dropped, the distance is \(\VtwoWitnessDrop\) and the files are not ordered (C8).
