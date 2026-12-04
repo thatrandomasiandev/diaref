@@ -5,8 +5,8 @@
 \newcommand{\TodoSthree}{\drafttodo{S3}}
 \newcommand{\Nref}{575748}
 \newcommand{\Lref}{209017843}
-\newcommand{\Nnext}{576073}
-\newcommand{\Lnext}{209202719}
+\newcommand{\Nnext}{\mbox{576,073}}
+\newcommand{\Lnext}{\mbox{209,202,719}}
 \newcommand{\ChurnPlus}{332}
 \newcommand{\ChurnMinus}{7}
 \newcommand{\ChurnMod}{25}
@@ -192,9 +192,9 @@
 % 7c9049ef0dbc9106a2d857ad9f7a3794c2b88501:carc/s3/q4/RELEASE_PAIRS.json:sizing.m_D
 \newcommand{\SiiiMd}{8}
 % 7c9049ef0dbc9106a2d857ad9f7a3794c2b88501:carc/s3/q4/RELEASE_PAIRS.json:uniref50_2026_03_2026_04.new.fasta.n
-\newcommand{\SiiiSampleN}{5153834}
+\newcommand{\SiiiSampleN}{\mbox{5,153,834}}
 % 7c9049ef0dbc9106a2d857ad9f7a3794c2b88501:carc/s3/q4/RELEASE_PAIRS.json:uniref50_2026_03_2026_04.new.fasta.L
-\newcommand{\SiiiSampleL}{1590332395}
+\newcommand{\SiiiSampleL}{\mbox{1,590,332,395}}
 % 7c9049ef0dbc9106a2d857ad9f7a3794c2b88501:carc/s3/q4/GATES.json:executor.job
 \newcommand{\SiiiExecBind}{14472774}
 % 7c9049ef0dbc9106a2d857ad9f7a3794c2b88501:carc/s3/q4/GATES.json:executor.scope
@@ -296,7 +296,7 @@
 % definition of an empty multiset difference; not a measurement
 \newcommand{\Dzero}{0}
 % halo-s3-q4 research/phase3/V2_DESIGN.md:11 fixed letter total
-\newcommand{\Lstar}{10^{10}}
+\DeclareRobustCommand{\Lstar}{\mbox{10\textasciicircum 10}}
 % halo-s3-q4 research/phase3/V2_REGISTRATION.md:15 pass threshold
 \newcommand{\PassRtwo}{1.5}
 % halo-s3-q4 research/phase3/V2_REGISTRATION.md:82 stall mark, wall above this multiple of cpu plus this many seconds
@@ -344,35 +344,80 @@
 \newcommand{\EeightDiwz}{454.892}
 \newcommand{\EeightDiwo}{455.784}
 \newcommand{\EeightDiwt}{456.571}
+% V2_RESULT.md stock S0 and update U0. Three decimals are half-up of the recorded clocks.
+% Prose macros are those clocks rounded half-up to whole seconds.
+\newcommand{\EeightMbz}{99.739}
+\newcommand{\EeightMbwz}{66.512}
+\newcommand{\EeightUMbz}{101.616}
+\newcommand{\EeightUMbwz}{68.362}
+\newcommand{\EeightUSelz}{56.707}
+\newcommand{\EeightUSelwz}{56.985}
+\newcommand{\EeightUMdz}{23.974}
+\newcommand{\EeightUMdwz}{13.633}
+\newcommand{\EeightUFbz}{287.413}
+\newcommand{\EeightUFbwz}{288.741}
+\newcommand{\EeightUInsz}{263.655}
+\newcommand{\EeightUInswz}{264.965}
+\newcommand{\EeightUBkz}{2.091}
+\newcommand{\EeightUBkwz}{2.105}
+\newcommand{\EeightMbSec}{100}
+\newcommand{\EeightUMbSec}{102}
+\newcommand{\EeightSelSec}{57}
+\newcommand{\EeightMdSec}{24}
+\newcommand{\EeightDiSec}{898}
+\newcommand{\EeightFbSec}{287}
+\newcommand{\EeightInSec}{264}
+\newcommand{\EeightBkSec}{2}
+\newcommand{\EeightSeSec}{2060}
+\newcommand{\EeightSzeroSec}{2160}
+\newcommand{\EeightSewSec}{1080}
+\newcommand{\EeightDiwSec}{455}
+% medians 2178.629/1158.785 = 1.88027 and 1633.756/1149.684 = 1.42114, half-up two decimals
+\newcommand{\EeightStockCw}{1.88}
+\newcommand{\EeightUpdateCw}{1.42}
+\newcommand{\EeightScoSec}{2179}
+\newcommand{\EeightSwoSec}{1159}
+\newcommand{\EeightUczSec}{1634}
+\newcommand{\EeightUwzSec}{1150}
+% Swiss-Prot repetition 0, whole seconds, half-up of the recorded clocks
+\newcommand{\TeMbZSec}{13}
+\newcommand{\TeSzeroSec}{49}
+\newcommand{\TeUMbZSec}{14}
+\newcommand{\TeUzeroSec}{21}
+\newcommand{\WMbZSec}{14}
+\newcommand{\WSzeroSec}{53}
+\newcommand{\WUMbZSec}{14}
+\newcommand{\WUzeroSec}{24}
+\newcommand{\EvLambdaPct}{99.3}
 % cgroup bytes: stock search repetition 0, and the update peak
-\newcommand{\EeightStockPeak}{100348764160}
-\newcommand{\EeightUpdatePeak}{116046942208}
+\newcommand{\EeightStockPeak}{\mbox{100,348,764,160}}
+\newcommand{\EeightUpdatePeak}{\mbox{116,046,942,208}}
 % f6ac640 controls job: keep-old distance
-\newcommand{\EeightKeepD}{11948798}
+\newcommand{\EeightKeepD}{\mbox{11,948,798}}
 % dbf190f V2_RESULT.md controls job 15420712: drop-window, release L, release order
 \newcommand{\EeightDropD}{1337}
-\newcommand{\EeightRelL}{73677316}
-\newcommand{\EeightRelO}{21182}
+\newcommand{\EeightRelL}{\mbox{73,677,316}}
+\newcommand{\EeightRelO}{\mbox{21,182}}
 % requests recorded in the attempt table of V2_RESULT.md
-\newcommand{\EeightReqEarly}{50484}
-\newcommand{\EeightReqMid}{84383}
-\newcommand{\EeightProbeMb}{160000}
-\newcommand{\EeightReq}{144813}
+\newcommand{\EeightReqEarly}{\mbox{50,484}}
+\newcommand{\EeightReqMid}{\mbox{84,383}}
+\newcommand{\EeightProbeMb}{\mbox{160,000}}
+\newcommand{\EeightReq}{\mbox{144,813}}
 % STALL_15363305.md: cumulative seconds inside _reordered_queries on W1
 \newcommand{\ReorderWone}{186.903}
 % same note: 186.903070366 * (100000*37040045)/(1000*107110) hours
 \newcommand{\ReorderProj}{1795}
-\newcommand{\EeightQ}{100000}
-\newcommand{\EeightN}{37040045}
+\newcommand{\EeightQ}{\mbox{100,000}}
+\newcommand{\EeightN}{\mbox{37,040,045}}
 \newcommand{\WoneQ}{1000}
-\newcommand{\WoneN}{107110}
+\newcommand{\WoneN}{\mbox{107,110}}
 \newcommand{\UniRefSlot}{On the UniRef50 sample the second design is exact and ordered on every repetition, with \(R_2=\EeightR\) (stock CPU \(\EeightSmin\) to \(\EeightSmax\), update CPU \(\EeightUmin\) to \(\EeightUmax\)) and \(R_2^{\mathrm{wall}}=\EeightRwall\), and it is not a pass against \(\PassRtwo\).}
 % research/paper2/draft/SETUP_FACTS.md:19 diamond version
 \newcommand{\DiamondVer}{2.2.5}
 % research/paper2/draft/SETUP_FACTS.md:10 cores on epyc-7513
 \newcommand{\NodeCores}{64}
 % research/paper2/draft/SETUP_FACTS.md:11 memory on that feature, MB
-\newcommand{\NodeMem}{256000}
+\newcommand{\NodeMem}{\mbox{256,000}}
 % halo-s3-q4 research/phase2/Q2_CAP_CHECK.md:13 multi-block bitscore, absent from the single-block file
 \newcommand{\CutBits}{75.9}
 % halo-s3-q4 research/phase3/NEIGHBOUR_EXAMPLE.md:17 older-release alignment
@@ -399,24 +444,24 @@
 \newcommand{\LamOne}{1}
 % halo-s3-q4 research/phase3/ORDER_AUDIT.md:27-30 E8 window counts, append then accession, sigma then seq
 \newcommand{\EeightAppSigLam}{0.557519}
-\newcommand{\EeightAppSigW}{2011493}
-\newcommand{\EeightNew}{612883}
+\newcommand{\EeightAppSigW}{\mbox{2,011,493}}
+\newcommand{\EeightNew}{\mbox{612,883}}
 \newcommand{\EeightSeq}{1}
-\newcommand{\EeightHead}{500446}
+\newcommand{\EeightHead}{\mbox{500,446}}
 % halo-s3-q4 research/phase3/ORDER_AUDIT.md:32 header-only records that stay because the letter window changed
-\newcommand{\HeadStayE}{123577}
+\newcommand{\HeadStayE}{\mbox{123,577}}
 % halo-s3-q4 research/phase3/ORDER_AUDIT.md:43 Swiss-Prot header-only records that stay
 \newcommand{\HeadStayS}{27}
 % halo-s3-q4 research/phase3/V2_DESIGN.md:35 fraction of old lines kept, and fraction lying on T
 \newcommand{\KappaOld}{0.9728}
 \newcommand{\LineOnT}{0.280}
-\newcommand{\EeightAppSigWo}{898163}
+\newcommand{\EeightAppSigWo}{\mbox{898,163}}
 \newcommand{\EeightAppSeqLam}{0.309146}
-\newcommand{\EeightAppSeqW}{1125688}
-\newcommand{\EeightAppSeqWo}{512804}
-\newcommand{\EeightAccW}{5153834}
-\newcommand{\EeightAccSigWo}{4040504}
-\newcommand{\EeightAccSeqWo}{4540950}
+\newcommand{\EeightAppSeqW}{\mbox{1,125,688}}
+\newcommand{\EeightAppSeqWo}{\mbox{512,804}}
+\newcommand{\EeightAccW}{\mbox{5,153,834}}
+\newcommand{\EeightAccSigWo}{\mbox{4,040,504}}
+\newcommand{\EeightAccSeqWo}{\mbox{4,540,950}}
 % halo-s3-q4 research/phase3/ORDER_AUDIT.md:38-41 Swiss window counts
 \newcommand{\SwAppSigLam}{0.030927}
 \newcommand{\SwAppSigW}{9856}
@@ -429,17 +474,17 @@
 \newcommand{\SwAppSeqW}{7145}
 \newcommand{\SwAppSeqWo}{4300}
 \newcommand{\SwAccSigLam}{0.998577}
-\newcommand{\SwAccSigW}{573117}
+\newcommand{\SwAccSigW}{\mbox{573,117}}
 \newcommand{\SwAccSeqLam}{0.998509}
 % halo-s3-q4 research/phase3/ORDER_AUDIT.md:41 Swiss accession sequence window-only count
-\newcommand{\SwAccSeqWo}{570266}
-\newcommand{\SwAccSeqW}{573111}
+\newcommand{\SwAccSeqWo}{\mbox{570,266}}
+\newcommand{\SwAccSeqW}{\mbox{573,111}}
 % halo-s3-q4 research/phase3/V2_DESIGN.md:75 and ORDER_AUDIT comparator check
-\newcommand{\CmpPairs}{31110}
+\newcommand{\CmpPairs}{\mbox{31,110}}
 \newcommand{\CmpDoubleV}{0}
 \newcommand{\CmpPrintedV}{243}
 % halo-s3-q4 research/phase3/V2_DESIGN.md:75 printed-key classes on the same pairs
-\newcommand{\CmpCi}{21352}
+\newcommand{\CmpCi}{\mbox{21,352}}
 \newcommand{\CmpCii}{9001}
 \newcommand{\CmpCiii}{757}
 % halo-s3-q4 research/phase2/Q2_CAP_CHECK.md:13-26 multi-block-only bitscores
@@ -478,11 +523,11 @@
 % halo-s3-q4 research/phase3/V2_RESULT.md:78-82 control distances, T_E then W1
 \newcommand{\CtlKeepTe}{155}
 \newcommand{\CtlKeepW}{536}
-\newcommand{\CtlRelTe}{61956}
-\newcommand{\CtlRelW}{208450}
+\newcommand{\CtlRelTe}{\mbox{61,956}}
+\newcommand{\CtlRelW}{\mbox{208,450}}
 % halo-s3-q4 research/phase3/V2_RESULT.md:85 reprint line counts, e-value column equal
-\newcommand{\ReprintTe}{31386}
-\newcommand{\ReprintW}{107110}
+\newcommand{\ReprintTe}{\mbox{31,386}}
+\newcommand{\ReprintW}{\mbox{107,110}}
 % halo-s3-q4 research/phase3/NEIGHBOUR_EXAMPLE.md:91-96 eight arms, bits
 \newcommand{\NbBits}{71.6}
 \newcommand{\NbBitsOff}{73.6}

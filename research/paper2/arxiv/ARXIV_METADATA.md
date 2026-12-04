@@ -18,7 +18,7 @@ Character count: 1145.
 
 ## Comments
 
-11 pages, 11 tables, 6 figures. TeX Live 2025.
+11 pages, 6 figures, 13 tables.
 
 ## Licence
 

@@ -1,76 +1,67 @@
 \section{Introduction}
 \label{sec:intro}
 
-A laboratory searches a protein query file against a reference release and keeps the hit file.
+A laboratory keeps the hits from a DIAMOND search of a protein query file against a reference database.
 The next release changes some records and leaves most of them in place.
-DIAMOND does not offer an update of that file.
-\sys{} prints the file a full re-search would have printed, byte for byte and in order, and the binary stays unmodified.
-On the UniRef50 sample the published output has \EeightN{} lines, and every repetition is exact and ordered.
-The shortcuts that break that match are in Table~\ref{tab:shortcuts}.
-On Swiss-Prot the CPU ratio is \VtwoRte{} on \(T_E\) and \VtwoRw{} on W1.
-On the sample the update uses \EeightCpuPct{}\% less CPU time than the re-search, with no wall-clock gain, a higher peak memory, and a ratio below \PassRtwo{}.
-The user accepts one fixed database size, the append order, and the keep-order insert.
-The evaluation was registered before the runs.
+DIAMOND does not offer a command that refreshes the saved hit file, so the laboratory either searches again or trusts a shortcut.
+Searching again is the file DiaRef is built to match.
+The shortcuts are not that file.
 
-\(T_E\) and W1 are the two Swiss-Prot query workloads.
-DIAMOND's block size and the order of the reference file both change which lines appear.
+An E-value is the surprise DIAMOND prints for a hit, and it depends on how large a database the command claims to have searched.
+Keeping the old hit file changes \EeightKeepD{} lines on a one-in-eight sample of UniRef50.
+Using the new release's own database size, instead of one fixed size, changes \EeightRelL{} lines.
+Neither file is the file a fresh search prints, and neither warning is printed with the difference.
+Table~\ref{tab:shortcuts} is the rest of that list.
+Two further shortcuts leave the number of lines unchanged and still put the lines in a different order.
 
-Two recorded lines show the two dependences.
-Under the default command on the UniRef50 sample, the multi-block search prints a hit of \texttt{NP\_001152862.1} on \texttt{UniRef50\_A0A1E3B2V8} at \CutBits{} bits, and the single-block search prints no line for that pair.
-That line is one of the \SiiiQtwod{} lines present in only one of the two cuts.
-Release order moves a different block.
-Query \texttt{NP\_001333604.1} against \texttt{UniRef50\_A0A087SW95}, beside the older release's neighbours, is one alignment at \OrdOldBits{} bits, identity \OrdOldPct{}\% over \OrdOldLen{} letters, query \OrdOldQb--\OrdOldQe{} and subject \OrdOldSb--\OrdOldSe{}.
-Beside the newer release's neighbours the same subject is a different alignment, \OrdNewBits{} bits, identity \OrdNewPct{}\% over \OrdNewLen{} letters, query \OrdNewQb--\OrdNewQe{} and subject \OrdNewSb--\OrdNewSe{}.
-Both append-order triples of that subject print the \OrdOldBits{}-bit alignment and not the \OrdNewBits{}-bit alignment.
-The e-values of those v1 searches are not the pinned values, and the alignment columns and the bit scores are the ones the two full files printed.
+DiaRef prints the file a full re-search would have printed, byte for byte and in the same order, and it leaves the DIAMOND binary unmodified.
+The user accepts three conditions.
+The reference, written \(\pi_{\mathrm{app}}\), keeps every record that is still present, in the order it already had, and appends records that are new.
+Every search, the full re-search included, passes one fixed database size to the E-value, \(L^{*}=\Lstar\) letters, rather than the number of letters in the release.
+A new hit is inserted among the hits that were kept, by the key the full search would have used, and the kept hits are not sorted again.
+Under those conditions the published file equals one uncut search.
+That statement is Theorem~\ref{thm:exact}.
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[x=0.92cm,y=0.55cm,font=\scriptsize]
-  \node[anchor=west] at (0,2.2) {First design};
-  \node[draw, fill=HaloTint] (old) at (2.3,2.2) {old hits};
-  \node[draw, fill=HaloCoral!25] (win) at (4.6,2.2) {release-order window};
-  \node[draw, fill=HaloTint] (rep) at (7.2,2.2) {replay};
-  \draw[-{Stealth}] (old) -- (win);
-  \draw[-{Stealth}] (win) -- (rep);
-  \node[anchor=west] at (0,0.6) {Second design};
-  \node[draw, fill=HaloNavy!15] (pi) at (2.4,0.6) {$\pi_{\mathrm{app}}$};
-  \node[draw, fill=HaloNavy!15] (disc) at (4.7,0.6) {discovery of $T$};
-  \node[draw, fill=HaloNavy!15] (ins) at (7.3,0.6) {keep-order insert};
-  \draw[-{Stealth}] (pi) -- (disc);
-  \draw[-{Stealth}] (disc) -- (ins);
+\begin{tikzpicture}[x=1cm,y=0.72cm,font=\scriptsize,
+  box/.style={draw, align=center, inner sep=2pt, fill=HaloTint},
+  proc/.style={draw, align=center, inner sep=2pt, fill=HaloNavy!12},
+  arr/.style={-{Stealth}}]
+  \node[box] (oldref) at (0,3.3) {old reference};
+  \node[box] (newref) at (2.5,3.3) {new reference};
+  \node[proc] (app) at (1.25,2.15) {append-order reference};
+  \draw[arr] (oldref) -- (app);
+  \draw[arr] (newref) -- (app);
+  \node[box] (qry) at (3.7,2.15) {query file};
+  \node[proc] (dia) at (1.25,1.05) {DIAMOND};
+  \draw[arr] (app) -- (dia);
+  \draw[arr] (qry) -- (dia);
+  \node[box] (oldhit) at (3.7,0) {old hit file\\and side file};
+  \node[proc] (ins) at (1.25,0) {insert, keep order};
+  \draw[arr] (dia) -- (ins);
+  \draw[arr] (oldhit) -- (ins);
+  \node[box] (out) at (1.25,-1.05) {new hit file};
+  \draw[arr] (ins) -- (out);
 \end{tikzpicture}
-\Description{The first design replays a release-order window. The second design builds the append order, searches the changed set, and inserts by key.}
-\caption{The two designs.
-The first searches the window that release order creates and replays around it.
-The second builds \(\pi_{\mathrm{app}}\), searches only \(T\) and its letter neighbourhood, and inserts by \((e,-\mathrm{score},\pi)\).
-Both are judged against one uncut search.}
+\Description{Old and new references become an append-order reference. DIAMOND searches the query file against it. Those hits are inserted into the old hit file, and the kept hits stay in order.}
+\caption{Data flow of the update.
+The new hit file is judged against one full search of the same query file on the append-order reference, at the fixed database size \(L^{*}=\Lstar\).}
 \label{fig:overview}
 \end{figure}
 
-\sys{} is that update for one DIAMOND command, and the binary is not modified.
-The published file is equal, as ordered bytes, to one uncut run.
-On the UniRef50 sample the first design meets the equality and misses the speed: \(d=\SiiiQfourd\), ordered, and \(R=\SiiiNumD/\SiiiDenD=\SiiiRmD\), which is below \(\PassRtwo\).
-The wording for that outcome is exact, not faster.
-On Swiss-Prot the second design meets both.
-Every repetition has \(d=\VtwoD\) and is ordered, and \(R_2\) is \(\VtwoRte\) on \(T_E\) and \(\VtwoRw\) on W1.
+The measurement asks whether that file really matches, and what the match costs.
+On Swiss-Prot a full re-search takes \VtwoRteShort{} to \VtwoRwShort{} times the update's CPU time, and every repetition matches.
+On the UniRef50 sample every repetition matches as well.
+The update there uses \EeightCpuPct{}\% less CPU time than the re-search, with no wall-clock gain and a higher peak memory, and the ratio of re-search CPU time to update CPU time is \EeightR{}, below the \PassRtwo{} line fixed before the run.
+An earlier design searches the window that the release's own order creates.
+On the same sample it is exact, and slower than searching again: re-search CPU time divided by update CPU time is \(R=\SiiiRmD\).
+The hypotheses, the pass rule, and the controls were registered before any of these runs.
 
-The equality is conditional on the command, which is the named blastp command with ranking off, an explicit algorithm, and database size \(L^{*}=\Lstar\).
-The reference order is \(\pi_{\mathrm{app}}\): retained records stay in the previous order, and new accessions are appended.
-A kept block is inserted by the key \((e,-\mathrm{score},\pi)\) and is not sorted again.
-A query whose own window changed is searched in full, as the whole query file.
-Those are the conditions of Theorem~1, not a later caveat.
-
-The contributions are the following.
+The paper contributes four things.
 \begin{enumerate}
-\item A published hit file depends on the cut and on release order, and \(d\) measures that difference (C1).
-\item Under assumptions A1--A4, the published file equals the uncut file as ordered bytes (C2, Theorem~1).
-\item The first design on the UniRef50 sample is exact, not faster, at \(R=\SiiiRmD\) (C3).
-\item That design searches almost the whole release because release order sets \(\lambda=\EvLambda\), and a per-release letter count forces a replay when the release changes (C4).
-\item A block distance of \(\SiiiQtwod\) is DIAMOND's ranking step, and the distance is \(\EvQRankOff\) with ranking off (C5).
-\item The second design fixes \(L^{*}\), uses \(\pi_{\mathrm{app}}\), and inserts by \((e,-\mathrm{score},\pi)\) (C6).
-\item On Swiss-Prot that design is exact at \(R_2\in\{\VtwoRte,\VtwoRw\}\) (C7).
-\item A window-only record cannot be dropped. The witness that drops it has distance \(\VtwoWitnessDrop\) (C8).
+\item A method and a proof: an unmodified DIAMOND binary publishes the bytes of a full re-search when the user accepts the three conditions above.
+\item Exactness at both scales, together with the controls that show which shortcuts change the file.
+\item The measured cost, including where it falls short: less CPU time on the sample, no wall-clock gain, higher peak memory, and a ratio below \PassRtwo{}.
+\item The registered evaluation itself, amendments included, so a failed attempt stays in the paper.
 \end{enumerate}
-\UniRefSlot{}
-A query file can change a hit through the query's successor. That dependence is observed and not explained (C10).

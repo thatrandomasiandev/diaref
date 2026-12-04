@@ -1,11 +1,23 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-\sys{} publishes the file a full re-search would have printed, byte for byte and in order, and the binary stays unmodified.
-On the UniRef50 sample every repetition is exact and ordered, and the published output has \EeightN{} lines.
-On Swiss-Prot the CPU ratio is \VtwoRte{} and \VtwoRw{}.
-On the sample the update uses \EeightCpuPct{}\% less CPU time, with wall ratio \EeightRwall{}, a higher peak memory, and a ratio below \PassRtwo{}.
-The user accepts one fixed database size, the append order, and the keep-order insert of Theorem~\ref{thm:exact}.
-The evaluation was registered before the runs.
-The first design on the UniRef50 sample is exact and slower than re-searching, at \(R=\SiiiRmD\).
-A record that lies only in the changed window stays in the search, and a query's successor in the query file can change a hit for a reason the records do not locate.
+Someone who keeps DIAMOND hits should not trust the file from the previous release, and should not recompute E-values at the new release's own size.
+Table~\ref{tab:shortcuts} is how far those shortcuts move the file.
+Merging by score, or by the E-value printed in the old file, can leave the line count unchanged and still fail to match the order a fresh search prints.
+Dropping records that only touch the changed region matched on Swiss-Prot and missed on the sample.
+The controls are the reason the match is not a property of any incremental update.
+
+Exact incremental search with an unmodified DIAMOND binary works when three conditions hold.
+The reference keeps old records in place and appends new ones.
+Every search uses one fixed database size, \(L^{*}=\Lstar\), for the E-value.
+New hits are inserted without reordering the hits that stayed, by the key the full search uses.
+The search reads the whole query file.
+A query's successor can change a hit.
+That dependence is observed, the stage is not located, and the method does not search a query apart from the rest of the file.
+
+On Swiss-Prot the saving is CPU time: a full re-search takes \VtwoRteShort{} to \VtwoRwShort{} times the update.
+On the sample the update uses about a quarter less CPU time and no less wall-clock time, and its peak memory is higher.
+The evaluation gives the phase clocks: the discovery search, the database build, and the phases whose wall time is close to their CPU time.
+A faster design that still prints these bytes would have to shorten one of those.
+The records do not show that an unmodified binary can do that.
+% C7 C9

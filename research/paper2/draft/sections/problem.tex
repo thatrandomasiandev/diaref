@@ -12,7 +12,18 @@ Terranova and Zhang pin the database size and replay candidates for tools with t
 The refusal is the starting point here.
 DIAMOND's block parameter changes which lines are printed, and the order of records in the reference file changes which neighbor a letter window can see.
 A published file therefore depends on the cut and on release order.
-The distance \(d\) is the measure of that dependence (C1).
+The distance \(d\) is the measure of that dependence.
+% C1
+
+Two recorded lines are enough to see both dependences.
+Under the default command on the UniRef50 sample, the multi-block search prints a hit of \texttt{NP\_001152862.1} on \texttt{UniRef50\_A0A1E3B2V8} at \CutBits{} bits, and the single-block search prints no line for that pair.
+That line is one of the \SiiiQtwod{} lines present in only one of the two cuts.
+Release order moves a different block.
+Query \texttt{NP\_001333604.1} against \texttt{UniRef50\_A0A087SW95}, beside the older release's neighbours, is one alignment at \OrdOldBits{} bits, identity \OrdOldPct{}\% over \OrdOldLen{} letters, query \OrdOldQb--\OrdOldQe{} and subject \OrdOldSb--\OrdOldSe{}.
+Beside the newer release's neighbours the same subject is a different alignment, \OrdNewBits{} bits, identity \OrdNewPct{}\% over \OrdNewLen{} letters, query \OrdNewQb--\OrdNewQe{} and subject \OrdNewSb--\OrdNewSe{}.
+Both append-order triples of that subject print the \OrdOldBits{}-bit alignment and not the \OrdNewBits{}-bit alignment.
+The E-values of those earlier searches are not the pinned values.
+The alignment columns and the bit scores are the ones the two full files printed.
 
 An incremental method has two files to match.
 One is the uncut search of the new release under the admitted command.

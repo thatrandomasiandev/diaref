@@ -1,35 +1,33 @@
 \section{Evaluation}
 \label{sec:eval}
 
-On Swiss-Prot attempt 2, every repetition on \(T_E\) and on W1 has \(d=\VtwoD\) and is ordered, and both workloads pass, at \(R_2=\VtwoRte\) on \(T_E\) and \(R_2=\VtwoRw\) on W1.
-\(T_E\) and W1 are the two Swiss-Prot query workloads in that registered pair.
-The second design is registered before the runs, with the pass rule fixed.
+\(T_E\) and W1 are the two Swiss-Prot query workloads.
 A Swiss-Prot workload uses \(\RSwiss\) repetitions, and the UniRef50 sample uses \(\REight\).
 Each repetition builds its own database.
-The stock cost \(C_{\mathrm{stock}}\) is the CPU time to build \(\pi_{\mathrm{app}}(E_1)\) and search it.
-The update cost \(C_{\mathrm{update}}\) is the CPU time of seven phases.
-They are the build of \(\pi_{\mathrm{app}}(E_1)\), selection, the discovery database, the discovery search, the fallback, the insert, and bookkeeping.
+The stock cost \(C_{\mathrm{stock}}\) is the CPU time to build the append-order reference and search it.
+The update cost \(C_{\mathrm{update}}\) is the CPU time of seven phases: that same build, selection, the discovery database, the discovery search, the fallback, the insert, and bookkeeping.
 Bootstrap is reported and is not in the ratio.
-The ratio and the reference run are
 \[
-R_2=\frac{\operatorname{median}_r C_{\mathrm{stock}}(r)}{\operatorname{median}_r C_{\mathrm{update}}(r)},
+R_2=\frac{\operatorname{median}_r C_{\mathrm{stock}}(r)}{\operatorname{median}_r C_{\mathrm{update}}(r)}.
 \]
-where the reference beside \(R_2\) is the uncut run on \(\pi_{\mathrm{app}}(E_1)\) at \(L^{*}=\Lstar\).
-A workload passes when every repetition has \(d=\VtwoD\) and is ordered, and \(R_2\ge\PassRtwo\).
+The reference beside \(R_2\) is the uncut run on \(\pi_{\mathrm{app}}(E_1)\) at \(L^{*}=\Lstar\).
+The median of five is the middle value after sorting.
+A workload passes when every repetition has distance \(d=\VtwoD\) and the files are ordered, and \(R_2\ge\PassRtwo\).
 The wall ratio uses the same phases and the same median, and it does not decide the pass.
-The median of five is the middle value after sorting, and each repetition builds its own database, so a slow repetition cannot share a database with a fast one.
 A phase whose wall time exceeds \(\StallMul\) times its CPU time plus \(\StallSlack\) seconds is marked, and the mark drops no repetition.
-The subset count on a registered search must be zero.
-A nonzero subset is an exit before the search, which is the whole-query rule, and it is not a repetition that enters \(R_2\).
-Ordered equality includes the trailing newline.
-The controls are scored after the repetitions, and their time is not in \(C_{\mathrm{stock}}\) or in \(C_{\mathrm{update}}\).
-Keep-old asks whether the old file is already the new file. It is not: the distances are \CtlKeepTe{} and \CtlKeepW.
-Score-only and the printed key ask whether a cheaper sort would land the blocks in the uncut order. Both leave the files unordered, on both workloads, at distance \(\VtwoD\).
-Release \(L\) rebuilds the e-values at the release letter count. The files move by \CtlRelTe{} and \CtlRelW{} lines.
-Release order rebuilds the database in the release's own order at the pinned \(L^{*}\). The distance is \(\VtwoD\) and the bytes still differ, which is the same phenomenon as the introduction's second example: the neighbour of a subject changed, so the lines are not the append-order lines.
-The real-pair drop-window matched on these two Swiss-Prot releases and is recorded as not the witness.
-The witness drop, built from the three seeds, is the control that fails, at distance \(\VtwoWitnessDrop\).
-A reader checking C7 therefore has the ratio, the five repetitions, the phase split, and a control for each assumption that the ratio could have smuggled in.
+A search of a query subset exits before DIAMOND runs, and that exit does not enter \(R_2\).
+Ordered equality is byte equality, including the final newline.
+The controls are scored after the clocks that enter the ratio have stopped.
+
+On Swiss-Prot attempt 2, every repetition on both workloads has \(d=\VtwoD\) and is ordered, and both pass.
+% C7
+\(R_2\) is \(\VtwoRte\) on \(T_E\) and \(\VtwoRw\) on W1.
+Table~\ref{tab:controls} is the control for each assumption that ratio could have smuggled in.
+Keeping the old file, sorting by score, sorting by the printed E-value, using the release's own letter count, and using the release's own order each fail ordered equality.
+The real-pair drop matched on these two releases and is not the witness.
+The witness, built from three seeds, fails at distance \(\VtwoWitnessDrop\).
+Release order leaves distance \(\VtwoD\) and fails ordered equality.
+The distance says the bytes differ and does not say which field moved.
 
 \begin{table}[t]
 \caption{Setup for the registered runs.
@@ -54,7 +52,6 @@ Timed files & memory-backed node-local storage \\
 
 \subsection{Exactness}
 
-On Swiss-Prot attempt 2, every repetition on \(T_E\) and every repetition on W1 has \(d=\VtwoD\) and is ordered (C7).
 \begin{table*}[t]
 \caption{Controls on Swiss-Prot attempt 2.
 The five that must fail ordered equality do fail it.
@@ -107,7 +104,9 @@ The median row is the one in \(R_2\).
 \label{fig:r2}
 \end{figure}
 
-Figure~\ref{fig:r2} is every repetition, both workloads pass, and the wall ratios are \(\VtwoRteWall\) and \(\VtwoRwWall\).
+Figure~\ref{fig:r2} is every repetition.
+Both workloads pass.
+The wall ratios are \(\VtwoRteWall\) and \(\VtwoRwWall\), and they do not decide the pass.
 
 \begin{figure*}[t]
 \centering
@@ -147,12 +146,11 @@ Bootstrap is not in these rows and is not in \(R_2\).}
 \label{fig:phases}
 \end{figure*}
 
-On every \(T_E\) repetition the stock search is the largest stock phase, and on every W1 repetition it is larger still.
-The update keeps a database build of about the same size and replaces that search.
+On every repetition the stock search is the largest stock phase.
+The update still builds a database, and it replaces that search.
 Selection is the next largest update phase on both workloads.
 Discovery, the fallback, the insert, and bookkeeping are each smaller than selection.
-The stock search is the phase that uses both cores, which is why the CPU ratio sits above the wall ratio.
-The wall ratio does not decide the pass.
+The jobs were allocated \Nthreads{} cores, and the command asks DIAMOND for \Nthreads{} threads.
 
 Attempt 1 on the same pair did not finish: one update did not return, the comparisons were not run, and it has no \(R_2\).
 
@@ -180,11 +178,48 @@ median & \EeightSco & \EeightSwo & \EeightUcz & \EeightUwz \\
 \end{tabular}
 \end{table}
 
-Stock search CPU seconds are \EeightSez, \EeightSeo, and \EeightSet, and the wall seconds are \EeightSewz, \EeightSewo, and \EeightSewt.
-Update discovery CPU seconds are \EeightDiz, \EeightDio, and \EeightDit, and the wall seconds are \EeightDiwz, \EeightDiwo, and \EeightDiwt.
-On each repetition the fallback wall exceeds its CPU, and the insert wall exceeds its CPU, each excess by less than 2 seconds.
-The CPU ratio is \(\EeightR\) because the update total is the lower one.
-The wall ratio is \(\EeightRwall\) because the stock-search wall is the smaller number in each pair above, while fallback and insert add a wall reading within 2 seconds of the CPU reading.
+\begin{table}[t]
+\caption{CPU seconds and wall seconds on repetition 0 of the UniRef50 sample.
+The other two stock searches are \EeightSeo{} and \EeightSet{} CPU seconds, at \EeightSewo{} and \EeightSewt{} wall seconds.
+The other two discovery searches are \EeightDio{} and \EeightDit{} CPU seconds, at \EeightDiwo{} and \EeightDiwt{} wall seconds.}
+\label{tab:e8phases}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Phase & CPU & Wall \\
+\midrule
+stock database build & \EeightMbz & \EeightMbwz \\
+stock search & \EeightSez & \EeightSewz \\
+update database build & \EeightUMbz & \EeightUMbwz \\
+selection & \EeightUSelz & \EeightUSelwz \\
+discovery database & \EeightUMdz & \EeightUMdwz \\
+discovery search & \EeightDiz & \EeightDiwz \\
+fallback & \EeightUFbz & \EeightUFbwz \\
+insert & \EeightUInsz & \EeightUInswz \\
+bookkeeping & \EeightUBkz & \EeightUBkwz \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the medians, stock CPU time is \EeightStockCw{} times stock wall time, \EeightScoSec{} seconds against \EeightSwoSec, and update CPU time is \EeightUpdateCw{} times update wall time, \EeightUczSec{} seconds against \EeightUwzSec.
+The allocation is \Nthreads{} cores.
+On repetition 0 the discovery search is \EeightDiSec{} CPU seconds and \EeightDiwSec{} wall seconds, and the discovery database build has CPU time \EeightUMdz{} against wall time \EeightUMdwz.
+Selection, the fallback, the insert, and bookkeeping on that repetition each have a wall time within 2 seconds of the CPU time.
+The median wall ratio is \(\EeightRwall\).
+These are the clocks for that repetition and for the medians.
+They do not name a cause inside the binary.
+% C9
+
+Both the full re-search and the update build a database of the new reference.
+On repetition 0 of the sample that build is \EeightMbSec{} seconds of a \EeightSzeroSec{}-second re-search and \EeightUMbSec{} seconds of a \EeightUczSec{}-second update.
+On repetition 0 of Swiss-Prot \(T_E\) it is \TeMbZSec{} seconds of a \TeSzeroSec{}-second re-search and \TeUMbZSec{} seconds of a \TeUzeroSec{}-second update.
+On W1 it is \WMbZSec{} seconds of a \WSzeroSec{}-second re-search and \WUMbZSec{} seconds of a \WUzeroSec{}-second update.
+The update also builds the discovery database, \EeightMdSec{} seconds on that sample repetition.
+The old database is a database of the previous reference.
+The search being matched is a search of the new one, and the binary is unmodified, so the measured procedure builds the new database with DIAMOND's own build rather than pointing the search at the previous file.
+The records do not include a run that extends an existing DIAMOND database in place.
+
+The CPU ratio is \(\EeightR\), stock median over update median.
 
 On this sample, keep-old has distance \(\EeightKeepD\) and is not ordered, which is the required failure.
 Drop-window has distance \(\EeightDropD\) and is not ordered, so the prediction that its distance is positive holds.
@@ -218,16 +253,16 @@ Merge by the printed E-value & 0 lines, not ordered & 0 lines, not ordered \\
 
 The pass rule, the pairs, and the controls were written down before any registered run.
 Amendments then changed the procedure and not the rule.
-A1 requires a separate directory and job id for every repetition, and a clone id on the witness.
-A2 refuses the chain check under the registered token.
-A3 records the query-file digest and exits before a search of a query subset.
-A4 records a wall ratio beside the CPU ratio and places the timed files on node-local storage.
-A5 deletes a finished repetition's local files before the next timer.
-A6 counts memory-backed files in the request; the sample run at \EeightReqEarly{} MB was killed before a ledger.
-A7 adds a probe that keeps no clocks; the sample run at \EeightReqMid{} MB was killed before a ledger.
-A8 sets the request from the probe peak, \EeightReq{} MB.
-A9 runs the controls without a timer; that job was cancelled after keep-old.
-A10 drops the descriptive count from the verdict; the five remaining controls then ran.
+Am1 requires a separate directory and job id for every repetition, and a clone id on the witness.
+Am2 refuses the chain check under the registered token.
+Am3 records the query-file digest and exits before a search of a query subset.
+Am4 records a wall ratio beside the CPU ratio and places the timed files on node-local storage.
+Am5 deletes a finished repetition's local files before the next timer.
+Am6 counts memory-backed files in the request; the sample run at \EeightReqEarly{} MB was killed before a ledger.
+Am7 adds a probe that keeps no clocks; the sample run at \EeightReqMid{} MB was killed before a ledger.
+Am8 sets the request from the probe peak, \EeightReq{} MB.
+Am9 runs the controls without a timer; that job was cancelled after keep-old.
+Am10 drops the descriptive count from the verdict; the five remaining controls then ran.
 Swiss-Prot attempt 1 did not finish and has no ratio.
 The sample ratio is below \PassRtwo{}.
 The query-neighbour cause is not located.

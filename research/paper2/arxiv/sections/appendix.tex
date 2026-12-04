@@ -90,7 +90,7 @@ Equal doubles fall through to \(S\) and then to the oid, which is the case the t
 The Swiss-Prot controls are the ways the equality fails when an assumption is dropped, and they are scored on the same pair as the pass.
 Dropping A1 and using the release letter count is the release-\(L\) control. The files differ by \CtlRelTe{} lines on \(T_E\) and \CtlRelW{} lines on W1, and neither is ordered.
 Dropping A2 and searching the release's own order, still at \(L^{*}\), leaves distance \(\VtwoD\) and fails ordered equality on both workloads.
-The bytes differ because the neighbour of a subject differs, which is the introduction's second example at the scale of the whole file.
+The distance says the bytes differ. It does not locate the field that moved.
 Dropping A3 and sorting by the raw score alone, or by the printed e-value, also fails ordered equality at distance \(\VtwoD\).
 The comparator check says why: \CmpPrintedV{} adjacent pairs are ordered by the double and not by the print.
 Dropping the copy and publishing the old file is keep-old. The distances are \CtlKeepTe{} and \CtlKeepW.
@@ -131,8 +131,7 @@ Later preflights add refusals for a duplicated directory, a missing repetition, 
 Each of those must refuse, and none of them is a repetition.
 A memory kill is not resubmitted.
 Attempt 1 did not finish and was not rerun. Its cause class is not found.
-The sample outcome is the following sentence.
-\UniRefSlot{}
+The sample outcome is the evaluation, including the shortcuts in Table~\ref{tab:shortcuts}.
 
 The reviews were written by readers who did not write the package they reviewed.
 The design review records blocking total \RevZero.
@@ -144,8 +143,27 @@ A later attempt was not started from a review that still recorded a blocking def
 \section{Artifact}
 \label{app:artifact}
 
-The artifact is the registered runner, the admitted command, and the records named in \texttt{CLAIMS.md}.
+The artifact is the registered runner and the admitted command.
 During development the method was called Halo Replay, and the code and records use the prefixes \texttt{halo} and \texttt{V2}.
+
+\begin{table}[t]
+\caption{Where each result in the paper is recorded.
+This is the only place the paper names those paths.}
+\label{tab:records}
+\small
+\begin{tabular}{@{}p{0.42\linewidth}p{0.5\linewidth}@{}}
+\toprule
+Result & Record \\
+\midrule
+Swiss-Prot ratios, phases, and controls & \texttt{research/\allowbreak phase3/\allowbreak V2\_RESULT.md} \\
+UniRef50 sample ratios, phases, and controls & \texttt{research/\allowbreak phase3/\allowbreak V2\_RESULT.md} \\
+First design on the sample & \texttt{research/\allowbreak phase2/\allowbreak S3\_Q4\_RESULT.md}, \texttt{S3\_RESULTS\_RAW.md} \\
+Letter radii in DIAMOND \DiamondVer & \texttt{src/search/\allowbreak left\_most.h}, \texttt{stage2.h}, \texttt{ungapped\_align.cpp}, \texttt{ungapped\_simd.cpp} \\
+Which sentence is which claim & \texttt{research/\allowbreak paper2/\allowbreak draft/\allowbreak CLAIMS.md} \\
+Every number macro & \texttt{research/\allowbreak paper2/\allowbreak draft/\allowbreak numbers.tex} \\
+\bottomrule
+\end{tabular}
+\end{table}
 A repetition builds a database for \(\pi_{\mathrm{app}}(E_1)\), searches the whole query file at \(L^{*}\), and, on the update, searches only the discovery window and inserts by the key in Theorem~\ref{thm:exact}.
 Ordered equality includes the trailing newline.
 The distance \(d\) is the multiset difference.
@@ -155,7 +173,6 @@ Ordered equality is raw bytes, including the final newline, and \(d\) counts lin
 The stock phases that enter \(R_2\) are the build of \(\pi_{\mathrm{app}}(E_1)\) and the uncut search.
 The update phases are that build, selection, the discovery build, the discovery search, the fallback, the insert, and bookkeeping.
 Bootstrap is stored beside them and is excluded.
-The sample result is recorded in the evaluation, including the shortcuts in Table~\ref{tab:shortcuts}.
 A repetition that is killed before the ledger closes has no \(d\), no ordered-equality bit, and no \(R_2\), and this paper does not invent them.
 The five controls and the witness are part of the comparison stage, after the clocks that enter the ratio have stopped.
 
@@ -164,4 +181,4 @@ The five controls and the witness are part of the comparison stage, after the cl
 
 Drafting assistance was used to assemble this text from the registered records.
 The claims, the macros, and the theorem statement were checked against those records.
-The additions in this draft support C1--C10 and take their numbers from the records named in \texttt{numbers.tex}.
+The numbers are the macros named in Table~\ref{tab:records}, and the theorem is the one proved above.

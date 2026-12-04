@@ -10,16 +10,12 @@ The second design adds \texttt{--dbsize} \(L^{*}\) on every search, including th
 The default command used for the cut example omits both \texttt{--no-ranking} and \texttt{--algo}.
 
 The letter radii are read from DIAMOND \DiamondVer{} at commit \DiamondCommitBreak.
-On the query, \texttt{WINDOW\_LEFT} is \RhoQb{} (\texttt{src/search/left\_most.h:73}) and the \texttt{verify\_hit} load reaches \RhoQa{} letters (\texttt{left\_most.h:44--45}, \texttt{:109}).
-On the reference, the subject pointer is \texttt{data(seed) - window\_left} (\texttt{src/search/stage2.h:111}), the default ungapped window is \RhoEb{} letters, and a span-12 seed at the last legal start scores \RhoEa{} letters past the last residue.
-The scored loop stops at the clipped query window (\texttt{src/dp/ungapped\_align.cpp:243--255}, \texttt{src/dp/ungapped\_simd.cpp:46}).
+A seed on the query can see \RhoQb{} letters before the seed, and the check of a hit loads \RhoQa{} letters.
+On the reference the ungapped window is \RhoEb{} letters, and a span-\SeedLen{} seed at the last legal start scores \RhoEa{} letters past the last residue.
 The 67-letter figure is a transpose tile, not a scored radius.
-\texttt{window\_ungapped} loads \texttt{CHANNELS} subject letters per tile, 16 on SSE and 32 on AVX2, even when the remaining query is shorter (\texttt{ungapped\_simd.cpp:44--57}).
-The extra lanes are not passed to the score vector and are not stored.
-A span-\SeedLen{} seed cannot start after index \(\mathrm{length}-\SeedLen\).
-The right end of a full \RhoEb{}-letter query extent is then index \((\mathrm{length}-\SeedLen)+\RhoEb-1\), which is \RhoEa{} letters past the last residue.
-The span-15 shape starts further left and reaches less far.
+A wide tile loads 16 subject letters on SSE and 32 on AVX2 even when the remaining query is shorter, and those extra lanes are not scored.
 A letter more than \RhoEa{} past the end of the subject can be loaded and cannot change a printed field.
+The source files and line numbers are in Appendix~\ref{app:artifact}.
 Figure~\ref{fig:geometry} is that window.
 
 \begin{figure}[t]
@@ -71,7 +67,8 @@ Discovery searches \(W^{\mathrm{seq}}\cup H\) and keeps a line only when the sub
 \item[A1.] Every search uses \(\theta^{*}_{\mathrm{nr}}\) with \texttt{--dbsize} \(L^{*}\), ranking off, and no target cap. Frequency masking is not compiled into the binary. Without the pin, the e-value bytes follow the release letter count, and a copied block is no longer the uncut block.
 \item[A2.] The reference database is \(\pi_{\mathrm{app}}(E_1)\), and subject indexes are positions in that order. Without that order, sorting by accession puts the sequence window over the whole UniRef50 sample (Table~\ref{tab:windows}).
 \item[A3.] For a query outside \(G^{*}\), publication removes blocks whose subject is in \(T\) and inserts discovery blocks for subjects in \(W^{\mathrm{seq}}\) by the key \((e,-S,\mathrm{oid})\). The kept blocks stay in their existing order. A key that is not strictly placed is not inserted. Without that key, the printed e-value orders \CmpPrintedV{} of \CmpPairs{} adjacent pairs that the double key does not reorder.
-\item[A4.] A query in \(G^{*}\), or a query whose kept keys are not in order, or a query whose new key is not unique, is replaced by one uncut search of the whole query file against \(\pi_{\mathrm{app}}(E_1)\). Without the whole file, a query can be searched apart from the successor that changes its block (C10).
+\item[A4.] A query in \(G^{*}\), or a query whose kept keys are not in order, or a query whose new key is not unique, is replaced by one uncut search of the whole query file against \(\pi_{\mathrm{app}}(E_1)\). Without the whole file, a query can be searched apart from the successor that changes its block.
+% C10
 \end{description}
 
 \begin{theorem}
@@ -90,21 +87,26 @@ An empty edit copies the old bytes and searches nothing.
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[x=0.72cm,y=0.55cm,font=\small]
-  \foreach \i/\lab in {0/a,1/b,2/c,3/d} {
-    \draw[fill=HaloNavy!12] (\i,1.2) rectangle ++(0.9,0.7);
-    \node at (\i+0.45,1.55) {\lab};
+\begin{tikzpicture}[x=1.05cm,y=0.78cm,font=\scriptsize]
+  \node[anchor=west] at (0,2.05) {reference};
+  \foreach \i in {0,1,2,3} {
+    \draw[fill=HaloNavy!12] (\i,1.15) rectangle ++(0.92,0.62);
+    \node at (\i+0.46,1.46) {kept};
   }
-  \draw[fill=HaloSlate!25] (4.2,1.2) rectangle ++(0.9,0.7);
-  \node at (4.65,1.55) {n};
-  \node[anchor=west] at (5.3,1.55) {append};
-  \draw[->] (0.2,0.7) -- (4.6,0.7);
-  \node[anchor=west] at (0,0.15) {kept blocks stay; a new block inserts by $(e,-\mathrm{score},\pi)$};
+  \draw[fill=HaloSlate!30] (4.1,1.15) rectangle ++(1.05,0.62);
+  \node at (4.62,1.46) {new};
+  \node[anchor=west] at (5.25,1.46) {appended};
+  \node[anchor=west] at (0,0.72) {hit file};
+  \draw[fill=HaloTint] (0,0) rectangle ++(0.92,0.58);
+  \node at (0.46,0.29) {kept};
+  \draw[fill=HaloCoral!35] (1.02,0) rectangle ++(1.55,0.58);
+  \node at (1.8,0.29) {new hit};
+  \draw[fill=HaloTint] (2.67,0) rectangle ++(0.92,0.58);
+  \node at (3.13,0.29) {kept};
+  \node[anchor=west, align=left] at (3.75,0.29) {inserted by E-value,\\score, and position};
 \end{tikzpicture}
-\Description{Retained records stay in the previous order, a new accession is appended, and a discovery block is inserted by its key.}
-\caption{Append order and keep-order insert.
-Retained records \(a,b,c,d\) stay in the previous order.
-The new accession \(n\) is appended.
-A discovery block is placed by its key and does not reorder the kept blocks.}
+\Description{Retained reference records stay in their previous order and the new record is appended. In the hit file a new hit is inserted by E-value, score, and position, and the kept hits stay in order.}
+\caption{Append order, and an insert that does not reorder the hits that were kept.
+\(L^{*}=\Lstar\) is the database size used for the E-value.}
 \label{fig:insert}
 \end{figure}
