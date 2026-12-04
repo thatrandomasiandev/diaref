@@ -1,14 +1,14 @@
 # arXiv metadata
 
-Title: Halo Replay: Byte-Identical Incremental Updates for DIAMOND Search Results
+Title: DiaRef: exact and incremental DIAMOND searches across reference releases
 
 Authors: Joshua Terranova and Jiapeng Zhang
 
 ## Abstract
 
-A laboratory keeps a DIAMOND search of a protein reference and needs the same hit file after the reference changes. Halo Replay prints an update identical to a full re-search, byte for byte and in order, and it leaves the DIAMOND binary unmodified. The check covers every repetition of a UniRef50 sample whose published output has 37,040,045 lines. Keeping the old results moves 11,948,798 lines. Using the release's own database size moves 73,677,316 lines. Dropping records that touch only the changed region moves no lines on Swiss-Prot and 1,337 lines on the sample. On Swiss-Prot the ratio of median re-search CPU time to median update CPU time is 2.19 on one query set and 2.28 on the other. On the sample the update uses 25.0 percent less CPU time than the re-search, one minus 1633.756 divided by 2178.629. On the sample, that run has no wall-clock gain, a higher peak memory, and a ratio below the 1.5 set in advance. The user accepts one fixed database size, one order that keeps old records in place and appends new ones, and one keep-order insert. The evaluation was registered before the runs.
+Laboratories keep DIAMOND search results against protein reference databases and must refresh them at every release. Updating the old results is cheaper than searching again, but the obvious shortcuts give silently different output: on a one-in-eight sample of UniRef50, keeping the old results changes 11,948,798 of 37,040,045 output lines, and using the new release's own database size changes 73,677,316. We present DiaRef, an incremental update whose output is identical, byte for byte and in order, to a full re-search, using the unmodified DIAMOND binary. It rests on three conditions the user accepts: a reference that keeps old records in place and appends new ones, a fixed database size for E-values, and an order-preserving insert of new hits. Every repetition at both scales was byte-identical. On Swiss-Prot a full re-search takes 2.19 to 2.28 times the update's CPU time. On the UniRef50 sample the update uses 25% less CPU time, with no wall-clock gain and higher peak memory, below the 1.5× target set in advance. Hypotheses, pass rules and controls were registered before the runs, and every amendment and shortfall is reported.
 
-Character count: 1106.
+Character count: 1145.
 
 ## Categories
 
