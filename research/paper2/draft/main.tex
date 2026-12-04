@@ -5,6 +5,13 @@
   \settopmatter{printfolios=true,printccs=false,printacmref=false}
   \renewcommand\footnotetextcopyrightpermission[1]{}
   \acmConference[]{}{}{}
+  \makeatletter
+  \AtBeginDocument{%
+    \renewcommand{\shortauthors}{Terranova and Zhang}%
+    \fancyhead[LE]{\ACM@linecountL}%
+    \fancyhead[RO]{\ACM@linecountR}%
+  }
+  \makeatother
   \acmYear{}
   \setcopyright{none}
 \else

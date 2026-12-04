@@ -202,6 +202,7 @@
 % Display macros. Each equals round(full, k significant figures). Not a claim change.
 % display: round(0.43236098642946896, 2 sig) = 0.43. Full command is \SiiiRm.
 \newcommand{\SiiiRmD}{0.43}
+\newcommand{\SiiiRmThree}{0.432}
 % display: round(0.6461493624999999, 3 sig) = 0.646. Full command is \SiiiNum.
 \newcommand{\SiiiNumD}{0.646}
 % display: round(1.4944673149999999, 3 sig) = 1.49. Full command is \SiiiDen.
@@ -229,6 +230,7 @@
 \newcommand{\EvWH}{5109375}
 % exploratory:15107172 result.json q4_update_instrumentation.W_union_H_letters_fraction_of_L_E1
 \newcommand{\EvLambda}{0.9933810252290056}
+\newcommand{\EvLambdaThree}{0.993}
 % exploratory:15107172 result.json n_queries_nonempty_U/abs_Q
 \newcommand{\EvUFrac}{0.99088}
 % exploratory:15120191 window.json predecessor_differs_fraction
@@ -296,7 +298,7 @@
 % definition of an empty multiset difference; not a measurement
 \newcommand{\Dzero}{0}
 % halo-s3-q4 research/phase3/V2_DESIGN.md:11 fixed letter total
-\DeclareRobustCommand{\Lstar}{\mbox{10\textasciicircum 10}}
+\DeclareRobustCommand{\Lstar}{\ensuremath{10^{10}}}
 % halo-s3-q4 research/phase3/V2_REGISTRATION.md:15 pass threshold
 \newcommand{\PassRtwo}{1.5}
 % halo-s3-q4 research/phase3/V2_REGISTRATION.md:82 stall mark, wall above this multiple of cpu plus this many seconds

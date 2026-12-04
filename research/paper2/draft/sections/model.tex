@@ -64,9 +64,9 @@ Discovery searches \(W^{\mathrm{seq}}\cup H\) and keeps a line only when the sub
 \subsection{Assumptions}
 
 \begin{description}
-\item[A1.] Every search uses \(\theta^{*}_{\mathrm{nr}}\) with \texttt{--dbsize} \(L^{*}\), ranking off, and no target cap. Frequency masking is not compiled into the binary. Without the pin, the e-value bytes follow the release letter count, and a copied block is no longer the uncut block.
+\item[A1.] Every search uses \(\theta^{*}_{\mathrm{nr}}\) with \texttt{--dbsize} \(L^{*}\), ranking off, and no target cap. Frequency masking is not compiled into the binary. Without the pin, the E-value bytes follow the release letter count, and a copied block is no longer the uncut block.
 \item[A2.] The reference database is \(\pi_{\mathrm{app}}(E_1)\), and subject indexes are positions in that order. Without that order, sorting by accession puts the sequence window over the whole UniRef50 sample (Table~\ref{tab:windows}).
-\item[A3.] For a query outside \(G^{*}\), publication removes blocks whose subject is in \(T\) and inserts discovery blocks for subjects in \(W^{\mathrm{seq}}\) by the key \((e,-S,\mathrm{oid})\). The kept blocks stay in their existing order. A key that is not strictly placed is not inserted. Without that key, the printed e-value orders \CmpPrintedV{} of \CmpPairs{} adjacent pairs that the double key does not reorder.
+\item[A3.] For a query outside \(G^{*}\), publication removes blocks whose subject is in \(T\) and inserts discovery blocks for subjects in \(W^{\mathrm{seq}}\) by the key \((e,-S,\mathrm{oid})\). The kept blocks stay in their existing order. A key that is not strictly placed is not inserted. Without that key, the printed E-value orders \CmpPrintedV{} of \CmpPairs{} adjacent pairs that the double key does not reorder.
 \item[A4.] A query in \(G^{*}\), or a query whose kept keys are not in order, or a query whose new key is not unique, is replaced by one uncut search of the whole query file against \(\pi_{\mathrm{app}}(E_1)\). Without the whole file, a query can be searched apart from the successor that changes its block.
 % C10
 \end{description}
@@ -81,7 +81,7 @@ The sketch is this.
 Both the copied file and the uncut search read the whole query file at \(L^{*}\), so a successor of the query is present on both sides.
 A subject outside \(T\) is copied as bytes: its sequence and its \((\RhoEb,\RhoEa)\) window are unchanged, and the pin is the same, so the twelve fields do not move.
 A subject in \(W^{\mathrm{seq}}\) is deleted and the discovery block is written immediately before the first kept block with a greater key.
-The key is \((e,-S,\mathrm{oid})\), with \(e=f(S,|q|,|s|,L^{*})\) the e-value DIAMOND computes, and it is total because subject indexes are unique.
+The key is \((e,-S,\mathrm{oid})\), with \(e=f(S,|q|,|s|,L^{*})\) the E-value DIAMOND computes, and it is total because subject indexes are unique.
 The uncut run orders subjects by that same key, so the inserted block lands where that run puts it.
 An empty edit copies the old bytes and searches nothing.
 
