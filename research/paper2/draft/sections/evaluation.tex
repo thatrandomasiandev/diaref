@@ -187,11 +187,12 @@ The CPU ratio is \(\EeightR\) because the update total is the lower one.
 The wall ratio is \(\EeightRwall\) because the stock-search wall is the smaller number in each pair above, while fallback and insert add a wall reading within 2 seconds of the CPU reading.
 
 On this sample, keep-old has distance \(\EeightKeepD\) and is not ordered, which is the required failure.
-Score-only, printed key, drop-window, release \(L\), and release order did not run.
-The job was stopped at the compute budget.
+Drop-window has distance \(\EeightDropD\) and is not ordered, so the prediction that its distance is positive holds.
+Score-only and the printed key have distance \(\VtwoD\) and are not ordered, which is the required failure.
+Release \(L\) has distance \(\EeightRelL\) and is not ordered.
+Release order has distance \(\EeightRelO\) and is not ordered.
 All six controls ran on Swiss-Prot.
-Score-only on Swiss-Prot W1 reaches a scan of every line once per query and spends \(\ReorderWone\) seconds there.
-At \(\EeightQ\) queries and \(\EeightN\) lines that call is projected at \(\ReorderProj\) hours, which covers the time already spent when the sample job was stopped.
+The first controls job was stopped because a descriptive count scaled as queries times lines, and the verdicts do not use that count.
 
 \begin{table}[t]
 \caption{Every registered attempt.
