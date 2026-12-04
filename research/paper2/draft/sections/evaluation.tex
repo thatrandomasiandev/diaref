@@ -159,11 +159,44 @@ Attempt 1 on the same pair did not finish: one update did not return, the compar
 \subsection{The sample}
 
 \UniRefSlot{}
-No distance and no ratio are stated for it.
+
+\begin{table}[t]
+\caption{CPU seconds and wall seconds on the UniRef50 sample.
+The median row is sorted index 1 of the three.
+The stock search on repetition 0 left the cgroup at \(\EeightStockPeak\) bytes.
+The update peak is \(\EeightUpdatePeak\) bytes.}
+\label{tab:e8}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Rep. & stock CPU & stock wall & update CPU & update wall \\
+\midrule
+0 & \EeightScz & \EeightSwz & \EeightUcz & \EeightUwz \\
+1 & \EeightSco & \EeightSwo & \EeightUco & \EeightUwo \\
+2 & \EeightSct & \EeightSwt & \EeightUct & \EeightUwt \\
+\midrule
+median & \EeightSco & \EeightSwo & \EeightUcz & \EeightUwz \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Stock search CPU seconds are \EeightSez, \EeightSeo, and \EeightSet, and the wall seconds are \EeightSewz, \EeightSewo, and \EeightSewt.
+Update discovery CPU seconds are \EeightDiz, \EeightDio, and \EeightDit, and the wall seconds are \EeightDiwz, \EeightDiwo, and \EeightDiwt.
+On each repetition the fallback wall exceeds its CPU, and the insert wall exceeds its CPU, each excess by less than 2 seconds.
+The CPU ratio is \(\EeightR\) because the update total is the lower one.
+The wall ratio is \(\EeightRwall\) because the stock-search wall is the smaller number in each pair above, while fallback and insert add a wall reading within 2 seconds of the CPU reading.
+
+On this sample, keep-old has distance \(\EeightKeepD\) and is not ordered, which is the required failure.
+Score-only, printed key, drop-window, release \(L\), and release order did not run.
+The job was stopped at the compute budget.
+All six controls ran on Swiss-Prot.
+Score-only on Swiss-Prot W1 reaches a scan of every line once per query and spends \(\ReorderWone\) seconds there.
+At \(\EeightQ\) queries and \(\EeightN\) lines that call is projected at \(\ReorderProj\) hours, which covers the time already spent when the sample job was stopped.
 
 \begin{table}[t]
 \caption{Every registered attempt.
-The sample rows state the outcome class and not a distance, a ratio, or a memory figure.}
+The completed sample run is exact and ordered and is not a pass.
+Its ratio is Table~\ref{tab:e8}.}
 \label{tab:attempts}
 \small
 \begin{tabular}{@{}p{0.22\linewidth}p{0.38\linewidth}p{0.28\linewidth}@{}}
@@ -176,6 +209,7 @@ Sample, same package & submit only if the factor-2 margin holds & not submitted 
 Sample, eviction & delete a finished repetition before the next timer & killed before a ledger \\
 Sample, memory request & the request counts the memory-backed files & killed before a ledger \\
 Probe & bootstrap and one update; no record kept & not a registered result \\
+Sample, recorded run & three repetitions; files in node-local RAM & exact and ordered; not a pass \\
 \bottomrule
 \end{tabular}
 \end{table}

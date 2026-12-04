@@ -302,8 +302,62 @@
 % halo-s3-q4 research/phase3/V2_REGISTRATION.md:82 stall mark, wall above this multiple of cpu plus this many seconds
 \newcommand{\StallMul}{10}
 \newcommand{\StallSlack}{60}
-% halo-s3-q4 research/phase3/V2_RESULT.md:89 and V2_ATTEMPT1.md: no registered v2 sample result
-\newcommand{\UniRefSlot}{The UniRef50 sample has no registered v2 result.}
+% halo-s3-q4 research/phase3/V2_RESULT.md at b051b7d, median of three, unrounded 1.333509806687973
+\newcommand{\EeightR}{1.33}
+% same file, unrounded wall quotient 1.0079162097924337
+\newcommand{\EeightRwall}{1.01}
+% same file, C_stock min 2159.80737 and max 2193.4368550000004
+\newcommand{\EeightSmin}{2159.807}
+\newcommand{\EeightSmax}{2193.437}
+% same file, C_update min 1576.0291300000004 and max 1662.2431290000004
+\newcommand{\EeightUmin}{1576.029}
+\newcommand{\EeightUmax}{1662.243}
+% repetition 0, 1, 2 CPU then wall, three-decimal half-up of the unrounded ledger
+\newcommand{\EeightScz}{2159.807}
+\newcommand{\EeightSco}{2178.629}
+\newcommand{\EeightSct}{2193.437}
+\newcommand{\EeightSwz}{1146.417}
+\newcommand{\EeightSwo}{1158.785}
+\newcommand{\EeightSwt}{1167.576}
+\newcommand{\EeightUcz}{1633.756}
+\newcommand{\EeightUco}{1576.029}
+\newcommand{\EeightUct}{1662.243}
+\newcommand{\EeightUwz}{1149.684}
+\newcommand{\EeightUwo}{1092.490}
+\newcommand{\EeightUwt}{1177.088}
+% stock search CPU and wall, repetitions 0, 1, 2
+\newcommand{\EeightSez}{2060.069}
+\newcommand{\EeightSeo}{2076.150}
+\newcommand{\EeightSet}{2088.000}
+\newcommand{\EeightSewz}{1079.905}
+\newcommand{\EeightSewo}{1089.601}
+\newcommand{\EeightSewt}{1094.974}
+% update discovery CPU and wall, repetitions 0, 1, 2
+\newcommand{\EeightDiz}{898.299}
+\newcommand{\EeightDio}{899.060}
+\newcommand{\EeightDit}{901.769}
+\newcommand{\EeightDiwz}{454.892}
+\newcommand{\EeightDiwo}{455.784}
+\newcommand{\EeightDiwt}{456.571}
+% cgroup bytes: stock search repetition 0, and the update peak
+\newcommand{\EeightStockPeak}{100348764160}
+\newcommand{\EeightUpdatePeak}{116046942208}
+% f6ac640 controls job: keep-old distance
+\newcommand{\EeightKeepD}{11948798}
+% requests recorded in the attempt table of V2_RESULT.md
+\newcommand{\EeightReqEarly}{50484}
+\newcommand{\EeightReqMid}{84383}
+\newcommand{\EeightProbeMb}{160000}
+\newcommand{\EeightReq}{144813}
+% STALL_15363305.md: cumulative seconds inside _reordered_queries on W1
+\newcommand{\ReorderWone}{186.903}
+% same note: 186.903070366 * (100000*37040045)/(1000*107110) hours
+\newcommand{\ReorderProj}{1795}
+\newcommand{\EeightQ}{100000}
+\newcommand{\EeightN}{37040045}
+\newcommand{\WoneQ}{1000}
+\newcommand{\WoneN}{107110}
+\newcommand{\UniRefSlot}{On the UniRef50 sample the second design is exact and ordered on every repetition, with \(R_2=\EeightR\) (stock CPU \(\EeightSmin\) to \(\EeightSmax\), update CPU \(\EeightUmin\) to \(\EeightUmax\)) and \(R_2^{\mathrm{wall}}=\EeightRwall\), and it is not a pass against \(\PassRtwo\).}
 % research/paper2/draft/SETUP_FACTS.md:19 diamond version
 \newcommand{\DiamondVer}{2.2.5}
 % research/paper2/draft/SETUP_FACTS.md:10 cores on epyc-7513
