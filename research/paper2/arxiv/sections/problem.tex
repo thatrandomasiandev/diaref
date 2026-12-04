@@ -1,0 +1,24 @@
+\section{Problem and distance}
+\label{sec:problem}
+
+The object is one hit file, not a score and not a set of accessions.
+Two files can share every accession and still differ as files, because a line can move, split, or change an endpoint.
+The distance \(d\) is the number of lines present in one file and not the other, counted as a multiset.
+Ordered equality is byte equality, including the final newline.
+A method is exact on a pair when \(d=\Dzero\) and the files are ordered-equal.
+
+What is already exact is a search whose command does not read past the record it is scoring.
+Terranova and Zhang pin the database size and replay candidates for tools with that property, and they refuse DIAMOND in the settings they tested~\cite{tare}.
+The refusal is the starting point here.
+DIAMOND's block parameter changes which lines are printed, and the order of records in the reference file changes which neighbor a letter window can see.
+A published file therefore depends on the cut and on release order.
+The distance \(d\) is the measure of that dependence (C1).
+
+An incremental method has two files to match.
+One is the uncut search of the new release under the admitted command.
+The other is the file the method publishes from the old hit file plus a search of a subset.
+Exactness is \(d=\Dzero\) and ordered equality between those two files.
+Speed is a second report.
+On the first design it is the ratio \(R\) of stock cost to update cost, the same direction as \(R_2\), and the pass line is \(\PassRtwo\).
+A result with \(d=\Dzero\), ordered equality, and \(R<\PassRtwo\) is recorded as exact, not faster, and is not rerun.
+On the second design the ratio is the median over repetitions, defined in Section~\ref{sec:eval}.

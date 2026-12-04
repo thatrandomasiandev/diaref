@@ -1,9 +1,12 @@
 \section{First design, and why it is slow}
 \label{sec:first}
 
-The first design searches the changed window and replays the old hit file around that window, and on the UniRef50 sample the published file matches the stock file.
+The first design searches the changed window and replays the old hit file around that window.
+On the UniRef50 sample the published file matches the stock file, and the design is slower than re-searching.
+The speed ratio is \(R=\SiiiNumD/\SiiiDenD=\SiiiRmD\), distance \(\SiiiQfourd\) and ordered equality both hold, and \(R\) is below \(\PassRtwo\).
+The measured reason is release order: it puts \(\lambda=\EvLambda\) of the letters in the searched window, so a direct exact update re-searches almost the whole release (C4).
+The second design is the response to that finding.
 Table~\ref{tab:q} is the registered campaign on that sample.
-The speed ratio is \(R=\SiiiNumD/\SiiiDenD=\SiiiRmD\), distance \(\SiiiQfourd\) and ordered equality both hold, and \(R\) is below \(\PassRtwo\), so the outcome is exact, not faster (C3).
 
 \begin{table*}[t]
 \caption{Registered questions for the first design on the UniRef50 sample.
@@ -61,11 +64,12 @@ Discovery is \SiiiDiscD, replay is \SiiiReplayD, the halo is \SiiiHaloD, and boo
 Their sum is the denominator \SiiiDenD.
 Replay is the largest term, which is the per-release letter count forcing old blocks to be searched again (C4).
 
-\begin{table}[t]
+\begin{table*}[t]
 \caption{Window composition on the UniRef50 sample, from the order audit.
 Counts are records. \(\lambda\) is the letter fraction of the window and its halo.}
 \label{tab:comp}
 \small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 Order, rule & \(\lambda\) & new & sequence & header-only & window-only \\
@@ -75,7 +79,7 @@ Order, rule & \(\lambda\) & new & sequence & header-only & window-only \\
 accession, sequence & \LamOne & \EeightNew & \EeightSeq & \Dzero & \EeightAccSeqWo \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 Table~\ref{tab:comp} separates two orders.
 Append order at the sequence rule keeps \(\lambda=\EeightAppSeqLam\).

@@ -1,0 +1,155 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{9}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{} and \showURL{}.  The latter two
+%%% do not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showURL}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showURL #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[Darling et~al\mbox{.}(2003)]%
+        {mpiblast}
+\bibfield{author}{\bibinfo{person}{Aaron~E. Darling}, \bibinfo{person}{Lucas
+  Carey}, {and} \bibinfo{person}{Wu chun Feng}.}
+  \bibinfo{year}{2003}\natexlab{}.
+\newblock \showarticletitle{The Design, Implementation, and Evaluation of
+  mpi{BLAST}}. In \bibinfo{booktitle}{\emph{ClusterWorld Conference and Expo
+  and the 4th International Conference on Linux Clusters: The HPC Revolution
+  2003}}.
+\newblock
+\newblock
+\shownote{LA-UR 03-2862}.
+
+
+\bibitem[Dash et~al\mbox{.}(2021)]%
+        {iblast}
+\bibfield{author}{\bibinfo{person}{Sajal Dash},
+  \bibinfo{person}{Sarthok~Rasique Rahman}, \bibinfo{person}{Heather~M. Hines},
+  {and} \bibinfo{person}{Wu chun Feng}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{{iBLAST}: Incremental {BLAST} of new sequences via
+  automated e-value correction}.
+\newblock \bibinfo{journal}{\emph{PLOS ONE}} \bibinfo{volume}{16},
+  \bibinfo{number}{4} (\bibinfo{year}{2021}), \bibinfo{pages}{e0249410}.
+\newblock
+\href{https://doi.org/10.1371/journal.pone.0249410}{doi:\nolinkurl{10.1371/journal.pone.0249410}}
+
+
+\bibitem[Ding and He(2001)]%
+        {ding2001}
+\bibfield{author}{\bibinfo{person}{Chris H.~Q. Ding} {and} \bibinfo{person}{Yun
+  He}.} \bibinfo{year}{2001}\natexlab{}.
+\newblock \showarticletitle{A ghost cell expansion method for reducing
+  communications in solving {PDE} problems}. In \bibinfo{booktitle}{\emph{SC
+  '01: Proceedings of the 2001 ACM/IEEE conference on Supercomputing}}.
+  \bibinfo{pages}{50}.
+\newblock
+\href{https://doi.org/10.1145/582034.582084}{doi:\nolinkurl{10.1145/582034.582084}}
+\newblock
+\shownote{The technical report was read. The ACM PDF was not opened.}.
+
+
+\bibitem[Kjolstad and Snir(2010)]%
+        {kjolstad2010}
+\bibfield{author}{\bibinfo{person}{Fredrik~Berg Kjolstad} {and}
+  \bibinfo{person}{Marc Snir}.} \bibinfo{year}{2010}\natexlab{}.
+\newblock \showarticletitle{Ghost Cell Pattern}. In
+  \bibinfo{booktitle}{\emph{ParaPLoP '10: Proceedings of the 2010 Workshop on
+  Parallel Programming Patterns}}. Article \bibinfo{articleno}{4},
+  \bibinfo{numpages}{9}~pages.
+\newblock
+\href{https://doi.org/10.1145/1953611.1953615}{doi:\nolinkurl{10.1145/1953611.1953615}}
+
+
+\bibitem[Oehmen and Baxter(2013)]%
+        {scalablast2}
+\bibfield{author}{\bibinfo{person}{Christopher~S. Oehmen} {and}
+  \bibinfo{person}{Douglas~J. Baxter}.} \bibinfo{year}{2013}\natexlab{}.
+\newblock \showarticletitle{{ScalaBLAST} 2.0: rapid and robust {BLAST}
+  calculations on multiprocessor systems}.
+\newblock \bibinfo{journal}{\emph{Bioinformatics}} \bibinfo{volume}{29},
+  \bibinfo{number}{6} (\bibinfo{year}{2013}), \bibinfo{pages}{797--798}.
+\newblock
+\href{https://doi.org/10.1093/bioinformatics/btt013}{doi:\nolinkurl{10.1093/bioinformatics/btt013}}
+\newblock
+\shownote{Public HTML record. The PDF was not opened.}.
+
+
+\bibitem[Oehmen and Nieplocha(2006)]%
+        {scalablast}
+\bibfield{author}{\bibinfo{person}{Christopher~S. Oehmen} {and}
+  \bibinfo{person}{Jarek Nieplocha}.} \bibinfo{year}{2006}\natexlab{}.
+\newblock \showarticletitle{{ScalaBLAST}: A Scalable Implementation of {BLAST}
+  for High-Performance Data-Intensive Bioinformatics Analysis}.
+\newblock \bibinfo{journal}{\emph{{IEEE} Transactions on Parallel and
+  Distributed Systems}} \bibinfo{volume}{17}, \bibinfo{number}{8}
+  (\bibinfo{year}{2006}), \bibinfo{pages}{740--749}.
+\newblock
+\href{https://doi.org/10.1109/TPDS.2006.112}{doi:\nolinkurl{10.1109/TPDS.2006.112}}
+
+
+\bibitem[Terranova and Zhang(2026)]%
+        {tare}
+\bibfield{author}{\bibinfo{person}{Joshua Terranova} {and}
+  \bibinfo{person}{Jiapeng Zhang}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{Pin and Replay, or Refuse: Conditional Exactness and
+  Probabilistic Validation Across Reference Releases}.
+\newblock
+\showeprint[arxiv]{2611.02182}~[q-bio.GN]
+
+
+\bibitem[Yi et~al\mbox{.}(2003)]%
+        {yi2003}
+\bibfield{author}{\bibinfo{person}{Ke Yi}, \bibinfo{person}{Hai Yu},
+  \bibinfo{person}{Jun Yang}, \bibinfo{person}{Gangqiang Xia}, {and}
+  \bibinfo{person}{Yuguo Chen}.} \bibinfo{year}{2003}\natexlab{}.
+\newblock \showarticletitle{Efficient Maintenance of Materialized Top-k Views}.
+  In \bibinfo{booktitle}{\emph{Proceedings of the 19th International Conference
+  on Data Engineering (ICDE)}}. \bibinfo{pages}{189--200}.
+\newblock
+\href{https://doi.org/10.1109/ICDE.2003.1260792}{doi:\nolinkurl{10.1109/ICDE.2003.1260792}}
+
+
+\bibitem[Yoo et~al\mbox{.}(2025)]%
+        {iseqsearch}
+\bibfield{author}{\bibinfo{person}{Hyunwoo Yoo}, \bibinfo{person}{Mohammadsaleh
+  Refahi}, \bibinfo{person}{Robi Polikar}, \bibinfo{person}{Bahrad~A.
+  Sokhansanj}, \bibinfo{person}{James~R. Brown}, {and} \bibinfo{person}{Gail~L.
+  Rosen}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{{iSeqSearch}: incremental protein search for
+  {iBlast/iMMSeqs2/iDiamond}}.
+\newblock \bibinfo{journal}{\emph{PeerJ}}  \bibinfo{volume}{13}
+  (\bibinfo{year}{2025}), \bibinfo{pages}{e19171}.
+\newblock
+\href{https://doi.org/10.7717/peerj.19171}{doi:\nolinkurl{10.7717/peerj.19171}}
+
+
+\end{thebibliography}

@@ -14,7 +14,7 @@ iSeqSearch calls BLAST, MMseqs2, or DIAMOND and merges the new batch in Python~\
 On overlapping hits the Pearson correlation of E-values is \(0.97\) for its BLAST pair and \(1.0\) for its MMseqs2 and DIAMOND pairs, and more than \(90\%\) of the full-search hits appear in the incremental hits.
 The incremental runs also return additional hits, with larger E-values.
 The paper does not report ordered-byte equality.
-No timing against iSeqSearch is reported here.
+No timing against iBLAST or iSeqSearch is reported here.
 The Swiss-Prot ratios in Section~\ref{sec:eval} compare \sys{} with a fresh DIAMOND search of \(\pi_{\mathrm{app}}(E_1)\).
 
 mpiBLAST splits a formatted database and collates NCBI BLAST output~\cite{mpiblast}.
@@ -41,6 +41,7 @@ The witness says the border cannot be omitted.
 Each cell is a statement in that paper or in the tool documentation.}
 \label{tab:related}
 \small
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}p{0.16\linewidth}p{0.2\linewidth}p{0.22\linewidth}p{0.2\linewidth}p{0.16\linewidth}@{}}
 \toprule
 Method & Binary & Guarantee & Recomputed & Evaluation \\

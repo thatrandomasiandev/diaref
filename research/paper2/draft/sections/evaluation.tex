@@ -194,6 +194,44 @@ Release order has distance \(\EeightRelO\) and is not ordered.
 All six controls ran on Swiss-Prot.
 The first controls job was stopped because a descriptive count scaled as queries times lines, and the verdicts do not use that count.
 
+\begin{table*}[t]
+\caption{Each shortcut a user might take instead of the registered update.
+A line difference of 0 with a matching order is the only row that leaves the file unchanged.
+Swiss-Prot shows no difference when records that touch only the changed region are dropped, and the sample shows \EeightDropD{} lines.}
+\label{tab:shortcuts}
+\small
+\begin{tabular}{@{}p{0.34\linewidth}p{0.32\linewidth}p{0.28\linewidth}@{}}
+\toprule
+Shortcut & Swiss-Prot & UniRef50 sample \\
+\midrule
+Keep the old results & \CtlKeepTe{} lines, not ordered; \CtlKeepW{} lines, not ordered & \EeightKeepD{} lines, not ordered \\
+Use the release's own database size & \CtlRelTe{} lines, not ordered; \CtlRelW{} lines, not ordered & \EeightRelL{} lines, not ordered \\
+Use the release's own order & 0 lines, not ordered & \EeightRelO{} lines, not ordered \\
+Drop records that touch only the changed region & 0 lines, order matches & \EeightDropD{} lines, not ordered \\
+Merge by score & 0 lines, not ordered & 0 lines, not ordered \\
+Merge by the printed E-value & 0 lines, not ordered & 0 lines, not ordered \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{How the evaluation was run}
+
+The pass rule, the pairs, and the controls were written down before any registered run.
+Amendments then changed the procedure and not the rule.
+A1 requires a separate directory and job id for every repetition, and a clone id on the witness.
+A2 refuses the chain check under the registered token.
+A3 records the query-file digest and exits before a search of a query subset.
+A4 records a wall ratio beside the CPU ratio and places the timed files on node-local storage.
+A5 deletes a finished repetition's local files before the next timer.
+A6 counts memory-backed files in the request; the sample run at \EeightReqEarly{} MB was killed before a ledger.
+A7 adds a probe that keeps no clocks; the sample run at \EeightReqMid{} MB was killed before a ledger.
+A8 sets the request from the probe peak, \EeightReq{} MB.
+A9 runs the controls without a timer; that job was cancelled after keep-old.
+A10 drops the descriptive count from the verdict; the five remaining controls then ran.
+Swiss-Prot attempt 1 did not finish and has no ratio.
+The sample ratio is below \PassRtwo{}.
+The query-neighbour cause is not located.
+
 \begin{table}[t]
 \caption{Every registered attempt.
 The completed sample run is exact and ordered and is not a pass.

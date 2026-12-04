@@ -1,0 +1,57 @@
+\section{Limits}
+\label{sec:limits}
+
+The result is one command, \(\theta^{*}_{\mathrm{nr}}\), at one pin \(L^{*}=\Lstar\), on one order \(\pi_{\mathrm{app}}\).
+A user who changes the block size, turns ranking on, or asks for the release's own letter count is outside Theorem~\ref{thm:exact}.
+Those conditions are the assumptions A1 and A2, not a restriction added after the measurement.
+
+The order is a condition on the file the user builds.
+Retained records stay in the previous order, and new accessions are appended.
+Release order is the failure mode of the first design: under that order, \(\lambda=\EvLambda\) of the letters lie in the searched window (C4).
+
+A hit can depend on the next query in the query file (C10).
+The recorded example is query \texttt{NP\_001307331.1} and subject \texttt{UniRef50\_A0ABM1Y0E4}.
+Table~\ref{tab:arms} is the eight files that were searched.
+The stage that reads the successor is not located.
+The whole-query-file rule keeps that successor in the search.
+
+\begin{table}[t]
+\caption{Eight files for one query and one subject, from the neighbour note.
+The block is absent or present at the recorded bit score.}
+\label{tab:arms}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & Block \\
+\midrule
+query alone & absent \\
+predecessor, query, successor & \NbBits \\
+predecessor, query & absent \\
+query, successor & \NbBits \\
+query, successor, predecessor & \NbBits \\
+unrelated proteins of the same lengths & absent \\
+shuffled neighbours, same composition & \NbBits \\
+the triple twice, and once with one thread & \NbBits, the same line \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A user meets the theorem by doing all of the following.
+The command is \(\theta^{*}_{\mathrm{nr}}\) with \texttt{--dbsize} \(L^{*}=\Lstar\), ranking off, and no target cap.
+The binary is one that was not built with frequency masking.
+The reference file is \(\pi_{\mathrm{app}}\): retained records stay in the previous order, and new accessions are appended.
+The old hit file was itself produced at that same \(L^{*}\).
+The search reads the whole query file.
+A user who changes the block size, turns ranking on, sorts the release by accession, or asks for the release's own letter count is outside the theorem.
+
+The timed files of the second design were held in node-local RAM.
+The sample was not submitted while twice the estimated file peak exceeded free space.
+A request of \(\EeightReqEarly\) MB was killed before a ledger, and so was a request of \(\EeightReqMid\) MB.
+A probe at \(\EeightProbeMb\) MB finished and kept no phase clock.
+The recorded run requested \(\EeightReq\) MB.
+Its update peak is \(\EeightUpdatePeak\) bytes, and the stock search on repetition 0 left the cgroup at \(\EeightStockPeak\) bytes.
+The wall ratio on that run is \(\EeightRwall\), against a CPU ratio of \(\EeightR\).
+Keep-old, score-only, the printed key, release \(L\), and release order each fail ordered equality.
+Drop-window has distance \(\EeightDropD\).
+The CPU ratio and the wall ratio are different numbers.
+On Swiss-Prot attempt 2 the wall ratios \(\VtwoRteWall\) and \(\VtwoRwWall\) are lower than \(R_2\), and they do not decide the pass.

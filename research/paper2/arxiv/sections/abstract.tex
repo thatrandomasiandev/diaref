@@ -1,0 +1,11 @@
+A laboratory keeps a DIAMOND search of a protein reference and needs the same hit file after the reference changes.
+\sys{} prints an update identical to a full re-search, byte for byte and in order, and it leaves the DIAMOND binary unmodified.
+The check covers every repetition of a UniRef50 sample whose published output has \EeightN{} lines.
+Keeping the old results moves \EeightKeepD{} lines.
+Using the release's own database size moves \EeightRelL{} lines.
+Dropping records that touch only the changed region moves no lines on Swiss-Prot and \EeightDropD{} lines on the sample.
+On Swiss-Prot the ratio of median re-search CPU time to median update CPU time is \VtwoRteShort{} on one query set and \VtwoRwShort{} on the other.
+On the sample the update uses \EeightCpuPct{} percent less CPU time than the re-search, one minus \EeightUcz{} divided by \EeightSco{}.
+On the sample, that run has no wall-clock gain, a higher peak memory, and a ratio below the \PassRtwo{} set in advance.
+The user accepts one fixed database size, one order that keeps old records in place and appends new ones, and one keep-order insert.
+The evaluation was registered before the runs.

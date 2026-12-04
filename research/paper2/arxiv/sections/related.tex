@@ -1,0 +1,62 @@
+\section{Related work}
+\label{sec:related}
+
+Halos, database-size pins, top-\(k\) maintenance, and pin-and-replay already have owners.
+The object here is ordered-byte equality with one uncut DIAMOND run, or a refusal when the command leaves the contract.
+
+iBLAST searches the newly added part of an NCBI BLAST database and recomputes E-values for the new length~\cite{iblast}.
+Its fidelity study reports the same hits, in the same order, with a matching E-value, and it also reports higher-scoring hits that command-line BLAST misses under \texttt{max\_target\_seqs}.
+The implementation is Python around an extended BLAST code, and the search calls are BLAST+ programs.
+\sys{} publishes ordered bytes for a DIAMOND command that may also lose records.
+A rescaled E-value does not place a new block among blocks copied from the old file.
+
+iSeqSearch calls BLAST, MMseqs2, or DIAMOND and merges the new batch in Python~\cite{iseqsearch}.
+On overlapping hits the Pearson correlation of E-values is \(0.97\) for its BLAST pair and \(1.0\) for its MMseqs2 and DIAMOND pairs, and more than \(90\%\) of the full-search hits appear in the incremental hits.
+The incremental runs also return additional hits, with larger E-values.
+The paper does not report ordered-byte equality.
+No timing against iBLAST or iSeqSearch is reported here.
+The Swiss-Prot ratios in Section~\ref{sec:eval} compare \sys{} with a fresh DIAMOND search of \(\pi_{\mathrm{app}}(E_1)\).
+
+mpiBLAST splits a formatted database and collates NCBI BLAST output~\cite{mpiblast}.
+ScalaBLAST shares one database view so the E-value sees one length~\cite{scalablast,scalablast2}.
+Both establish segmented BLAST for the NCBI library.
+They do not publish an incremental DIAMOND file.
+
+DIAMOND's own documentation says that a different block size does not produce completely identical results, and it describes no command that updates a search after the reference grows or shrinks.
+Its multiprocessing mode can resume unfinished packages of one job.
+That resume is not a later release.
+MMseqs2 \texttt{clusterupdate} adds and removes sequences in a clustering and does not state a search-hit update.
+BLAST+ states that an incremental database update is not available, and \texttt{update\_blastdb.pl} downloads volumes whose timestamp changed.
+
+Yi, Yu, Yang, Xia, and Chen show that a materialized top-\(k\) view needs a larger prefix, or a refill, after updates~\cite{yi2003}.
+That is the prior against treating a ranking cap as an exact incremental rule.
+The admitted command turns the cap off (C5).
+
+Ghost cells already copy a border, compute locally, and keep the owned interior~\cite{ding2001,kjolstad2010}.
+The window in Figure~\ref{fig:witness} is that border for one aligner.
+The witness says the border cannot be omitted.
+
+\begin{table*}[t]
+\caption{What each neighbouring method recomputes, and what it guarantees.
+Each cell is a statement in that paper or in the tool documentation.}
+\label{tab:related}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.16\linewidth}p{0.2\linewidth}p{0.22\linewidth}p{0.2\linewidth}p{0.16\linewidth}@{}}
+\toprule
+Method & Binary & Guarantee & Recomputed & Evaluation \\
+\midrule
+\sys{} & unmodified DIAMOND & ordered bytes & discovery window, then insert & Swiss-Prot, Section~\ref{sec:eval} \\
+iBLAST & extended BLAST, Python calls BLAST+ & same hits and E-values, plus extra hits & added sequences, then rescaled E-values and a merge & \texttt{nt} and \texttt{nr}, \(2.93\times\) to \(4.98\times\), and \(3.1\times\) \\
+iSeqSearch & Python calls the three tools & E-value correlation and overlap & the new batch, then a merge & SCOPe Astral, \(10\) batches \\
+Top-\(k\) views & not an aligner & a top-\(k\) view & a refill of the base table & amortized updates, no sequence database \\
+DIAMOND docs & the DIAMOND binary & block size changes bytes; no update guarantee & not an update & not stated \\
+\texttt{clusterupdate} & the \texttt{mmseqs} binary & a clustering; search hits not stated & new and deleted sequences & \(19{,}000\) kept after dropping \(1{,}000\); no speedup \\
+BLAST+ & a download script & not stated for hits & volumes with a new timestamp & not stated \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Terranova and Zhang pin the database size and replay candidates for entry-local tools, and they refuse DIAMOND in the settings they tested~\cite{tare}.
+The pin, the replay, and that refusal stay with that paper.
+This paper takes one refused command, fixes the letter total and the order, and publishes the uncut file by a keep-order insert.

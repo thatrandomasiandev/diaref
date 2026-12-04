@@ -1,0 +1,73 @@
+\pdfoutput=1
+\PassOptionsToPackage{table}{xcolor}
+\input{format.tex}
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printfolios=true,printccs=false,printacmref=false}
+
+\input{figures/colors.tex}
+\usepackage{tabularx,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,decorations.pathreplacing,patterns}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\deltap}{\Delta^{+}}
+\newcommand{\deltarec}{\Delta^{+}_{\mathrm{rec}}}
+\newcommand{\nrec}{N_{\mathrm{rec}}}
+\newcommand{\Wset}{W(E_0,E_1)}
+\newcommand{\Wdisc}{W \cup H_{\rho_E}(W)}
+
+\input{numbers.tex}
+\newcommand{\sys}{Halo Replay}
+\newcommand{\tare}{TARE}
+\newcommand{\thr}{\ensuremath{\theta_{\mathrm{nr}}}}
+\newcommand{\thrs}{\ensuremath{\theta^{*}_{\mathrm{nr}}}}
+
+\setlength{\emergencystretch}{1.5em}
+
+\begin{document}
+
+\title{Halo Replay: Byte-Identical Incremental Updates for DIAMOND Search Results}
+
+\author{Joshua Terranova}
+\affiliation{%
+  \institution{Thomas Lord Department of Computer Science}
+  \institution{University of Southern California}
+  \city{Los Angeles}
+  \state{CA}
+  \country{USA}
+}
+\email{jjt\_373@usc.edu}
+\author{Jiapeng Zhang}
+\affiliation{%
+  \institution{Thomas Lord Department of Computer Science}
+  \institution{University of Southern California}
+  \city{Los Angeles}
+  \state{CA}
+  \country{USA}
+}
+\email{jiapengz@usc.edu}
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\keywords{sequence search, incremental computation, exact replay, refusal}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/problem}
+\input{sections/model}
+\input{sections/first}
+\input{sections/second}
+\input{sections/evaluation}
+\input{sections/limits}
+\input{sections/related}
+\input{sections/conclusion}
+
+\appendix
+\input{sections/appendix}
+
+\input{main.bbl}
+
+\end{document}

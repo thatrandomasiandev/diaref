@@ -1,15 +1,19 @@
 \section{Introduction}
 \label{sec:intro}
 
-\sys{} publishes a DIAMOND hit file that matches one uncut search as ordered bytes.
-On the UniRef50 sample the first design is exact, not faster, at \(R=\SiiiRmD\).
-On Swiss-Prot the second design is exact and faster, at \(R_2=\VtwoRte\) on \(T_E\) and \(R_2=\VtwoRw\) on W1.
-\(T_E\) and W1 are the two Swiss-Prot query workloads, and the UniRef50 sample is the sample of that first design.
 A laboratory searches a protein query file against a reference release and keeps the hit file.
 The next release changes some records and leaves most of them in place.
-The useful update prints the file that one fresh search of the new release would have printed.
-DIAMOND does not offer that update.
-Its block size and the order of the reference file both change which lines appear.
+DIAMOND does not offer an update of that file.
+\sys{} prints the file a full re-search would have printed, byte for byte and in order, and the binary stays unmodified.
+On the UniRef50 sample the published output has \EeightN{} lines, and every repetition is exact and ordered.
+The shortcuts that break that match are in Table~\ref{tab:shortcuts}.
+On Swiss-Prot the CPU ratio is \VtwoRte{} on \(T_E\) and \VtwoRw{} on W1.
+On the sample the update uses \EeightCpuPct{}\% less CPU time than the re-search, with no wall-clock gain, a higher peak memory, and a ratio below \PassRtwo{}.
+The user accepts one fixed database size, the append order, and the keep-order insert.
+The evaluation was registered before the runs.
+
+\(T_E\) and W1 are the two Swiss-Prot query workloads.
+DIAMOND's block size and the order of the reference file both change which lines appear.
 
 Two recorded lines show the two dependences.
 Under the default command on the UniRef50 sample, the multi-block search prints a hit of \texttt{NP\_001152862.1} on \texttt{UniRef50\_A0A1E3B2V8} at \CutBits{} bits, and the single-block search prints no line for that pair.

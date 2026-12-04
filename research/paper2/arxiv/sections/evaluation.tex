@@ -1,0 +1,254 @@
+\section{Evaluation}
+\label{sec:eval}
+
+On Swiss-Prot attempt 2, every repetition on \(T_E\) and on W1 has \(d=\VtwoD\) and is ordered, and both workloads pass, at \(R_2=\VtwoRte\) on \(T_E\) and \(R_2=\VtwoRw\) on W1.
+\(T_E\) and W1 are the two Swiss-Prot query workloads in that registered pair.
+The second design is registered before the runs, with the pass rule fixed.
+A Swiss-Prot workload uses \(\RSwiss\) repetitions, and the UniRef50 sample uses \(\REight\).
+Each repetition builds its own database.
+The stock cost \(C_{\mathrm{stock}}\) is the CPU time to build \(\pi_{\mathrm{app}}(E_1)\) and search it.
+The update cost \(C_{\mathrm{update}}\) is the CPU time of seven phases.
+They are the build of \(\pi_{\mathrm{app}}(E_1)\), selection, the discovery database, the discovery search, the fallback, the insert, and bookkeeping.
+Bootstrap is reported and is not in the ratio.
+The ratio and the reference run are
+\[
+R_2=\frac{\operatorname{median}_r C_{\mathrm{stock}}(r)}{\operatorname{median}_r C_{\mathrm{update}}(r)},
+\]
+where the reference beside \(R_2\) is the uncut run on \(\pi_{\mathrm{app}}(E_1)\) at \(L^{*}=\Lstar\).
+A workload passes when every repetition has \(d=\VtwoD\) and is ordered, and \(R_2\ge\PassRtwo\).
+The wall ratio uses the same phases and the same median, and it does not decide the pass.
+The median of five is the middle value after sorting, and each repetition builds its own database, so a slow repetition cannot share a database with a fast one.
+A phase whose wall time exceeds \(\StallMul\) times its CPU time plus \(\StallSlack\) seconds is marked, and the mark drops no repetition.
+The subset count on a registered search must be zero.
+A nonzero subset is an exit before the search, which is the whole-query rule, and it is not a repetition that enters \(R_2\).
+Ordered equality includes the trailing newline.
+The controls are scored after the repetitions, and their time is not in \(C_{\mathrm{stock}}\) or in \(C_{\mathrm{update}}\).
+Keep-old asks whether the old file is already the new file. It is not: the distances are \CtlKeepTe{} and \CtlKeepW.
+Score-only and the printed key ask whether a cheaper sort would land the blocks in the uncut order. Both leave the files unordered, on both workloads, at distance \(\VtwoD\).
+Release \(L\) rebuilds the e-values at the release letter count. The files move by \CtlRelTe{} and \CtlRelW{} lines.
+Release order rebuilds the database in the release's own order at the pinned \(L^{*}\). The distance is \(\VtwoD\) and the bytes still differ, which is the same phenomenon as the introduction's second example: the neighbour of a subject changed, so the lines are not the append-order lines.
+The real-pair drop-window matched on these two Swiss-Prot releases and is recorded as not the witness.
+The witness drop, built from the three seeds, is the control that fails, at distance \(\VtwoWitnessDrop\).
+A reader checking C7 therefore has the ratio, the five repetitions, the phase split, and a control for each assumption that the ratio could have smuggled in.
+
+\begin{table}[t]
+\caption{Setup for the registered runs.
+Query counts and the sample sizes are the files that were searched. Swiss-Prot sizes are the release.}
+\label{tab:setup}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Item & Recorded value \\
+\midrule
+Nodes & \texttt{epyc-7513}, \NodeCores{} cores, \NodeMem{} MB \\
+DIAMOND & \DiamondVer, commit \texttt{6dc57174} \\
+Command & \(\theta^{*}_{\mathrm{nr}}\), \texttt{--dbsize} \(L^{*}=\Lstar\) \\
+\(T_E\) queries & \NqTe \\
+W1 queries & \NqW \\
+Swiss-Prot \(n\), \(L\) & \Nnext, \Lnext \\
+Sample \(n\), \(L\) & \SiiiSampleN, \SiiiSampleL \\
+Timed files & memory-backed node-local storage \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exactness}
+
+On Swiss-Prot attempt 2, every repetition on \(T_E\) and every repetition on W1 has \(d=\VtwoD\) and is ordered (C7).
+\begin{table*}[t]
+\caption{Controls on Swiss-Prot attempt 2.
+The five that must fail ordered equality do fail it.
+The real-pair drop-window is recorded and is not the required control.
+Distances are \(T_E\) then W1.}
+\label{tab:controls}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Control & What it changes & Required & Observed \\
+\midrule
+keep-old & publishes the old file & not ordered & \(d=\CtlKeepTe\), \(d=\CtlKeepW\), not ordered \\
+score-only & orders by raw score alone & not ordered & \(d=\VtwoD\), not ordered \\
+printed key & uses the printed e-value as the key & not ordered & \(d=\VtwoD\), not ordered \\
+release \(L\) & pins the letter count of the release & not ordered & \(d=\CtlRelTe\), \(d=\CtlRelW\), not ordered \\
+release order & searches the release's own order & not ordered & \(d=\VtwoD\), not ordered \\
+drop-window, real pair & drops window-only records on the real pair & not the witness & \(d=\VtwoD\), ordered \\
+witness drop & drops the constructed neighbour & not ordered & \(d=\VtwoWitnessDrop\), not ordered \\
+\bottomrule
+\end{tabular}
+\end{table*}
+The witness of Section~\ref{sec:second} has distance \(\VtwoWitnessDrop\) on the drop and distance \(\VtwoD\) when the neighbor is kept.
+A separate reprint, not part of either cost, checks the published e-value column against the campaign binary's print of the same double.
+That column matches on \ReprintTe{} lines of \(T_E\) and on \ReprintW{} lines of W1.
+The check uses the campaign binary and does not enter \(R_2\).
+
+\subsection{Speed}
+
+\begin{figure}[t]
+\centering
+\small
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+& \multicolumn{2}{c}{\(T_E\)} & \multicolumn{2}{c}{W1} \\
+Rep. & stock & update & stock & update \\
+\midrule
+0 & \VtwoTeSzero & \VtwoTeUzero & \VtwoWSzero & \VtwoWUzero \\
+1 & \VtwoTeSone & \VtwoTeUone & \VtwoWSone & \VtwoWUone \\
+2 & \VtwoTeStwo & \VtwoTeUtwo & \VtwoWStwo & \VtwoWUtwo \\
+3 & \VtwoTeSthree & \VtwoTeUthree & \VtwoWSthree & \VtwoWUthree \\
+4 & \VtwoTeSfour & \VtwoTeUfour & \VtwoWSfour & \VtwoWUfour \\
+\midrule
+med. & \VtwoTeSmed & \VtwoTeUmed & \VtwoWSmed & \VtwoWUmed \\
+\bottomrule
+\end{tabular}
+\Description{CPU seconds of each Swiss-Prot repetition for the stock search and the update, with the median row used in the ratio.}
+\caption{CPU seconds per repetition for Swiss-Prot attempt 2.
+The median row is the one in \(R_2\).
+\(R_2=\VtwoRte\) on \(T_E\) and \(R_2=\VtwoRw\) on W1.}
+\label{fig:r2}
+\end{figure}
+
+Figure~\ref{fig:r2} is every repetition, both workloads pass, and the wall ratios are \(\VtwoRteWall\) and \(\VtwoRwWall\).
+
+\begin{figure*}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\(T_E\) phase & 0 & 1 & 2 & 3 & 4 \\
+\midrule
+stock \texttt{makedb} & \TeMbZ & \TeMbO & \TeMbT & \TeMbH & \TeMbF. \\
+stock search & \TeSeZ & \TeSeO & \TeSeT & \TeSeH & \TeSeF. \\
+update \texttt{makedb} & \TeUMbZ & \TeUMbO & \TeUMbT & \TeUMbH & \TeUMbF. \\
+select & \TeUSelZ & \TeUSelO & \TeUSelT & \TeUSelH & \TeUSelF. \\
+discovery \texttt{makedb} & \TeUMdZ & \TeUMdO & \TeUMdT & \TeUMdH & \TeUMdF. \\
+discovery search & \TeUDiZ & \TeUDiO & \TeUDiT & \TeUDiH & \TeUDiF. \\
+fallback & \TeUFbZ & \TeUFbO & \TeUFbT & \TeUFbH & \TeUFbF. \\
+insert & \TeUInZ & \TeUInO & \TeUInT & \TeUInH & \TeUInF. \\
+book & \TeUBkZ & \TeUBkO & \TeUBkT & \TeUBkH & \TeUBkF. \\
+\midrule
+W1 phase & 0 & 1 & 2 & 3 & 4 \\
+\midrule
+stock \texttt{makedb} & \WMbZ & \WMbO & \WMbT & \WMbH & \WMbF. \\
+stock search & \WSeZ & \WSeO & \WSeT & \WSeH & \WSeF. \\
+update \texttt{makedb} & \WUMbZ & \WUMbO & \WUMbT & \WUMbH & \WUMbF. \\
+select & \WUSelZ & \WUSelO & \WUSelT & \WUSelH & \WUSelF. \\
+discovery \texttt{makedb} & \WUMdZ & \WUMdO & \WUMdT & \WUMdH & \WUMdF. \\
+discovery search & \WUDiZ & \WUDiO & \WUDiT & \WUDiH & \WUDiF. \\
+fallback & \WUFbZ & \WUFbO & \WUFbT & \WUFbH & \WUFbF. \\
+insert & \WUInZ & \WUInO & \WUInT & \WUInH & \WUInF. \\
+book & \WUBkZ & \WUBkO & \WUBkT & \WUBkH & \WUBkF. \\
+\bottomrule
+\end{tabular}
+\Description{CPU seconds of each named phase for five repetitions of both Swiss-Prot workloads.}
+\caption{CPU seconds of each phase on Swiss-Prot attempt 2.
+Stock is \texttt{makedb} of \(\pi_{\mathrm{app}}(E_1)\) plus the uncut search.
+Update replaces that search by selection, a discovery database and search, fallback, insert, and bookkeeping.
+Bootstrap is not in these rows and is not in \(R_2\).}
+\label{fig:phases}
+\end{figure*}
+
+On every \(T_E\) repetition the stock search is the largest stock phase, and on every W1 repetition it is larger still.
+The update keeps a database build of about the same size and replaces that search.
+Selection is the next largest update phase on both workloads.
+Discovery, the fallback, the insert, and bookkeeping are each smaller than selection.
+The stock search is the phase that uses both cores, which is why the CPU ratio sits above the wall ratio.
+The wall ratio does not decide the pass.
+
+Attempt 1 on the same pair did not finish: one update did not return, the comparisons were not run, and it has no \(R_2\).
+
+\subsection{The sample}
+
+\UniRefSlot{}
+
+\begin{table}[t]
+\caption{CPU seconds and wall seconds on the UniRef50 sample.
+The median row is sorted index 1 of the three.
+The stock search on repetition 0 left the cgroup at \(\EeightStockPeak\) bytes.
+The update peak is \(\EeightUpdatePeak\) bytes.}
+\label{tab:e8}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Rep. & stock CPU & stock wall & update CPU & update wall \\
+\midrule
+0 & \EeightScz & \EeightSwz & \EeightUcz & \EeightUwz \\
+1 & \EeightSco & \EeightSwo & \EeightUco & \EeightUwo \\
+2 & \EeightSct & \EeightSwt & \EeightUct & \EeightUwt \\
+\midrule
+median & \EeightSco & \EeightSwo & \EeightUcz & \EeightUwz \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Stock search CPU seconds are \EeightSez, \EeightSeo, and \EeightSet, and the wall seconds are \EeightSewz, \EeightSewo, and \EeightSewt.
+Update discovery CPU seconds are \EeightDiz, \EeightDio, and \EeightDit, and the wall seconds are \EeightDiwz, \EeightDiwo, and \EeightDiwt.
+On each repetition the fallback wall exceeds its CPU, and the insert wall exceeds its CPU, each excess by less than 2 seconds.
+The CPU ratio is \(\EeightR\) because the update total is the lower one.
+The wall ratio is \(\EeightRwall\) because the stock-search wall is the smaller number in each pair above, while fallback and insert add a wall reading within 2 seconds of the CPU reading.
+
+On this sample, keep-old has distance \(\EeightKeepD\) and is not ordered, which is the required failure.
+Drop-window has distance \(\EeightDropD\) and is not ordered, so the prediction that its distance is positive holds.
+Score-only and the printed key have distance \(\VtwoD\) and are not ordered, which is the required failure.
+Release \(L\) has distance \(\EeightRelL\) and is not ordered.
+Release order has distance \(\EeightRelO\) and is not ordered.
+All six controls ran on Swiss-Prot.
+The first controls job was stopped because a descriptive count scaled as queries times lines, and the verdicts do not use that count.
+
+\begin{table*}[t]
+\caption{Each shortcut a user might take instead of the registered update.
+A line difference of 0 with a matching order is the only row that leaves the file unchanged.
+Swiss-Prot shows no difference when records that touch only the changed region are dropped, and the sample shows \EeightDropD{} lines.}
+\label{tab:shortcuts}
+\small
+\begin{tabular}{@{}p{0.34\linewidth}p{0.32\linewidth}p{0.28\linewidth}@{}}
+\toprule
+Shortcut & Swiss-Prot & UniRef50 sample \\
+\midrule
+Keep the old results & \CtlKeepTe{} lines, not ordered; \CtlKeepW{} lines, not ordered & \EeightKeepD{} lines, not ordered \\
+Use the release's own database size & \CtlRelTe{} lines, not ordered; \CtlRelW{} lines, not ordered & \EeightRelL{} lines, not ordered \\
+Use the release's own order & 0 lines, not ordered & \EeightRelO{} lines, not ordered \\
+Drop records that touch only the changed region & 0 lines, order matches & \EeightDropD{} lines, not ordered \\
+Merge by score & 0 lines, not ordered & 0 lines, not ordered \\
+Merge by the printed E-value & 0 lines, not ordered & 0 lines, not ordered \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{How the evaluation was run}
+
+The pass rule, the pairs, and the controls were written down before any registered run.
+Amendments then changed the procedure and not the rule.
+A1 requires a separate directory and job id for every repetition, and a clone id on the witness.
+A2 refuses the chain check under the registered token.
+A3 records the query-file digest and exits before a search of a query subset.
+A4 records a wall ratio beside the CPU ratio and places the timed files on node-local storage.
+A5 deletes a finished repetition's local files before the next timer.
+A6 counts memory-backed files in the request; the sample run at \EeightReqEarly{} MB was killed before a ledger.
+A7 adds a probe that keeps no clocks; the sample run at \EeightReqMid{} MB was killed before a ledger.
+A8 sets the request from the probe peak, \EeightReq{} MB.
+A9 runs the controls without a timer; that job was cancelled after keep-old.
+A10 drops the descriptive count from the verdict; the five remaining controls then ran.
+Swiss-Prot attempt 1 did not finish and has no ratio.
+The sample ratio is below \PassRtwo{}.
+The query-neighbour cause is not located.
+
+\begin{table}[t]
+\caption{Every registered attempt.
+The completed sample run is exact and ordered and is not a pass.
+Its ratio is Table~\ref{tab:e8}.}
+\label{tab:attempts}
+\small
+\begin{tabular}{@{}p{0.22\linewidth}p{0.38\linewidth}p{0.28\linewidth}@{}}
+\toprule
+Attempt & What changed & Outcome \\
+\midrule
+Swiss 1 & timed files on the shared tree & incomplete; no \(R_2\); cause class not found \\
+Swiss 2 & one allocation; timed files on node-local storage & pass, Figure~\ref{fig:r2} \\
+Sample, same package & submit only if the factor-2 margin holds & not submitted \\
+Sample, eviction & delete a finished repetition before the next timer & killed before a ledger \\
+Sample, memory request & the request counts the memory-backed files & killed before a ledger \\
+Probe & bootstrap and one update; no record kept & not a registered result \\
+Sample, recorded run & three repetitions; files in node-local RAM & exact and ordered; not a pass \\
+\bottomrule
+\end{tabular}
+\end{table}

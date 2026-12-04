@@ -1,0 +1,114 @@
+\section{First design, and why it is slow}
+\label{sec:first}
+
+The first design searches the changed window and replays the old hit file around that window.
+On the UniRef50 sample the published file matches the stock file, and the design is slower than re-searching.
+The speed ratio is \(R=\SiiiNumD/\SiiiDenD=\SiiiRmD\), distance \(\SiiiQfourd\) and ordered equality both hold, and \(R\) is below \(\PassRtwo\).
+The measured reason is release order: it puts \(\lambda=\EvLambda\) of the letters in the searched window, so a direct exact update re-searches almost the whole release (C4).
+The second design is the response to that finding.
+Table~\ref{tab:q} is the registered campaign on that sample.
+
+\begin{table*}[t]
+\caption{Registered questions for the first design on the UniRef50 sample.
+The prediction is the one written before the run. The outcome is the recorded verdict.}
+\label{tab:q}
+\small
+\begin{tabular}{@{}p{0.22\textwidth}p{0.28\textwidth}p{0.28\textwidth}p{0.16\textwidth}@{}}
+\toprule
+Question & Prediction & Outcome & Record \\
+\midrule
+Q1. Partitioned search equals the uncut file & distance \(\SiiiQfourd\) & distance \(\SiiiQfourd\), ordered & \texttt{S3\_Q4\_RESULT.md} \\
+Q2. Does the cut change the default command? & none; report the distance & block distance \(\SiiiQtwod\); \SiiiQtwod{} lines are multi-block only & \texttt{S3\_RESULTS\_RAW.md} \\
+Q3. Sharded search against multiprocessing & distance \(\SiiiQthreed\) & distance \(\SiiiQthreed\), ordered & \texttt{S3\_RESULTS\_RAW.md} \\
+Q4. Is the update faster than \(1.5\)? & distance \(\SiiiQfourd\) and \(R\ge\PassRtwo\) & distance \(\SiiiQfourd\), ordered, \(R=\SiiiRmD\) & \texttt{S3\_Q4\_RESULT.md} \\
+Q5. Unsafe commands refused before search & pass, no search & pass & \texttt{S3\_RESULTS\_RAW.md} \\
+Q6. BLAST volume at the smaller sample & distance \(\Dzero\) & \(\SiiiQsixDumps\) prefixes, no mismatch; the larger search refused & \texttt{Q6\_REGRESSION} \\
+Q7. A changed query file & distance \(\SiiiQsevend\) on the full rule & distance \(\SiiiQsevend\); splice distance \(\SiiiQsevenSplice\) & \texttt{S3} Q7 notes \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\caption{The \SiiiQtwod{} lines present in the multi-block file and absent from the single-block file.
+Each bitscore is the multi-block value. The single-block file has no line for that pair.}
+\label{tab:cutlines}
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Query & Subject & Bits \\
+\midrule
+\texttt{NP\_001152862.1} & \texttt{A0A1E3B2V8} & \QtwoBa \\
+\texttt{NP\_001152862.1} & \texttt{A0A1C7NXC9} & \QtwoBb \\
+\texttt{NP\_001152862.1} & \texttt{A0A3D9HN72} & \QtwoBc \\
+\texttt{XP\_047274644.1} & \texttt{A0A1C7NXC9} & \QtwoBd \\
+\texttt{XP\_047274644.1} & \texttt{UPI001AEC7900} & \QtwoBe \\
+\texttt{XP\_047274649.1} & \texttt{A0A1E3B2V8} & \QtwoBf \\
+\texttt{XP\_047274649.1} & \texttt{A0A1C7NXC9} & \QtwoBg \\
+\texttt{XP\_047274649.1} & \texttt{UPI001608B42F} & \QtwoBh \\
+\texttt{XP\_047274649.1} & \texttt{UPI001AEC7900} & \QtwoBi \\
+\texttt{NP\_001408199.1} & \texttt{A0A067M769} & \QtwoBj \\
+\texttt{NP\_001303825.1} & \texttt{A0A2U8BRY6} & \QtwoBk \\
+\texttt{NP\_001303825.1} & \texttt{A0A1C7NXC9} & \QtwoBl \\
+\texttt{NP\_001303825.1} & \texttt{A0A936YM55} & \QtwoBm \\
+\texttt{XP\_068076087.1} & \texttt{UPI003306D1A9} & \QtwoBn \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:cutlines} is the cut example at line level.
+The same comparison with ranking turned off has block distance \EvQRankOff.
+The lines are DIAMOND's ranking step (C5).
+
+The ratio \(R=\SiiiNumD/\SiiiDenD\) has four CPU-hour terms in the denominator, from the same Q4 record.
+Discovery is \SiiiDiscD, replay is \SiiiReplayD, the halo is \SiiiHaloD, and bookkeeping is \SiiiBookD.
+Their sum is the denominator \SiiiDenD.
+Replay is the largest term, which is the per-release letter count forcing old blocks to be searched again (C4).
+
+\begin{table*}[t]
+\caption{Window composition on the UniRef50 sample, from the order audit.
+Counts are records. \(\lambda\) is the letter fraction of the window and its halo.}
+\label{tab:comp}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Order, rule & \(\lambda\) & new & sequence & header-only & window-only \\
+\midrule
+\(\pi_{\mathrm{app}}\), identity & \EeightAppSigLam & \EeightNew & \EeightSeq & \EeightHead & \EeightAppSigWo \\
+\(\pi_{\mathrm{app}}\), sequence & \EeightAppSeqLam & \EeightNew & \EeightSeq & \Dzero & \EeightAppSeqWo \\
+accession, sequence & \LamOne & \EeightNew & \EeightSeq & \Dzero & \EeightAccSeqWo \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:comp} separates two orders.
+Append order at the sequence rule keeps \(\lambda=\EeightAppSeqLam\).
+Accession order covers the sample, so sorting the release by accession does not shrink the window.
+The first design's own release-order fraction is the instrumentation value \(\lambda=\EvLambda\), which is the fraction of letters the updater searched (C4).
+The predecessor-change fraction on the full UniRef50 streams is \PredFull.
+On the modulus-8 sample it is \PredSample.
+The reordering is in the release files.
+
+The ratio is below the line because the searched set is almost the release.
+Under release order, \(\lambda=\EvLambda\): that fraction of the letters lies in the window the updater searches (C4).
+A letter total taken from the release itself changes when the release changes, so an old block's E-value is no longer the E-value of the new search, and the block is replayed.
+
+Q2 isolates a second effect: its block distance is \(\SiiiQtwod\), the same comparison with ranking turned off has block distance \(\EvQRankOff\), and those lines are DIAMOND's ranking step (C5).
+The admitted command leaves that step off.
+
+Each row of Table~\ref{tab:q} is one registered question, and the prediction was fixed before the run.
+Q1 asks whether a partitioned search under \(\theta^{*}_{\mathrm{nr}}\) equals one uncut search of the same command.
+The recorded distance is \(\SiiiQfourd\), and the files are ordered.
+Q2 asks the default command, the one with ranking left on, whether a multi-block cut prints the same file as a single block.
+No distance was predicted. The measured block distance is \(\SiiiQtwod\), and Table~\ref{tab:cutlines} names every extra line.
+Q3 asks whether a sharded search under the admitted command matches DIAMOND's own multiprocessing under that same command.
+The distance is \(\SiiiQthreed\), on both arms of the alignment count in the result note.
+Q4 is the speed cell. The prediction required distance \(\SiiiQfourd\) and \(R\ge\PassRtwo\).
+The distance holds and \(R=\SiiiRmD\) does not, so the registered wording is exact, not faster.
+Q5 asks that a command outside the contract be refused before any search.
+The recorded verdict is pass.
+Q6 asks the volume dumps and the smaller-sample distances to be zero.
+\(\SiiiQsixDumps\) prefixes match, and the search of the larger sample was refused before it ran.
+Q7 asks a changed query file to republish at distance \(\SiiiQsevend\) under the full rule.
+That distance holds. The splice that mixes two full outputs, the control beside it, has distance \(\SiiiQsevenSplice\).
+The full rule does not use that splice. It copies a block or replaces it, and it does not interleave two complete searches of the same query.

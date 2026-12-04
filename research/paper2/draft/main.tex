@@ -1,7 +1,7 @@
 \PassOptionsToPackage{table}{xcolor}
 \input{format.tex}
 \ifacmformat
-  \documentclass[sigconf,review,anonymous]{acmart}
+  \documentclass[sigconf,review]{acmart}
   \settopmatter{printfolios=true,printccs=false,printacmref=false}
   \renewcommand\footnotetextcopyrightpermission[1]{}
   \acmConference[]{}{}{}
@@ -44,11 +44,35 @@
 
 \begin{document}
 
-\title{Halo Replay: Exact DIAMOND Updates, Faster on Swiss-Prot}
+\title{Halo Replay: Byte-Identical Incremental Updates for DIAMOND Search Results}
 
-\author{Anonymous Author(s)}
 \ifacmformat
-  \affiliation{\institution{Anonymous Institution}\country{}}
+  \author{Joshua Terranova}
+  \affiliation{%
+    \institution{Thomas Lord Department of Computer Science}
+    \institution{University of Southern California}
+    \city{Los Angeles}
+    \state{CA}
+    \country{USA}
+  }
+  \email{jjt\_373@usc.edu}
+  \author{Jiapeng Zhang}
+  \affiliation{%
+    \institution{Thomas Lord Department of Computer Science}
+    \institution{University of Southern California}
+    \city{Los Angeles}
+    \state{CA}
+    \country{USA}
+  }
+  \email{jiapengz@usc.edu}
+\else
+  \author{%
+    \IEEEauthorblockN{Joshua Terranova and Jiapeng Zhang}
+    \IEEEauthorblockA{Thomas Lord Department of Computer Science\\
+      University of Southern California\\
+      Los Angeles, CA, USA\\
+      \{jjt\_373, jiapengz\}@usc.edu}
+  }
 \fi
 
 \begin{abstract}
