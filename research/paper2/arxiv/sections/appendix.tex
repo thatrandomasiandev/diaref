@@ -140,6 +140,166 @@ The amendment reviews record \RevAone{} and then \RevAtwo.
 From the amendment that pins the query digest and the whole-query rule onward, each package review records \RevZero, the result review records \RevZero, and the attempt-1 review records \RevZero.
 A later attempt was not started from a review that still recorded a blocking defect.
 
+\section{Recorded values}
+\label{app:values}
+
+The figures in the body are drawn from these tables.
+
+\begin{table}[t]
+\caption{CPU seconds per repetition for Swiss-Prot attempt 2.
+The median row is the one in \(R_2\).
+\(R_2=\VtwoRte\) on \(T_E\) and \(R_2=\VtwoRw\) on W1.}
+\label{tab:swisscpu}
+\small
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+& \multicolumn{2}{c}{\(T_E\)} & \multicolumn{2}{c}{W1} \\
+Rep. & stock & update & stock & update \\
+\midrule
+0 & \VtwoTeSzero & \VtwoTeUzero & \VtwoWSzero & \VtwoWUzero \\
+1 & \VtwoTeSone & \VtwoTeUone & \VtwoWSone & \VtwoWUone \\
+2 & \VtwoTeStwo & \VtwoTeUtwo & \VtwoWStwo & \VtwoWUtwo \\
+3 & \VtwoTeSthree & \VtwoTeUthree & \VtwoWSthree & \VtwoWUthree \\
+4 & \VtwoTeSfour & \VtwoTeUfour & \VtwoWSfour & \VtwoWUfour \\
+\midrule
+med. & \VtwoTeSmed & \VtwoTeUmed & \VtwoWSmed & \VtwoWUmed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\caption{CPU seconds of each phase on Swiss-Prot attempt 2.
+Stock is \texttt{makedb} of \(\pi_{\mathrm{app}}(E_1)\) plus the uncut search.
+Update replaces that search by selection, a discovery database and search, fallback, insert, and bookkeeping.
+Bootstrap is not in these rows and is not in \(R_2\).}
+\label{tab:swissphases}
+\scriptsize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\(T_E\) phase & 0 & 1 & 2 & 3 & 4 \\
+\midrule
+stock \texttt{makedb} & \TeMbZ & \TeMbO & \TeMbT & \TeMbH & \TeMbF \\
+stock search & \TeSeZ & \TeSeO & \TeSeT & \TeSeH & \TeSeF \\
+update \texttt{makedb} & \TeUMbZ & \TeUMbO & \TeUMbT & \TeUMbH & \TeUMbF \\
+select & \TeUSelZ & \TeUSelO & \TeUSelT & \TeUSelH & \TeUSelF \\
+discovery \texttt{makedb} & \TeUMdZ & \TeUMdO & \TeUMdT & \TeUMdH & \TeUMdF \\
+discovery search & \TeUDiZ & \TeUDiO & \TeUDiT & \TeUDiH & \TeUDiF \\
+fallback & \TeUFbZ & \TeUFbO & \TeUFbT & \TeUFbH & \TeUFbF \\
+insert & \TeUInZ & \TeUInO & \TeUInT & \TeUInH & \TeUInF \\
+book & \TeUBkZ & \TeUBkO & \TeUBkT & \TeUBkH & \TeUBkF \\
+\midrule
+W1 phase & 0 & 1 & 2 & 3 & 4 \\
+\midrule
+stock \texttt{makedb} & \WMbZ & \WMbO & \WMbT & \WMbH & \WMbF \\
+stock search & \WSeZ & \WSeO & \WSeT & \WSeH & \WSeF \\
+update \texttt{makedb} & \WUMbZ & \WUMbO & \WUMbT & \WUMbH & \WUMbF \\
+select & \WUSelZ & \WUSelO & \WUSelT & \WUSelH & \WUSelF \\
+discovery \texttt{makedb} & \WUMdZ & \WUMdO & \WUMdT & \WUMdH & \WUMdF \\
+discovery search & \WUDiZ & \WUDiO & \WUDiT & \WUDiH & \WUDiF \\
+fallback & \WUFbZ & \WUFbO & \WUFbT & \WUFbH & \WUFbF \\
+insert & \WUInZ & \WUInO & \WUInT & \WUInH & \WUInF \\
+book & \WUBkZ & \WUBkO & \WUBkT & \WUBkH & \WUBkF \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\caption{CPU seconds and wall seconds on the UniRef50 sample.
+The median row is sorted index 1 of the three.
+The stock search on repetition 0 left the cgroup at \(\EeightStockPeak\) bytes.
+The update peak is \(\EeightUpdatePeak\) bytes.}
+\label{tab:e8}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Rep. & stock CPU & stock wall & update CPU & update wall \\
+\midrule
+0 & \EeightScz & \EeightSwz & \EeightUcz & \EeightUwz \\
+1 & \EeightSco & \EeightSwo & \EeightUco & \EeightUwo \\
+2 & \EeightSct & \EeightSwt & \EeightUct & \EeightUwt \\
+\midrule
+median & \EeightSco & \EeightSwo & \EeightUcz & \EeightUwz \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{CPU seconds and wall seconds on repetition 0 of the UniRef50 sample.}
+\label{tab:e8phases}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Phase & CPU & Wall \\
+\midrule
+stock database build & \EeightMbz & \EeightMbwz \\
+stock search & \EeightSez & \EeightSewz \\
+update database build & \EeightUMbz & \EeightUMbwz \\
+selection & \EeightUSelz & \EeightUSelwz \\
+discovery database & \EeightUMdz & \EeightUMdwz \\
+discovery search & \EeightDiz & \EeightDiwz \\
+fallback & \EeightUFbz & \EeightUFbwz \\
+insert & \EeightUInsz & \EeightUInswz \\
+bookkeeping & \EeightUBkz & \EeightUBkwz \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Each shortcut a user might take instead of the registered update.
+A line difference of 0 with a matching order is the only row that leaves the file unchanged.
+Swiss-Prot shows no difference when records that touch only the changed region are dropped, and the sample shows \EeightDropD{} lines.}
+\label{tab:shortcuts}
+\small
+\begin{tabular}{@{}p{0.34\linewidth}p{0.30\linewidth}p{0.28\linewidth}@{}}
+\toprule
+Shortcut & Swiss-Prot & UniRef50 sample \\
+\midrule
+Keep the old results & \CtlKeepTe{} lines, not ordered; \CtlKeepW{} lines, not ordered & \EeightKeepD{} lines, not ordered \\
+Use the release's own database size & \CtlRelTe{} lines, not ordered; \CtlRelW{} lines, not ordered & \EeightRelL{} lines, not ordered \\
+Use the release's own order & 0 lines, not ordered & \EeightRelO{} lines, not ordered \\
+Drop records that touch only the changed region & 0 lines, order matches & \EeightDropD{} lines, not ordered \\
+Merge by score & 0 lines, not ordered & 0 lines, not ordered \\
+Merge by the printed E-value & 0 lines, not ordered & 0 lines, not ordered \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Window composition on the UniRef50 sample, from the order audit.
+Counts are records. \(\lambda\) is the letter fraction of the window and its halo.
+The first design's measured fraction is the full value \(\lambda=\EvLambda\).}
+\label{tab:comp}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Order, rule & \(\lambda\) & new & sequence & header-only & window-only \\
+\midrule
+\(\pi_{\mathrm{app}}\), identity & \EeightAppSigLam & \EeightNew & \EeightSeq & \EeightHead & \EeightAppSigWo \\
+\(\pi_{\mathrm{app}}\), sequence & \EeightAppSeqLam & \EeightNew & \EeightSeq & \Dzero & \EeightAppSeqWo \\
+accession, sequence & \LamOne & \EeightNew & \EeightSeq & \Dzero & \EeightAccSeqWo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\caption{Letter-window size under append order and under accession order, which is the order a release sort produces.
+The sequence rule restores a header-only record before selection. \(\lambda\) is the letter fraction.}
+\label{tab:windows}
+\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Pair & Order, rule & \(\lambda\) & \(|W|\) & new & sequence & header-only & window-only \\
+\midrule
+UniRef50 sample & \(\pi_{\mathrm{app}}\), sequence & \EeightAppSeqLam & \EeightAppSeqW & \EeightNew & \EeightSeq & \Dzero & \EeightAppSeqWo \\
+UniRef50 sample & accession, sequence & \LamOne & \EeightAccW & \EeightNew & \EeightSeq & \Dzero & \EeightAccSeqWo \\
+Swiss-Prot & \(\pi_{\mathrm{app}}\), sequence & \SwAppSeqLam & \SwAppSeqW & \SwNew & \SwSeq & \Dzero & \SwAppSeqWo \\
+Swiss-Prot & accession, sequence & \SwAccSeqLam & \SwAccSeqW & \SwNew & \SwSeq & \Dzero & \SwAccSeqWo \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\clearpage
 \section{Artifact}
 \label{app:artifact}
 

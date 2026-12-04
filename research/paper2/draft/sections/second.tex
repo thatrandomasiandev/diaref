@@ -31,22 +31,15 @@ The \(\pi_{\mathrm{app}}\) index is the subject's position in the database being
 The published file stays the twelve campaign columns.
 A missing sidecar, a digest mismatch, or a block sequence that does not match the output is a refusal.
 
-\begin{table*}[t]
-\caption{Letter-window size under append order and under accession order, which is the order a release sort produces.
-The sequence rule restores a header-only record before selection. \(\lambda\) is the letter fraction.}
-\label{tab:windows}
-\small
-\begin{tabular}{@{}llrrrrrr@{}}
-\toprule
-Pair & Order, rule & \(\lambda\) & \(|W|\) & new & sequence & header-only & window-only \\
-\midrule
-UniRef50 sample & \(\pi_{\mathrm{app}}\), sequence & \EeightAppSeqLam & \EeightAppSeqW & \EeightNew & \EeightSeq & \Dzero & \EeightAppSeqWo \\
-UniRef50 sample & accession, sequence & \LamOne & \EeightAccW & \EeightNew & \EeightSeq & \Dzero & \EeightAccSeqWo \\
-Swiss-Prot & \(\pi_{\mathrm{app}}\), sequence & \SwAppSeqLam & \SwAppSeqW & \SwNew & \SwSeq & \Dzero & \SwAppSeqWo \\
-Swiss-Prot & accession, sequence & \SwAccSeqLam & \SwAccSeqW & \SwNew & \SwSeq & \Dzero & \SwAccSeqWo \\
-\bottomrule
-\end{tabular}
-\end{table*}
+\begin{figure}[t]
+\centering
+\includegraphics{window.pdf}
+\Description{Three bars: the share of letters the first design re-searches on the sample, and the share the second design re-searches on the sample and on Swiss-Prot.}
+\caption{Release order makes the first design re-search almost every letter; append order does not.
+Each bar is the share of letters in the searched window.
+The counts are Table~\ref{tab:windows} and Table~\ref{tab:comp}.}
+\label{fig:window}
+\end{figure}
 
 Table~\ref{tab:windows} is the reason \(\pi_{\mathrm{app}}\) is the reference order.
 Accession order leaves almost every retained record inside the window on both pairs.

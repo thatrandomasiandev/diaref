@@ -1,7 +1,7 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Anyone keeping DIAMOND results across releases should treat the old file as stale and should not recompute E-values at the new release's own size: on the UniRef50 sample those two shortcuts change millions of lines (Table~\ref{tab:shortcuts}).
+Anyone keeping DIAMOND results across releases should treat the old file as stale and should not recompute E-values at the new release's own size: on the UniRef50 sample those two shortcuts change millions of lines (Figure~\ref{fig:shortcuts}).
 Subtler shortcuts fail as well.
 Merging new hits by score, or by the E-value printed in the old file, keeps every line but not the order a fresh search prints, and dropping hits that touch only the changed region was harmless on Swiss-Prot but not on the sample.
 Exactness is not a by-product of incremental search; it has to be designed in.

@@ -80,73 +80,33 @@ The check uses the campaign binary and does not enter \(R_2\).
 
 \subsection{Speed}
 
-\begin{figure}[t]
-\centering
-\small
-\begin{tabular}{@{}crrrr@{}}
-\toprule
-& \multicolumn{2}{c}{\(T_E\)} & \multicolumn{2}{c}{W1} \\
-Rep. & stock & update & stock & update \\
-\midrule
-0 & \VtwoTeSzero & \VtwoTeUzero & \VtwoWSzero & \VtwoWUzero \\
-1 & \VtwoTeSone & \VtwoTeUone & \VtwoWSone & \VtwoWUone \\
-2 & \VtwoTeStwo & \VtwoTeUtwo & \VtwoWStwo & \VtwoWUtwo \\
-3 & \VtwoTeSthree & \VtwoTeUthree & \VtwoWSthree & \VtwoWUthree \\
-4 & \VtwoTeSfour & \VtwoTeUfour & \VtwoWSfour & \VtwoWUfour \\
-\midrule
-med. & \VtwoTeSmed & \VtwoTeUmed & \VtwoWSmed & \VtwoWUmed \\
-\bottomrule
-\end{tabular}
-\Description{CPU seconds of each Swiss-Prot repetition for the stock search and the update, with the median row used in the ratio.}
-\caption{CPU seconds per repetition for Swiss-Prot attempt 2.
-The median row is the one in \(R_2\).
-\(R_2=\VtwoRte\) on \(T_E\) and \(R_2=\VtwoRw\) on W1.}
-\label{fig:r2}
-\end{figure}
-
-Figure~\ref{fig:r2} is every repetition.
-Both workloads pass.
-The wall ratios are \(\VtwoRteWall\) and \(\VtwoRwWall\), and they do not decide the pass.
-
 \begin{figure*}[t]
 \centering
-\scriptsize
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-\(T_E\) phase & 0 & 1 & 2 & 3 & 4 \\
-\midrule
-stock \texttt{makedb} & \TeMbZ & \TeMbO & \TeMbT & \TeMbH & \TeMbF. \\
-stock search & \TeSeZ & \TeSeO & \TeSeT & \TeSeH & \TeSeF. \\
-update \texttt{makedb} & \TeUMbZ & \TeUMbO & \TeUMbT & \TeUMbH & \TeUMbF. \\
-select & \TeUSelZ & \TeUSelO & \TeUSelT & \TeUSelH & \TeUSelF. \\
-discovery \texttt{makedb} & \TeUMdZ & \TeUMdO & \TeUMdT & \TeUMdH & \TeUMdF. \\
-discovery search & \TeUDiZ & \TeUDiO & \TeUDiT & \TeUDiH & \TeUDiF. \\
-fallback & \TeUFbZ & \TeUFbO & \TeUFbT & \TeUFbH & \TeUFbF. \\
-insert & \TeUInZ & \TeUInO & \TeUInT & \TeUInH & \TeUInF. \\
-book & \TeUBkZ & \TeUBkO & \TeUBkT & \TeUBkH & \TeUBkF. \\
-\midrule
-W1 phase & 0 & 1 & 2 & 3 & 4 \\
-\midrule
-stock \texttt{makedb} & \WMbZ & \WMbO & \WMbT & \WMbH & \WMbF. \\
-stock search & \WSeZ & \WSeO & \WSeT & \WSeH & \WSeF. \\
-update \texttt{makedb} & \WUMbZ & \WUMbO & \WUMbT & \WUMbH & \WUMbF. \\
-select & \WUSelZ & \WUSelO & \WUSelT & \WUSelH & \WUSelF. \\
-discovery \texttt{makedb} & \WUMdZ & \WUMdO & \WUMdT & \WUMdH & \WUMdF. \\
-discovery search & \WUDiZ & \WUDiO & \WUDiT & \WUDiH & \WUDiF. \\
-fallback & \WUFbZ & \WUFbO & \WUFbT & \WUFbH & \WUFbF. \\
-insert & \WUInZ & \WUInO & \WUInT & \WUInH & \WUInF. \\
-book & \WUBkZ & \WUBkO & \WUBkT & \WUBkH & \WUBkF. \\
-\bottomrule
-\end{tabular}
-\Description{CPU seconds of each named phase for five repetitions of both Swiss-Prot workloads.}
-\caption{CPU seconds of each phase on Swiss-Prot attempt 2.
-Stock is \texttt{makedb} of \(\pi_{\mathrm{app}}(E_1)\) plus the uncut search.
-Update replaces that search by selection, a discovery database and search, fallback, insert, and bookkeeping.
-Bootstrap is not in these rows and is not in \(R_2\).}
-\label{fig:phases}
+\includegraphics{speed.pdf}
+\Description{Three panels of CPU seconds. Each dot is one repetition of the full re-search or the update. A short bar is the median. The ratio is printed above each panel.}
+\caption{On Swiss-Prot the update uses about half the CPU time; on the sample the saving is smaller than the target.
+Each dot is one repetition, and the short bar is the median.
+The number above a panel is re-search CPU time divided by update CPU time.
+The repetitions are Table~\ref{tab:swisscpu} and Table~\ref{tab:e8}.}
+\label{fig:speed}
 \end{figure*}
 
+\begin{figure}[t]
+\centering
+\includegraphics{designs.pdf}
+\Description{Horizontal bars of the CPU ratio for the first design on the sample and the second design on both Swiss-Prot workloads and the sample. Reference lines at 1 and 1.5.}
+\caption{The first design is slower than re-searching, and the second is faster on Swiss-Prot without clearing the sample target.
+Each bar is re-search CPU time divided by update CPU time.
+The lines are \(1\times\) and the \(\PassRtwo\times\) target.}
+\label{fig:designs}
+\end{figure}
+
+Figure~\ref{fig:speed} is every repetition.
+Both Swiss-Prot workloads pass.
+The wall ratios are \(\VtwoRteWall\) and \(\VtwoRwWall\), and they do not decide the pass.
+
 On every repetition the stock search is the largest stock phase.
+The phase seconds are Table~\ref{tab:swissphases}.
 The update still builds a database, and it replaces that search.
 Selection is the next largest update phase on both workloads.
 Discovery, the fallback, the insert, and bookkeeping are each smaller than selection.
@@ -158,46 +118,16 @@ Attempt 1 on the same pair did not finish: one update did not return, the compar
 
 \UniRefSlot{}
 
-\begin{table}[t]
-\caption{CPU seconds and wall seconds on the UniRef50 sample.
-The median row is sorted index 1 of the three.
-The stock search on repetition 0 left the cgroup at \(\EeightStockPeak\) bytes.
-The update peak is \(\EeightUpdatePeak\) bytes.}
-\label{tab:e8}
-\small
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-Rep. & stock CPU & stock wall & update CPU & update wall \\
-\midrule
-0 & \EeightScz & \EeightSwz & \EeightUcz & \EeightUwz \\
-1 & \EeightSco & \EeightSwo & \EeightUco & \EeightUwo \\
-2 & \EeightSct & \EeightSwt & \EeightUct & \EeightUwt \\
-\midrule
-median & \EeightSco & \EeightSwo & \EeightUcz & \EeightUwz \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[t]
-\caption{CPU seconds and wall seconds on repetition 0 of the UniRef50 sample.}
-\label{tab:e8phases}
-\small
-\begin{tabular}{@{}lrr@{}}
-\toprule
-Phase & CPU & Wall \\
-\midrule
-stock database build & \EeightMbz & \EeightMbwz \\
-stock search & \EeightSez & \EeightSewz \\
-update database build & \EeightUMbz & \EeightUMbwz \\
-selection & \EeightUSelz & \EeightUSelwz \\
-discovery database & \EeightUMdz & \EeightUMdwz \\
-discovery search & \EeightDiz & \EeightDiwz \\
-fallback & \EeightUFbz & \EeightUFbwz \\
-insert & \EeightUInsz & \EeightUInswz \\
-bookkeeping & \EeightUBkz & \EeightUBkwz \\
-\bottomrule
-\end{tabular}
-\end{table}
+\begin{figure*}[t]
+\centering
+\includegraphics{phases.pdf}
+\Description{Stacked horizontal bars of CPU seconds by phase for the full re-search and the update on sample repetition 0. A tick marks each bar's wall time.}
+\caption{On the sample the re-search spends its CPU time in the uncut search, and the update spends it in discovery, fallback, and insert.
+Bars are CPU seconds for repetition 0, and the tick is wall time.
+Other is the uncut search on the re-search and bookkeeping on the update.
+The seconds are Table~\ref{tab:e8phases}.}
+\label{fig:time}
+\end{figure*}
 
 On the medians, stock CPU time is \EeightStockCw{} times stock wall time, \EeightScoSec{} seconds against \EeightSwoSec, and update CPU time is \EeightUpdateCw{} times update wall time, \EeightUczSec{} seconds against \EeightUwzSec.
 The allocation is \Nthreads{} cores.
@@ -225,25 +155,16 @@ Release order has distance \(\EeightRelO\) and is not ordered.
 All six controls ran on Swiss-Prot.
 The first controls job was stopped because a descriptive count scaled as queries times lines, and the verdicts do not use that count.
 
-\begin{table*}[t]
-\caption{Each shortcut a user might take instead of the registered update.
-A line difference of 0 with a matching order is the only row that leaves the file unchanged.
-Swiss-Prot shows no difference when records that touch only the changed region are dropped, and the sample shows \EeightDropD{} lines.}
-\label{tab:shortcuts}
-\small
-\begin{tabular}{@{}p{0.34\linewidth}p{0.32\linewidth}p{0.28\linewidth}@{}}
-\toprule
-Shortcut & Swiss-Prot & UniRef50 sample \\
-\midrule
-Keep the old results & \CtlKeepTe{} lines, not ordered; \CtlKeepW{} lines, not ordered & \EeightKeepD{} lines, not ordered \\
-Use the release's own database size & \CtlRelTe{} lines, not ordered; \CtlRelW{} lines, not ordered & \EeightRelL{} lines, not ordered \\
-Use the release's own order & 0 lines, not ordered & \EeightRelO{} lines, not ordered \\
-Drop records that touch only the changed region & 0 lines, order matches & \EeightDropD{} lines, not ordered \\
-Merge by score & 0 lines, not ordered & 0 lines, not ordered \\
-Merge by the printed E-value & 0 lines, not ordered & 0 lines, not ordered \\
-\bottomrule
-\end{tabular}
-\end{table*}
+\begin{figure*}[t]
+\centering
+\includegraphics{shortcuts.pdf}
+\Description{Horizontal log-scale bars of line differences for each shortcut, Swiss-Prot W1 and the UniRef50 sample. Zero differences are markers. DiaRef is identical at both scales.}
+\caption{The two largest shortcuts move millions of lines, and several that keep every line still do not match the order.
+Each bar is the line difference from a full re-search.
+A marker is a difference of zero.
+The cells are Table~\ref{tab:shortcuts}.}
+\label{fig:shortcuts}
+\end{figure*}
 
 \subsection{How the evaluation was run}
 
@@ -266,7 +187,7 @@ The query-neighbour cause is not located.
 \begin{table}[t]
 \caption{Every registered attempt.
 The completed sample run is exact and ordered and is not a pass.
-Its ratio is Table~\ref{tab:e8}.}
+Its ratio is Figure~\ref{fig:speed}.}
 \label{tab:attempts}
 \small
 \begin{tabular}{@{}p{0.22\linewidth}p{0.38\linewidth}p{0.28\linewidth}@{}}
@@ -274,7 +195,7 @@ Its ratio is Table~\ref{tab:e8}.}
 Attempt & What changed & Outcome \\
 \midrule
 Swiss 1 & timed files on the shared tree & incomplete; no \(R_2\); cause class not found \\
-Swiss 2 & one allocation; timed files on node-local storage & pass, Figure~\ref{fig:r2} \\
+Swiss 2 & one allocation; timed files on node-local storage & pass, Figure~\ref{fig:speed} \\
 Sample, same package & submit only if the factor-2 margin holds & not submitted \\
 Sample, eviction & delete a finished repetition before the next timer & killed before a ledger \\
 Sample, memory request & the request counts the memory-backed files & killed before a ledger \\

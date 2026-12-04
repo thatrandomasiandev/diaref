@@ -67,25 +67,8 @@ The printed update terms are discovery \SiiiDiscD, replay \SiiiReplayD, the halo
 Replay is the largest of those printed terms, which is the per-release letter count forcing old blocks to be searched again.
 % C4
 
-\begin{table*}[t]
-\caption{Window composition on the UniRef50 sample, from the order audit.
-Counts are records. \(\lambda\) is the letter fraction of the window and its halo.
-The first design's measured fraction is the full value \(\lambda=\EvLambda\).}
-\label{tab:comp}
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-Order, rule & \(\lambda\) & new & sequence & header-only & window-only \\
-\midrule
-\(\pi_{\mathrm{app}}\), identity & \EeightAppSigLam & \EeightNew & \EeightSeq & \EeightHead & \EeightAppSigWo \\
-\(\pi_{\mathrm{app}}\), sequence & \EeightAppSeqLam & \EeightNew & \EeightSeq & \Dzero & \EeightAppSeqWo \\
-accession, sequence & \LamOne & \EeightNew & \EeightSeq & \Dzero & \EeightAccSeqWo \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
 Table~\ref{tab:comp} separates two orders.
+Figure~\ref{fig:window} is the letter share.
 Append order at the sequence rule keeps \(\lambda=\EeightAppSeqLam\).
 Accession order covers the sample, so sorting the release by accession does not shrink the window.
 The predecessor-change fraction on the full UniRef50 streams is \PredFull.
