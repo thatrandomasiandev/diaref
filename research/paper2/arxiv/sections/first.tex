@@ -61,9 +61,7 @@ Query & Subject & Bits \\
 
 Table~\ref{tab:cutlines} is the cut example at line level.
 The same comparison with ranking turned off has block distance \EvQRankOff.
-The lines are DIAMOND's ranking step.
 % C5
-
 Table~\ref{tab:q} keeps the recorded ratio.
 The printed update terms are discovery \SiiiDiscD, replay \SiiiReplayD, the halo \SiiiHaloD, and bookkeeping \SiiiBookD.
 Replay is the largest of those printed terms, which is the per-release letter count forcing old blocks to be searched again.
@@ -72,7 +70,7 @@ Replay is the largest of those printed terms, which is the per-release letter co
 \begin{table*}[t]
 \caption{Window composition on the UniRef50 sample, from the order audit.
 Counts are records. \(\lambda\) is the letter fraction of the window and its halo.
-The first design's own measured fraction is \(\lambda=\EvLambda\), which is \EvLambdaPct{}\% of the letters.}
+The first design's measured fraction is the full value \(\lambda=\EvLambda\).}
 \label{tab:comp}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -92,10 +90,9 @@ Append order at the sequence rule keeps \(\lambda=\EeightAppSeqLam\).
 Accession order covers the sample, so sorting the release by accession does not shrink the window.
 The predecessor-change fraction on the full UniRef50 streams is \PredFull.
 On the modulus-8 sample it is \PredSample.
-The reordering is in the release files.
+Both fractions are counted in the release files.
 
 The ratio is below the line because the searched set is almost the release.
-Under release order, \EvLambdaPct{}\% of the letters lie in the window the updater searches.
 A letter total taken from the release itself changes when the release changes, so an old block's E-value is no longer the E-value of the new search, and the block is replayed.
 
 Q2 isolates a second effect.
@@ -103,7 +100,7 @@ Its block distance is \(\SiiiQtwod\), the same comparison with ranking turned of
 % C5
 The admitted command leaves that step off.
 The other rows of Table~\ref{tab:q} were fixed before the runs.
-Q4 is the speed cell: the distance holds and \(R=\SiiiRmD\) does not, so the registered wording is exact, not faster.
+Q4 is the speed cell: the distance holds and \(R=\SiiiRmD\) falls short of \(\PassRtwo\), so the registered wording is exact, not faster.
 Q7's splice, which mixes two complete outputs, has distance \(\SiiiQsevenSplice\).
 The full rule does not use that splice.
 It copies a block or replaces it, and it does not interleave two complete searches of the same query.

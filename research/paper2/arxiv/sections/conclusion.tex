@@ -1,11 +1,10 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Someone who keeps DIAMOND hits should not trust the file from the previous release, and should not recompute E-values at the new release's own size.
-Table~\ref{tab:shortcuts} is how far those shortcuts move the file.
-Merging by score, or by the E-value printed in the old file, can leave the line count unchanged and still fail to match the order a fresh search prints.
-Dropping records that only touch the changed region matched on Swiss-Prot and missed on the sample.
-The controls are the reason the match is not a property of any incremental update.
+Anyone keeping DIAMOND results across releases should treat the old file as stale and should not recompute E-values at the new release's own size: on the UniRef50 sample those two shortcuts change millions of lines (Table~\ref{tab:shortcuts}).
+Subtler shortcuts fail as well.
+Merging new hits by score, or by the E-value printed in the old file, keeps every line but not the order a fresh search prints, and dropping hits that touch only the changed region was harmless on Swiss-Prot but not on the sample.
+Exactness is not a by-product of incremental search; it has to be designed in.
 
 Exact incremental search with an unmodified DIAMOND binary works when three conditions hold.
 The reference keeps old records in place and appends new ones.
@@ -15,9 +14,8 @@ The search reads the whole query file.
 A query's successor can change a hit.
 That dependence is observed, the stage is not located, and the method does not search a query apart from the rest of the file.
 
-On Swiss-Prot the saving is CPU time: a full re-search takes \VtwoRteShort{} to \VtwoRwShort{} times the update.
-On the sample the update uses about a quarter less CPU time and no less wall-clock time, and its peak memory is higher.
-The evaluation gives the phase clocks: the discovery search, the database build, and the phases whose wall time is close to their CPU time.
-A faster design that still prints these bytes would have to shorten one of those.
-The records do not show that an unmodified binary can do that.
+On Swiss-Prot the saving is CPU time: a full re-search takes \VtwoRteShort{} to \VtwoRwShort{} times the update's.
+On the UniRef50 sample the update uses about a quarter less CPU time, the wall-clock ratio is \EeightRwall{}, and it uses more memory.
+The phase clocks show where that time goes: the discovery search, the database build both sides pay, and the single-threaded phases.
+Whether an exact design with an unmodified binary can shorten those is the open question this work leaves.
 % C7 C9

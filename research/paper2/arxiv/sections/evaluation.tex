@@ -22,7 +22,7 @@ The controls are scored after the clocks that enter the ratio have stopped.
 On Swiss-Prot attempt 2, every repetition on both workloads has \(d=\VtwoD\) and is ordered, and both pass.
 % C7
 \(R_2\) is \(\VtwoRte\) on \(T_E\) and \(\VtwoRw\) on W1.
-Table~\ref{tab:controls} is the control for each assumption that ratio could have smuggled in.
+Table~\ref{tab:controls} records one control for each assumption the ratio depends on.
 Keeping the old file, sorting by score, sorting by the printed E-value, using the release's own letter count, and using the release's own order each fail ordered equality.
 The real-pair drop matched on these two releases and is not the witness.
 The witness, built from three seeds, fails at distance \(\VtwoWitnessDrop\).
@@ -73,7 +73,7 @@ witness drop & drops the constructed neighbour & not ordered & \(d=\VtwoWitnessD
 \bottomrule
 \end{tabular}
 \end{table*}
-The witness of Section~\ref{sec:second} has distance \(\VtwoWitnessDrop\) on the drop and distance \(\VtwoD\) when the neighbor is kept.
+The witness of Section~\ref{sec:second} has distance \(\VtwoWitnessDrop\) on the drop and distance \(\VtwoD\) when the neighbour is kept.
 A separate reprint, not part of either cost, checks the published e-value column against the campaign binary's print of the same double.
 That column matches on \ReprintTe{} lines of \(T_E\) and on \ReprintW{} lines of W1.
 The check uses the campaign binary and does not enter \(R_2\).
@@ -179,9 +179,7 @@ median & \EeightSco & \EeightSwo & \EeightUcz & \EeightUwz \\
 \end{table}
 
 \begin{table}[t]
-\caption{CPU seconds and wall seconds on repetition 0 of the UniRef50 sample.
-The other two stock searches are \EeightSeo{} and \EeightSet{} CPU seconds, at \EeightSewo{} and \EeightSewt{} wall seconds.
-The other two discovery searches are \EeightDio{} and \EeightDit{} CPU seconds, at \EeightDiwo{} and \EeightDiwt{} wall seconds.}
+\caption{CPU seconds and wall seconds on repetition 0 of the UniRef50 sample.}
 \label{tab:e8phases}
 \small
 \begin{tabular}{@{}lrr@{}}
@@ -218,8 +216,6 @@ The update also builds the discovery database, \EeightMdSec{} seconds on that sa
 The old database is a database of the previous reference.
 The search being matched is a search of the new one, and the binary is unmodified, so the measured procedure builds the new database with DIAMOND's own build rather than pointing the search at the previous file.
 The records do not include a run that extends an existing DIAMOND database in place.
-
-The CPU ratio is \(\EeightR\), stock median over update median.
 
 On this sample, keep-old has distance \(\EeightKeepD\) and is not ordered, which is the required failure.
 Drop-window has distance \(\EeightDropD\) and is not ordered, so the prediction that its distance is positive holds.

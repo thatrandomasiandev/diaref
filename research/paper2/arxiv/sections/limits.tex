@@ -7,13 +7,14 @@ Those conditions are the assumptions A1 and A2, not a restriction added after th
 
 The order is a condition on the file the user builds.
 Retained records stay in the previous order, and new accessions are appended.
-Release order is the failure mode of the first design: under that order, \EvLambdaPct{}\% of the letters lie in the searched window.
+Release order is the failure mode of the first design: under that order the searched window holds nearly the whole release, as Section~\ref{sec:first} records.
 % C4
 
 A hit can depend on the next query in the query file.
 The recorded example is query \texttt{NP\_001307331.1}, against subject \texttt{UniRef50\_A0ABM1Y0E4}.
 Table~\ref{tab:arms} is the eight files that were searched.
-The block is present when the successor is in the file and absent when the query is searched alone.
+The block is present in every file that contains the successor, including the shuffled neighbours of the same composition, and it is absent for the query alone, for the predecessor without the successor, and for unrelated proteins of the same lengths.
+The repeated triple, including the run with one thread, prints the same line.
 The stage inside DIAMOND that reads the successor is not located.
 DiaRef treats the binary as a black box and does not try to name that stage.
 It handles the dependence by searching the whole query file, so a query is not scored apart from the successor that can change its block.

@@ -24,29 +24,35 @@ That statement is Theorem~\ref{thm:exact}.
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[x=1cm,y=0.72cm,font=\scriptsize,
+\begin{tikzpicture}[x=0.92cm,y=0.68cm,font=\scriptsize,
   box/.style={draw, align=center, inner sep=2pt, fill=HaloTint},
   proc/.style={draw, align=center, inner sep=2pt, fill=HaloNavy!12},
   arr/.style={-{Stealth}}]
-  \node[box] (oldref) at (0,3.3) {old reference};
-  \node[box] (newref) at (2.5,3.3) {new reference};
-  \node[proc] (app) at (1.25,2.15) {append-order reference};
+  \node[box] (oldref) at (0,4.6) {old reference};
+  \node[box] (newref) at (2.7,4.6) {new reference};
+  \node[box] (app) at (1.35,3.35) {append-order reference};
+  \node[anchor=west, align=left] at (3.15,3.35) {order and size\\the update matches};
   \draw[arr] (oldref) -- (app);
   \draw[arr] (newref) -- (app);
-  \node[box] (qry) at (3.7,2.15) {query file};
-  \node[proc] (dia) at (1.25,1.05) {DIAMOND};
-  \draw[arr] (app) -- (dia);
+  \node[proc] (win) at (0,2.0) {window database};
+  \node[proc] (dia) at (2.7,2.0) {DIAMOND};
+  \node[box] (qry) at (5.1,2.0) {query file};
+  \draw[arr] (win) -- (dia);
   \draw[arr] (qry) -- (dia);
-  \node[box] (oldhit) at (3.7,0) {old hit file\\and side file};
-  \node[proc] (ins) at (1.25,0) {insert, keep order};
+  \node[box] (oldhit) at (0,0.55) {old hit file};
+  \node[box] (side) at (0,-0.45) {side file};
+  \node[proc] (ins) at (2.7,0.15) {insert};
+  \node[box] (out) at (5.1,0.15) {new hit file};
   \draw[arr] (dia) -- (ins);
   \draw[arr] (oldhit) -- (ins);
-  \node[box] (out) at (1.25,-1.05) {new hit file};
+  \draw[arr] (side) -- (ins);
   \draw[arr] (ins) -- (out);
 \end{tikzpicture}
-\Description{Old and new references become an append-order reference. DIAMOND searches the query file against it. Those hits are inserted into the old hit file, and the kept hits stay in order.}
+\Description{The append-order reference is built from the old and new references and is the file a full search uses. DIAMOND searches the query file against the window database only. The old hit file and the side file both feed the insert that writes the new hit file.}
 \caption{Data flow of the update.
-The new hit file is judged against one full search of the same query file on the append-order reference, at the fixed database size \(L^{*}=\Lstar\).}
+DIAMOND searches the query file against the window database only.
+The append-order reference is the file whose order and database size, \(L^{*}=\Lstar\), the update matches.
+The side file feeds the insert, together with the old hit file and DIAMOND's new hits.}
 \label{fig:overview}
 \end{figure}
 
