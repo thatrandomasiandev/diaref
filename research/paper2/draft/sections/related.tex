@@ -1,6 +1,27 @@
 \section{Related work}
 \label{sec:related}
 
+\begin{table*}[t]
+\caption{What each neighboring method recomputes, and what it guarantees.
+Each cell is a statement in that paper or in the tool documentation.}
+\label{tab:related}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.16\linewidth}p{0.2\linewidth}p{0.22\linewidth}p{0.2\linewidth}p{0.16\linewidth}@{}}
+\toprule
+Method & Binary & Guarantee & Recomputed & Evaluation \\
+\midrule
+\sys{} & unmodified DIAMOND & ordered bytes & discovery window, then insert & Swiss-Prot, Section~\ref{sec:eval} \\
+iBLAST & extended BLAST, Python calls BLAST+ & same hits and E-values, plus extra hits & added sequences, then rescaled E-values and a merge & \texttt{nt} and \texttt{nr}, \(2.93\times\) to \(4.98\times\), and \(3.1\times\) \\
+iSeqSearch & Python calls the three tools & E-value correlation and overlap & the new batch, then a merge & SCOPe Astral, \(10\) batches \\
+Top-\(k\) views & not an aligner & a top-\(k\) view & a refill of the base table & amortized updates, no sequence database \\
+DIAMOND docs & the DIAMOND binary & block size changes bytes; no update guarantee & not an update & not stated \\
+\texttt{clusterupdate} & the \texttt{mmseqs} binary & a clustering; search hits not stated & new and deleted sequences & \(19{,}000\) kept after dropping \(1{,}000\); no speedup \\
+BLAST+ & a download script & not stated for hits & volumes with a new timestamp & not stated \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 Halos, database-size pins, top-\(k\) maintenance, and pin-and-replay already have owners.
 The object here is ordered-byte equality with one uncut DIAMOND run, or a refusal when the command leaves the contract.
 
@@ -36,30 +57,8 @@ The admitted command turns the cap off.
 Ghost cells already copy a border, compute locally, and keep the owned interior~\cite{ding2001,kjolstad2010}.
 The window in Figure~\ref{fig:witness} is that border for one aligner.
 The witness says the border cannot be omitted.
-
 Table~\ref{tab:related} is that comparison.
-\begin{table*}[t]
-\caption{What each neighboring method recomputes, and what it guarantees.
-Each cell is a statement in that paper or in the tool documentation.}
-\label{tab:related}
-\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}p{0.16\linewidth}p{0.2\linewidth}p{0.22\linewidth}p{0.2\linewidth}p{0.16\linewidth}@{}}
-\toprule
-Method & Binary & Guarantee & Recomputed & Evaluation \\
-\midrule
-\sys{} & unmodified DIAMOND & ordered bytes & discovery window, then insert & Swiss-Prot, Section~\ref{sec:eval} \\
-iBLAST & extended BLAST, Python calls BLAST+ & same hits and E-values, plus extra hits & added sequences, then rescaled E-values and a merge & \texttt{nt} and \texttt{nr}, \(2.93\times\) to \(4.98\times\), and \(3.1\times\) \\
-iSeqSearch & Python calls the three tools & E-value correlation and overlap & the new batch, then a merge & SCOPe Astral, \(10\) batches \\
-Top-\(k\) views & not an aligner & a top-\(k\) view & a refill of the base table & amortized updates, no sequence database \\
-DIAMOND docs & the DIAMOND binary & block size changes bytes; no update guarantee & not an update & not stated \\
-\texttt{clusterupdate} & the \texttt{mmseqs} binary & a clustering; search hits not stated & new and deleted sequences & \(19{,}000\) kept after dropping \(1{,}000\); no speedup \\
-BLAST+ & a download script & not stated for hits & volumes with a new timestamp & not stated \\
-\bottomrule
-\end{tabular}
-\end{table*}
 
 Terranova and Zhang pin the database size and replay candidates for entry-local tools, and they refuse DIAMOND in the settings they tested~\cite{tare}.
 The pin, the replay, and that refusal stay with that paper.
 This paper takes one refused command, fixes the letter total and the order, and publishes the uncut file by a keep-order insert.
-\FloatBarrier
