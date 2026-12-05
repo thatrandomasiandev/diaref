@@ -14,7 +14,6 @@ Character count: 1145.
 
 - Primary: `q-bio.GN`. The result is an exact update of a protein-database search, and the earlier paper in this line is already in that category.
 - Cross-list: `cs.DB`. The controls are maintenance rules for a stored query result.
-- Cross-list: `cs.PF`. The CPU ratio, the wall ratio, and the memory peak are performance measurements of one command.
 
 ## Comments
 
