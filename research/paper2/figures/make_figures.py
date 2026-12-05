@@ -164,7 +164,7 @@ def figure_shortcuts(m: dict[str, float], font) -> None:
     ys = list(range(n - 1, -1, -1))
     positives = [v for _n, a, ak, b, bk in rows for v, k in ((a, ak), (b, bk)) if k == "bar"]
     ax.set_xscale("log")
-    lo = min(positives) * 0.72
+    lo = 100.0
     hi = max(positives) * 5
     ax.set_xlim(lo, hi)
     ax.set_ylim(-0.6, n - 0.4)
@@ -434,7 +434,7 @@ def figure_phases(m: dict[str, float], font) -> None:
 
 
 def figure_designs(m: dict[str, float], font) -> None:
-    labels = ["first, sample", "second, T\u2091", "second, W1", "second, sample"]
+    labels = ["first, sample", r"second, $T_E$", "second, W1", "second, sample"]
     keys = ["SiiiRmD", "VtwoRteShort", "VtwoRwShort", "EeightR"]
     values = [need(m, k) for k in keys]
     full = ["SiiiRm", "VtwoRte", "VtwoRw", "EeightR"]
@@ -536,11 +536,21 @@ def main() -> None:
     plt.rcParams["font.size"] = FONT_PT
     plt.rcParams["pdf.fonttype"] = 42
     plt.rcParams["ps.fonttype"] = 42
-    figure_shortcuts(macros, font)
-    figure_speed(macros, font)
-    figure_phases(macros, font)
-    figure_designs(macros, font)
-    figure_window(macros, font)
+    plt.rcParams["mathtext.fontset"] = "custom"
+    plt.rcParams["mathtext.rm"] = font.get_name()
+    plt.rcParams["mathtext.it"] = font.get_name()
+    plt.rcParams["mathtext.bf"] = font.get_name()
+    plt.rcParams["mathtext.default"] = "regular"
+    chosen = sys.argv[1:] or ["shortcuts", "speed", "phases", "designs", "window"]
+    dispatch = {
+        "shortcuts": figure_shortcuts,
+        "speed": figure_speed,
+        "phases": figure_phases,
+        "designs": figure_designs,
+        "window": figure_window,
+    }
+    for name in chosen:
+        dispatch[name](macros, font)
     print("wrote", OUT)
 
 

@@ -10,7 +10,7 @@ Bootstrap is reported and is not in the ratio.
 \[
 R_2=\frac{\operatorname{median}_r C_{\mathrm{stock}}(r)}{\operatorname{median}_r C_{\mathrm{update}}(r)}.
 \]
-The reference beside \(R_2\) is the uncut run on \(\pi_{\mathrm{app}}(E_1)\) at \(L^{*}=\Lstar\).
+The reference beside \(R_2\) is the stock search of \(\pi_{\mathrm{app}}(E_1)\) at \(L^{*}=\Lstar\).
 The median of five is the middle value after sorting.
 A workload passes when every repetition has distance \(d=\VtwoD\) and the files are ordered, and \(R_2\ge\PassRtwo\).
 The wall ratio uses the same phases and the same median, and it does not decide the pass.
@@ -29,6 +29,7 @@ The witness, built from three seeds, fails at distance \(\VtwoWitnessDrop\).
 Release order leaves distance \(\VtwoD\) and fails ordered equality.
 The distance says the bytes differ and does not say which field moved.
 
+Table~\ref{tab:setup} is that setup.
 \begin{table}[t]
 \caption{Setup for the registered runs.
 Query counts and the sample sizes are the files that were searched. Swiss-Prot sizes are the release.}
@@ -65,16 +66,16 @@ Control & What it changes & Required & Observed \\
 \midrule
 keep-old & publishes the old file & not ordered & \(d=\CtlKeepTe\), \(d=\CtlKeepW\), not ordered \\
 score-only & orders by raw score alone & not ordered & \(d=\VtwoD\), not ordered \\
-printed key & uses the printed e-value as the key & not ordered & \(d=\VtwoD\), not ordered \\
+printed key & uses the printed E-value as the key & not ordered & \(d=\VtwoD\), not ordered \\
 release \(L\) & pins the letter count of the release & not ordered & \(d=\CtlRelTe\), \(d=\CtlRelW\), not ordered \\
 release order & searches the release's own order & not ordered & \(d=\VtwoD\), not ordered \\
 drop-window, real pair & drops window-only records on the real pair & not the witness & \(d=\VtwoD\), ordered \\
-witness drop & drops the constructed neighbour & not ordered & \(d=\VtwoWitnessDrop\), not ordered \\
+witness drop & drops the constructed neighbor & not ordered & \(d=\VtwoWitnessDrop\), not ordered \\
 \bottomrule
 \end{tabular}
 \end{table*}
-The witness of Section~\ref{sec:second} has distance \(\VtwoWitnessDrop\) on the drop and distance \(\VtwoD\) when the neighbour is kept.
-A separate reprint, not part of either cost, checks the published e-value column against the campaign binary's print of the same double.
+The witness of Section~\ref{sec:second} has distance \(\VtwoWitnessDrop\) on the drop and distance \(\VtwoD\) when the neighbor is kept.
+A separate reprint, not part of either cost, checks the published E-value column against the campaign binary's print of the same double.
 That column matches on \ReprintTe{} lines of \(T_E\) and on \ReprintW{} lines of W1.
 The check uses the campaign binary and does not enter \(R_2\).
 
@@ -100,8 +101,10 @@ Each bar is re-search CPU time divided by update CPU time.
 The lines are \(1\times\) and the \(\PassRtwo\times\) target.}
 \label{fig:designs}
 \end{figure}
+Figure~\ref{fig:designs} puts the four ratios on one scale.
 
 Figure~\ref{fig:speed} is every repetition.
+Those repetitions are Table~\ref{tab:swisscpu} and Table~\ref{tab:e8}.
 Both Swiss-Prot workloads pass.
 The wall ratios are \(\VtwoRteWall\) and \(\VtwoRwWall\), and they do not decide the pass.
 
@@ -115,6 +118,7 @@ The jobs were allocated \Nthreads{} cores, and the command asks DIAMOND for \Nth
 Attempt 1 on the same pair did not finish: one update did not return, the comparisons were not run, and it has no \(R_2\).
 
 \subsection{The sample}
+\label{sec:sample}
 
 \UniRefSlot{}
 
@@ -128,6 +132,8 @@ Bookkeeping is included in the insert.
 The seconds are Table~\ref{tab:e8phases}.}
 \label{fig:time}
 \end{figure*}
+Figure~\ref{fig:time} is where those seconds go.
+Those seconds are Table~\ref{tab:e8phases}.
 
 On the medians, stock CPU time is \EeightStockCw{} times stock wall time, \EeightScoSec{} seconds against \EeightSwoSec, and update CPU time is \EeightUpdateCw{} times update wall time, \EeightUczSec{} seconds against \EeightUwzSec.
 The allocation is \Nthreads{} cores.
@@ -182,7 +188,8 @@ Am9 runs the controls without a timer; that job was cancelled after keep-old.
 Am10 drops the descriptive count from the verdict; the five remaining controls then ran.
 Swiss-Prot attempt 1 did not finish and has no ratio.
 The sample ratio is below \PassRtwo{}.
-The query-neighbour cause is not located.
+The query-neighbor cause is not located.
+Table~\ref{tab:attempts} lists every registered attempt.
 
 \begin{table}[t]
 \caption{Every registered attempt.

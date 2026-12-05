@@ -29,6 +29,7 @@ The witness, built from three seeds, fails at distance \(\VtwoWitnessDrop\).
 Release order leaves distance \(\VtwoD\) and fails ordered equality.
 The distance says the bytes differ and does not say which field moved.
 
+Table~\ref{tab:setup} is that setup.
 \begin{table}[t]
 \caption{Setup for the registered runs.
 Query counts and the sample sizes are the files that were searched. Swiss-Prot sizes are the release.}
@@ -100,8 +101,10 @@ Each bar is re-search CPU time divided by update CPU time.
 The lines are \(1\times\) and the \(\PassRtwo\times\) target.}
 \label{fig:designs}
 \end{figure}
+Figure~\ref{fig:designs} puts the four ratios on one scale.
 
 Figure~\ref{fig:speed} is every repetition.
+Those repetitions are Table~\ref{tab:swisscpu} and Table~\ref{tab:e8}.
 Both Swiss-Prot workloads pass.
 The wall ratios are \(\VtwoRteWall\) and \(\VtwoRwWall\), and they do not decide the pass.
 
@@ -129,6 +132,8 @@ Bookkeeping is included in the insert.
 The seconds are Table~\ref{tab:e8phases}.}
 \label{fig:time}
 \end{figure*}
+Figure~\ref{fig:time} is where those seconds go.
+Those seconds are Table~\ref{tab:e8phases}.
 
 On the medians, stock CPU time is \EeightStockCw{} times stock wall time, \EeightScoSec{} seconds against \EeightSwoSec, and update CPU time is \EeightUpdateCw{} times update wall time, \EeightUczSec{} seconds against \EeightUwzSec.
 The allocation is \Nthreads{} cores.
@@ -184,6 +189,7 @@ Am10 drops the descriptive count from the verdict; the five remaining controls t
 Swiss-Prot attempt 1 did not finish and has no ratio.
 The sample ratio is below \PassRtwo{}.
 The query-neighbor cause is not located.
+Table~\ref{tab:attempts} lists every registered attempt.
 
 \begin{table}[t]
 \caption{Every registered attempt.

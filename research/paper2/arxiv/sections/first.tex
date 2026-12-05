@@ -3,7 +3,7 @@
 
 The first design searches the changed window and replays the old hit file around that window.
 On the UniRef50 sample the published file matches the stock file, and the design is slower than re-searching.
-The recorded ratio of re-search CPU time to update CPU time is \(R=\SiiiRm\), printed as \SiiiRmD.
+The recorded ratio of re-search CPU time to update CPU time is \(R=\SiiiRmThree\).
 The distance is \(\SiiiQfourd\), the files are ordered, and \(R\) is below \(\PassRtwo\).
 The measured reason is release order.
 It puts \EvLambdaPct{}\% of the letters in the searched window, so a direct exact update re-searches almost the whole release.
@@ -24,7 +24,7 @@ Question & Setup & Prediction & Outcome \\
 Q1. Partitioned search equals the uncut file & one partitioned search and one uncut search of the same command & distance \(\SiiiQfourd\) & distance \(\SiiiQfourd\), ordered \\
 Q2. Does the cut change the default command? & ranking left on; a multi-block search against one block & none; report the distance & block distance \(\SiiiQtwod\); \SiiiQtwod{} lines are multi-block only \\
 Q3. Sharded search against multiprocessing & the admitted command, sharded, against DIAMOND's own multiprocessing & distance \(\SiiiQthreed\) & distance \(\SiiiQthreed\), ordered \\
-Q4. Is the update faster than \(1.5\)? & the update against a full re-search; \(R\) is re-search cost over update cost & distance \(\SiiiQfourd\) and \(R\ge\PassRtwo\) & distance \(\SiiiQfourd\), ordered, \(R=\SiiiRm\) (printed \SiiiRmD) \\
+Q4. Is the update faster than \(1.5\)? & the update against a full re-search; \(R\) is re-search cost over update cost & distance \(\SiiiQfourd\) and \(R\ge\PassRtwo\) & distance \(\SiiiQfourd\), ordered, \(R=\SiiiRmThree\) \\
 Q5. Unsafe commands refused before search & a command outside the admitted command & pass, no search & pass \\
 Q6. BLAST volume at the smaller sample & volume prefixes on the smaller sample; the larger search is not run if it would leave the contract & distance \(\Dzero\) & \(\SiiiQsixDumps\) prefixes, no mismatch; the larger search refused \\
 Q7. A changed query file & the full rule on a changed query file, beside a splice of two complete outputs & distance \(\SiiiQsevend\) on the full rule & distance \(\SiiiQsevend\); splice distance \(\SiiiQsevenSplice\) \\
@@ -67,7 +67,7 @@ The printed update terms are discovery \SiiiDiscD, replay \SiiiReplayD, the halo
 Replay is the largest of those printed terms, which is the per-release letter count forcing old blocks to be searched again.
 % C4
 
-Table~\ref{tab:comp} separates two orders.
+Table~\ref{tab:windows} separates the two orders.
 Figure~\ref{fig:window} is the letter share.
 Append order at the sequence rule keeps \(\lambda=\EeightAppSeqLam\).
 Accession order covers the sample, so sorting the release by accession does not shrink the window.

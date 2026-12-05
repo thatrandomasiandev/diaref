@@ -37,7 +37,7 @@ A missing sidecar, a digest mismatch, or a block sequence that does not match th
 \Description{Three bars: the share of letters the first design re-searches on the sample, and the share the second design re-searches on the sample and on Swiss-Prot.}
 \caption{Release order makes the first design re-search almost every letter; append order does not.
 Each bar is the share of letters in the searched window.
-The counts are Table~\ref{tab:windows} and Table~\ref{tab:comp}.}
+The counts are Table~\ref{tab:windows}.}
 \label{fig:window}
 \end{figure}
 
@@ -49,17 +49,17 @@ The identity-hash rule, before headers are restored, is larger: \(\lambda=\Eeigh
 
 On one reference block the uncut run orders subjects by \((e,-S,\mathrm{oid})\).
 Over \CmpPairs{} adjacent subject pairs in a pinned search, that double key has \CmpDoubleV{} order violations.
-The same pairs with the printed e-value as the first key have \CmpPrintedV{} violations, each inside one printed bin.
-The double is the key the insert uses. The printed e-value is not.
+The same pairs with the printed E-value as the first key have \CmpPrintedV{} violations, each inside one printed bin.
+The double is the key the insert uses. The printed E-value is not.
 
 The release-order alignment in Section~\ref{sec:problem} is the sort of block the insert has to place.
 The older alignment is \OrdOldBits{} bits over query \OrdOldQb--\OrdOldQe, and the newer release-order alignment is \OrdNewBits{} bits over query \OrdNewQb--\OrdNewQe.
 Those two blocks are not the same bytes, and append order keeps the \OrdOldBits{}-bit block for that triple.
 Under the publish rule the subject is either outside \(T\), in which case the old bytes are copied, or inside \(T\), in which case the discovery search at \(L^{*}\) supplies the block and the key \((e,-S,\mathrm{oid})\) chooses the slot.
 The printed bit score is not that key.
-Two subjects can share a printed e-value and a printed bit score and still have different doubles, which is the third of the classes just counted, and the insert would put them in the wrong order if it trusted the print.
+Two subjects can share a printed E-value and a printed bit score and still have different doubles, which is the third of the classes just counted, and the insert would put them in the wrong order if it trusted the print.
 The check on \CmpPairs{} pairs is the reason the sidecar stores the double.
-Of those adjacent pairs, \CmpCi{} have different printed e-values, \CmpCii{} agree on every argument of \(f\), and \CmpCiii{} agree in print while some argument of \(f\) differs.
+Of those adjacent pairs, \CmpCi{} have different printed E-values, \CmpCii{} agree on every argument of \(f\), and \CmpCiii{} agree in print while some argument of \(f\) differs.
 The stored double resolves that third class. A Python transcription of \(f\) is not used.
 
 One case does no search.
@@ -96,8 +96,8 @@ Dropping it, and keeping the old block of the edited subject, does not preserve 
 The construction uses three exact \WitSeed{}-mers on diagonals \(0\), \(1\), and \(2\), joined by two subject insertions of one letter.
 The shape is \texttt{111101110111}. The columns where the shape is \(1\) are the letters \texttt{AILVSAILVS}, \texttt{KRQESTKRQE}, and \texttt{VSLIATVSLI}, copied into the query and the subject. The two columns where the shape is \(0\) are \texttt{A} against \texttt{C}.
 The subject insertions are \texttt{W}.
-On the right edge the query is those three segments, then \texttt{C}, then the flank \texttt{FMHKPQRSTVWYACDE}, and the neighbour is that flank.
-On the left edge the query is the flank, then \texttt{C}, then the three segments, and the neighbour is the same flank.
+On the right edge the query is those three segments, then \texttt{C}, then the flank \texttt{FMHKPQRSTVWYACDE}, and the neighbor is that flank.
+On the left edge the query is the flank, then \texttt{C}, then the three segments, and the neighbor is the same flank.
 The query is \WitQLen{} letters, so the stage-2 cutoff is the short-query threshold, \WitCutBits{} bits, raw score \WitCutRaw.
 The gap costs are open \WitGapOpen{} and extend \WitGapExt{}, the BLOSUM62 pair.
 On the right edge the three on-subject windows are \WitUA, \WitUB, and \WitUC, all below the short-query cutoff, and the last seed's window is \WitUNeigh{} once the successor is present.
@@ -106,8 +106,8 @@ Without the successor, and with the successor deleted, the subject has no block.
 On the left edge the first seed's window clears the cutoff only with the predecessor, and the gapped raw score is \WitRawL.
 Without the predecessor the subject has no block.
 The registered witness runs both edges.
-With the neighbour kept, the published file matches the uncut file, \(d=\VtwoD\), ordered.
-With the neighbour dropped, the distance is \(\VtwoWitnessDrop\) and the files are not ordered.
+With the neighbor kept, the published file matches the uncut file, \(d=\VtwoD\), ordered.
+With the neighbor dropped, the distance is \(\VtwoWitnessDrop\) and the files are not ordered.
 % C8
 Figure~\ref{fig:witness} is the window that reaches the next record.
 The real Swiss-Prot drop-window comparison is not this witness.

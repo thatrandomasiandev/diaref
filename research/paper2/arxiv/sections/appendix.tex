@@ -1,3 +1,4 @@
+\FloatBarrier
 \section{Proof of Theorem~\ref{thm:exact}}
 \label{app:proof}
 
@@ -15,7 +16,7 @@ smaller \(e\), then larger raw score \(S\), then smaller subject index.
 On one reference block the third component is \texttt{target\_block\_id}.
 When the database has more than one block, the join heap uses the same three components with \texttt{target\_oid} in the third place.
 For a database written in \(\pi_{\mathrm{app}}\) order, that oid is the position in \(\pi_{\mathrm{app}}\).
-The e-value is the value DIAMOND computes before traceback,
+The E-value is the value DIAMOND computes before traceback,
 \[
 e=f(S,|q|,|s|,L^{*})=\operatorname{area}(S,|q|,|s|)\,K e^{-\lambda S}\,\frac{L^{*}}{|s|},
 \]
@@ -77,7 +78,7 @@ The two A4 cases, a query in \(G^{*}\) and a query whose keys are refused, are t
 In every remaining case the copied blocks and the inserted blocks are the blocks of \(\mathrm{Out}^{*}\), in the order of \(\mathrm{Out}^{*}\).
 \subsection*{Printed keys and the double}
 A comparison of a kept block and a new block falls in one of three classes, and the insert has to get all three right.
-If the printed e-values differ, the order of the prints is the order of the doubles, because a positive value never prints as \texttt{0.0} and the breakpoints of the campaign print increase with the value.
+If the printed E-values differ, the order of the prints is the order of the doubles, because a positive value never prints as \texttt{0.0} and the breakpoints of the campaign print increase with the value.
 If every argument of \(f\) agrees, the doubles are equal and the raw score, then the oid, decides.
 If the prints agree and some argument differs, the doubles may differ inside one printed bin.
 The printed columns do not say which.
@@ -91,16 +92,17 @@ The Swiss-Prot controls are the ways the equality fails when an assumption is dr
 Dropping A1 and using the release letter count is the release-\(L\) control. The files differ by \CtlRelTe{} lines on \(T_E\) and \CtlRelW{} lines on W1, and neither is ordered.
 Dropping A2 and searching the release's own order, still at \(L^{*}\), leaves distance \(\VtwoD\) and fails ordered equality on both workloads.
 The distance says the bytes differ. It does not locate the field that moved.
-Dropping A3 and sorting by the raw score alone, or by the printed e-value, also fails ordered equality at distance \(\VtwoD\).
+Dropping A3 and sorting by the raw score alone, or by the printed E-value, also fails ordered equality at distance \(\VtwoD\).
 The comparator check says why: \CmpPrintedV{} adjacent pairs are ordered by the double and not by the print.
 Dropping the copy and publishing the old file is keep-old. The distances are \CtlKeepTe{} and \CtlKeepW.
-Dropping the window-only neighbour on the constructed pair is the witness. The distance is \VtwoWitnessDrop, and the files are not ordered.
+Dropping the window-only neighbor on the constructed pair is the witness. The distance is \VtwoWitnessDrop, and the files are not ordered.
 The same drop on the real Swiss-Prot pair matched, and the registration does not use that match as the witness.
 A4 is the whole-query rule. The eight-arm table is why a subset is refused: the recorded query has a block with its successor and no block alone.
 The theorem does not explain that dependence. It requires the successor to be present on both sides, which a search of the whole query file does, and a search of a subset does not.
 
 That is Theorem~\ref{thm:exact}.
 
+\FloatBarrier
 \section{Pre-registration and review}
 \label{app:prereg}
 
@@ -108,7 +110,7 @@ The Swiss-Prot runs were registered before they were read.
 The pass rule is the one in Section~\ref{sec:eval}: \(\RSwiss\) repetitions, \(d=\VtwoD\), ordered equality, and \(R_2\ge\PassRtwo\).
 The wall ratio is written beside \(R_2\) and is not part of the pass.
 Controls that must fail ordered equality are keep-old, score-only, the printed key, the release letter count, and release order.
-The witness must match when the neighbour is kept and must fail when the window-only record is dropped.
+The witness must match when the neighbor is kept and must fail when the window-only record is dropped.
 Each stage records the clone head, the clone tree, the binary hash, and the query-file digest.
 The inputs are copied into the node-local directory and hash-checked before the repetition ledger starts.
 The published file and the ledger are copied back and hash-checked after the ledger closes.
@@ -126,7 +128,7 @@ The sample ratio and the repetition table are in the evaluation.
 The appendix does not recompute them.
 The comparison refuses a stage whose recorded head, tree, binary hash, or query digest differs from the comparison process, and it refuses a repeated job identity.
 Before any registered submission, a preflight on the frozen clone must refuse five cases: the wrong \(L^{*}\), a sidecar digest mismatch, a \(\pi\) violation, stages from different clones, and a memory request that is not the registered request.
-It must also show the witness with the neighbour kept at distance \(\VtwoD\), and the witness drop failing.
+It must also show the witness with the neighbor kept at distance \(\VtwoD\), and the witness drop failing.
 Later preflights add refusals for a duplicated directory, a missing repetition, a comparison identity from another clone, a witness record with no clone id, a missing query digest, and a forced subset under the registered token.
 Each of those must refuse, and none of them is a repetition.
 A memory kill is not resubmitted.
@@ -140,12 +142,34 @@ The amendment reviews record \RevAone{} and then \RevAtwo.
 From the amendment that pins the query digest and the whole-query rule onward, each package review records \RevZero, the result review records \RevZero, and the attempt-1 review records \RevZero.
 A later attempt was not started from a review that still recorded a blocking defect.
 
+\FloatBarrier
 \section{Recorded values}
 \label{app:values}
 
 The figures in the body are drawn from these tables.
 
-\begin{table}[t]
+\begin{table}[H]
+\caption{Letter-window size under append order and under accession order.
+Counts are records. \(\lambda\) is the letter fraction of the window and its halo.
+\(|W|\) is the number of records in that window.
+The first design's measured fraction is \(\lambda=\EvLambdaThree\).}
+\label{tab:windows}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}p{0.18\linewidth}p{0.20\linewidth}rrrrrr@{}}
+\toprule
+Pair & Order, rule & \(\lambda\) & \(|W|\) & new & sequence & \shortstack{header-\\only} & \shortstack{window-\\only} \\
+\midrule
+UniRef50 sample & \(\pi_{\mathrm{app}}\), identity & \EeightAppSigLam & \EeightAppSigW & \EeightNew & \EeightSeq & \EeightHead & \EeightAppSigWo \\
+UniRef50 sample & \(\pi_{\mathrm{app}}\), sequence & \EeightAppSeqLam & \EeightAppSeqW & \EeightNew & \EeightSeq & \Dzero & \EeightAppSeqWo \\
+UniRef50 sample & accession, sequence & \LamOne & \EeightAccW & \EeightNew & \EeightSeq & \Dzero & \EeightAccSeqWo \\
+Swiss-Prot & \(\pi_{\mathrm{app}}\), sequence & \SwAppSeqLam & \SwAppSeqW & \SwNew & \SwSeq & \Dzero & \SwAppSeqWo \\
+Swiss-Prot & accession, sequence & \SwAccSeqLam & \SwAccSeqW & \SwNew & \SwSeq & \Dzero & \SwAccSeqWo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
 \caption{CPU seconds per repetition for Swiss-Prot attempt 2.
 The median row is the one in \(R_2\).
 \(R_2=\VtwoRte\) on \(T_E\) and \(R_2=\VtwoRw\) on W1.}
@@ -167,7 +191,7 @@ med. & \VtwoTeSmed & \VtwoTeUmed & \VtwoWSmed & \VtwoWUmed \\
 \end{tabular}
 \end{table}
 
-\begin{table*}[t]
+\begin{table}[H]
 \caption{CPU seconds of each phase on Swiss-Prot attempt 2.
 Stock is \texttt{makedb} of \(\pi_{\mathrm{app}}(E_1)\) plus the uncut search.
 Update replaces that search by selection, a discovery database and search, fallback, insert, and bookkeeping.
@@ -201,9 +225,9 @@ insert & \WUInZ & \WUInO & \WUInT & \WUInH & \WUInF \\
 book & \WUBkZ & \WUBkO & \WUBkT & \WUBkH & \WUBkF \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{CPU seconds and wall seconds on the UniRef50 sample.
 The median row is sorted index 1 of the three.
 The stock search on repetition 0 left the cgroup at \(\EeightStockPeak\) bytes.
@@ -223,7 +247,7 @@ median & \EeightSco & \EeightSwo & \EeightUcz & \EeightUwz \\
 \end{tabular}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{CPU seconds and wall seconds on repetition 0 of the UniRef50 sample.}
 \label{tab:e8phases}
 \small
@@ -244,7 +268,7 @@ bookkeeping & \EeightUBkz & \EeightUBkwz \\
 \end{tabular}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{Each shortcut a user might take instead of the registered update.
 A line difference of 0 with a matching order is the only row that leaves the file unchanged.
 Swiss-Prot shows no difference when records that touch only the changed region are dropped, and the sample shows \EeightDropD{} lines.}
@@ -264,49 +288,15 @@ Merge by the printed E-value & 0 lines, not ordered & 0 lines, not ordered \\
 \end{tabular}
 \end{table}
 
-\begin{table}[t]
-\caption{Window composition on the UniRef50 sample, from the order audit.
-Counts are records. \(\lambda\) is the letter fraction of the window and its halo.
-The first design's measured fraction is the full value \(\lambda=\EvLambda\).}
-\label{tab:comp}
-\scriptsize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-Order, rule & \(\lambda\) & new & sequence & header-only & window-only \\
-\midrule
-\(\pi_{\mathrm{app}}\), identity & \EeightAppSigLam & \EeightNew & \EeightSeq & \EeightHead & \EeightAppSigWo \\
-\(\pi_{\mathrm{app}}\), sequence & \EeightAppSeqLam & \EeightNew & \EeightSeq & \Dzero & \EeightAppSeqWo \\
-accession, sequence & \LamOne & \EeightNew & \EeightSeq & \Dzero & \EeightAccSeqWo \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table*}[t]
-\caption{Letter-window size under append order and under accession order, which is the order a release sort produces.
-The sequence rule restores a header-only record before selection. \(\lambda\) is the letter fraction.}
-\label{tab:windows}
-\small
-\begin{tabular}{@{}llrrrrrr@{}}
-\toprule
-Pair & Order, rule & \(\lambda\) & \(|W|\) & new & sequence & header-only & window-only \\
-\midrule
-UniRef50 sample & \(\pi_{\mathrm{app}}\), sequence & \EeightAppSeqLam & \EeightAppSeqW & \EeightNew & \EeightSeq & \Dzero & \EeightAppSeqWo \\
-UniRef50 sample & accession, sequence & \LamOne & \EeightAccW & \EeightNew & \EeightSeq & \Dzero & \EeightAccSeqWo \\
-Swiss-Prot & \(\pi_{\mathrm{app}}\), sequence & \SwAppSeqLam & \SwAppSeqW & \SwNew & \SwSeq & \Dzero & \SwAppSeqWo \\
-Swiss-Prot & accession, sequence & \SwAccSeqLam & \SwAccSeqW & \SwNew & \SwSeq & \Dzero & \SwAccSeqWo \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\clearpage
+\FloatBarrier
 \section{Artifact}
 \label{app:artifact}
 
 The artifact is the registered runner and the admitted command.
 During development the method was called Halo Replay, and the code and records use the prefixes \texttt{halo} and \texttt{V2}.
 
-\begin{table}[t]
+Table~\ref{tab:records} names the record for each result.
+\begin{table}[H]
 \caption{Where each result in the paper is recorded.
 This is the only place the paper names those paths.}
 \label{tab:records}
@@ -325,20 +315,16 @@ Every number macro & \texttt{research/\allowbreak paper2/\allowbreak draft/\allo
 \end{tabular}
 \end{table}
 A repetition builds a database for \(\pi_{\mathrm{app}}(E_1)\), searches the whole query file at \(L^{*}\), and, on the update, searches only the discovery window and inserts by the key in Theorem~\ref{thm:exact}.
-Ordered equality includes the trailing newline.
-The distance \(d\) is the multiset difference.
-Bootstrap time is stored and excluded from \(R_2\).
-The Swiss-Prot figure is five repetitions on two workloads.
 Ordered equality is raw bytes, including the final newline, and \(d\) counts lines present in one file and not the other.
+The Swiss-Prot figure is five repetitions on two workloads.
 The stock phases that enter \(R_2\) are the build of \(\pi_{\mathrm{app}}(E_1)\) and the uncut search.
 The update phases are that build, selection, the discovery build, the discovery search, the fallback, the insert, and bookkeeping.
-Bootstrap is stored beside them and is excluded.
+Bootstrap time is stored and excluded from \(R_2\).
 A repetition that is killed before the ledger closes has no \(d\), no ordered-equality bit, and no \(R_2\), and this paper does not invent them.
 The five controls and the witness are part of the comparison stage, after the clocks that enter the ratio have stopped.
 
 \section{AI disclosure}
 \label{app:ai}
 
-Drafting assistance was used to assemble this text from the registered records.
-The claims, the macros, and the theorem statement were checked against those records.
-The numbers are the macros named in Table~\ref{tab:records}, and the theorem is the one proved above.
+Claude (Anthropic) was used to draft and revise the prose, the figure code, and the analysis scripts from the registered records.
+The authors checked every claim, number, and the theorem statement against those records, and take responsibility for the content.

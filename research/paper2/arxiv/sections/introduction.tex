@@ -11,7 +11,7 @@ An E-value is the surprise DIAMOND prints for a hit, and it depends on how large
 Keeping the old hit file changes \EeightKeepD{} lines on a one-in-eight sample of UniRef50.
 Using the new release's own database size, instead of one fixed size, changes \EeightRelL{} lines.
 Neither file is the file a fresh search prints, and neither warning is printed with the difference.
-Figure~\ref{fig:shortcuts} is the rest of that list.
+Figure~\ref{fig:shortcuts} (Section~\ref{sec:sample}) shows every shortcut.
 Two further shortcuts leave the number of lines unchanged and still put the lines in a different order.
 
 DiaRef prints the file a full re-search would have printed, byte for byte and in the same order, and it leaves the DIAMOND binary unmodified.
@@ -21,6 +21,7 @@ Every search, the full re-search included, passes one fixed database size to the
 A new hit is inserted among the hits that were kept, by the key the full search would have used, and the kept hits are not sorted again.
 Under those conditions the published file equals one uncut search.
 That statement is Theorem~\ref{thm:exact}.
+Figure~\ref{fig:overview} draws that path.
 
 \begin{figure}[t]
 \centering

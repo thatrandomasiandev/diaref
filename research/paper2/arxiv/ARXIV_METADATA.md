@@ -18,7 +18,7 @@ Character count: 1145.
 
 ## Comments
 
-14 pages, 9 figures, 15 tables.
+13 pages, 9 figures, 14 tables.
 
 ## Licence
 

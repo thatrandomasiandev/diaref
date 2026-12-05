@@ -2,7 +2,6 @@
 \label{sec:limits}
 
 The result is one command, \(\theta^{*}_{\mathrm{nr}}\), at one pin \(L^{*}=\Lstar\), on one order \(\pi_{\mathrm{app}}\).
-A user who changes the block size, turns ranking on, or asks for the release's own letter count is outside Theorem~\ref{thm:exact}.
 Those conditions are the assumptions A1 and A2, not a restriction added after the measurement.
 
 The order is a condition on the file the user builds.
@@ -13,7 +12,7 @@ Release order is the failure mode of the first design: under that order the sear
 A hit can depend on the next query in the query file.
 The recorded example is query \texttt{NP\_001307331.1}, against subject \texttt{UniRef50\_A0ABM1Y0E4}.
 Table~\ref{tab:arms} is the eight files that were searched.
-The block is present in every file that contains the successor, including the shuffled neighbours of the same composition, and it is absent for the query alone, for the predecessor without the successor, and for unrelated proteins of the same lengths.
+The block is present in every file that contains the successor, including the shuffled neighbors of the same composition, and it is absent for the query alone, for the predecessor without the successor, and for unrelated proteins of the same lengths.
 The repeated triple, including the run with one thread, prints the same line.
 The stage inside DIAMOND that reads the successor is not located.
 DiaRef treats the binary as a black box and does not try to name that stage.
@@ -22,7 +21,7 @@ The dependence is observed and not explained.
 % C10
 
 \begin{table}[t]
-\caption{Eight files for one query and one subject, from the neighbour note.
+\caption{Eight files for one query and one subject, from the neighbor note.
 The block is absent or present at the recorded bit score.}
 \label{tab:arms}
 \small
@@ -36,7 +35,7 @@ predecessor, query & absent \\
 query, successor & \NbBits \\
 query, successor, predecessor & \NbBits \\
 unrelated proteins of the same lengths & absent \\
-shuffled neighbours, same composition & \NbBits \\
+shuffled neighbors, same composition & \NbBits \\
 the triple twice, and once with one thread & \NbBits, the same line \\
 \bottomrule
 \end{tabular}
@@ -56,8 +55,3 @@ A request of \(\EeightReqEarly\) MB was killed before a ledger, and so was a req
 A probe at \(\EeightProbeMb\) MB finished and kept no phase clock.
 The recorded run requested \(\EeightReq\) MB.
 Its update peak is \(\EeightUpdatePeak\) bytes, and the stock search on repetition 0 left the cgroup at \(\EeightStockPeak\) bytes.
-The wall ratio on that run is \(\EeightRwall\), against a CPU ratio of \(\EeightR\).
-Keep-old, score-only, the printed key, release \(L\), and release order each fail ordered equality.
-Drop-window has distance \(\EeightDropD\).
-The CPU ratio and the wall ratio are different numbers.
-On Swiss-Prot attempt 2 the wall ratios \(\VtwoRteWall\) and \(\VtwoRwWall\) are lower than \(R_2\), and they do not decide the pass.

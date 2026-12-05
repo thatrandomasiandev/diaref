@@ -46,8 +46,8 @@
   and the 4th International Conference on Linux Clusters: The HPC Revolution
   2003}}.
 \newblock
-\newblock
 \shownote{LA-UR 03-2862}.
+\newblock
 
 
 \bibitem[Dash et~al\mbox{.}(2021)]%
@@ -56,7 +56,7 @@
   \bibinfo{person}{Sarthok~Rasique Rahman}, \bibinfo{person}{Heather~M. Hines},
   {and} \bibinfo{person}{Wu chun Feng}.} \bibinfo{year}{2021}\natexlab{}.
 \newblock \showarticletitle{{iBLAST}: Incremental {BLAST} of new sequences via
-  automated e-value correction}.
+  automated {E}-value correction}.
 \newblock \bibinfo{journal}{\emph{PLOS ONE}} \bibinfo{volume}{16},
   \bibinfo{number}{4} (\bibinfo{year}{2021}), \bibinfo{pages}{e0249410}.
 \newblock
@@ -73,8 +73,6 @@
   \bibinfo{pages}{50}.
 \newblock
 \href{https://doi.org/10.1145/582034.582084}{doi:\nolinkurl{10.1145/582034.582084}}
-\newblock
-\shownote{The technical report was read. The ACM PDF was not opened.}.
 
 
 \bibitem[Kjolstad and Snir(2010)]%
@@ -99,8 +97,6 @@
   \bibinfo{number}{6} (\bibinfo{year}{2013}), \bibinfo{pages}{797--798}.
 \newblock
 \href{https://doi.org/10.1093/bioinformatics/btt013}{doi:\nolinkurl{10.1093/bioinformatics/btt013}}
-\newblock
-\shownote{Public HTML record. The PDF was not opened.}.
 
 
 \bibitem[Oehmen and Nieplocha(2006)]%

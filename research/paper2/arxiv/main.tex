@@ -6,7 +6,14 @@
 
 \input{figures/colors.tex}
 \graphicspath{{../figures/out/}{figures/}}
+\usepackage{placeins}
 \usepackage{tabularx,array}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{4}
+\setcounter{totalnumber}{6}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,decorations.pathreplacing,patterns}
 
@@ -56,6 +63,7 @@
 \keywords{sequence search, incremental computation, exact replay, refusal}
 
 \maketitle
+\gdef\shortauthors{Terranova and Zhang}
 
 \input{sections/introduction}
 \input{sections/problem}
@@ -67,9 +75,11 @@
 \input{sections/related}
 \input{sections/conclusion}
 
+\FloatBarrier
+\input{main.bbl}
+
+\FloatBarrier
 \appendix
 \input{sections/appendix}
-
-\input{main.bbl}
 
 \end{document}
