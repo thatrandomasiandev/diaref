@@ -62,3 +62,9 @@ Checked `research/paper2/arxiv/diaref.pdf` again with `pdftotext -raw` and `pdft
 (6) The comments line in `research/paper2/arxiv/ARXIV_METADATA.md` is exactly “13 pages, 9 figures, 14 tables.” That matches the PDF: 13 pages, 9 figure captions, 14 table captions.
 
 final_blocking_total: 0
+
+## Coordinator note, 2026-12-05
+
+The rebuild in `53a63c2` added `\vspace{0.16\textheight}` after Table 14, which left a blank band of about a sixth of the page in the left column of page 13. That line is removed from both `appendix.tex` copies. `\nobalance` stays, so page 13 is Table 14, the closing paragraph and Appendix E in the left column, with the right column empty, as the last page of the paper. The package was rebuilt from the tarball alone with `texlive/2025` on discovery: 13 pages, 0 errors, no undefined references, 9 figure and 14 table captions. Pages 1–12 render pixel-identical to the `53a63c2` PDF at 50 dpi. The tarball now carries no macOS extended attributes.
+
+final_blocking_total: 0
