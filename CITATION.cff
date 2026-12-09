@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use DiaRef, please cite it as below."
+title: "DiaRef"
+authors:
+  - family-names: Terranova
+    given-names: Joshua
+    affiliation: "Thomas Lord Department of Computer Science, University of Southern California"
+  - family-names: Zhang
+    given-names: Jiapeng
+    affiliation: "Thomas Lord Department of Computer Science, University of Southern California"
+repository-code: "https://github.com/thatrandomasiandev/diaref"
+url: "https://sites.google.com/usc.edu/d-ref/home"
+preferred-citation:
+  type: article
+  title: "DiaRef: Exact and Incremental DIAMOND Searches Across Reference Releases"
+  authors:
+    - family-names: Terranova
+      given-names: Joshua
+    - family-names: Zhang
+      given-names: Jiapeng
+  year: 2026
+  month: 12
+  status: preprint
+  identifiers:
+    - type: other
+      value: "arXiv:2612.12074"
+  url: "https://arxiv.org/abs/2612.12074"
